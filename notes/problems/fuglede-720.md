@@ -101,7 +101,12 @@ differ by the order of a level of the other set in base 3; there is only one, 3 
 
 **So an order is missing.** By the reduction modulo 3, if each order `d > 1` that divides 80 is the order of a difference of
 `A` modulo 80, all the classes of `B` modulo 80 have a multiple of 3 elements, so 3. So a rhythm that does not tile
-misses an order modulo 80, and one modulo 144; and so does its spectrum.
+misses an order modulo 80, and one modulo 144; and so does its spectrum. The mod-`p` cyclotomic reduction
+(`dvd_card_class_of_cyclotomic_dvd`), the class-size bound mod 80 (`card_class_80_le_three`), and the
+missing-order implications from non-full classes (`exists_missing_order_80_of_not_full`,
+`exists_missing_order_144_of_not_full`) are now **proved in Lean** in
+`KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyFullClasses.lean` (2.4 s, standard axioms);
+what remains here is showing that full classes mod 80 or 144 imply `A` tiles.
 
 ## Together, no case is left (computed)
 
