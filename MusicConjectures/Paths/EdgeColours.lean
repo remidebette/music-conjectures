@@ -14,6 +14,8 @@ two of another, `x z` and `y w`. The two colours trade these edges.
 * `Square.merge`: if the two edges of a colour are on two tours, the trade joins them.
 * `isHamiltonDecomposableInto`: if each colour is one tour, the colours are Hamilton cycles that
   share the edges out.
+* `exists_colour_of_pairs`, `circulantGraph_eq`: the four colours of four steps taken two by two,
+  and eight neighbours seen from four steps.
 
 That a colour is one tour is said with functions to `Bool`: one that does not change along the edges
 of the colour is the same everywhere (`One`). Trades of this kind are those of C. Fan, D. R. Lick
@@ -45,7 +47,8 @@ def One (G : SimpleGraph V) (κ : Sym2 V → ι) (i : ι) : Prop :=
 
 /-- Graphs that share the edges out are the colours of a colouring. -/
 theorem exists_colour (i₀ : ι) {H : ι → SimpleGraph V}
-    (disj : Pairwise fun i j => Disjoint (H i) (H j)) (sup : ⨆ i, H i = G) : ∃ κ : Sym2 V → ι, ∀ i, part G κ i = H i := by
+    (disj : Pairwise fun i j => Disjoint (H i) (H j)) (sup : ⨆ i, H i = G) :
+    ∃ κ : Sym2 V → ι, ∀ i, part G κ i = H i := by
   classical
   refine ⟨fun e => if h : ∃ i, e ∈ (H i).edgeSet then h.choose else i₀, fun i => ?_⟩
   have adj : ∀ v w, G.Adj v w ↔ ∃ i, (H i).Adj v w := fun v w => by rw [← sup, iSup_adj]
@@ -284,5 +287,137 @@ theorem isHamiltonDecomposableInto [Finite V] [Nonempty V] {n : ℕ} {κ : Sym2 
     exact fun v w h1 h2 => hij (h1.2.symm.trans h2.2)
   · ext v w
     simp [iSup_adj, part]
+
+/-! ### Four steps -/
+
+section Steps
+
+open ColourSwitch
+
+variable {A : Type*} [AddCommGroup A] {a b c d : A}
+
+/-- Two steps, seen in a subgroup. -/
+theorem _root_.ColourSwitch.Steps.restrict {K : AddSubgroup A} (st : Steps a b) (ha : a ∈ K)
+    (hb : b ∈ K) : Steps (⟨a, ha⟩ : K) ⟨b, hb⟩ :=
+  ⟨fun h => st.left (congrArg Subtype.val h), fun h => st.right (congrArg Subtype.val h),
+    fun h => st.ne (congrArg Subtype.val h), fun h => st.ne_neg (congrArg Subtype.val h)⟩
+
+/-- Two elements generate the subgroup that they generate. -/
+theorem closure_pair_eq_top (a b : A) : AddSubgroup.closure
+    {(⟨a, AddSubgroup.subset_closure (by simp)⟩ : AddSubgroup.closure {a, b}),
+      ⟨b, AddSubgroup.subset_closure (by simp)⟩} = ⊤ := by
+  have h := AddSubgroup.closure_closure_coe_preimage (k := ({a, b} : Set A))
+  rw [← h]
+  congr 1
+  ext k
+  simp [Subtype.ext_iff]
+
+/-- Two colours for the steps `a`, `b` and two for the steps `c`, `d` are four colours. -/
+theorem exists_colour_of_pairs (ac : Steps a c) (ad : Steps a d) (bc : Steps b c) (bd : Steps b d)
+    {X₀ X₁ X₂ X₃ : SimpleGraph A} (d₁ : Disjoint X₀ X₁) (s₁ : X₀ ⊔ X₁ = circulantGraph {a, b})
+    (d₂ : Disjoint X₂ X₃) (s₂ : X₂ ⊔ X₃ = circulantGraph {c, d}) :
+    ∃ κ : Sym2 A → Fin 4, part (circulantGraph {a, b, c, d}) κ 0 = X₀ ∧
+      part (circulantGraph {a, b, c, d}) κ 1 = X₁ ∧ part (circulantGraph {a, b, c, d}) κ 2 = X₂ ∧
+      part (circulantGraph {a, b, c, d}) κ 3 = X₃ := by
+  have far : ∀ {x y}, (circulantGraph {a, b}).Adj x y → ¬ (circulantGraph {c, d}).Adj x y := by
+    intro x y h1 h2
+    have e1 : ∀ {u v : A}, Steps u v → x - y = u → x - y = v → False :=
+      fun s h1 h2 => s.ne (h1.symm.trans h2)
+    have e2 : ∀ {u v : A}, Steps u v → x - y = u → y - x = v → False :=
+      fun s h1 h2 => s.ne_neg (by rw [← h1, ← h2]; abel)
+    have e3 : ∀ {u v : A}, Steps u v → y - x = u → x - y = v → False :=
+      fun s h1 h2 => s.ne_neg (by rw [← h1, ← h2]; abel)
+    have e4 : ∀ {u v : A}, Steps u v → y - x = u → y - x = v → False :=
+      fun s h1 h2 => s.ne (h1.symm.trans h2)
+    simp only [circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff] at h1 h2
+    rcases h1.2 with (h | h) | (h | h) <;> rcases h2.2 with (h' | h') | (h' | h')
+    exacts [e1 ac h h', e1 ad h h', e2 ac h h', e2 ad h h', e1 bc h h', e1 bd h h', e2 bc h h',
+      e2 bd h h', e3 ac h h', e3 ad h h', e4 ac h h', e4 ad h h', e3 bc h h', e3 bd h h',
+      e4 bc h h', e4 bd h h']
+  have cross : ∀ {X Y : SimpleGraph A}, X ≤ circulantGraph {a, b} → Y ≤ circulantGraph {c, d} →
+      Disjoint X Y := fun h1 h2 => disjoint_left.2 fun x y h h' => far (h1 h) (h2 h')
+  have l0 : X₀ ≤ circulantGraph {a, b} := s₁ ▸ le_sup_left
+  have l1 : X₁ ≤ circulantGraph {a, b} := s₁ ▸ le_sup_right
+  have l2 : X₂ ≤ circulantGraph {c, d} := s₂ ▸ le_sup_left
+  have l3 : X₃ ≤ circulantGraph {c, d} := s₂ ▸ le_sup_right
+  let H : Fin 4 → SimpleGraph A := ![X₀, X₁, X₂, X₃]
+  have disj : Pairwise fun i j => Disjoint (H i) (H j) := by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> first
+      | exact absurd rfl hij
+      | exact d₁
+      | exact d₁.symm
+      | exact d₂
+      | exact d₂.symm
+      | exact cross ‹_› ‹_›
+      | exact (cross ‹_› ‹_›).symm
+  have sup : ⨆ i, H i = circulantGraph {a, b, c, d} := by
+    have e : circulantGraph {a, b, c, d} = circulantGraph {a, b} ⊔ circulantGraph {c, d} := by
+      ext x y
+      simp only [circulantGraph_adj, sup_adj, Set.mem_insert_iff, Set.mem_singleton_iff]
+      tauto
+    rw [e, ← s₁, ← s₂]
+    ext x y
+    simp [H, iSup_adj, Fin.exists_fin_succ, or_assoc]
+  obtain ⟨κ, hκ⟩ := exists_colour (0 : Fin 4) disj sup
+  exact ⟨κ, hκ 0, hκ 1, hκ 2, hκ 3⟩
+
+/-- Eight elements closed under opposites, seen from four of them. -/
+theorem mem_iff_of_eight [DecidableEq A] {S : Finset A} (eight : S.card = 8)
+    (neg : ∀ x ∈ S, -x ∈ S) (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S) (hd : d ∈ S)
+    (ab : Steps a b) (cd : Steps c d) (ac : Steps a c) (ad : Steps a d) (bc : Steps b c)
+    (bd : Steps b d) :
+    ∀ x, x ∈ (S : Set A) ↔ (x = a ∨ x = b ∨ x = c ∨ x = d) ∨
+      (-x = a ∨ -x = b ∨ -x = c ∨ -x = d) := by
+  -- the four steps and their opposites are all of `S`
+  let f : Fin 4 → A := ![a, b, c, d]
+  have own : ∀ i, f i ≠ -f i := by
+    have : ∀ {x : A}, x + x ≠ 0 → x ≠ -x := fun h h' => h (eq_neg_iff_add_eq_zero.1 h')
+    intro i
+    fin_cases i
+    exacts [this ab.left, this ab.right, this cd.left, this cd.right]
+  have two : ∀ i j, i ≠ j → f i ≠ f j ∧ f i ≠ -f j := by
+    have : ∀ {x y : A}, Steps x y → (x ≠ y ∧ x ≠ -y) ∧ y ≠ x ∧ y ≠ -x := fun h =>
+      ⟨⟨h.ne, fun h' => h.ne_neg (eq_neg_iff_add_eq_zero.1 h')⟩,
+        h.ne.symm, fun h' => h.symm.ne_neg (eq_neg_iff_add_eq_zero.1 h')⟩
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> first
+      | exact absurd rfl hij
+      | exact (this ‹_›).1
+      | exact (this ‹_›).2
+  have inj : Function.Injective f := fun i j h => by_contra fun hij => (two i j hij).1 h
+  have inj' : Function.Injective fun i => -f i := fun i j h => inj (neg_injective h)
+  have all : Finset.univ.image f ∪ Finset.univ.image (fun i => -f i) = S := by
+    refine Finset.eq_of_subset_of_card_le ?_ ?_
+    · have fS : ∀ i, f i ∈ S := by intro i; fin_cases i <;> assumption
+      intro x hx
+      simp only [Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and] at hx
+      rcases hx with ⟨i, rfl⟩ | ⟨i, rfl⟩
+      exacts [fS i, neg _ (fS i)]
+    · rw [Finset.card_union_of_disjoint, Finset.card_image_of_injective _ inj,
+        Finset.card_image_of_injective _ inj', eight]
+      · simp
+      · simp only [Finset.disjoint_left, Finset.mem_image, Finset.mem_univ, true_and]
+        rintro x ⟨i, rfl⟩ ⟨j, h⟩
+        by_cases hij : i = j
+        · subst hij; exact own i h.symm
+        · exact (two i j hij).2 h.symm
+  intro x
+  rw [← all]
+  simp only [f, Finset.coe_union, Set.mem_union, Finset.mem_coe, Finset.mem_image,
+    Finset.mem_univ, true_and, Fin.exists_fin_succ, Fin.exists_fin_zero, or_false,
+    Matrix.cons_val_zero, Matrix.cons_val_succ, neg_eq_iff_eq_neg, eq_comm (a := x)]
+
+/-- The graph of eight elements closed under opposites is that of four of them. -/
+theorem circulantGraph_eq [DecidableEq A] {S : Finset A} (eight : S.card = 8)
+    (neg : ∀ x ∈ S, -x ∈ S) (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S) (hd : d ∈ S)
+    (ab : Steps a b) (cd : Steps c d) (ac : Steps a c) (ad : Steps a d) (bc : Steps b c)
+    (bd : Steps b d) : circulantGraph (S : Set A) = circulantGraph {a, b, c, d} := by
+  have m := mem_iff_of_eight eight neg ha hb hc hd ab cd ac ad bc bd
+  ext x y
+  simp only [circulantGraph_adj, m, neg_sub, Set.mem_insert_iff, Set.mem_singleton_iff]
+  tauto
+
+end Steps
 
 end EdgeColours

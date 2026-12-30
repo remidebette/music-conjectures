@@ -98,6 +98,7 @@ With fewer classes, the orders 4, 5 and 6 are in `EightNeighboursFew.lean`. A st
 when the others generate the whole group, is in `EightNeighboursTwoTours.lean`. A step with few,
 long tours, where the others may share classes, is in `EightNeighboursLongTours.lean`. Two steps
 that generate the group, with enough room for the two others, are in `EightNeighboursHost.lean`.
+Two pairs of steps that each generate a subgroup with two classes are in `PairedSteps.lean`.
 
 These are parts of the case of eight neighbours of a question of B. Alspach (Research problem
 59, *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4). Many sets of steps are
