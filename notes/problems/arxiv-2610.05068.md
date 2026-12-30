@@ -354,6 +354,34 @@ So one thing is left for all the rows of two steps: that a row with more than d 
 On the way the number may have to go up. By computation, on every row (`scripts/backbite_rungs.cpp`), one more is enough for layers of
 4 notes (6 to 10 layers, but for one ring of 10 layers up to a mirror) and of 5 notes (5 to 8 layers); for 6 layers of 6 notes with turn 0, 16 rows need two.
 
+### Lowering closed rows on rail-and-rung graphs (`BackbiteTight.lean`)
+
+These are steps toward lowering closed rows above the fewest rungs and linking all rows of a graph
+with `d ≥ 2` rail cycles of `N ≥ 3` notes (`Backbite.Rails`); they do **not** link all rows yet.
+The level of a path is `rungs + lineDist`, where `lineDist` is the cyclic distance between the
+lines of its two ends modulo `d`. Adding a rail in a backbite never raises the level (`level_backbite_rail_le`),
+and `BoundedLinked` records sequences of moves that stay at or below a bound `L`.
+
+For a closed row with `L` rungs opened at a rung (`L - 1` rungs, ends one line apart, level `L`),
+all staying at level at most `L`:
+
+- **Non-tight closed rows:** a parallel rail gap reaches `L - 2` rungs in 1 backbite
+  (`parallel_gap_lowers`); a crossing at a rung reaches `L - 2` rungs in 2 backbites
+  (`crossing_rung_lowers`), both with ends at most 2 lines apart.
+- **Boxes and interlaced boxes:** a box slides one step in 3 backbites (`slide_step`), drops to
+  `L - 2` rungs with ends at most 2 lines apart in 1 backbite when either run beyond it has length
+  1 (`box_end_q`, `box_end_q'`), and two interlaced boxes at a single-note run close to a closed row
+  with `L - 4` rungs in 3 backbites (`box_pair_closes`).
+- **Tight closed rows without a box and smooth-for-smooth prefixes:** three local escape lemmas
+  (`three_move_tight_no_box`, `four_move_rail_then_gap`, `rail_flip_step`), together with
+  `RailWalk` lemmas allowing any finite sequence of rail-for-rail backbites and reversals before
+  the final step (`railWalk_preserves`, `railWalk_then_rm_rung`, `railWalk_then_rung_close_line`,
+  `railWalk_then_flip`, `railWalk_then_rung_and_gap`, `railWalk_then_rung_rail_gap`).
+
+Still open: showing that every tight closed row without a box above the fewest rungs admits such a
+prefix and ending, returning to a closed row at level at most `L`, and reaching some closed row from
+an arbitrary open row.
+
 ### Steps 1 and 3, 1 and 4 (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`)
 
 **On any number n of notes, backbites link all rows of steps 1 and 3** (`backbiteLinked_one_three`), **and all rows of steps 1 and

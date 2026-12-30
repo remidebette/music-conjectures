@@ -33,12 +33,24 @@ We formalize bounded-level reachability `BoundedLinked` (backbites and reversals
    and `p'` (cutting rail `rm - y`), then `2` rail backbites (`x - y`, then `p' - q`) staying at
    `level ≤ L` yield `L - 2` rungs and ends at most `2` lines apart.
 
-These formalize Steps 1 and 3 of `attempt4.md`, Lemma 1 and the ending cases of the box theorem
-in `attempt10.md`, Lemma 3 of `attempt11.md` (two interlaced boxes close to `L - 4` rungs),
-three elementary escape lemmas for tight closed rows without a box, and the general `RailWalk`
-prefix lemmas allowing an arbitrary sequence of smooth-for-smooth moves before the final step
-(including `railWalk_then_rung_close_line`, which covers the `(24,3,3)` rows where `level` drops
-by closing the line distance to `0`).
+These formalize:
+
+* **Non-tight closed rows:** a parallel rail gap drops a closed row with `L` rungs to `L - 2` rungs
+  in `1` backbite (`parallel_gap_lowers`); a crossing at a rung drops it to `L - 2` rungs in `2`
+  backbites (`crossing_rung_lowers`), both with ends at most `2` lines apart and `level ≤ L`.
+* **Boxes and interlaced box pairs:** sliding a box one step in `3` backbites at `level ≤ L`
+  (`slide_step`), ending in `1` backbite when either run beyond the box has length `1`
+  (`box_end_q`, `box_end_q'`), and closing two interlaced boxes at a single-note run to a closed
+  row with `L - 4` rungs in `3` backbites at `level ≤ L` (`box_pair_closes`).
+* **Tight closed rows without a box and smooth-for-smooth prefixes:** three elementary escape
+  lemmas (`three_move_tight_no_box`, `four_move_rail_then_gap`, `rail_flip_step`), together with
+  `RailWalk` lemmas allowing an arbitrary sequence of smooth-for-smooth (rail-for-rail) backbites
+  before the final step (`railWalk_preserves`, `railWalk_then_rm_rung`,
+  `railWalk_then_rung_close_line`, `railWalk_then_flip`, `railWalk_then_rung_and_gap`,
+  `railWalk_then_rung_rail_gap`).
+
+These are steps toward lowering closed rows and linking all rows of a rail-and-rung graph; they do
+not link all rows yet.
 -/
 
 @[expose] public section
@@ -388,9 +400,9 @@ theorem level_backbite_rail_le {A B : List V} {x : V} (hA : 2 ≤ A.length)
       exact R.lineDist_step_le_of_adj hcut.symm _
   omega
 
-/-! ### Lemma 1 (`attempt10.md`): Sliding a box -/
+/-! ### Sliding a box -/
 
-/-- **Box slide (`attempt10.md`, Lemma 1).**
+/-- **Box slide.**
 Open a closed row with `L` rungs at the box rung `p → p'`:
 `l₀ = p' :: M₁ ++ [r', q', q, r] ++ M₂ ++ [p]`, where `q - r` and `r' - q'` are rails,
 `p - q` and `p' - q'` are rail gaps, and `r - r'` is a rung.
@@ -475,7 +487,7 @@ theorem slide_step (hd : 2 ≤ d)
     ((BoundedLinked.backbite hb2 (le_of_eq hl1_lev) (le_of_eq hl2_lev)).trans
       (bounded_backbite_rev R.level_reverse hb3 (le_of_eq hl2_lev) (le_of_eq hl3_lev)))
 
-/-! ### Box theorem ending cases (`attempt10.md`, Theorem) -/
+/-! ### Box ending cases -/
 
 /-- When the run of `q` beyond a box has length `1` (`q → t` a rung), one backbite `p - q`
 staying at `level ≤ L` yields `L - 2` rungs and ends at most `2` lines apart. -/
@@ -886,9 +898,9 @@ theorem rail_flip_step
         show l₂.getLast (by simp [hl2_eq]) = rm by simp [hl2_eq]]
     exact hdist
 
-/-! ### Non-tight closed rows (`attempt4.md`, Steps 1 and 3) -/
+/-! ### Non-tight closed rows -/
 
-/-- **Parallel gap (`attempt4.md`, Step 1).**
+/-- **Parallel gap.**
 Open a closed row with `L` rungs at a rung `x → y`, where `x - x'` is a rail gap and `x' - y'`
 is a rung: `l₀ = y :: M₁ ++ [x', y'] ++ M₂ ++ [x]`. One backbite (`x - x'`, cutting `x' - y'`)
 stays at `level ≤ L` and yields `L - 2` rungs with ends `y', y` at most `2` lines apart. -/
@@ -937,7 +949,7 @@ theorem parallel_gap_lowers (hd : 2 ≤ d)
       show l₁.getLast (by simp [hl1_eq]) = y by simp [hl1_eq]]
   exact hdist
 
-/-- **Crossing at a rung (`attempt4.md`, Step 3).**
+/-- **Crossing at a rung.**
 Open a closed row with `L` rungs at a rung `x → y`, yielding
 `l₀ = y :: M₁ ++ [n, n₂] ++ M₂ ++ [q, q'] ++ M₃ ++ [x]`, where `x - n` and `y - q` are rail gaps,
 `n - n₂` is a rail, and `q - q'` is a rung. Two rail backbites (`x - n`, then `y - q` cutting
@@ -1010,9 +1022,9 @@ theorem crossing_rung_lowers (hd : 2 ≤ d)
         show l₂.getLast (by simp [hl2_eq]) = n₂ by simp [hl2_eq]]
     exact hdist
 
-/-! ### End of a slide (`attempt11.md`, Lemma 3) -/
+/-! ### End of a slide: two interlaced boxes -/
 
-/-- **Two interlaced boxes at a single-note run close to `L - 4` rungs (`attempt11.md`, Lemma 3).**
+/-- **Two interlaced boxes at a single-note run close to `L - 4` rungs.**
 Open a closed row with `L` rungs at `p → p'`, yielding
 `l₀ = p' :: M₁ ++ [r₂, r] ++ M₂ ++ [q', q, t] ++ M₃ ++ [p]`, where:
 * `p - q`, `p' - q'`, `q - r`, `t - r₂` are rails, and
