@@ -143,14 +143,14 @@ theorem ncard_told [Finite A] : (told K ∅).ncard ≤ 2 ^ K.index := by
 
 variable [DecidableEq A]
 
-/-- **The start.** -/
-theorem exists_start [Finite A] {a b : H} {c d : K} (ab : Steps (a : A) b) (cd : Steps (c : A) d)
-    (ac : Steps (a : A) c) (ad : Steps (a : A) d) (bc : Steps (b : A) c) (bd : Steps (b : A) d)
-    {S : Set H} (hS : Valid a b S) (s1 : (switched a b S).Connected)
+/-- **The start**, without the count of the functions. -/
+theorem exists_start_can [Finite A] {a b : H} {c d : K} (ab : Steps (a : A) b)
+    (cd : Steps (c : A) d) (ac : Steps (a : A) c) (ad : Steps (a : A) d) (bc : Steps (b : A) c)
+    (bd : Steps (b : A) d) {S : Set H} (hS : Valid a b S) (s1 : (switched a b S).Connected)
     (s2 : (switched b a S).Connected) {R : Set K} (hR : Valid c d R)
     (r1 : (switched c d R).Connected) (r2 : (switched d c R).Connected) :
-    Within (circulantGraph {(a : A), (b : A), (c : A), (d : A)}) ![(a : A), b, c, d]
-      (3 * (S.ncard * H.index + R.ncard * K.index) + 6 * K.index)
+    Can (circulantGraph {(a : A), (b : A), (c : A), (d : A)}) ![(a : A), b, c, d]
+      (3 * (S.ncard * H.index + R.ncard * K.index))
       fun t => if t = 0 ∨ t = 1 then told H ∅ else told K ∅ := by
   classical
   have := Fintype.ofFinite A
@@ -219,12 +219,21 @@ theorem exists_start [Finite A] {a b : H} {c d : K} (ab : Steps (a : A) b) (cd :
         wh _ _ _ h1 fun h => h2 _ h (sub_add_cancel _ _),
         wh _ _ _ h4 fun h => h6 _ h (sub_add_cancel _ _),
         wh _ _ _ h4 fun h => h5 _ h (sub_add_cancel _ _)]
-  refine ⟨_, K.index, K.index, ⟨κ, σ, F, W, cF, fun i => ?_⟩, ?_, ?_, by omega⟩
-  · fin_cases i
-    exacts [tours_spread ab s1, tours_spread ab.symm s2, tours_spread cd r1,
-      tours_spread cd.symm r2]
-  · simpa using ncard_told
-  · simpa using ncard_told
+  refine ⟨κ, σ, F, W, cF, fun i => ?_⟩
+  fin_cases i
+  exacts [tours_spread ab s1, tours_spread ab.symm s2, tours_spread cd r1, tours_spread cd.symm r2]
+
+/-- **The start.** -/
+theorem exists_start [Finite A] {a b : H} {c d : K} (ab : Steps (a : A) b) (cd : Steps (c : A) d)
+    (ac : Steps (a : A) c) (ad : Steps (a : A) d) (bc : Steps (b : A) c) (bd : Steps (b : A) d)
+    {S : Set H} (hS : Valid a b S) (s1 : (switched a b S).Connected)
+    (s2 : (switched b a S).Connected) {R : Set K} (hR : Valid c d R)
+    (r1 : (switched c d R).Connected) (r2 : (switched d c R).Connected) :
+    Within (circulantGraph {(a : A), (b : A), (c : A), (d : A)}) ![(a : A), b, c, d]
+      (3 * (S.ncard * H.index + R.ncard * K.index) + 6 * K.index)
+      fun t => if t = 0 ∨ t = 1 then told H ∅ else told K ∅ :=
+  ⟨_, K.index, K.index, exists_start_can ab cd ac ad bc bd hS s1 s2 hR r1 r2,
+    by simpa using ncard_told, by simpa using ncard_told, by omega⟩
 
 /-! ### The direction of a step -/
 
@@ -267,6 +276,38 @@ theorem flip_switches [Finite A] (st : Steps a b) {S : Set A} (h : Valid a b S)
         (fun x _ y _ h => sub_left_injective h) (Set.toFinite _)
 
 omit [DecidableEq A] in
+/-- The two steps of one pair, with directions that suit the switched squares. -/
+theorem exists_pair_switches [Finite A] (ab : Steps a b) (hH : H = AddSubgroup.closure {a, b}) :
+    ∃ a' b' : H, ((a' : A) = a ∨ (a' : A) = -a) ∧ ((b' : A) = b ∨ (b' : A) = -b) ∧
+      ∃ S : Set H, Valid a' b' S ∧ (switched a' b' S).Connected ∧ (switched b' a' S).Connected ∧
+        S.ncard * H.index ≤
+          max (AddSubgroup.zmultiples a).index (AddSubgroup.zmultiples b).index := by
+  subst hH
+  have aH : a ∈ AddSubgroup.closure {a, b} := AddSubgroup.subset_closure (by simp)
+  have bH : b ∈ AddSubgroup.closure {a, b} := AddSubgroup.subset_closure (by simp)
+  obtain ⟨a₁, b₁, ha, hb, S, h1, h2, h3, h4⟩ :=
+    exists_few_switches (ab.restrict aH bH) (closure_pair_eq_top a b)
+  refine ⟨a₁, b₁, by rcases ha with rfl | rfl <;> simp, by rcases hb with rfl | rfl <;> simp,
+    S, h1, h2, h3, (Nat.mul_le_mul_right _ h4).trans ?_⟩
+  have ia := AddSubgroup.relIndex_mul_index (AddSubgroup.zmultiples_le.2 aH)
+  have ib := AddSubgroup.relIndex_mul_index (AddSubgroup.zmultiples_le.2 bH)
+  rw [index_zmultiples, index_zmultiples, ← ia, ← ib, Nat.mul_max_mul_right]
+
+omit [DecidableEq A] in
+/-- The two steps generate the classes of the other subgroup. -/
+theorem closure_mk (hH : H = AddSubgroup.closure {a, b}) (top : H ⊔ K = ⊤) {a' b' : A}
+    (ha : a' = a ∨ a' = -a) (hb : b' = b ∨ b' = -b) :
+    AddSubgroup.closure {(a' : A ⧸ K), (b' : A ⧸ K)} = ⊤ := by
+  have h : AddSubgroup.map (QuotientAddGroup.mk' K) H = ⊤ := by
+    have h' := congrArg (AddSubgroup.map (QuotientAddGroup.mk' K)) top
+    rw [AddSubgroup.map_sup, AddSubgroup.map_top_of_surjective _
+      (QuotientAddGroup.mk'_surjective K), (AddSubgroup.map_eq_bot_iff K).2
+      (by rw [QuotientAddGroup.ker_mk']), sup_bot_eq] at h'
+    exact h'
+  rw [hH, ← closure_signs ha hb, AddMonoidHom.map_closure, Set.image_pair] at h
+  exact h
+
+omit [DecidableEq A] in
 /-- The two steps of one pair, with directions that suit both the switched squares and the numbering
 of the classes of the other subgroup. -/
 theorem exists_pair_start [Finite A] (ab : Steps a b) (hH : H = AddSubgroup.closure {a, b})
@@ -277,45 +318,41 @@ theorem exists_pair_start [Finite A] (ab : Steps a b) (hH : H = AddSubgroup.clos
           max (AddSubgroup.zmultiples a).index (AddSubgroup.zmultiples b).index) ∧
       AddSubgroup.closure {((a' : A) : A ⧸ K), ((b' : A) : A ⧸ K)} = ⊤ ∧
       ∃ num P P' w, Order ((a' : A) : A ⧸ K) ((b' : A) : A ⧸ K) num P P' w := by
-  subst hH
-  set H := AddSubgroup.closure {a, b} with hH
-  have aH : a ∈ H := AddSubgroup.subset_closure (by simp)
-  have bH : b ∈ H := AddSubgroup.subset_closure (by simp)
-  obtain ⟨a₁, b₁, ha, hb, S, h1, h2, h3, h4⟩ :=
-    exists_few_switches (ab.restrict aH bH) (closure_pair_eq_top a b)
-  have ha : (a₁ : A) = a ∨ (a₁ : A) = -a := by rcases ha with rfl | rfl <;> simp
-  have hb : (b₁ : A) = b ∨ (b₁ : A) = -b := by rcases hb with rfl | rfl <;> simp
-  have gen : AddSubgroup.closure {((a₁ : A) : A ⧸ K), ((b₁ : A) : A ⧸ K)} = ⊤ := by
-    have e : AddSubgroup.closure {(a₁ : A), (b₁ : A)} = H := closure_signs ha hb
-    have h : AddSubgroup.map (QuotientAddGroup.mk' K) H = ⊤ := by
-      have h' := congrArg (AddSubgroup.map (QuotientAddGroup.mk' K)) top
-      rw [AddSubgroup.map_sup, AddSubgroup.map_top_of_surjective _
-        (QuotientAddGroup.mk'_surjective K), (AddSubgroup.map_eq_bot_iff K).2
-        (by rw [QuotientAddGroup.ker_mk']), sup_bot_eq] at h'
-      exact h'
-    rw [← e, AddMonoidHom.map_closure, Set.image_pair] at h
-    exact h
+  obtain ⟨a₁, b₁, ha, hb, S, h1, h2, h3, h4⟩ := exists_pair_switches ab hH
   have nz : ∀ {u v : A}, v ∉ K → (u = v ∨ u = -v) → (u : A ⧸ K) ≠ 0 := by
     rintro u v h (rfl | rfl) h'
     · exact h ((QuotientAddGroup.eq_zero_iff _).1 h')
     · exact h (neg_mem_iff.1 ((QuotientAddGroup.eq_zero_iff _).1 h'))
-  obtain ⟨x, hx, num, P, P', w, O⟩ := exists_order gen (nz aK ha) (nz bK hb)
+  obtain ⟨x, hx, num, P, P', w, O⟩ :=
+    exists_order (closure_mk hH top ha hb) (nz aK ha) (nz bK hb)
   obtain ⟨a₂, h5, h6⟩ : ∃ a₂ : H, (a₂ = a₁ ∨ a₂ = -a₁) ∧ ((a₂ : A) : A ⧸ K) = x := by
     rcases hx with rfl | rfl
     exacts [⟨a₁, Or.inl rfl, rfl⟩, ⟨-a₁, Or.inr rfl, rfl⟩]
   have st : Steps a₁ b₁ := Steps.of_coe (steps_signs ha hb ab)
   obtain ⟨S', k1, k2, k3, k4⟩ := flip_switches st h1 h2 h3 h5
   have h7 : (a₂ : A) = a₁ ∨ (a₂ : A) = -a₁ := by rcases h5 with rfl | rfl <;> simp
-  refine ⟨a₂, b₁, ?_, hb, ⟨S', k1, k2, k3, ?_⟩, ?_, num, P, P', w, h6 ▸ O⟩
-  · rcases h7 with h | h <;> rcases ha with h' | h' <;> rw [h, h'] <;> simp
-  · refine (Nat.mul_le_mul_right _ (k4.trans h4)).trans ?_
-    have ia := AddSubgroup.relIndex_mul_index ((AddSubgroup.zmultiples_le (H := H)).2 aH)
-    have ib := AddSubgroup.relIndex_mul_index ((AddSubgroup.zmultiples_le (H := H)).2 bH)
-    rw [index_zmultiples, index_zmultiples, ← ia, ← ib, Nat.mul_max_mul_right]
-  · have := closure_signs (a := ((a₁ : A) : A ⧸ K)) (b := ((b₁ : A) : A ⧸ K))
-      (a' := ((a₂ : A) : A ⧸ K)) (b' := ((b₁ : A) : A ⧸ K))
-      (by rcases h7 with h | h <;> rw [h] <;> simp) (Or.inl rfl)
-    rw [this, gen]
+  have h8 : (a₂ : A) = a ∨ (a₂ : A) = -a := by
+    rcases h7 with h | h <;> rcases ha with h' | h' <;> rw [h, h'] <;> simp
+  exact ⟨a₂, b₁, h8, hb, ⟨S', k1, k2, k3, (Nat.mul_le_mul_right _ k4).trans h4⟩,
+    closure_mk hH top h8 hb, num, P, P', w, h6 ▸ O⟩
+
+omit [DecidableEq A] in
+/-- Four steps, in the form that the trades use. -/
+theorem apart_of_steps (ab : Steps a b) (cd : Steps c d) (ac : Steps a c) (ad : Steps a d)
+    (bc : Steps b c) (bd : Steps b d) : Apart ![a, b, c, d] := by
+  refine ⟨fun i => ?_, fun i j h => ?_, fun i j h => ?_⟩
+  · fin_cases i
+    exacts [ab.left, ab.right, cd.left, cd.right]
+  · fin_cases i <;> fin_cases j <;> first
+      | exact absurd rfl h
+      | exact ab.ne | exact ab.ne.symm | exact ac.ne | exact ac.ne.symm | exact ad.ne
+      | exact ad.ne.symm | exact bc.ne | exact bc.ne.symm | exact bd.ne | exact bd.ne.symm
+      | exact cd.ne | exact cd.ne.symm
+  · fin_cases i <;> fin_cases j <;> first
+      | exact absurd rfl h
+      | exact ab.ne_neg | exact ab.symm.ne_neg | exact ac.ne_neg | exact ac.symm.ne_neg
+      | exact ad.ne_neg | exact ad.symm.ne_neg | exact bc.ne_neg | exact bc.symm.ne_neg
+      | exact bd.ne_neg | exact bd.symm.ne_neg | exact cd.ne_neg | exact cd.symm.ne_neg
 
 /-! ### The theorem -/
 
@@ -344,20 +381,7 @@ theorem isHamiltonDecomposableInto_of_crossed [Finite A] (ab : Steps a b) (cd : 
   have W : Within (circulantGraph {(a' : A), (b' : A), (c' : A), (d' : A)})
       ![(a' : A), b', c', d'] N
       fun t => if t = 0 ∨ t = 1 then told H ∅ else told K ∅ := ⟨n, e, e', C, h2, h3, by omega⟩
-  have hs : Apart ![(a' : A), b', c', d'] := by
-    refine ⟨fun i => ?_, fun i j h => ?_, fun i j h => ?_⟩
-    · fin_cases i
-      exacts [ab'.left, ab'.right, cd'.left, cd'.right]
-    · fin_cases i <;> fin_cases j <;> first
-        | exact absurd rfl h
-        | exact ab'.ne | exact ab'.ne.symm | exact ac'.ne | exact ac'.ne.symm | exact ad'.ne
-        | exact ad'.ne.symm | exact bc'.ne | exact bc'.ne.symm | exact bd'.ne | exact bd'.ne.symm
-        | exact cd'.ne | exact cd'.ne.symm
-    · fin_cases i <;> fin_cases j <;> first
-        | exact absurd rfl h
-        | exact ab'.ne_neg | exact ab'.symm.ne_neg | exact ac'.ne_neg | exact ac'.symm.ne_neg
-        | exact ad'.ne_neg | exact ad'.symm.ne_neg | exact bc'.ne_neg | exact bc'.symm.ne_neg
-        | exact bd'.ne_neg | exact bd'.symm.ne_neg | exact cd'.ne_neg | exact cd'.symm.ne_neg
+  have hs := apart_of_steps ab' cd' ac' ad' bc' bd'
   have out : ∀ {u v : A}, v ∉ K → u = v ∨ u = -v → u ∉ K := by
     rintro u v h (rfl | rfl)
     exacts [h, fun h' => h (neg_mem_iff.1 h')]

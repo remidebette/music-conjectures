@@ -340,6 +340,11 @@ public import MusicConjectures.Paths.ClassOrder
 public import MusicConjectures.Paths.StrandRound
 public import MusicConjectures.Paths.CrossedPairs
 public import MusicConjectures.Paths.EightNeighboursCrossed
+public import MusicConjectures.Paths.PairJoins
+public import MusicConjectures.Paths.OddClasses
+public import MusicConjectures.Paths.OddInside
+public import MusicConjectures.Paths.StepShapes
+public import MusicConjectures.Paths.EightNeighboursLargeClocks
 public import MusicConjectures.Paths.BundleLabels
 public import MusicConjectures.Paths.BundleFill
 public import MusicConjectures.Paths.OrderFourStep

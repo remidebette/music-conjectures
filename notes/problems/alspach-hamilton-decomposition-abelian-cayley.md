@@ -388,7 +388,26 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     at random, none of which goes all round, the other theorems leave 0.57 % on 30 030 notes, 0.65 % on 55 440 and 0.62 % on
     180 180; with this one 0.48 %, 0.55 % and 0.40 %. On 720 720 notes (30 000 choices), 0.60 % and 0.31 %.
   - *Not covered*: in every way to make two pairs, a step of one pair in the subgroup of the other (steps with 6, 10, 15 and 30
-    tours, on any multiple of 30).
+    tours, on any multiple of 30). The next theorem takes these on note clocks.
+- **Eight neighbours on a large note clock, whatever the steps** (`EightNeighboursLargeClocks.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_large_note_clock`; for any finite cyclic group,
+  `EightSteps.isHamiltonDecomposableInto_of_large_cyclic`): each step makes at most `t` tours, the steps reach all notes, and the note
+  clock has more than `54 t² (t + 3)` notes. Nothing else is asked. So for a given `t`, only finitely many note clocks are left. What
+  stays out for every size is a step so short that it makes more tours as the note clock grows.
+  - *Three cases*: two steps generate the group (above); two crossed pairs (above); or the next theorem.
+  - *An odd number of classes* (`EightSteps.isHamiltonDecomposableInto_of_odd_large`, in any finite commutative group): `c` and `d`
+    generate a subgroup `K` with an odd number of classes, neither `a` nor `b` is in `K`, and `d` goes through the classes of the
+    subgroup `H` of `a` and `b`. The step `c` may be in `H`. Example: steps 6, 10, 15 and 30, on every multiple of 30 from 30 000
+    notes on.
+  - *Two joins at a time* (`PairJoins.lean`, `OddClasses.lean`): an odd number of classes takes an even number of joins. The colour of
+    `d` joins its classes two at a time, along `a` or along `b`. The partner is the colour of `a` or of `b`: as long as it has two
+    joins or more to make itself, each trade serves both; when it is one tour, it only helps. If the number of classes of `H` is even,
+    one trade with each comes first, at two places chosen so that the rest is still made of pairs. Then the colour of `d` joins
+    what is left of the colours of `a` and `b`, and these join the classes for the colour of `c`.
+  - *Which pairs* (`StepShapes.lean`): only divisors are left. If `c` is in the subgroup of `a` and `b`, the numbers of classes for the
+    three pairs among `a`, `b`, `d` are coprime two by two. So of the subgroups that could serve as `K`, one has an odd number.
+  - *Reach*: of the random choices of the previous theorem, 0.44 % are left on 30 030 notes, 0.31 % on 180 180 and 0.18 % on 720 720.
+    On 3 603 600 notes (20 000 choices), 0.54 % without this theorem and the previous one, and 0.045 % with them.
 - **Eight neighbours, two pairs with two classes each** (`PairedSteps.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_index_two`): `a` and `b` generate a subgroup `H` with two classes, `c` and `d` a
   subgroup `L` with two classes, and the four steps generate the group. Nothing is asked of the size. The smallest example has
