@@ -728,6 +728,7 @@ public import MusicConjectures.Harmony.LerdahlRegions
 public import MusicConjectures.Metre.MetreByOrder
 public import MusicConjectures.Metre.MetreGrid
 public import MusicConjectures.Metre.SpectralSinglePrime
+public import MusicConjectures.Metre.SpectralMirror
 public import MusicConjectures.Metre.FormByOrder.Transfer
 public import MusicConjectures.Metre.FormByOrder
 
