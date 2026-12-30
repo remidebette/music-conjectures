@@ -28,7 +28,7 @@ open SimpleGraph EdgeColours Strands
 
 variable {A ι : Type*} [AddCommGroup A] {G : SimpleGraph A} {κ₀ κ : Sym2 A → ι} {p q : ι}
   {Q : Set ι} {a x u : A} {m : ℕ} {ℓ : A → ℕ} {U : Finset A} {σ : A × Bool → A × Bool}
-  {F : Finset A} {n : ι → ℕ}
+  {F W : Finset A} {n : ι → ℕ} {X : ι → SimpleGraph A}
 
 /-- The point at an end of the strand that goes from `x` to `x + a`. -/
 def pt (a : A) (e : A × Bool) : A := if e.2 then e.1 + a else e.1
@@ -43,29 +43,30 @@ structure Setting (G : SimpleGraph A) (κ₀ : Sym2 A → ι) (p : ι) (Q : Set 
   flat : ∀ u ∈ U, ∀ x, ℓ (x + u) = ℓ x
   two : ∀ q ∈ Q, ∀ x, ∃ f ∈ U, ∃ h ∈ U, f ≠ h ∧ (part G κ₀ q).Adj x (x + f) ∧
     (part G κ₀ q).Adj x (x + h)
-  edge : ∀ q ∈ Q, ∀ x y, (part G κ₀ q).Adj x y → ℓ x = ℓ y
   lift : ∀ q ∈ Q, ∀ u ∈ U, ∀ x, ℓ x + 1 < m → (part G κ₀ q).Adj x (x + u) →
     (part G κ₀ q).Adj (x + a) (x + a + u)
-  whole : ∀ q ∈ Q, ∀ β : A → Bool, (∀ x y, (part G κ₀ q).Adj x y → β x = β y) →
-    ∀ x y, ℓ x = ℓ y → β x = β y
 
-/-- What stays true after some trades. `σ` says how the strands of the host are joined, `F` is the
-set of the points touched so far, and the colour `q` has closed the gaps below `n q`. -/
-structure Core (G : SimpleGraph A) (κ₀ : Sym2 A → ι) (p : ι) (Q : Set ι) (a : A) (ℓ : A → ℕ)
-    (κ : Sym2 A → ι) (σ : A × Bool → A × Bool) (F : Finset A) (n : ι → ℕ) : Prop where
+/-- What stays true after some trades. `σ` says how the strands of the host are joined. The colours
+at a point have changed only for the points of `F`, and all strands are whole but those of `W`. The
+colour `q` has joined the layers up to the number `n q`, and `X` has the colours that take no
+part. -/
+structure Core (G : SimpleGraph A) (κ₀ : Sym2 A → ι) (X : ι → SimpleGraph A) (p : ι) (Q : Set ι)
+    (a : A) (ℓ : A → ℕ) (κ : Sym2 A → ι) (σ : A × Bool → A × Bool) (F W : Finset A)
+    (n : ι → ℕ) : Prop where
   fair : Fair G κ
   join : Joining σ
   link : ∀ e, (part G κ p).Adj (pt a e) (pt a (σ e))
   shape : ∀ y β, σ (y, β) = (y, !β) ∨ ∃ z, σ (y, β) = (z, β) ∧ z ≠ y + a ∧ y ≠ z + a
-  free : ∀ v ∉ F, Whole σ v ∧ ∀ w, κ s(v, w) = κ₀ s(v, w)
+  free : ∀ v ∉ F, ∀ w, κ s(v, w) = κ₀ s(v, w)
+  wh : ∀ v ∉ W, Whole σ v
   across : ∀ q ∈ Q, ∀ x y, (part G κ q).Adj x y →
-    ℓ x = ℓ y ∨ (ℓ y = ℓ x + 1 ∧ ℓ x < n q) ∨ (ℓ x = ℓ y + 1 ∧ ℓ y < n q)
+    ℓ x = ℓ y ∨ (ℓ x ≤ n q ∧ ℓ y ≤ n q)
   glue : ∀ q ∈ Q, ∀ β : A → Bool, (∀ x y, (part G κ q).Adj x y → β x = β y) →
-    ∀ x y, ℓ x = ℓ y ∨ (ℓ y = ℓ x + 1 ∧ ℓ x < n q) → β x = β y
-  rest : ∀ i, i ≠ p → i ∉ Q → part G κ i = part G κ₀ i
+    ∀ x y, ℓ x = ℓ y ∨ (ℓ x ≤ n q ∧ ℓ y ≤ n q) → β x = β y
+  rest : ∀ i, i ≠ p → i ∉ Q → part G κ i = X i
 
 /-- Only the strand from `v` has the edge from `v` to `v + a`. -/
-theorem Core.eq_of_edge (C : Core G κ₀ p Q a ℓ κ σ F n) (ha : a + a ≠ 0) {e : A × Bool} {v : A}
+theorem Core.eq_of_edge (C : Core G κ₀ X p Q a ℓ κ σ F W n) (ha : a + a ≠ 0) {e : A × Bool} {v : A}
     (h : s(pt a e, pt a (σ e)) = s(v, v + a)) : e.1 = v := by
   obtain ⟨y, β⟩ := e
   rcases C.shape y β with h' | ⟨z, h', h1, h2⟩
@@ -97,11 +98,11 @@ theorem exch_comm {a b : A} (h : a ≠ b) : exch σ a b = exch σ b a := by
 
 /-- **One more trade** closes one more gap for the colour `q`. -/
 theorem Core.trade [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ U)
-    (C : Core G κ₀ p Q a ℓ κ σ F n) (hq : q ∈ Q) (hx : ℓ x = n q) (hm : n q + 1 < m) (hu : u ∈ U)
-    (w1 : Whole σ x) (w2 : Whole σ (x + u)) (e1 : (part G κ q).Adj x (x + u))
+    (C : Core G κ₀ X p Q a ℓ κ σ F W n) (hq : q ∈ Q) (hx : ℓ x = n q) (hm : n q + 1 < m)
+    (hu : u ∈ U) (w1 : Whole σ x) (w2 : Whole σ (x + u)) (e1 : (part G κ q).Adj x (x + u))
     (e2 : (part G κ q).Adj (x + a) (x + u + a)) :
-    Core G κ₀ p Q a ℓ (trade κ p q x (x + a) (x + u) (x + u + a)) (exch σ x (x + u))
-      (F ∪ {x, x + a, x + u, x + u + a}) (Function.update n q (n q + 1)) := by
+    Core G κ₀ X p Q a ℓ (trade κ p q x (x + a) (x + u) (x + u + a)) (exch σ x (x + u))
+      (F ∪ {x, x + a, x + u, x + u + a}) (W ∪ {x, x + u}) (Function.update n q (n q + 1)) := by
   obtain ⟨u0, u1, u2⟩ := B.far u hu
   have hpq : p ≠ q := fun h => B.out (h ▸ hq)
   have hxu : x ≠ x + u := fun h => u0 (by simpa using h.symm)
@@ -116,7 +117,7 @@ theorem Core.trade [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ 
       fun h => u1 (by simpa using h.symm)⟩
   have Pq := fun {v w} => S.symm.part_trade (v := v) (u := w) hpq.symm
   rw [← S.trade_symm] at Pq
-  refine ⟨C.fair.trade S hpq, C.join.exch hxu w1 w2, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨C.fair.trade S hpq, C.join.exch hxu w1 w2, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rintro ⟨y, β⟩
     rw [S.part_trade hpq]
     by_cases h1 : y = x
@@ -141,13 +142,14 @@ theorem Core.trade [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ 
         fun h => u1 (by simpa using h)⟩
     rw [exch_of_ne (e := (y, β)) h1 h2]
     exact C.shape y β
-  · intro v hv
+  · intro v hv w
     simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, not_or] at hv
     obtain ⟨hF, h1, h2, h3, h4⟩ := hv
-    obtain ⟨g1, g2⟩ := C.free v hF
-    refine ⟨g1.exch h1 h3, fun w => ?_⟩
-    rw [← g2]
+    rw [← C.free v hF]
     simp [EdgeColours.trade, h1, h2, h3, h4]
+  · intro v hv
+    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, not_or] at hv
+    exact (C.wh v hv.1).exch hv.2.1 hv.2.2
   · intro r hr y z h
     by_cases hrq : r = q
     · subst hrq
@@ -169,10 +171,13 @@ theorem Core.trade [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ 
         (fun v w h => decide_eq_decide.2 (by have := C.across r hr v w h; omega))
         (by simp [hx, l1]) hβ)
       have new : β x = β (x + a) := hβ _ _ (Pq.2 (Or.inr (Or.inl rfl)))
-      intro y z h
-      by_cases h' : ℓ y = ℓ z ∨ (ℓ z = ℓ y + 1 ∧ ℓ y < n r)
-      · exact old y z h'
-      · rw [old y x (Or.inl (by omega)), new, old (x + a) z (Or.inl (by omega))]
+      have low : ∀ y, ℓ y ≤ n r + 1 → β y = β x := fun y h => by
+        rcases h.lt_or_eq with h | h
+        · exact old y x (Or.inr (by omega))
+        · rw [new]; exact old y (x + a) (Or.inl (by omega))
+      rintro y z (h | ⟨h1, h2⟩)
+      · exact old y z (Or.inl h)
+      · rw [low y h1, low z h2]
     · have hrp : r ≠ p := fun h => B.out (h ▸ hr)
       rw [Function.update_of_ne hrq]
       exact C.glue r hr β fun y z h => hβ y z (by rwa [part_trade_other hrp hrq S])
@@ -186,23 +191,25 @@ def nine (x f h a : A) : Finset A :=
 /-- **Two gaps in a row** are closed with the host in one piece, near a point `x` where nothing was
 touched. -/
 theorem Core.pair [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ U)
-    (C : Core G κ₀ p Q a ℓ κ σ F n) (one : Strands.One (Equiv.addRight a) σ) (hq : q ∈ Q)
+    (C : Core G κ₀ X p Q a ℓ κ σ F W n) (one : Strands.One (Equiv.addRight a) σ) (hq : q ∈ Q)
     (hx : ℓ x = n q) (hm : n q + 2 < m)
-    (hF : ∀ f ∈ insert 0 U, x + f ∉ F ∧ x + f + a ∉ F ∧ x + f + a + a ∉ F) :
-    ∃ f ∈ U, ∃ h ∈ U, ∃ κ' σ', Core G κ₀ p Q a ℓ κ' σ' (F ∪ nine x f h a)
+    (hF : ∀ f ∈ insert 0 U, x + f ∉ W ∪ F ∧ x + f + a ∉ W ∪ F ∧ x + f + a + a ∉ W ∪ F) :
+    ∃ f ∈ U, ∃ h ∈ U, ∃ κ' σ', Core G κ₀ X p Q a ℓ κ' σ' (F ∪ nine x f h a) (W ∪ nine x f h a)
       (Function.update n q (n q + 2)) ∧ Strands.One (Equiv.addRight a) σ' := by
   obtain ⟨f, hf, h, hh, hfh, e1, e2⟩ := B.two q hq x
+  have wh : ∀ {v}, v ∉ W ∪ F → Whole σ v := fun hv => C.wh _ fun h' =>
+    hv (Finset.mem_union_left _ h')
   have key : ∀ f ∈ U, ∀ h ∈ U, f ≠ h → (part G κ₀ q).Adj x (x + f) →
-      (part G κ₀ q).Adj x (x + h) → ∃ κ', Core G κ₀ p Q a ℓ κ'
+      (part G κ₀ q).Adj x (x + h) → ∃ κ', Core G κ₀ X p Q a ℓ κ'
         (exch (exch σ (x + f) x) (x + a) (x + h + a)) (F ∪ nine x f h a)
-        (Function.update n q (n q + 2)) := by
+        (W ∪ nine x f h a) (Function.update n q (n q + 2)) := by
     intro f hf h hh hfh e1 e2
     have z := hF 0 (Finset.mem_insert_self _ _)
     have z1 := hF f (Finset.mem_insert_of_mem hf)
     have z2 := hF h (Finset.mem_insert_of_mem hh)
     rw [add_zero] at z
-    have move : ∀ {v w}, v ∉ F → ((part G κ q).Adj v w ↔ (part G κ₀ q).Adj v w) := fun hv => by
-      simp only [part, (C.free _ hv).2]
+    have move : ∀ {v w}, v ∉ W ∪ F → ((part G κ q).Adj v w ↔ (part G κ₀ q).Adj v w) :=
+      fun hv => by simp only [part, C.free _ fun h' => hv (Finset.mem_union_right _ h')]
     have r : ∀ u, x + a + u = x + u + a := fun u => by abel
     have r' : ∀ u, x + a + a + u = x + u + a + a := fun u => by abel
     have f1 := B.lift q hq f hf x (by omega) e1
@@ -211,7 +218,7 @@ theorem Core.pair [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ U
     have h2 := B.lift q hq h hh (x + a) (by omega) h1
     rw [r] at f1 h1
     rw [r'] at h2
-    have C1 := C.trade B hq hx (by omega) hf (C.free _ z.1).1 (C.free _ z1.1).1
+    have C1 := C.trade B hq hx (by omega) hf (wh z.1) (wh z1.1)
       ((move z.1).2 e1) ((move z.2.1).2 f1)
     have lf : ℓ (x + f) = n q := by rw [B.flat f hf, hx]
     have lh : ℓ (x + h) = n q := by rw [B.flat h hh, hx]
@@ -234,8 +241,8 @@ theorem Core.pair [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ U
       · rfl
       · exact absurd g2 (by tauto)
       · exact hv.2
-    have wa : Whole σ (x + a) := (C.free _ z.2.1).1
-    have wha : Whole σ (x + h + a) := (C.free _ z2.2.1).1
+    have wa : Whole σ (x + a) := (wh z.2.1)
+    have wha : Whole σ (x + h + a) := (wh z2.2.1)
     have C2 := C1.trade (x := x + a) (u := h) B hq
       (by rw [Function.update_self, la]) (by rw [Function.update_self]; omega) hh
       (wa.exch (ne (by omega)) (ne (by omega)))
@@ -254,13 +261,14 @@ theorem Core.pair [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ U
     rw [r h, Function.update_self, Function.update_idem] at C2
     have hxf : x + f ≠ x := fun h' => (B.far f hf).1 (by simpa using h')
     rw [exch_comm hxf]
-    have big : F ∪ {x, x + a, x + f, x + f + a} ∪ {x + a, x + a + a, x + h + a, x + h + a + a} ⊆
-        F ∪ nine x f h a := by
-      intro v
+    have big : ∀ {F v}, v ∉ F ∪ nine x f h a →
+        v ∉ F ∪ {x, x + a, x + f, x + f + a} ∪ {x + a, x + a + a, x + h + a, x + h + a + a} ∧
+        v ∉ F ∪ {x, x + f} ∪ {x + a, x + h + a} := by
+      intro F v
       simp only [nine, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
-    exact ⟨_, C2.fair, C2.join, C2.link, C2.shape, fun v hv => C2.free v fun h' => hv (big h'),
-      C2.across, C2.glue, C2.rest⟩
+    exact ⟨_, C2.fair, C2.join, C2.link, C2.shape, fun v hv => C2.free v (big hv).1,
+      fun v hv => C2.wh v (big hv).2, C2.across, C2.glue, C2.rest⟩
   have z := hF 0 (Finset.mem_insert_self _ _)
   have z1 := hF f (Finset.mem_insert_of_mem hf)
   have z2 := hF h (Finset.mem_insert_of_mem hh)
@@ -273,8 +281,8 @@ theorem Core.pair [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ U
   have := one_or_one C.join one (a := x + f) (b := x) (c := x + h)
     (fun h' => (B.far f hf).1 (by simpa using h')) (fun h' => hfh (add_left_cancel h'))
     (fun h' => (B.far h hh).1 (by simpa using h'.symm))
-    ⟨(C.free _ z1.1).1, (C.free _ z1.2.1).1⟩ ⟨(C.free _ z.1).1, (C.free _ z.2.1).1⟩
-    ⟨(C.free _ z2.1).1, (C.free _ z2.2.1).1⟩ (by
+    ⟨(wh z1.1), (wh z1.2.1)⟩ ⟨(wh z.1), (wh z.2.1)⟩
+    ⟨(wh z2.1), (wh z2.2.1)⟩ (by
       intro v hv w hw g
       have g := congrArg ℓ g
       simp only [List.mem_cons, List.not_mem_nil, or_false, Equiv.coe_addRight] at hv hw g
@@ -363,31 +371,42 @@ theorem exists_free [Fintype A] (B : Setting G κ₀ p Q a m ℓ U) (F : Finset 
     (Finset.card_insert_le (0 : A) U)
   exact absurd (this.trans h2) (not_le.2 room)
 
-/-- **All the gaps of one colour from the gap `s` on**, two at a time. -/
+/-- **All the gaps of one colour from the gap `s` on**, two at a time. `T` holds all that was
+touched. -/
 theorem Core.close [Fintype A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ U)
-    (C : Core G κ₀ p Q a ℓ κ σ F n) (one : Strands.One (Equiv.addRight a) σ) (hq : q ∈ Q)
+    (C : Core G κ₀ X p Q a ℓ κ σ F W n) (one : Strands.One (Equiv.addRight a) σ) (hq : q ∈ Q)
     {s : ℕ} (hn : n q = s)
-    (room : ∀ g, g + 2 < m → (U.card + 1) *
-      (count ℓ F g + count ℓ F (g + 1) + count ℓ F (g + 2) + 3) < count ℓ Finset.univ g) :
-    ∀ t, s + 2 * t < m → ∃ κ' σ' F', Core G κ₀ p Q a ℓ κ' σ' F' (Function.update n q (s + 2 * t)) ∧
-      Strands.One (Equiv.addRight a) σ' ∧ ∀ i, count ℓ F' i ≤ count ℓ F i +
-        if i < s + 2 * t then 6 else if i = s + 2 * t then 3 else 0
-  | 0, _ => ⟨κ, σ, F, by rw [mul_zero, add_zero, ← hn, Function.update_eq_self]; exact C, one,
-      fun _ => Nat.le_add_right _ _⟩
+    (room : ∀ g, g + 2 < m → (U.card + 1) * (count ℓ (W ∪ F) g + count ℓ (W ∪ F) (g + 1) +
+      count ℓ (W ∪ F) (g + 2) + 3) < count ℓ Finset.univ g) :
+    ∀ t, s + 2 * t < m → ∃ κ' σ' T, Core G κ₀ X p Q a ℓ κ' σ' (F ∪ T) (W ∪ T)
+        (Function.update n q (s + 2 * t)) ∧ Strands.One (Equiv.addRight a) σ' ∧
+      ∀ i, count ℓ T i ≤ if i < s + 2 * t then 6 else if i = s + 2 * t then 3 else 0
+  | 0, _ => ⟨κ, σ, ∅, by
+      rw [mul_zero, add_zero, ← hn, Function.update_eq_self, Finset.union_empty,
+        Finset.union_empty]
+      exact C, one, fun _ => by simp [count]⟩
   | t + 1, ht => by
-    obtain ⟨κ', σ', F', C', one', h⟩ := Core.close B C one hq hn room t (by omega)
+    obtain ⟨κ', σ', T, C', one', h⟩ := Core.close B C one hq hn room t (by omega)
     have h0 := h (s + 2 * t)
     have h1 := h (s + 2 * t + 1)
     have h2 := h (s + 2 * t + 2)
     rw [ite_eq_right (by omega), ite_eq_left (by omega)] at h0
     rw [ite_eq_right (by omega), ite_eq_right (by omega)] at h1 h2
-    obtain ⟨x, hx, free⟩ := exists_free B F' (g := s + 2 * t) (by omega)
-      ((Nat.mul_le_mul_left _ (by omega)).trans_lt (room (s + 2 * t) (by omega)))
+    have e : W ∪ T ∪ (F ∪ T) = W ∪ F ∪ T := by
+      ext v; simp only [Finset.mem_union]; tauto
+    have k := fun i => count_union (W ∪ F) T i (ℓ := ℓ)
+    obtain ⟨x, hx, free⟩ := exists_free B (W ∪ T ∪ (F ∪ T)) (g := s + 2 * t) (by omega)
+      ((Nat.mul_le_mul_left _ (by
+        rw [e]
+        have k0 := k (s + 2 * t)
+        have k1 := k (s + 2 * t + 1)
+        have k2 := k (s + 2 * t + 2)
+        omega)).trans_lt (room (s + 2 * t) (by omega)))
     obtain ⟨f, hf, h', hh, κ'', σ'', C'', one''⟩ := C'.pair B one' hq (x := x)
       (by rw [Function.update_self, hx]) (by rw [Function.update_self]; omega) free
-    rw [Function.update_self, Function.update_idem] at C''
+    rw [Function.update_self, Function.update_idem, Finset.union_assoc, Finset.union_assoc] at C''
     refine ⟨κ'', σ'', _, C'', one'', fun i => ?_⟩
-    have c1 := count_union F' (nine x f h' a) i (ℓ := ℓ)
+    have c1 := count_union T (nine x f h' a) i (ℓ := ℓ)
     have c2 := count_nine B hf hh (x := x) (by omega) i
     have c3 := h i
     rw [hx] at c2
@@ -395,7 +414,7 @@ theorem Core.close [Fintype A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ
 
 omit [DecidableEq A] in
 /-- The host is one cycle. -/
-theorem Core.host (C : Core G κ₀ p Q a ℓ κ σ F n) (one : Strands.One (Equiv.addRight a) σ) :
+theorem Core.host (C : Core G κ₀ X p Q a ℓ κ σ F W n) (one : Strands.One (Equiv.addRight a) σ) :
     EdgeColours.One G κ p := by
   intro β hβ v w
   refine one (fun e => β (pt a e)) ⟨?_, fun e => (hβ _ _ (C.link e)).symm⟩ (v, false) (w, false)
@@ -403,58 +422,17 @@ theorem Core.host (C : Core G κ₀ p Q a ℓ κ σ F n) (one : Strands.One (Equ
 
 omit [DecidableEq A] in
 /-- A colour that has closed all the gaps is one cycle. -/
-theorem Core.all (C : Core G κ₀ p Q a ℓ κ σ F n) (hq : q ∈ Q) (hn : n q + 1 = m)
-    (lt : ∀ x, ℓ x < m) (ex : ∀ g < m, ∃ x, ℓ x = g) : EdgeColours.One G κ q := by
-  intro β hβ
-  have g := C.glue q hq β hβ
-  have key : ∀ i < m, ∀ x y, ℓ x = 0 → ℓ y = i → β x = β y := by
-    intro i
-    induction i with
-    | zero => exact fun _ x y h1 h2 => g x y (Or.inl (by omega))
-    | succ i ih =>
-      intro hi x y h1 h2
-      obtain ⟨z, hz⟩ := ex i (by omega)
-      exact (ih (by omega) x z h1 hz).trans (g z y (Or.inr (by omega)))
-  intro x y
-  obtain ⟨z, hz⟩ := ex 0 (by have := lt x; omega)
-  exact (key _ (lt x) z x hz rfl).symm.trans (key _ (lt y) z y hz rfl)
+theorem Core.all (C : Core G κ₀ X p Q a ℓ κ σ F W n) (hq : q ∈ Q) (lt : ∀ x, ℓ x ≤ n q) :
+    EdgeColours.One G κ q :=
+  fun β hβ x y => C.glue q hq β hβ x y (Or.inr ⟨lt x, lt y⟩)
 
-/-- **Two colours in the layers**, both with the gaps below `s` closed: enough room in the layers
-turns the host and the two colours into one cycle each, and leaves the other colours as they are,
-if the number of the other gaps is even. -/
-theorem Core.exists_one [Fintype A] [DecidableEq ι] {q r : ι} (hqr : q ≠ r)
-    (B : Setting G κ₀ p {q, r} a m ℓ U) (C : Core G κ₀ p {q, r} a ℓ κ σ F n)
-    (one : Strands.One (Equiv.addRight a) σ) {s t : ℕ} (hs : n q = s ∧ n r = s)
-    (hm : m = s + 2 * t + 1) (lt : ∀ x, ℓ x < m)
-    (room : ∀ g < m, (U.card + 1) * (F.card + 21) < count ℓ Finset.univ g) :
-    ∃ κ, Fair G κ ∧ EdgeColours.One G κ p ∧ EdgeColours.One G κ q ∧ EdgeColours.One G κ r ∧
-      ∀ i, i ≠ p → i ≠ q → i ≠ r → part G κ i = part G κ₀ i := by
-  have three : ∀ g, count ℓ F g + count ℓ F (g + 1) + count ℓ F (g + 2) ≤ F.card := by
-    intro g
-    rw [count, count, count, ← Finset.card_union_of_disjoint, ← Finset.card_union_of_disjoint]
-    · exact Finset.card_le_card (by grind)
-    · rw [Finset.disjoint_left]; grind
-    · rw [Finset.disjoint_left]; grind
-  subst hm
-  obtain ⟨κ₁, σ₁, F₁, C₁, one₁, h₁⟩ := C.close B one (q := q) (by simp) hs.1
-    (fun g hg => (Nat.mul_le_mul_left _ (by have := three g; omega)).trans_lt (room g (by omega)))
-    t (by omega)
-  obtain ⟨κ₂, σ₂, F₂, C₂, one₂, -⟩ := C₁.close B one₁ (q := r) (by simp)
-    (by rw [Function.update_of_ne hqr.symm, hs.2])
-    (fun g hg => (Nat.mul_le_mul_left _ (by
-      have := three g
-      have h0 := h₁ g
-      have h1 := h₁ (g + 1)
-      have h2 := h₁ (g + 2)
-      split_ifs at h0 h1 h2 <;> omega)).trans_lt (room g (by omega)))
-    t (by omega)
-  have ex : ∀ g < s + 2 * t + 1, ∃ x, ℓ x = g := fun g hg => by
-    have : 0 < count ℓ Finset.univ g := (Nat.zero_le _).trans_lt (room g hg)
-    obtain ⟨x, hx⟩ := Finset.card_pos.1 this
-    exact ⟨x, by simpa using hx⟩
-  exact ⟨κ₂, C₂.fair, C₂.host one₂,
-    C₂.all (by simp) (by rw [Function.update_of_ne hqr, Function.update_self]) lt ex,
-    C₂.all (by simp) (by rw [Function.update_self]) lt ex,
-    fun i h1 h2 h3 => C₂.rest i h1 (by simp [h2, h3])⟩
+omit [DecidableEq A] in
+/-- **New numbers for the classes**: those that are joined get the same number. -/
+theorem Core.relabel (C : Core G κ₀ X p Q a ℓ κ σ F W n) {ℓ' : A → ℕ}
+    (h : ∀ q ∈ Q, ∀ x y, ℓ' x = ℓ' y ↔ ℓ x = ℓ y ∨ (ℓ x ≤ n q ∧ ℓ y ≤ n q)) :
+    Core G κ₀ X p Q a ℓ' κ σ F W fun _ => 0 :=
+  ⟨C.fair, C.join, C.link, C.shape, C.free, C.wh,
+    fun q hq x y h' => Or.inl ((h q hq x y).2 (C.across q hq x y h')),
+    fun q hq β hβ x y h' => C.glue q hq β hβ x y ((h q hq x y).1 (by omega)), C.rest⟩
 
 end HostLayers
