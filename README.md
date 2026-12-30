@@ -241,6 +241,8 @@ generators print).
 | `scripts/fuglede_720_export.py` | the case trees of 60 onsets on 720 pulses with integer certificates, one for each of the 38 patterns, as JSON; nothing in it is trusted |
 | `scripts/fuglede_720_split.py` | the same for the three large patterns (33, 35, 37), cut by the classes modulo 9 of one side; too large to finish |
 | `scripts/fuglede_720_lean.py` | writes `KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyTrees/` from that JSON; the kernel checks the trees |
+| `scripts/fuglede_equal_thirds_search.py` | the three patterns left (33, 35, 37), on the numbers of pairs by order and by class modulo 9: the sets of orders that exclude each other, until no choice of orders is left; floating point, nothing in it is trusted |
+| `scripts/fuglede_equal_thirds.py` | writes `KnownResultsPaperLib/Combinatorics/Additive/SpectralEqualThirds/` (`Sides.lean`, `Pat33.lean`, `Pat35.lean`, `Pat37.lean`) from these sets, with certificates in natural numbers; the kernel checks them |
 | `scripts/fuglede_weak_complement.py` | 60 onsets on 1800 pulses that have a positive-definite weak complement but neither tile nor are spectral, after Fan and Kiss: exact check |
 | `scripts/fuglede_tree_export.py` | the case tree for K onsets on N pulses (30 on 360, 15 on 270, 21 on 378) with exact integer certificates, as JSON; nothing in it is trusted |
 | `scripts/fuglede_tree_lean.py` | writes such a tree as a Lean module, which the kernel checks with `SpectralPairTree.lean` and `PackedFarkas.lean`; these were removed when a proof without cases replaced the tree for 360, and are in commit 3e5fe160 |

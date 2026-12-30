@@ -1,15 +1,16 @@
 # 60 onsets on 720 pulses
 
-Part of [fuglede-dim-1.md](fuglede-dim-1.md). **Not settled**: in Lean, the conjecture on 720 pulses follows from one
-statement that is not proved (next section). The question: does every spectral rhythm of 60 onsets on 720 = 2⁴·3²·5 pulses tile? It is the
-only size that our theorems leave on 720 pulses.
+Part of [fuglede-dim-1.md](fuglede-dim-1.md). **Settled, in Lean**: `TilingCanons.fugledeOnClock_sevenTwenty`
+(`SpectralSevenTwentyEqualThirds.lean`), with the three standard axioms and no hypothesis. The question was: does every
+spectral rhythm of 60 onsets on 720 = 2⁴·3²·5 pulses tile? It is the only size that our general theorems leave on 720 pulses.
+The proof rests on case trees that the kernel checks; no proof without cases is known to us.
 
 `A` is such a rhythm and `B` a spectrum of it, both of size 60 = 2²·3·5.
 
 ## State in Lean
 
-`TilingCanons.fugledeOnClock_sevenTwenty_of_equalThirds` (`SpectralSevenTwenty.lean`): Fuglede's conjecture holds on
-720 pulses if `EqualThirds720` holds. The rest is proved with the three standard axioms:
+**First part**, `TilingCanons.fugledeOnClock_sevenTwenty_of_equalThirds` (`SpectralSevenTwenty.lean`): Fuglede's conjecture
+holds on 720 pulses if `EqualThirds720` holds. It contains:
 
 - the sizes other than 60;
 - if `A` does not tile, both places in base 3 are linked, since with one place the question is that of 60 onsets on 240
@@ -18,33 +19,48 @@ only size that our theorems leave on 720 pulses.
 - for 35 patterns a case tree with integer certificates, checked by the kernel, leaves nothing. These trees do not use
   which of the two rhythms fails to tile, so they cover both orders.
 
-**What is left, `EqualThirds720`**: patterns 33, 35 and 37. There `B` has 20 onsets in each class modulo 3, and `A` has
-(12, 12, 36), (12, 24, 24) or (15, 15, 30). The case trees are far too large to put in Lean: an earlier run of
+**Second part, `equalThirds720 : EqualThirds720`**: patterns 33, 35 and 37, by finer counts (next section). There `B` has
+20 onsets in each class modulo 3, and `A` has (12, 12, 36), (12, 24, 24) or (15, 15, 30). The case trees of the first part are far too large there: an earlier run of
 `fuglede_720_tree.py`, with the numbers `M_9` fixed one by one, closed all the choices of sizes, but 4.1 of its 4.4
 million cases are in these three patterns. That run took `A` as the side that does not tile and the smaller sizes first,
 so it covers one order only: it is not a proof of 720, even on paper.
 
-## A shorter way into the last three patterns (on paper, checked by hand once)
+## The last three patterns
 
-Let `Φ_3` divide the mask of `B` and not that of `A`, as here, and let one of the two not tile. Read orders modulo 80 as
+Let `B` have 20 onsets in each class modulo 3 and `A` not, and let one of the two not tile. Read orders modulo 80 as
 the order of the difference in the factor `ℤ/80`.
 
-1. *`Φ_9` divides the mask of `A`.* By the section on full classes, `B` misses an order `d > 1` modulo 80. Two residues
-   modulo 80 that differ by an order `d` cannot both occur, so at most 40 residues occur, and two onsets of `B` agree modulo
-   80. Their difference has order 3 or 9, and 3 is excluded.
+1. *`Φ_9` divides the mask of `A`* (`EqualThirds.occurs_nine`, `card_nine_eq`). By the section on full classes, `B`
+   misses an order `d > 1` modulo 80. Two residues modulo 80 that differ by an order `d` cannot both occur, so at most 40
+   residues occur, and two onsets of `B` agree modulo 80. Their difference has order 3 or 9, and 3 is excluded.
    So the three children modulo 9 of each class `A_s` have equal sizes: (4, 4, 12), (4, 8, 8) or (5, 5, 10).
-2. *Two kinds of differences are missing.* There is an order `d ∣ 80`, `d > 1`, such that `B` has a difference of order
-   `d` or `3 d` and none of order `9 d`; and an order `e` such that `A` has a difference of order `e` or `9 e` and none of
-   order `3 e`. Otherwise take one child in each class `A_s`: 20 onsets `X`, whatever the choice. `X` and a class `B_t` are a
-   spectral pair on 240 pulses, and a complement of `X` there, lifted to the residues 0, 1, 2 modulo 9, is one of `A`;
-   for `B`, a common complement for the spectrum `X` serves the three classes `B_t`.
-3. *If all the differences of one side avoid the orders `2^i·m`, `m` odd, for some `1 ≤ i ≤ 4`*, that binary digit can be
-   erased, and the question is that of 60 onsets on 360 pulses (expected; the erasure for the prime 2 is not written out).
+2. *Two kinds of differences are missing* (`SpectralClassMissing.lean`). There is an order `d ∣ 80`, `d > 1`, such that `B`
+   has a difference of order `d` or `3 d` and none of order `9 d`; and an order `e` such that `A` has a difference of
+   order `e` and none of order `3 e`. Otherwise take one child in each class `A_s`: 20 onsets `X`, whatever the
+   choice. `X` and a class `B_t` are a spectral pair, and both `A` and `B` tile.
+3. *A binary place* (`SpectralBinaryPlace.lean`). `A` has a difference of order `16 m`, and one of order `8 m`, `m` odd.
+   If not, that binary digit can be erased, and the question is that of 60 onsets on 360 pulses, where the sets with one
+   spectrum have a common complement.
+4. *Finer counts* (`SpectralClassForms.lean`, `SpectralClassCounts.lean`). The pairs are counted by order modulo 80 and by
+   the two classes modulo 9: for `A`, same child of `A_s`, other child of `A_s`, or the classes `s ≠ t`; for `B`, same
+   class modulo 9, same class modulo 3, or neither. For weights `w`, `w'` on the classes modulo 9 and an order `q ∣ 80`, the sum of
+   `Â_w(ξ) · conj Â_w'(ξ)` over the frequencies `ξ` of order `q` is a combination of these counts by Ramanujan sums. It is at
+   least 0 when `w = w'`, and it is 0 when an order that occurs on the other side makes one factor vanish.
 
-Used as extra rules, these facts do not make the trees small enough (computed): on one choice of `M_9(B)` for each
-pattern (600, 600, 624), each tree with a side that does not tile was stopped at 3,000 cases without closing, and there are
-34 such choices. Without fact 3 and without naming the side that does not tile, some case stays open. So another idea is
-needed for `EqualThirds720`.
+**The contradiction** is found by computer and checked by the kernel. `scripts/fuglede_equal_thirds_search.py` looks for
+sets of orders, present or absent, that facts 1 and 4 exclude, until no choice of orders satisfies facts 2 and 3, the
+missing orders modulo 80 and 144 and the powers of 2 and 3. `scripts/fuglede_equal_thirds.py` gives each set a certificate in natural
+numbers, on the counts of one side only, and writes a case tree on the orders whose repeated parts are proved once.
+
+| Sizes of the children | Certificates | Case trees | Leaves | Kernel, one file |
+|---|---|---|---|---|
+| (4, 4, 12) | 764 | 3,297 | 21,387 | 53 s |
+| (4, 8, 8) | 758 | 2,383 | 23,964 | 54 s |
+| (5, 5, 10) | 1,085 | 3,114 | 31,275 | 77 s |
+
+What made the difference with the earlier trees (facts 1 to 3 as extra rules on the counts by order alone did not close in
+3,000 cases): the counts by class, contradictions learned from refuted choices instead of a tree split by split, and shared
+parts.
 
 ## Why the known steps fail
 
@@ -153,7 +169,7 @@ set (`exists_missing_order_144_of_not_tiling`) are now **proved in Lean** in
 All of modulo `80` (both order `3` and order `9`, for both `A` and `B`, `isTiling_of_full_80_720`) and the
 resulting missing order mod `80` for a non-tiling set (`exists_missing_order_80_of_not_tiling`) are now
 **proved in Lean** in `KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyOrd9.lean` (6.7 s,
-standard axioms). What is left is said in "State in Lean" above.
+standard axioms).
 
 ## Together, no case is left (computed)
 
@@ -165,7 +181,7 @@ pairs built at random the size conditions hold (`--check 40`).
 
 If so, a rhythm of 60 onsets on 720 pulses that does not tile has at most one linked place in base 3; then it reads on
 240 pulses, where the cofactor step gives a complement. So **every spectral rhythm of 60 onsets on 720 pulses would tile**.
-This is not a proof yet: the solver gives no certificate, and the lemmas above are on paper only.
+This was not a proof: the solver gives no certificate. The proof is in "State in Lean" above.
 
 Three controls:
 
