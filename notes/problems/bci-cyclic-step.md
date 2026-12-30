@@ -205,7 +205,7 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
 |---|---|---|---|
 | `cyclic p` | cyclic, of prime order | no statement needed: the normal subgroup is not commutative | `bciNoteClockConjecture_of_lie_of_sporadic` (`BCIAlternating`) |
 | `alternating m`, `m ≥ 5` | `A_m` | proved | `simplePrimeOnce_alternatingGroup` (`BCIAlternating`) |
-| `sporadic s` | the 26 sporadic groups | proved from two hypotheses, `SporadicOrders` and `TwoTransitiveOrderBound` | `simplePrimeOnce_sporadic` (`BCISporadic`) |
+| `sporadic s` | the 26 sporadic groups | proved from two hypotheses, `SporadicOrders` and `SporadicOrderBound`; the first is proved in the separate project [`join/`](../../join/README.md) | `simplePrimeOnce_sporadic` (`BCISporadic`), `sporadicOrders` (`join/BCIJoin/Sporadic.lean`) |
 | `lie (A r q)` | `PSL(r + 1, q)` | proved, all of them | `simplePrimeOnce_lie_A` (`BCIPSL`) |
 | `lie (twistedA r q)` | `PSU(r + 1, q)` | proved, all of them | `simplePrimeOnce_lie_twistedA` (`BCIUnitaryLie`) |
 | `lie (B 2 q)` | `PSp(4, q)` | proved, all of them | `simplePrimeOnce_lie_B_two_all` (`BCISymplecticEven`) |
@@ -318,10 +318,11 @@ Tau Ceti does not identify its groups `B r q`, `q` odd, `D r q` and `twistedD r 
   stabiliser of a point. This one either fixes one of the `m` points, and `n = m`, or it is primitive on them. Then Bochert's bound on its index
   (`Maroti.bochert`, `Maroti/`) is more than twice the largest order of a permutation of `m` points, and `n` is such an order. For `m ≤ 8` the orders are enough.
 - `T` sporadic: proved in Lean (`simplePrimeOnce_sporadic`, `BCISporadic`) from two hypotheses. `SporadicOrders`: the orders of the 26 groups are those of
-  Tau Ceti's table, and each has at most twice as many automorphisms; Axiom Math's formalisation of the classification has both facts. `TwoTransitiveOrderBound`:
-  the bound of A. Maróti, *On the orders of primitive groups*, J. Algebra 258 (2002), 631–640, Theorem 1.1, for 2-transitive groups, `|G| ≤ n(n − 1)(n − 2)(n − 4)⋯`
+  Tau Ceti's table, and each has at most twice as many automorphisms; Axiom Math's formalisation of the classification has both facts, and `join/` puts them in this form (`sporadicOrders`), so there the
+  conjecture has two hypotheses left (`bciNoteClockConjecture_of_classification'`). `SporadicOrderBound`:
+  the bound of A. Maróti, *On the orders of primitive groups*, J. Algebra 258 (2002), 631–640, Theorem 1.1, for 2-transitive groups with one of eleven sporadic groups as `T`, `|G| ≤ n(n − 1)(n − 2)(n − 4)⋯`
   but for four Mathieu groups; M. JafariRaviz has a Lean proof of that theorem from the classification. If each prime of `n` divides `|G|` twice, `n` divides `60060`,
-  `n(n − 1)` divides `2|T|`, and `|T|` is at most the bound: only 12 points are left, for `M11` and `M12`.
+  `n(n − 1)` divides `2|T|`, `|T|` divides `n!`, and for the eleven groups `|T|` is at most the bound: only 12 points are left, for `M11` and `M12`.
 - 12 points, for any `T`: proved in Lean with no hypothesis (`primitivePrimeOnce_twelve`). If 9 divides `|G|`, an element of order 3 fixes at least three points,
   and `G` has all the permutations (`eq_top_of_two_pretransitive_twelve`).
 - For `n` even, no odd power of `c` is in `T` (`IsFullCycle.pow_notMem_of_simple`): it is an odd permutation. So for `p = 2` and `n` even, `c` always acts on

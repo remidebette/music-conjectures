@@ -1,0 +1,39 @@
+name = "music-conjectures-join"
+defaultTargets = ["BCIJoin"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+# Axiom Math's proof of the classification of finite simple groups (Apache-2.0), with the same
+# Lean, Mathlib and Tau Ceti as this repository. About 13 GB to clone and 250 GB of build files,
+# so it is a project of its own. Its modules `CFSG.*` take the place of our copies in `../CFSG`.
+[[require]]
+name = "cfsg"
+git = "https://github.com/AxiomMath/CFSG"
+rev = "a41915e0ff87cecea74bdae2913db9b498a39c90"
+
+[[require]]
+name = "PaperLib"
+git = "https://github.com/google-deepmind/formal-papers.git"
+rev = "c7d2ccac2252417a1f0333e2fd45dbbc3eb2f823"
+
+[[lean_lib]]
+name = "BCIJoin"
+
+# The sources of this repository, without `../CFSG`.
+[[lean_lib]]
+name = "MusicConjectures"
+srcDir = ".."
+
+[[lean_lib]]
+name = "KnownResults"
+srcDir = ".."
+
+[[lean_lib]]
+name = "Maroti"
+srcDir = ".."
+
+[[lean_lib]]
+name = "KnownResultsPaperLib"
+srcDir = ".."

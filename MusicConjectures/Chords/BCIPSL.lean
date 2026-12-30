@@ -671,7 +671,7 @@ theorem simplePrimeOnce_lie_A {n : ℕ} (hn : AlmostSquarefree n) (hnp : ¬ n.Pr
 sporadic groups, the bound of A. Maróti and the statement on the simple groups of Lie type** other
 than the groups `A_r(q)`, that is, `PSL(r + 1, q)`. -/
 theorem bciNoteClockConjecture_of_lie_ne_A (hC : TauCeti.ClassificationStatement.{0})
-    (hO : SporadicOrders) (hB : TwoTransitiveOrderBound)
+    (hO : SporadicOrders) (hB : SporadicOrderBound)
     (hL : ∀ n, AlmostSquarefree n → ¬ n.Prime → 4 < n → ∀ i : TauCeti.ValidLieTypeIndex,
       (∀ r q, i.1 ≠ .A r q) → SimplePrimeOnce i.Group n) : BCINoteClockConjecture :=
   bciNoteClockConjecture_of_lie hC hO hB fun n hn hp h4 i => by
