@@ -416,6 +416,7 @@ public import MusicConjectures.Paths.ManyQuiet
 public import MusicConjectures.Paths.ManyParts
 public import MusicConjectures.Paths.StepInside
 public import MusicConjectures.Paths.DoubledClass
+public import MusicConjectures.Paths.DoubledRows
 public import MusicConjectures.Paths.OneJoins
 public import MusicConjectures.Paths.FewerTours
 public import MusicConjectures.Paths.SharedGaps
