@@ -631,6 +631,15 @@ joined, in one of 8!·2⁸ = 10,321,920 ways, and
 [`scripts/fair_pq_boards.cpp`](../../scripts/fair_pq_boards.cpp) finds a switching for each.
 Neither p nor q nor r enters.
 
+The lemma is also in Lean (`Paths/BoardLoop.lean`, `exists_switched_loop`), by a shorter walk through
+the cases. Whether a switching leaves one loop depends only on the lines it touches and on the order
+in which the loop meets those. So the 9 lines are put in one at a time, and a partial order is
+dropped as soon as some switching works for it: at most 448 are left at each step and none at the
+end, after 13,562 tests in place of 10,321,920, with 46 of the 94 switchings
+([`scripts/fair_pq_board_tree.py`](../../scripts/fair_pq_board_tree.py)). The kernel makes these
+tests (`Paths/BoardSwitching.lean`). The rest of the proof of the theorem, which finds enough boards
+without a common coset and switches them one after the other, is on paper.
+
 *Proof of the theorem.* Let S have A ≥ 54 classes in N, of steps s_1, …, s_A. If two of them are
 conjugate by c, the snake applies. If not, A < (p − 1)/4, since multiplication by r moves the
 pairs ±x in cycles of length q, and S has at most (q − 1)/2 of each; so p > 217. Take two
@@ -867,9 +876,18 @@ brick. For ℓ even, replace each crossing domino, whose upper end is now x + 3�
 > **Lemma (growth).** The result is a linked cut of the line of n + 2ℓ cells for the jumps of
 > lengths ℓ and k, and a is still a seam for ℓ.
 
-*Proof.* An edge that crosses a gains 2ℓ and the others keep their lengths, so the lengths are ℓ
-and (n − ℓ) + 2ℓ for the first jump, k and (n − k) + 2ℓ for the other: in both the two lengths
-add to n + 2ℓ. As 2ℓ is even, the first dominoes away from a are moved whole. For ℓ odd the
+*Proof.* The new cells are a, …, a + 2ℓ − 1. For ℓ odd the brick covers them once; for ℓ even
+the first new row holds the upper ends x + ℓ of the dominoes that crossed and the lower ends y,
+and the second row the ends y + ℓ and x + 2ℓ, so each new cell is in one piece. An edge that
+crosses a gains 2ℓ and the others keep their lengths (when ℓ is even the dominoes of length ℓ
+that crossed are replaced, as said). Whether a side of a square crosses a depends only on its
+length (a side of length ℓ never does), so two parallel sides cross together or not at all, and
+a moved square is a square. So
+the lengths are ℓ and (n − ℓ) + 2ℓ for the first jump, k and (n − k) + 2ℓ for the other: in
+both the two lengths add to n + 2ℓ. As 2ℓ is even, the first dominoes away from a are moved
+whole. The hole and its partner are on the same side of a (for ℓ odd by the condition on the
+hole, for ℓ even because a − 1 and a are not partners), so the partner of the moved hole is the
+moved partner, and it is paired with 0 as before. For ℓ odd the
 seam separates the first domino {a − 1, a}; by the brick lemma the dominoes of the brick and
 the first dominoes inside it make one path from its first cell, now the partner of a − 1, to
 its last, the partner of the cell that was a: the two cells are joined as before, through the
