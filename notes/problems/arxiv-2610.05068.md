@@ -775,6 +775,67 @@ What a proof needs is a quantity that improves along a way on which the level ha
 does not follow the way. For one given number of notes in a layer, the folding of `BackbiteFold.lean` should leave a
 finite list of cases, as it did for three: steps 2 and 5 for every number of notes would be such a list.
 
+**A different descent: drop one shifted matching (Shift Elimination). OPEN.** No Lean file change; nothing here is
+proved. Instead of lowering the total number of rungs under a level bound, let `E` be the single shifted wrap matching
+between the last line and the first, `E = {((d − 1, x), (0, x + s)) : x mod N}`. Removing `E` leaves the unshifted
+cylinder `H = G \ E` (`C_N □ P_d`):
+
+- For `d = 2`, `H` is the closed ladder `C_N □ K_2`, whose rows are already linked (`BackbiteLadder.lean`). This would
+  settle all two-step note clocks with steps `2` and `b` (`b` odd) on every even number of notes, starting with `2` and
+  `5`.
+- For `d = 3`, `H` is `C_N □ P_3`, whose rows are already linked for `N ≥ 9` (`BackbiteLayersThree.lean`;
+  `BackbiteAnySteps.lean` covers `n ≤ 33`). This would settle all three-line note clocks with any shift.
+
+The rule: from a row `r` with `m = |r ∩ E| > 0`, perform only backbites that add edges of `H = G \ E` (never adding an
+edge of `E`, with no level bound). Stop as soon as a move either cuts an edge of `E` (leaving `m − 1` edges of `E`) or
+closes a cycle using an edge of `H` (reopening around its own edges at any edge of `r ∩ E` leaves `m − 1` edges of
+`E`). The count `m` never rises, not even temporarily. Both closing-and-reopening and moving both ends are needed: on
+`d = 2`, forbidding close-and-reopen leaves 4-state `H`-closed cycles around boxes of `C_N □ K_2` (33 found in
+random checks), and fixing one end stalls on `d = 2, N = 10, s = 3` (all 3 found stalls had `m = 1` and cut the edge
+in 2–3 moves once the other end moved).
+
+Computed checks (all with 0 failures; no script is kept in this PR):
+
+| Check | Rows tested | Failures | Max depth | Max states |
+|---|---:|---:|---:|---:|
+| Exhaustive `d = 2`, `N = 3, 4, 5` (`s = 1, 2`) | 780 | 0 | — | — |
+| Random `d = 2`, `N = 6..30` (uniform) | 4 954 | 0 | — | 47 |
+| Random `d = 2`, `N = 6..30` (mixed bias) | 2 499 | 0 | 8 | 262 |
+| Random `d = 2`, `N = 12`, all shifts `s = 1..6` | 1 792 | 0 | 4 | 63 |
+| Random `d = 2`, `m`-biased (`N = 10, 15, 20, 30`) | 1 600 | 0 | 6 | — |
+| Random `d = 3` (`H = C_N □ P_3`), `N = 3..15` | 4 078 | 0 | 5 | 156 |
+| Random `d = 4` (`H = C_N □ P_4`), `N = 4..8` | 1 332 | 0 | 4 | 80 |
+| Random `d = 5` (`H = C_N □ P_5`), `N = 4, 5` | 550 | 0 | 4 | 138 |
+| Pure-`E` zigzags `d = 2` (`N = 6, 10, 15, 20`) | 4 | 0 | 1 | 1 |
+| `C_N □ K_2` + 1 arbitrary non-prism edge (`N = 6..16`) | 1 953 | 0 | 5 | 63 |
+| Random 3-regular (`n = 10, 12, 14`) + 1 non-edge | 1 688 | 0 | — | — |
+
+Simulated annealing pushing depth and component size on `d = 2` (`N = 6..40`) and `d = 3` (`N = 4..10`) also found no
+failure (worst `depth = 7, states = 277` on `d = 2`; `depth = 4, states = 101` on `d = 3`). All three blocking rows
+above clear immediately:
+
+- `n = 20`, steps `2` and `3`: `m = 2`, wins in 3 moves (13 states).
+- `n = 60`, steps `2` and `5`: `m = 5`, wins in 4 moves (40 states).
+- `n = 24`, four lines (`ladder 8 3 4`): already has `m = 0`.
+
+**Lexicographic tie-breaker on `d = 2` (OPEN).** Write `m₁ = |r ∩ E|` and `m₀` for the number of vertical rungs of
+`H = C_N □ K_2`, and look for `H`-backbites that either close a cycle in `H` or strictly lower `(m₁, m₀)`
+lexicographically. On the pure prism (`m₁ = 0`), at most 2 moves always suffice (`IsLadder.cases` in
+`BackbiteLadder.lean`; confirmed by random check on `N = 6, 8, 12, 20`). With `m₁ > 0`:
+
+- Random `d = 2`, `N = 10..40` (3 985 rows): 3 864 win in 1 move (97.0%), 120 in 2, 1 in 3.
+- Random `d = 2`, `N = 6..20`: 2 960 / 2 963 (99.90%) win in at most 2 moves; 2 967 / 2 968 (99.97%) in at most 3.
+- Low-`m₁` check (`1 ≤ m₁ ≤ 5`, `N = 16, 20, 24`, `s = 5`, 3 412 rows) and SA hunts (`N = 10..40`): 0 failures, max 4
+  moves.
+
+The three 4-move rows found were `R/R → M₀/R → R/M₀ → R/M₀` (`N = 30, s = 5`, `(7, 16) → (7, 15)`) and
+`R/R → M₀/R → R/R → R/M₁` with the last move at the opposite end (`N = 16, s = 5`, `(2, 4) → (1, 5)`; and
+`N = 24, s = 5`, `(3, 6) → (2, 7)`). Where `IsLadder.cases` stops is the exact place where `M₁` edges break
+`IsLadder.around`: when every unused rail `s − w` at an end cuts a rail `x − w`, the edge leaving `w` is either a
+vertical rung `M₀` (where the backward walk can hit an `M₁` edge) or a shifted rung `M₁` (the new case). Whether a
+constant move bound (such as 4) holds for all `N` and whether `Shift Elimination` holds for unbounded move counts remain
+open.
+
 ## Computed, not proved
 
 ### The survey (`scripts/backbite.py`, `scripts/backbite_count.cpp`)
