@@ -300,7 +300,8 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Reach*, in random samples, of what the other theorems leave: 77 of 331 choices on 720 notes, 56 of 180 on 5 040, 8 of 31 on
     30 030, 21 of 28 on 55 440. When the greatest common divisors of the steps with `n` are drawn first, so that steps with few tours are
     not the only ones seen: 119 of 136 on 720 720 notes, 71 of 75 on 1 441 440, 44 of 47 on 3 603 600.
-  - *What this way does not give*: `y` with a third or less of the multiples of `s`; `r` or `t` with its double among the multiples of
+  - *What this way does not give*: `y` with a third or less of the multiples of `s` (`StepInside.lean` does, below, when there are
+    many classes); `r` or `t` with its double among the multiples of
     `s`.
   - *Half the multiples, two even shifts* (`HalfSteps.lean`, `EightSteps.isHamiltonDecomposableInto_of_half`): no condition of parity,
     when the index of the multiples of `s` is 9 or more and the order of `y` is 5 or more. Example: steps 9, 12, 16, 18 on 108 notes.
@@ -346,9 +347,19 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     even, or `M ≥ 5` if `n` is even, with a step among the others that is twice a note. Example: steps 3, 5, 9, 12 on 150 notes. This
     settles 44 of the 59 choices left above; 15 of the 443 are left. In these, a zigzag would meet two layers only, or three with an
     even number of tours, or layers that are too short.
+  - *A step that is a multiple of another* (`StepInside.lean`, `EightSteps.isHamiltonDecomposableInto_of_multiple`), in any finite
+    commutative group: `y` is a multiple of `s`, of order 3 or more, twice each other step is outside the multiples of `s`, and the
+    index of these is at least three times the order of `s`. One bundle with `s` gives a Hamilton cycle and a cycle `K` that runs
+    along `s` in many classes, with one gap in each, at a place that can be chosen (`ManyQuiet.lean`). The other bundle with `y`
+    falls into several parts, each the one before moved by `s` (`Tour.exists_parts` in `HalfSteps.lean`); the same two cycles are
+    taken in each, and `K` joins the copies, one class for each join (`ManyParts.lean`). Example: steps 100, 300, 3, 8 on 1200 notes.
+  - *Reach on a small number times a large prime*: the six note clocks above are products of small primes. Another sample took 13
+    note clocks of about 60 million notes, each a number from 4 to 42 times a prime. It gives 536 choices that no other theorem here
+    settles; this one settles 196. The others have a step of small order `s` and two steps in the same class modulo it, or three
+    steps in one small subgroup and a fourth that goes through its classes. These kinds exist for every large prime.
   - *What is left on large note clocks* (`EightNeighboursShared.lean`,
     `EightSteps.isHamiltonDecomposableInto_or_forall_sharesClass`): above 36 785 340 notes, a choice of steps that is not settled has no
-    steps of these four kinds, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
+    steps of these five kinds, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
     or the difference of two others is a multiple of it. `EightSteps.SharedClassStatement` names that case; it is a hypothesis, not a
     theorem.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the

@@ -12,6 +12,8 @@ through 9 classes or more. A square exchanges two edges of the bundle for two ed
 * `Strands.One.zigzag`: **one square for three**. A square from `x` to the next class may be
   replaced by three in a row, one above the other in turn: the bundle stays one tour if it was one.
 * `LiftedTours.isTree_cols`: along one round of the classes, all squares but one are a tree.
+* `LiftedTours.stepOne_image`: with one square in each class but one, or in each class if they are
+  an odd number, the step `s` makes one tour.
 * **`LiftedTours.exists_quiet`**: squares that leave one tour of the bundle and one tour of `s`, and
   two classes in which the tour of `s` is whole, but for two edges, one above the other. In such a
   class one more exchange can be made (`TwoHalves.lean`).
@@ -278,6 +280,93 @@ theorem _root_.Strands.One.zigzag {x : A} (one : One ν (sw s B)) (hx : x ∈ B)
         · rw [u0 y m1 m2]; exact nZ cx ca cb
       rw [p0 h, p0 (nZ cx ca cb), pw']
 
+omit [AddCommGroup A] [DecidableEq A] in
+/-- The squares of one bundle, in the form for three bundles. -/
+theorem noShared_image {E : Finset A} (t : ∀ b ∈ E, ν b ∉ E) :
+    NoShared (fun _ => ν) ![E, ∅, ∅] := by
+  intro r r' b hb b' hb'
+  have r0 : ∀ {r : Fin 3} {b}, b ∈ (![E, ∅, ∅] : Fin 3 → Finset A) r → r = 0 ∧ b ∈ E := by
+    intro r b hb
+    fin_cases r
+    · exact ⟨rfl, hb⟩
+    · simp at hb
+    · simp at hb
+  obtain ⟨rfl, hb⟩ := r0 hb
+  obtain ⟨rfl, hb'⟩ := r0 hb'
+  exact ⟨fun _ => rfl, fun h => t _ hb' (h ▸ hb), fun _ => rfl⟩
+
+/-- **One square in each class but one**, or in each class if they are an odd number, along one
+round of the classes: one tour of `s` is left. -/
+theorem stepOne_image [Finite A] [Fintype (A ⧸ AddSubgroup.zmultiples s)]
+    [DecidableEq (A ⧸ AddSubgroup.zmultiples s)]
+    {μ : Equiv.Perm (A ⧸ AddSubgroup.zmultiples s)} (hμ : ∀ a, cls s (ν a) = μ (cls s a))
+    (round : Round μ) (move : ∀ q, μ q ≠ q) {o : A ⧸ AddSubgroup.zmultiples s}
+    {x : A ⧸ AddSubgroup.zmultiples s → A} (hx : ∀ q, cls s (x q) = q)
+    {K : Finset (A ⧸ AddSubgroup.zmultiples s)}
+    (hK : K = Finset.univ.erase o ∨
+      K = Finset.univ ∧ Odd (Fintype.card (A ⧸ AddSubgroup.zmultiples s)))
+    (touch : ∀ b ∈ K.image x, ν b ∉ K.image x) :
+    StepOne s (fun _ => ν) ![K.image x, ∅, ∅] := by
+  classical
+  let E : Fin 3 → Finset (A ⧸ AddSubgroup.zmultiples s) := ![Finset.univ.erase o, ∅, ∅]
+  have im : ∀ M : Finset (A ⧸ AddSubgroup.zmultiples s),
+      (fun r => ((![M, ∅, ∅] : Fin 3 → Finset _) r).image x) = ![M.image x, ∅, ∅] :=
+    fun M => by funext r; fin_cases r <;> simp
+  have sub' : (Finset.univ.erase o).image x ⊆ K.image x :=
+    Finset.image_subset_image (by rcases hK with rfl | ⟨rfl, -⟩ <;> simp)
+  have base : StepOne s (fun _ => ν) ![(Finset.univ.erase o).image x, ∅, ∅] := by
+    have := stepOne_of_tree (ν := fun _ => ν) (μ := fun _ => μ) (E := E) (x := fun _ => x)
+      (fun _ => hμ) (fun _ => hx) (by
+        have : (⨆ r, cols μ (E r)) = cols μ (Finset.univ.erase o) := by
+          refine le_antisymm (iSup_le (forall_fin_three.2 ⟨le_rfl, ?_, ?_⟩))
+            (le_iSup (fun r => cols μ (E r)) 0) <;>
+          · intro u v h
+            rw [cols, fromRel_adj] at h
+            simp [E] at h
+        rw [this]; exact isTree_cols round move _) (by
+        rw [Fin.sum_univ_three]
+        change (Finset.univ.erase o).card + 0 + 0 + 1 = _
+        rw [add_zero, add_zero, Finset.card_erase_add_one (Finset.mem_univ _),
+          Finset.card_univ]) (by
+        rw [im]; exact noShared_image fun b hb hb' => touch b (sub' hb) (sub' hb'))
+    rwa [im] at this
+  rcases hK with rfl | ⟨rfl, odd⟩
+  · exact base
+  obtain ⟨num, N'⟩ := round.exists_numbered (μ o)
+  have last : num o + 1 = Fintype.card (A ⧸ AddSubgroup.zmultiples s) := by
+    by_contra h
+    have h1 := N'.lt o
+    have := N'.succ o (by omega)
+    rw [N'.zero] at this; omega
+  refine StepOne.insert (B := ![(Finset.univ.erase o).image x, ∅, ∅])
+    (B' := ![Finset.univ.image x, ∅, ∅]) (κ := fun q => decide (Even (num q))) (r₀ := 0)
+    (a₀ := x o)
+    (forall_fin_three.2 ⟨sub', subset_rfl, subset_rfl⟩)
+    (forall_fin_three.2 ⟨fun b hb => ?_, fun b hb => Or.inl hb, fun b hb => Or.inl hb⟩)
+    (Finset.mem_image_of_mem _ (Finset.mem_univ _)) (fun h => ?_)
+    (forall_fin_three.2 ⟨fun b hb => ?_, fun b hb => ?_, fun b hb => ?_⟩) ?_
+    (noShared_image touch) base
+  · obtain ⟨q, -, rfl⟩ := Finset.mem_image.1 hb
+    by_cases h : q = o
+    · exact Or.inr ⟨rfl, by rw [h]⟩
+    · exact Or.inl (Finset.mem_image_of_mem _ (Finset.mem_erase.2 ⟨h, Finset.mem_univ _⟩))
+  · obtain ⟨q, h1, h2⟩ := Finset.mem_image.1 h
+    exact Finset.ne_of_mem_erase h1 (by rw [← hx q, h2, hx])
+  · obtain ⟨q, h1, rfl⟩ := Finset.mem_image.1 hb
+    have h1 := Finset.ne_of_mem_erase h1
+    have : num q + 1 ≠ Fintype.card (A ⧸ AddSubgroup.zmultiples s) :=
+      fun h => h1 (μ.injective (N'.last q h))
+    have h2 := N'.lt q
+    simp only [hμ, hx]
+    rw [N'.succ q (by omega), ne_eq, decide_eq_decide, Nat.even_add_one]; tauto
+  · simp at hb
+  · simp at hb
+  · simp only [hμ, hx]
+    rw [N'.zero, decide_eq_decide]
+    rw [Nat.odd_iff] at odd
+    have : num o % 2 = 0 := by omega
+    exact ⟨fun _ => Even.zero, fun _ => Nat.even_iff.2 this⟩
+
 /-- **Two quiet classes.** A bundle with an even number `g` of tours through nine classes or more.
 There are squares that leave one tour of the bundle and one of `s`, and in the classes of `a` and
 `a'` no edge of `s` is in a square, but for those that end at `a + s`. -/
@@ -424,80 +513,16 @@ theorem exists_quiet [Finite A] [Fintype (A ⧸ AddSubgroup.zmultiples s)]
     · rw [c1, c0]; exact ne (by omega) (by omega) (by omega)
     · rw [c2, c0]; exact ne (by omega) (by omega) (by omega)
     · rw [c2, c1]; exact ne (by omega) (by omega) (by omega)
-  have shared : ∀ {E : Finset A}, (∀ b ∈ E, ν b ∉ E) → NoShared (fun _ => ν) ![E, ∅, ∅] := by
-    intro E t r r' b hb b' hb'
-    have r0 : ∀ {r : Fin 3} {b}, b ∈ (![E, ∅, ∅] : Fin 3 → Finset A) r → r = 0 ∧ b ∈ E := by
-      intro r b hb
-      fin_cases r
-      · exact ⟨rfl, hb⟩
-      · simp at hb
-      · simp at hb
-    obtain ⟨rfl, hb⟩ := r0 hb
-    obtain ⟨rfl, hb'⟩ := r0 hb'
-    exact ⟨fun _ => rfl, fun h => t _ hb' (h ▸ hb), fun _ => rfl⟩
   have touch : ∀ b ∈ K.image x', ν b ∉ K.image x' := fun b hb hb' => by
     obtain ⟨f, o⟩ := one (fun i => decide (Even i)) fun i _ => by
       rw [ne_eq, decide_eq_decide, Nat.even_add_one]; tauto
     exact o.no_touch H.comm f far (Finset.mem_union_left _ hb) (Finset.mem_union_left _ hb')
   -- one tour of `s`, before the stack
-  have step : StepOne s (fun _ => ν) ![K.image x', ∅, ∅] := by
-    let E : Fin 3 → Finset (A ⧸ AddSubgroup.zmultiples s) := ![Finset.univ.erase (e 3), ∅, ∅]
-    have im : ∀ M : Finset (A ⧸ AddSubgroup.zmultiples s),
-        (fun r => ((![M, ∅, ∅] : Fin 3 → Finset _) r).image x') = ![M.image x', ∅, ∅] :=
-      fun M => by funext r; fin_cases r <;> simp
-    have sub' : (Finset.univ.erase (e 3)).image x' ⊆ K.image x' :=
-      Finset.image_subset_image fun q hq => mK (Finset.ne_of_mem_erase hq)
-    have base : StepOne s (fun _ => ν) ![(Finset.univ.erase (e 3)).image x', ∅, ∅] := by
-      have := stepOne_of_tree (ν := fun _ => ν) (μ := fun _ => μ) (E := E) (x := fun _ => x')
-        (fun _ => hμ) (fun _ => hx') (by
-          have : (⨆ r, cols μ (E r)) = cols μ (Finset.univ.erase (e 3)) := by
-            refine le_antisymm (iSup_le (forall_fin_three.2 ⟨le_rfl, ?_, ?_⟩))
-              (le_iSup (fun r => cols μ (E r)) 0) <;>
-            · intro u v h
-              rw [cols, fromRel_adj] at h
-              simp [E] at h
-          rw [this]; exact isTree_cols round move _) (by
-          rw [Fin.sum_univ_three]
-          change (Finset.univ.erase (e 3)).card + 0 + 0 + 1 = _
-          rw [add_zero, add_zero, Finset.card_erase_add_one (Finset.mem_univ _),
-            Finset.card_univ]) (by
-          rw [im]; exact shared fun b hb hb' => touch b (sub' hb) (sub' hb'))
-      rwa [im] at this
-    by_cases ev : Even D
-    · simpa only [K, ite_eq_left ev] using base
-    have eK : K = Finset.univ := by simp only [K, ite_eq_right ev]
-    obtain ⟨num, N'⟩ := round.exists_numbered (μ (e 3))
-    have last : num (e 3) + 1 = D := by
-      by_contra h
-      have h1 := N'.lt (e 3)
-      have := N'.succ (e 3) (by omega)
-      rw [N'.zero] at this; omega
-    refine StepOne.insert (B := ![(Finset.univ.erase (e 3)).image x', ∅, ∅])
-      (B' := ![K.image x', ∅, ∅]) (κ := fun q => decide (Even (num q))) (r₀ := 0)
-      (a₀ := x' (e 3))
-      (forall_fin_three.2 ⟨sub', subset_rfl, subset_rfl⟩)
-      (forall_fin_three.2 ⟨fun b hb => ?_, fun b hb => Or.inl hb, fun b hb => Or.inl hb⟩)
-      (Finset.mem_image_of_mem _ (eK ▸ Finset.mem_univ _)) (fun h => ?_)
-      (forall_fin_three.2 ⟨fun b hb => ?_, fun b hb => ?_, fun b hb => ?_⟩) ?_ (shared touch) base
-    · obtain ⟨q, -, rfl⟩ := Finset.mem_image.1 hb
-      by_cases h : q = e 3
-      · exact Or.inr ⟨rfl, by rw [h]⟩
-      · exact Or.inl (Finset.mem_image_of_mem _ (Finset.mem_erase.2 ⟨h, Finset.mem_univ _⟩))
-    · obtain ⟨q, h1, h2⟩ := Finset.mem_image.1 h
-      exact Finset.ne_of_mem_erase h1 (by rw [← hx' q, h2, hx'])
-    · obtain ⟨q, h1, rfl⟩ := Finset.mem_image.1 hb
-      have h1 := Finset.ne_of_mem_erase h1
-      have : num q + 1 ≠ D := fun h => h1 (μ.injective (N'.last q h))
-      have h2 := N'.lt q
-      simp only [hμ, hx']
-      rw [N'.succ q (by omega), ne_eq, decide_eq_decide, Nat.even_add_one]; tauto
-    · simp at hb
-    · simp at hb
-    · simp only [hμ, hx']
-      rw [N'.zero, decide_eq_decide]
-      rw [Nat.not_even_iff] at ev
-      have : num (e 3) % 2 = 0 := by omega
-      exact ⟨fun _ => Even.zero, fun _ => Nat.even_iff.2 this⟩
+  have step : StepOne s (fun _ => ν) ![K.image x', ∅, ∅] :=
+    stepOne_image hμ round move (o := e 3) hx' (by
+      by_cases ev : Even D
+      · exact Or.inl (by simp only [K, ite_eq_left ev])
+      · exact Or.inr ⟨by simp only [K, ite_eq_right ev], Nat.not_even_iff_odd.1 ev⟩) touch
   -- the stack is away from the other squares
   have off : ∀ {y i j}, cls s y = e j → 5 ≤ j → j < 8 → i < 2 * k → L y = L a + (i : ℕ) →
       Off (fun _ => ν) ![K.image x', ∅, ∅] y := by
@@ -519,7 +544,7 @@ theorem exists_quiet [Finite A] [Fintype (A ⧸ AddSubgroup.zmultiples s)]
   have a6 : cls s (ν a) = e 6 := by rw [hμ, ha, ← e1]
   have a7 : cls s (ν (ν a)) = e 7 := by rw [hμ, a6, ← e1]
   obtain ⟨h, z, alt⟩ := step.exists_tower (r := 0) (a := a) (b := ν a) (c := ν (ν a)) (δ := 0)
-    (n := k) (φ := fun _ => true) (shared touch) lt
+    (n := k) (φ := fun _ => true) (noShared_image touch) lt
     { comm := H.comm
       ab := rfl
       bc := rfl
@@ -549,7 +574,7 @@ theorem exists_quiet [Finite A] [Fintype (A ⧸ AddSubgroup.zmultiples s)]
         exact absurd h' (ne (by omega) (by omega) (by omega))
   refine ⟨K.image x' ∪ W h, ν x₀, ν (ν x₀), ?_, free, o, ?_, pe ▸ z, ?_, ?_⟩
   · rw [c1, c2]; exact ne (by omega) (by omega) (by omega)
-  · exact shared fun b hb hb' => o.no_touch H.comm free far hb hb'
+  · exact noShared_image fun b hb hb' => o.no_touch H.comm free far hb hb'
   · intro y hy y0 y1
     rw [c1] at hy
     refine ⟨fun hm => y1 ((wh hy (by omega) hm).trans x1), fun hm => y0 ?_⟩
