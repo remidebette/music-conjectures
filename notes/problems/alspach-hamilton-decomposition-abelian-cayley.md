@@ -366,6 +366,29 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     make more tours as the group grows.
   - *Not covered*: a small `K`; no two steps that generate the group, as always when three are needed; an even number of classes or
     rows with one of these differences.
+- **Eight neighbours, two crossed pairs in a large group** (`EightNeighboursCrossed.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_crossed_large`): `a` and `b` generate a subgroup `H`, `c` and `d` a subgroup `K`,
+  `a` and `b` are not in `K`, `c` and `d` are not in `H`, and the four generate the group. Each step makes at most `t` tours, and
+  the group has more than `36 t² (t + 1)` elements. So no two steps need to generate the group. Nothing is asked of the numbers of
+  classes, even or odd. `EightSteps.isHamiltonDecomposableInto_of_crossed` has finer bounds. Example: steps 10, 12, 15 and 45 on
+  every multiple of 180 from 70 560 notes on.
+  - *Start*: `a` and `b` give two cycles in each class of `H`, `c` and `d` two in each class of `K` (four neighbours, known), so no
+    colour is one tour yet.
+  - *First round* (`StrandTrees.lean`, `ClassOrder.lean`, `StrandRound.lean`): a trade on a square of steps `a` and `c` joins two
+    classes of `H` for one colour and two of `K` for the other, and the two joins are chosen on their own, since `H` and `K`
+    meet in every class. The classes are numbered so that each but the first has a lower neighbour, along each of the two steps for
+    half of them. The colours of `a` and `b` become one tour each, and the two others join the same classes of `K`.
+  - *Second round* (`StrandLines.lean`): the colours of `a` and `b` are now hosts. Two trades in a row, in one of the two orders,
+    keep a host in one piece, and join two classes for each of the two others, or three for one of them.
+  - *Two classes of `H`* (`StrandLevel.lean`): then the two others have joined different classes, and a few pairs of trades make
+    them agree first.
+  - *Tours told by functions* (`StrandTours.lean`): the tours of a colour are kept as the set of functions with values yes or no
+    that do not change along a tour. A trade between two tours halves it.
+  - *Reach*: nothing on less than about 20 000 notes, where the other theorems leave little. Of 40 000 choices of four steps drawn
+    at random, none of which goes all round, the other theorems leave 0.57 % on 30 030 notes, 0.65 % on 55 440 and 0.62 % on
+    180 180; with this one 0.48 %, 0.55 % and 0.40 %. On 720 720 notes (30 000 choices), 0.60 % and 0.31 %.
+  - *Not covered*: in every way to make two pairs, a step of one pair in the subgroup of the other (steps with 6, 10, 15 and 30
+    tours, on any multiple of 30).
 - **Eight neighbours, two pairs with two classes each** (`PairedSteps.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_index_two`): `a` and `b` generate a subgroup `H` with two classes, `c` and `d` a
   subgroup `L` with two classes, and the four steps generate the group. Nothing is asked of the size. The smallest example has

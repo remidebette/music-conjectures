@@ -331,6 +331,15 @@ public import MusicConjectures.Paths.ClockLists.Notes99To100
 public import MusicConjectures.Paths.EightNeighboursClocks
 public import MusicConjectures.Paths.HostSwitches
 public import MusicConjectures.Paths.EightNeighboursHost
+public import MusicConjectures.Paths.StrandTours
+public import MusicConjectures.Paths.StrandWeb
+public import MusicConjectures.Paths.StrandLines
+public import MusicConjectures.Paths.StrandTrees
+public import MusicConjectures.Paths.StrandLevel
+public import MusicConjectures.Paths.ClassOrder
+public import MusicConjectures.Paths.StrandRound
+public import MusicConjectures.Paths.CrossedPairs
+public import MusicConjectures.Paths.EightNeighboursCrossed
 public import MusicConjectures.Paths.BundleLabels
 public import MusicConjectures.Paths.BundleFill
 public import MusicConjectures.Paths.OrderFourStep
