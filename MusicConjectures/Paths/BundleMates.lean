@@ -9,6 +9,7 @@ public import MusicConjectures.Paths.BundleMatching
 
 * **`exists_spread`**: on 13 classes or more, three edges of `f` and three of `g` have twelve
   different ends.
+* `exists_spread_of_many`: the same on 24 classes or more, where `f` and `g` may have common edges.
 
 Every second edge of a cycle (`Round.exists_mates`) puts the classes in pairs, but for one class if
 their number is odd. `mate` goes from a class to the other one of its pair. Going along the pairs of
@@ -350,5 +351,63 @@ theorem exists_spread [Fintype Q] (hf : Round f) (hg : Round g) (nc : NoCommon f
     have := Finset.card_le_card this
     have := Finset.card_insert_le e V
     omega
+
+/-- Edges of a cycle, `k` of them, with different ends away from a small set. -/
+theorem exists_apart_edges [Fintype Q]
+    (fix : ∀ q, f q ≠ q) (X : Finset Q) : ∀ k : ℕ, 2 * X.card + 4 * k ≤ Fintype.card Q →
+      ∃ E : Finset Q, E.card = k ∧ Disjoint E (E.image f) ∧ Disjoint (ends f E) X
+  | 0, _ => ⟨∅, rfl, by simp, by simp [ends]⟩
+  | k + 1, h => by
+    obtain ⟨E, cE, dE, dX⟩ := exists_apart_edges fix X k (by omega)
+    set W := X ∪ ends f E
+    have cW : W.card ≤ X.card + 2 * k := by
+      have h1 := Finset.card_union_le X (ends f E)
+      have h2 := Finset.card_union_le E (E.image f)
+      have h3 := Finset.card_image_le (s := E) (f := f)
+      change W.card ≤ _ at h1
+      change (ends f E).card ≤ _ at h2
+      omega
+    obtain ⟨q, -, hq⟩ := Finset.exists_mem_notMem_of_card_lt_card
+      (s := W ∪ W.image f.symm) (t := Finset.univ) (by
+        have h1 := Finset.card_union_le W (W.image f.symm)
+        have h2 := Finset.card_image_le (s := W) (f := f.symm)
+        rw [Finset.card_univ]
+        omega)
+    have q1 : q ∉ W := fun h => hq (Finset.mem_union_left _ h)
+    have q2 : f q ∉ W := fun h => hq (Finset.mem_union_right _
+      (Finset.mem_image.2 ⟨_, h, f.symm_apply_apply q⟩))
+    simp only [W, Finset.mem_union, mem_ends, not_or, not_exists, not_and] at q1 q2
+    refine ⟨insert q E, by rw [Finset.card_insert_of_notMem q1.2.1, cE], ?_, ?_⟩
+    · rw [Finset.image_insert, Finset.disjoint_insert_left, Finset.disjoint_insert_right]
+      refine ⟨fun h => ?_, q2.2.1, dE⟩
+      rcases Finset.mem_insert.1 h with h | h
+      · exact fix q h.symm
+      · obtain ⟨e, he, h⟩ := Finset.mem_image.1 h
+        exact q1.2.2 e he h
+    · rw [Finset.disjoint_left] at dX ⊢
+      intro v hv
+      rcases mem_ends.1 hv with h | ⟨e, he, rfl⟩
+      · rcases Finset.mem_insert.1 h with rfl | h
+        · exact q1.1
+        · exact dX (mem_ends.2 (Or.inl h))
+      · rcases Finset.mem_insert.1 he with rfl | h
+        · exact q2.1
+        · exact dX (mem_ends.2 (Or.inr ⟨e, h, rfl⟩))
+
+/-- **Six edges with twelve ends**, three on each of two cycles on 24 classes or more. The cycles
+may have common edges. -/
+theorem exists_spread_of_many [Fintype Q]
+    (hf : Round f) (hg : Round g) (hn : 24 ≤ Fintype.card Q) :
+    ∃ E₁ E₂ : Finset Q, E₁.card = 3 ∧ E₂.card = 3 ∧ Spread f g E₁ E₂ := by
+  obtain ⟨E₁, c1, d1, -⟩ := exists_apart_edges (fun q => (hf.simple (by omega) q).1) ∅ 3
+    (by simp; omega)
+  have c : (ends f E₁).card ≤ 6 := by
+    have h2 := Finset.card_union_le E₁ (E₁.image f)
+    have h3 := Finset.card_image_le (s := E₁) (f := f)
+    change (ends f E₁).card ≤ _ at h2
+    omega
+  obtain ⟨E₂, c2, d2, h⟩ := exists_apart_edges (fun q => (hg.simple (by omega) q).1) (ends f E₁) 3
+    (by omega)
+  exact ⟨E₁, E₂, c1, c2, d1, d2, h.symm⟩
 
 end LiftedTours

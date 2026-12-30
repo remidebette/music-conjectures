@@ -357,9 +357,16 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     note clocks of about 60 million notes, each a number from 4 to 42 times a prime. It gives 536 choices that no other theorem here
     settles; this one settles 196. The others have a step of small order `s` and two steps in the same class modulo it, or three
     steps in one small subgroup and a fourth that goes through its classes. These kinds exist for every large prime.
+  - *Two steps in one class modulo a third* (`DoubledClass.lean`, `EightSteps.isHamiltonDecomposableInto_of_doubled_class`), in any
+    finite commutative group: `s` has 88 classes or more, `b - c` is a multiple of `s`, `s` and `b` generate the group, and `2 a`,
+    `a - b` and `a + b` are no multiples of `s`. Modulo `s`, the class of `c` is a Hamilton cycle, and those of `a` and `b` make two
+    more, which have edges in common with it. The bundles above them have no common edge, and are joined as for six different
+    classes; for the orders 3 and 4 of `s`, the squares are chosen away from the common edges. Example: steps 100, 3, 1, 101 on 400
+    notes. In the sample above this settles 137 of the 160 choices of this kind. The others have a class of `b` that does not
+    generate the quotient, for example steps 15 000 085, 6 000 034, 4 687 290 and 10 312 795 on 60 000 340 notes: 5 divides `b`.
   - *What is left on large note clocks* (`EightNeighboursShared.lean`,
     `EightSteps.isHamiltonDecomposableInto_or_forall_sharesClass`): above 36 785 340 notes, a choice of steps that is not settled has no
-    steps of these five kinds, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
+    steps of these six kinds, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
     or the difference of two others is a multiple of it. `EightSteps.SharedClassStatement` names that case; it is a hypothesis, not a
     theorem.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
