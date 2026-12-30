@@ -86,17 +86,17 @@ theorem reachable_run {K : SimpleGraph V} {f : ℕ → V} {i j : ℕ} (ij : i < 
   rw [show i + 1 + (j - (i + 1)) = j by omega] at h
   exact ⟨h1.trans h.symm, h.symm.trans h2⟩
 
-variable {B : Type*}
+variable {B I : Type*}
 
-/-- The graph `H` on each of two halves. -/
-def double (φ : B × Bool ≃ V) (H : SimpleGraph B) : SimpleGraph V where
+/-- The graph `H` on each of several copies, here two halves. -/
+def double (φ : B × I ≃ V) (H : SimpleGraph B) : SimpleGraph V where
   Adj x x' := (φ.symm x).2 = (φ.symm x').2 ∧ H.Adj (φ.symm x).1 (φ.symm x').1
   symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩
   loopless := ⟨fun _ h => H.loopless.irrefl _ h.2⟩
 
-variable {φ : B × Bool ≃ V} {H : SimpleGraph B}
+variable {φ : B × I ≃ V} {H : SimpleGraph B}
 
-theorem double_adj {b b' : B} {i i' : Bool} :
+theorem double_adj {b b' : B} {i i' : I} :
     (double φ H).Adj (φ (b, i)) (φ (b', i')) ↔ i = i' ∧ H.Adj b b' := by simp [double]
 
 theorem encard_double (h : ∀ b, (H.neighborSet b).encard = 2) (x : V) :
