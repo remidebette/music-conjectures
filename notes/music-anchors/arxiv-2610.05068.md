@@ -17,7 +17,7 @@ Same layout as the index, `notes/music-anchors/README.md`. The sources are in
   p. 249).
 - *A path through all notes.* On the 12 notes, a Hamiltonian path is a twelve-tone row whose
   successive notes are a third apart (square pads: 4 128 rows, proved) or a third, a fourth or
-  a fifth apart (hexagonal pads: 311 592, computed).
+  a fifth apart (hexagonal pads: 311 592 computed, connectivity proved in `BackbiteHex`).
 - *A backbite is a retrograde of the ending.* Keep the beginning of the progression; when the
   last chord is one move from an earlier chord, jump there and play what followed backwards.
   It is the serial composer's retrograde, applied to the tail only, and allowed only where the
@@ -51,7 +51,7 @@ Kazazi's degree conjecture: a claimed complete proof in Lean (Estereg/math-resul
 asymptotic form with exhaustive data to 12 vertices (E. Çam). Stuck rotations in cubic Cayley
 graphs: Wu and Peng, Lean claimed. The Left to Solve statement of this problem was found
 mis-stated. Mathlib has Hamiltonian walks (`SimpleGraph.Walk.IsHamiltonian`) and no backbite
-or rotation. Ours: `MusicConjectures/Backbite*.lean`. Nothing has been proposed to any group;
+or rotation. Ours: `MusicConjectures/Paths/Backbite*.lean`. Nothing has been proposed to any group;
 that needs the maintainer's go-ahead (candidates: the corrected statement for Left to Solve, and the
 stuck Hamiltonian path, to Wu and Peng or the Lean Zulip).
 

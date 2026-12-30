@@ -159,6 +159,13 @@ three neighbours each.
   paths. Together: 26 × 26 = 676 paths, out of which backbites never lead (`scripts/backbite_stuck.py`).
 - The Lean proof is an invariant: every reached path splits into two halves from two lists of 26, each
   closed under backbites at its free end. About 40 s and 7.6 GB.
+- **Extended to every m ≥ 20** (`BackbiteStuckFamily.lean`, `not_backbiteLinked_Gm`, `connected_Gm`,
+  `vertexTransitive_Gm`): reusing the 10-layer halves `BackbiteStuckData.halvesY` and adding 26 closed
+  11-layer halves (`BackbiteStuck11Data.halves11`, printed by `scripts/backbite_stuck_family.py`), each
+  forced top-layer swap edge stretches by any multiple of 3 layers via a straight U-turn tube (since
+  `gB ^ 3 = 1` in `S₃`), keeping free ends in layers 1–6 and 676 reachable paths. Pairing (10, 10),
+  (10, 11) and (11, 11) via the mirror automorphism `(g, h) ↦ (gB⁻¹ * gA * g * gA, -1 - h)` covers all
+  `m ≥ 20` (zero warnings, standard axioms only).
 - Our music graphs are not touched. G₂₀ is the generalized Petersen graph GP(60, 19) (Wu and Peng, p. 2), and
   no cubic Cayley graph of the dihedral group of order 120 by three reflections is isomorphic to it (their
   short cycles are counted differently, by computer).
@@ -478,6 +485,13 @@ moves of the triads up to that and transposition.
   the triads with moves 0, a, b (a at most 6, b at most 13) and up to 30 notes, and for two steps on bands of up to
   50 notes, with all paths where there are few enough and by random walks elsewhere. None, while the program finds those of the counterexample, of 26 paths, from 10 layers on. A band
   of another shape, or a longer one, is not excluded.
+  - A follow-up check on **shifted triad bands** (`maj ∈ [0..L-1]`, `min ∈ [a..L-1+a]`, minimum internal
+    degree 2) up to 48–64 vertices (`(0,1,2)`, `(0,1,3)`, `(0,1,4)`, `(0,1,5)`, `(0,2,3)`, `(0,2,5)`,
+    `(0,2,7)`, `(0,3,4)`, `(0,3,5)`, `(0,3,7)`, `(0,4,7)`), `GP(*, k)` (`k = 2, 3, 4`, up to `L = 22..26`)
+    and `Cay(D₄ × ℤ, {(s,0), (r,1), (r⁻¹,−1)})` (`L = 4..10`, 0 rooted paths) also found no closed half.
+    For `rt = (a, 1)` on `(0,1,3)`, `(0,1,4)`, `(0,2,5)` at `L = 24..30`, every component avoids the low
+    border and hits only 1 or 2 high-border vertices (`(0,2,5)`, `L = 30`, `rt = (2,1)`: 182 of 381
+    components hit a single vertex in `{(27,0), (28,0), (29,0)}`).
 
 ### Thirds (3 and 4), and the other pairs of steps
 
