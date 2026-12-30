@@ -1049,6 +1049,24 @@ bound beyond counting).
   one or two maps) in `(ℤ / 8) ^ 3` gives 19 at best, and 21 only with `x → 5 x`: no set of 22.
   For comparison, the differences of the set of 46 in `(ℤ / 8) ^ 4` are all 255 elements of
   `2 G` and 1800 of the 3840 others.
+- **Blocks with their own centres, and a remark on repairing.** A set of `N` elements with `E`
+  coincidences `a + b = c + d` holds a Sidon set of about `N (N / E) ^ (1 / 3)` elements (keep
+  each element with the same probability, then delete one element per coincidence left). Every
+  set has at least `N ^ 4 / n - 2 N ^ 2` coincidences (Cauchy–Schwarz on the numbers of ways to
+  write each sum), so this passes the cube root only from a set of at most about `√n` elements
+  with fewer coincidences than a random one by a power of `n`: the problem again, not an easier
+  one. Two shapes of blocks that no single group keeps were tried
+  (`scripts/sidon_translated_orbits.cpp`).
+  *Translated orbits.* A union of `m` sets `u T* + x` has about `m` elements in each class
+  modulo `2 G`, the spread that the count by classes asks for, and `m` near `2 ^ (k / 2)` would
+  give `√n`. A complete search: among all the translates of all the orbits of `T*`, 25 fit with
+  `T*` for `k = 3` and 76 for `k = 4`; there are 1 and 8 unions of three blocks that contain
+  `T*`, as many as without translation, and no union of four. With cosets of the subgroups of
+  order 3 or 5 of `T*`, each translated on its own, a random greedy search in `(ℤ / 8) ^ 4`
+  gives 34 to 38, the same as with single elements (34 to 37).
+  *Two fixed digits and a free one.* Inside `T + 2 A + 4 G`, with `A` a set of 2, 3 or 4
+  elements of `T`, the search that removes and refills gives 17 or 18 for `k = 3` and 37 for
+  `k = 4`, against 21 and 46.
 - **The same search in `(ℤ / 2) ^ 4 × (ℤ / 3) ^ 4`.** In this group of 1296 elements, written
   `(ℤ / 6) ^ 4`, a Sidon set has at most 36 elements and 28 are known
   (`green31-mixing-testbed.md`). The search among unions of orbits
@@ -1100,7 +1118,7 @@ Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
 `scripts/sidon_partial_symmetry.cpp`, `scripts/sidon_slice_pattern.cpp`, `scripts/sidon_orbit_unions.cpp`,
 `scripts/sidon_check_words.py`,
 `scripts/sidon_teichmuller_table.py`, `scripts/sidon_cube_orbits_shape.cpp`,
-`scripts/sidon_difference_family_blocks.py`,
+`scripts/sidon_difference_family_blocks.py`, `scripts/sidon_translated_orbits.cpp`,
 `scripts/sidon_three_orbits_twist.py` (the twists `γ` of the second family) and
 `scripts/sidon_three_orbits_zero.py` (the pairs `(α, b)` of the family with 0).
 
