@@ -3,6 +3,7 @@ module
 public import MusicConjectures.Chords.GreenSidon
 public import MusicConjectures.Chords.SidonClocksOfTwentyFive
 public import MusicConjectures.Chords.SidonClocksOfTwentyFiveCone
+public import MusicConjectures.Chords.SidonClocksOfTwentyFiveProd
 public import CslibFrontier.Foundations.AlgebraicGeometry.EllipticCurve.Hasse
 
 /-!
@@ -1338,6 +1339,56 @@ theorem abelianStatement_green_of_addEquiv_pi_zmod_twentyfive_prod_cone {G K : T
       Fintype.card_fin, mul_comm]
     exact Nat.mul_le_mul_right _ hK
   exact abelianStatement_green_of_hasSubquotient_pi_zmod_twentyfive_cone hm ⊤ f hf hidx
+
+/-- Any finite abelian group `G` having a subquotient of index `≤ 4` isomorphic to
+`(ℤ / 25) ^ m × (ℤ / 5) ^ 3` (`m ≥ 1`) satisfies Green's Problem 31 (`0.01 √|G|`), via
+`SidonClocksOfTwentyFiveProd` (`125 * #S ≥ 31 * 5 ^ m`, and `31 / (125 * √500) ≈ 0.01109 ≥ 0.01`). -/
+theorem abelianStatement_green_of_hasSubquotient_pi_zmod_twentyfive_prod_five_cube {G : Type}
+    [AddCommGroup G] [Fintype G] {m : ℕ} (hm : 1 ≤ m) (H : AddSubgroup G)
+    (f : H →+ (Fin m → ZMod 25) × (Fin 3 → ZMod 5)) (hf : Function.Surjective f)
+    (hidx : Fintype.card G ≤ 4 * (25 ^ m * 125)) : GreenSidon.AbelianStatement G := by
+  classical
+  obtain ⟨S, hS, hcard⟩ := Finset.exists_isBabaiSosSidon_pi_zmod_twentyfive_prod_five_cube m hm
+  have hK : AbelianStatementWith 0.02 ((Fin m → ZMod 25) × (Fin 3 → ZMod 5)) := by
+    refine ⟨S, hS, ?_⟩
+    have hc : Fintype.card ((Fin m → ZMod 25) × (Fin 3 → ZMod 5)) = (5 ^ m) ^ 2 * 125 := by
+      rw [Fintype.card_prod, Fintype.card_fun, ZMod.card, Fintype.card_fin,
+        Fintype.card_fun, ZMod.card, Fintype.card_fin, show (25 : ℕ) = 5 ^ 2 by norm_num,
+        ← pow_mul, mul_comm 2 m, pow_mul]
+      norm_num
+    rw [hc]
+    have hcard_r : (31 : ℝ) * (5 : ℝ) ^ m ≤ (125 : ℝ) * (#S : ℝ) := by exact_mod_cast hcard
+    have hsq : (0.02 * Real.sqrt ((((5 ^ m) ^ 2 * 125 : ℕ) : ℝ))) ^ 2 ≤ (#S : ℝ) ^ 2 := by
+      rw [mul_pow, Real.sq_sqrt (by positivity)]
+      push_cast
+      nlinarith [pow_nonneg (show (0 : ℝ) ≤ 5 by norm_num) m]
+    exact le_of_sq_le_sq hsq (Nat.cast_nonneg _)
+  have hidx' : Fintype.card G ≤ 4 * Fintype.card ((Fin m → ZMod 25) × (Fin 3 → ZMod 5)) := by
+    rwa [Fintype.card_prod, Fintype.card_fun, ZMod.card, Fintype.card_fin,
+      Fintype.card_fun, ZMod.card, Fintype.card_fin]
+  have hG := abelianStatementWith_of_subquotient (B := 4) (by norm_num) (by norm_num)
+    H f hf hK (by exact_mod_cast hidx')
+  have hsq : (0.02 : ℝ) / Real.sqrt 4 = 0.01 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]; norm_num
+  rw [hsq] at hG
+  exact abelianStatementWith_iff_green.1 hG
+
+/-- Any group isomorphic to `(ℤ / 25) ^ m × (ℤ / 5) ^ 3 × K` (`m ≥ 1`, `|K| ≤ 4`) satisfies
+Green's Problem 31 (`0.01 √|G|`). -/
+theorem abelianStatement_green_of_addEquiv_pi_zmod_twentyfive_prod_five_cube_prod {G K : Type}
+    [AddCommGroup G] [Fintype G] [AddCommGroup K] [Fintype K] {m : ℕ} (hm : 1 ≤ m)
+    (e : G ≃+ ((Fin m → ZMod 25) × (Fin 3 → ZMod 5)) × K) (hK : Fintype.card K ≤ 4) :
+    GreenSidon.AbelianStatement G := by
+  let f : (⊤ : AddSubgroup G) →+ (Fin m → ZMod 25) × (Fin 3 → ZMod 5) :=
+    (AddMonoidHom.fst _ _).comp (e.toAddMonoidHom.comp (AddSubgroup.subtype _))
+  have hf : Function.Surjective f := fun x =>
+    ⟨⟨e.symm (x, 0), trivial⟩, by simp [f]⟩
+  have hidx : Fintype.card G ≤ 4 * (25 ^ m * 125) := by
+    rw [Fintype.card_congr e.toEquiv, Fintype.card_prod, Fintype.card_prod,
+      Fintype.card_fun, ZMod.card, Fintype.card_fin,
+      Fintype.card_fun, ZMod.card, Fintype.card_fin, mul_comm]
+    exact Nat.mul_le_mul_right _ hK
+  exact abelianStatement_green_of_hasSubquotient_pi_zmod_twentyfive_prod_five_cube hm ⊤ f hf hidx
 
 /-- Explicit core of exact `√|K|`-Sidon groups (`F × F` and `(ℤ / 4) ^ m`). -/
 def IsExactCore (K : Type) [AddCommGroup K] [Fintype K] : Prop :=
