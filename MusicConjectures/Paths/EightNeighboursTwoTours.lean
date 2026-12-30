@@ -14,9 +14,11 @@ four others are in `E` and generate `E`.
 * **`EightSteps.isHamiltonDecomposableInto_of_two_tours`**: then the graph splits into four Hamilton
   cycles (`TwoTourStep.lean`).
 
-On 80 notes, the steps 2, 4, 5 and 6 are such a set, with `y = 2` and `z = 5`: the steps 4 and 6
-generate the even notes, 2 makes two tours, and 5 makes five tours of 16 notes. The three steps
+On 40 notes, the steps 2, 4, 5 and 6 are such a set, with `y = 2` and `z = 5`: the steps 4 and 6
+generate the even notes, 2 makes two tours, and 5 makes five tours of 8 notes. The three steps
 other than `y` generate the whole group here, so there are no layers for `y`.
+Only note clocks have such steps: a cyclic subgroup of index 2 and another of odd index make the
+group cyclic.
 
 These are parts of the case of eight neighbours of a question of B. Alspach (Research problem 59,
 *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4); `EightNeighbours.lean` says

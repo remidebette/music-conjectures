@@ -281,7 +281,23 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     78 184 left. Of these, 35 259 and 69 120 have no step with six different classes modulo it: that is the larger part.
   - *Not covered*: the even orders from 6 on, but for the order 6 with 12 classes or fewer; odd orders `k ≥ 7` with fewer than
     `3 k - 2` classes; steps that are their own opposites, when there are 12 classes or fewer.
-- **The small groups**, by computer: the theorems above except the last three leave 19 choices in 5 groups up to 16 elements, 7 up to
+- **Eight neighbours, a step with two tours when the others generate everything** (`EightNeighboursTwoTours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_two_tours`): the multiples of `y` are a subgroup `E` of index 2; `z` is outside `E`,
+  has odd index `g` and order 8 or more; the two other steps are in `E` and generate it. On 40 notes: steps 2, 4, 5 and 6, with
+  `y = 2` and `z = 5`. There are no layers here: leave out any step but 5, and the others still reach every note.
+  - *Two circles* (`TwoTourStep.lean`): the two other steps split `E` into two Hamilton cycles (four neighbours). Each has its
+    copy in `E` and one, moved by `z`, in the other half. So there are three pairs of circles, `y` being the third, and `z` joins
+    the two halves, in `g` tours.
+  - *Exchanges of squares* (`FreeSquares.lean`): two edges of a pair, one above the other, change places with two edges of `z`.
+    Each pair must become one circle, and the `g` tours of `z` one tour.
+  - *Which squares* (`TwoCircles.lean`, `TwoTourTree.lean`): the tours of `y` take `g - 2` squares in a row, of two kinds in
+    turn; the first cycle takes one, which reaches the one class modulo `z` still missing. These `g - 1` squares lie along a tree
+    on the classes, so `z` has one tour. The second cycle takes one square more, between two classes of the same colour: there is
+    one because `g` is odd. Of four places for the row, one avoids three given notes: this is where the order 8 is used.
+  - *Reach*: 22 552 more choices on note clocks of 9 to 100 notes, 21 023 left. None in the other groups: a cyclic subgroup of
+    index 2 and another of odd index make the group cyclic.
+  - *Not covered*: `z` of order 4 or 6; the two other steps generating only a part of `E`; no step with two tours.
+- **The small groups**, by computer: the theorems above except the last four leave 19 choices in 5 groups up to 16 elements, 7 up to
   symmetry of the group; 450 in 14 groups up to 24 elements, 97 up to symmetry; 3 356 in 26 groups up to 32 elements, 223 up to
   symmetry. Steps equal to their own opposite are not counted. A list of small groups alone would not finish the
   problem: sets where any three steps generate are left too, and steps that make many tours of few layers, in groups of any size.
