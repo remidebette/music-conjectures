@@ -903,6 +903,41 @@ bound beyond counting).
   `54167 75416 62303 23036 30362 03623 36230 04526 60452 26045 52604 11111 45260 74030 07403`
   `30740 03074 40307 37721 13772 21377 72137 77213 55251 15525 51552 25155 52515 76452 27645`
   `52764 45276 64527`
+
+  **In `(ℤ / 8) ^ 6` the same search passes the three orbits.** There the count allows 512 and
+  the three orbits with 0 give 190. Write the group as the ring `R = (ℤ / 8)[x] / (x⁶ + x + 1)`
+  (a word is the list of the coefficients of `1, x, …, x⁵`), in which `x` has order 252, and
+  let `ξ = x ^ 4`, of order 63. Among the sets kept by the multiplication by `ξ³` (order 21)
+  the search found a Sidon set of **210** elements in one run of three (the two others stopped at
+  190); among those kept by `ξ³` and by the square of the Frobenius map of `R` (the ring map
+  with `ξ ↦ ξ²`), a set of **211**; among those kept by `ξ⁷` and the Frobenius map, a set of 208.
+  The three were checked by a separate program. So `3 · 2 ^ k - 2` is not the maximum for
+  `k = 6`: 211 is `3.29 · 2 ^ 6`. None of them has a full class modulo `2 G`: the set of 210
+  has 6 elements in 21 classes and 2 in 42, and no element in `2 G`; the set of 211 has 22
+  elements in `2 G`, and 4 or 5 in each other class. The set of 210 is also a Sidon set in the
+  strict sense (the doubles `a + a` are different too). No formula was read out of these sets:
+  in the coordinates `a = t₀ + 2 t₁ + 4 t₂` with `t_i` zero or a power of `ξ`, the orbits show no
+  visible rule, as for the sets of 93 above. That a search does better than the three orbits for
+  larger `k` agrees with what random sets give, about `(n log n) ^ (1/3)`: the free search
+  reaches 41 of 46 for `k = 4` and 87 of 94 for `k = 5`. The set of 211, as words of six digits:
+
+  `000000 121110 036543 714514 661440 522361 621673 353264 263454 207760 532160 440533 160247`
+  `512245 514552 515002 571136 461533 100342 775025 401052 075650 323760 733322 522773 600722`
+  `116431 040570 732767 044705 105424 450113 057333 150113 360662 657324 742674 533636 716604`
+  `433673 250636 346372 243173 665672 730340 645340 437001 606043 060335 267240 524605 502342`
+  `522503 307535 513174 026263 005644 107367 737661 663735 637203 674321 355606 043457 350003`
+  `200171 355623 047524 276301 775174 724005 345171 107325 471423 326566 774742 646265 347116`
+  `152352 401631 505745 704727 703713 776001 301156 104220 705226 526060 126434 367546 767644`
+  `326244 657216 656652 360153 264560 346272 147160 701066 161542 173760 564772 174464 064776`
+  `516547 442341 057212 252014 300375 642746 562272 164577 066724 332473 206356 233517 735016`
+  `377324 552513 231452 622745 655344 142136 770602 532321 052474 442352 572527 606167 610315`
+  `215175 152713 314666 211277 037544 174073 373540 120516 131276 314357 215564 353472 410731`
+  `431651 714215 417735 435055 470311 026000 022660 406260 246442 060200 622606 464620 266426`
+  `244422 064042 246464 442002 466606 064022 404062 046602 464444 040024 266666 246026 664420`
+  `763760 166373 200762 400534 732327 000745 145464 110557 031214 720226 253724 342234 614676`
+  `777366 033237 346772 752204 556035 057737 137636 050113 055001 626751 644445 767512 250121`
+  `647555 110176 643646 142703 740764 625215 371062 623034 445722 350702 103347 362621 770003`
+  `715152 753461 723711`
 - **The same search in `(ℤ / 4) ^ k × (ℤ / 2) ^ k`.** There the counting bound is
   `N (N - 1) ≤ n + 4 ^ k - 2`: 9, 24 and 66 for `k = 2, 3, 4`, and the two-orbit set has 7, 15
   and 31 elements. For `k = 2` the maximum is exactly 8 (complete search). A random search

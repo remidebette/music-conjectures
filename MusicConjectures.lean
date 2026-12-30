@@ -610,6 +610,7 @@ public import MusicConjectures.Chords.TetradNerve
 public import MusicConjectures.Chords.TetradTwentyFour
 public import MusicConjectures.Chords.SidonClassCount
 public import MusicConjectures.Chords.SidonClocksOfNine
+public import MusicConjectures.Chords.SidonClocksOfTwentyFive
 public import MusicConjectures.Chords.SidonElliptic
 public import MusicConjectures.Chords.SidonEllipticOdd
 public import MusicConjectures.Chords.SidonEllipticExamples
@@ -636,7 +637,9 @@ public import MusicConjectures.Chords.SidonThreeOrbits
 public import MusicConjectures.Chords.SidonThreeOrbitsTwist
 public import MusicConjectures.Chords.SidonThreeOrbitsAll
 public import MusicConjectures.Chords.SidonThreeOrbitsSmall
+public import MusicConjectures.Chords.SidonMixingParabola
 public import MusicConjectures.Chords.SidonTwoOrbits
+public import MusicConjectures.Chords.SidonWittEightNorm
 public import MusicConjectures.Chords.GreenSidon
 public import MusicConjectures.Grammar.SyntaxDCFL
 public import MusicConjectures.Harmony.Pile
