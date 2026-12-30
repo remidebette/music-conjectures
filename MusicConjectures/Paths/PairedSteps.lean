@@ -185,49 +185,46 @@ theorem Has.adj_add (h : Has C s z) (e : x = z + ρ) : (doubled C ρ).Adj x (x +
   obtain ⟨u, v, h, h1, h2⟩ := h
   rw [e, add_right_comm, h2, h1]; exact adj_of_adj_add h
 
-/-- Of two parts that fill a subgroup, one meets its translate by `b - a` or by `-b - a`. -/
+/-- Of two parts that fill a subgroup, one meets its translate by `b - a` or by `-b - a`, if both
+have points that differ by an element made of `a + a` and `b + b`. -/
 theorem exists_pair {K : AddSubgroup A} {P Q : A → Prop} (all : ∀ z ∈ K, P z ∨ Q z) (hx : x ∈ K)
-    (hP : P x) (hy : y ∈ K) (hQ : Q y) (h1 : b - a ∈ K) (h2 : -b - a ∈ K)
-    (gen : ∀ z ∈ K, ∃ n : ℤ, z = n • (b + b)) :
+    (hP : P x) (hQ : Q y) (h1 : b - a ∈ K) (h2 : -b - a ∈ K)
+    (gen : y - x ∈ AddSubgroup.closure {a + a, b + b}) :
     ∃ b', (b' = b ∨ b' = -b) ∧ ∃ z ∈ K, (P z ∧ P (z + (b' - a))) ∨ (Q z ∧ Q (z + (b' - a))) := by
   by_contra! no
-  have n1 := no b (Or.inl rfl)
-  have n2 := no (-b) (Or.inr rfl)
-  have up : ∀ z ∈ K, P z → P (z + (b + b)) := fun z hz h => by
-    have k1 := K.add_mem hz h1
-    have k2 : z + (b + b) ∈ K := by
-      have := K.sub_mem k1 h2
-      rwa [show z + (b - a) - (-b - a) = z + (b + b) by abel] at this
-    have q := (all _ k1).resolve_left ((n1 z hz).1 h)
-    refine (all _ k2).resolve_right fun h' => (n2 _ k2).2 h' ?_
-    rwa [show z + (b + b) + (-b - a) = z + (b - a) by abel]
-  have down : ∀ z ∈ K, P z → P (z - (b + b)) := fun z hz h => by
-    have k1 := K.add_mem hz h2
-    have k2 : z - (b + b) ∈ K := by
-      have := K.sub_mem k1 h1
-      rwa [show z + (-b - a) - (b - a) = z - (b + b) by abel] at this
-    have q := (all _ k1).resolve_left ((n2 z hz).1 h)
-    refine (all _ k2).resolve_right fun h' => (n1 _ k2).2 h' ?_
-    rwa [show z - (b + b) + (b - a) = z + (-b - a) by abel]
+  have flip : ∀ {b'}, (b' = b ∨ b' = -b) → b' - a ∈ K → ∀ z ∈ K, (P z ↔ ¬ P (z + (b' - a))) :=
+    fun hb he z hz => ⟨(no _ hb z hz).1, fun h => (all z hz).resolve_right fun h' =>
+      (no _ hb z hz).2 h' ((all _ (K.add_mem hz he)).resolve_left h)⟩
+  have f1 := flip (Or.inl rfl) h1
+  have f2 := flip (Or.inr rfl) h2
   have b2 : b + b ∈ K := by
     have := K.sub_mem h1 h2
     rwa [show b - a - (-b - a) = b + b by abel] at this
-  have every : ∀ n : ℤ, P (x + n • (b + b)) := by
-    intro n
-    induction n with
-    | zero => simpa using hP
-    | succ n ih =>
-      have := up _ (K.add_mem hx (K.zsmul_mem b2 _)) ih
-      rwa [add_assoc, ← add_one_zsmul] at this
-    | pred n ih =>
-      have := down _ (K.add_mem hx (K.zsmul_mem b2 _)) ih
-      rwa [add_sub_assoc, show -(n : ℤ) • (b + b) - (b + b) = (-(n : ℤ) - 1) • (b + b) by
-        rw [sub_smul, one_smul]] at this
-  obtain ⟨n, hn⟩ := gen _ (K.sub_mem hy hx)
-  have py : P y := by
-    have := every n
-    rwa [← hn, add_sub_cancel] at this
-  exact ((all _ (K.add_mem hy h1)).elim ((n1 y hy).1 py) ((n1 y hy).2 hQ))
+  have a2 : a + a ∈ K := by
+    have := K.neg_mem (K.add_mem h1 h2)
+    rwa [show -(b - a + (-b - a)) = a + a by abel] at this
+  have key : ∀ g ∈ AddSubgroup.closure {a + a, b + b}, g ∈ K ∧ ∀ z ∈ K, (P z ↔ P (z + g)) := by
+    intro g hg
+    induction hg using AddSubgroup.closure_induction with
+    | mem g hg =>
+      rcases hg with rfl | rfl
+      · refine ⟨a2, fun z hz => ?_⟩
+        have k := K.add_mem hz a2
+        rw [f1 _ k, f2 _ (K.add_mem k h1), not_not,
+          show z + (a + a) + (b - a) + (-b - a) = z by abel]
+      · refine ⟨b2, fun z hz => ?_⟩
+        rw [f1 _ hz, f2 _ (K.add_mem hz b2), show z + (b + b) + (-b - a) = z + (b - a) by abel]
+    | zero => exact ⟨K.zero_mem, fun z _ => by rw [add_zero]⟩
+    | add g h _ _ ih ih' =>
+      exact ⟨K.add_mem ih.1 ih'.1, fun z hz => by
+        rw [ih.2 z hz, ih'.2 _ (K.add_mem hz ih.1), add_assoc]⟩
+    | neg g _ ih =>
+      exact ⟨K.neg_mem ih.1, fun z hz => by
+        rw [ih.2 _ (K.add_mem hz (K.neg_mem ih.1)), neg_add_cancel_right]⟩
+  obtain ⟨k, h⟩ := key _ gen
+  have hy : y ∈ K := by have := K.add_mem hx k; rwa [add_sub_cancel] at this
+  have py : P y := by have := (h x hx).1 hP; rwa [add_sub_cancel] at this
+  exact (all _ (K.add_mem hy h1)).elim ((f1 y hy).1 py) ((no b (Or.inl rfl) y hy).2 hQ)
 
 theorem Has.neg (h : Has C s (z - s)) : Has C (-s) z := by
   obtain ⟨u, v, h, h1, h2⟩ := h
@@ -240,10 +237,10 @@ theorem link (hz : z ∈ H ⊓ L) (hs : s ∈ H ∧ s ∉ L) (ht : t ∈ L ∧ t
 
 /-- `Mixed`, for elements of the whole group. -/
 theorem of_mixed (h : Mixed (L.addSubgroupOf H) C D) : ∃ s, (s ∈ H ∧ s ∉ L) ∧
-    (∃ z ∈ H ⊓ L, Has C s z) ∧ (∃ z ∈ H ⊓ L, Has D s z) ∧ ∀ z ∈ H ⊓ L, Has C s z ∨ Has D s z := by
+    (∃ z ∈ H ⊓ L, Has C s z) ∧ (∃ z ∈ H ⊓ L, Has D s z) ∧ ∀ z ∈ H, Has C s z ∨ Has D s z := by
   obtain ⟨s, hs, ⟨x, hx, h1⟩, ⟨y, hy, h2⟩, h3⟩ := h
   exact ⟨s, ⟨s.2, hs⟩, ⟨x, ⟨x.2, hx⟩, _, _, h1, rfl, rfl⟩, ⟨y, ⟨y.2, hy⟩, _, _, h2, rfl, rfl⟩,
-    fun z hz => (h3 ⟨z, hz.1⟩ hz.2).imp (⟨_, _, ·, rfl, rfl⟩) (⟨_, _, ·, rfl, rfl⟩)⟩
+    fun z hz => (h3 ⟨z, hz⟩).imp (⟨_, _, ·, rfl, rfl⟩) (⟨_, _, ·, rfl, rfl⟩)⟩
 
 /-- `Plain`, for elements of the whole group. -/
 theorem of_plain (h : Plain (L.addSubgroupOf H) C D) : ∃ a b, (a ∈ H ∧ a ∉ L) ∧ (b ∈ H ∧ b ∉ L) ∧
@@ -260,22 +257,24 @@ theorem exists_links_of_plain (hL : L.index = 2) (h : Plain (L.addSubgroupOf H) 
       (Link C E ρ σ ∧ Link D E' ρ σ) ∨ (Link C E' ρ σ ∧ Link D E ρ σ) := by
   obtain ⟨a, b, ha, hb, h1, h2, gen⟩ := of_plain h
   obtain ⟨t, ht, ⟨x, hx, hP⟩, ⟨y, hy, hQ⟩, all⟩ := of_mixed h'
-  rw [inf_comm] at hx hy all
+  rw [inf_comm] at hx hy
   have two : ∀ {x y}, x + y ∈ L ↔ (x ∈ L ↔ y ∈ L) := AddSubgroup.add_mem_iff_of_index_two hL
   have b2 : b + b ∈ L := two.2 Iff.rfl
   have e1 : b - a ∈ H ⊓ L :=
     ⟨H.sub_mem hb.1 ha.1, by rw [sub_eq_add_neg]; exact two.2 (by simp [ha.2, hb.2])⟩
   have e2 : -b - a ∈ H ⊓ L :=
     ⟨H.sub_mem (H.neg_mem hb.1) ha.1, by rw [sub_eq_add_neg]; exact two.2 (by simp [ha.2, hb.2])⟩
-  have even : ∀ z ∈ H ⊓ L, ∃ n : ℤ, z = n • (b + b) := fun z hz => by
+  have even : ∀ z ∈ H ⊓ L, z ∈ AddSubgroup.closure {a + a, b + b} := fun z hz => by
     obtain ⟨n, rfl⟩ := AddSubgroup.mem_zmultiples_iff.1 (gen z hz.1)
     obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' n
-    · exact ⟨m, by rw [← two_zsmul, ← mul_smul, mul_comm]⟩
+    · rw [mul_comm, mul_smul, two_zsmul]
+      exact AddSubgroup.zsmul_mem _ (AddSubgroup.subset_closure (by simp)) m
     · refine absurd ?_ hb.2
       have h := hz.2
       rw [add_smul, one_smul, mul_comm, mul_smul, two_zsmul] at h
       exact (L.add_mem_cancel_left (L.zsmul_mem b2 m)).1 h
-  obtain ⟨b', hb', z, hz, h⟩ := exists_pair all hx hP hy hQ e1 e2 even
+  obtain ⟨b', hb', z, hz, h⟩ := exists_pair (K := H ⊓ L) (fun z hz => all z hz.2) hx hP hQ e1 e2
+    (even _ ((H ⊓ L).sub_mem hy hx))
   have nb : b' ∈ H ∧ b' ∉ L := by
     rcases hb' with rfl | rfl
     exacts [hb, ⟨H.neg_mem hb.1, by simpa using hb.2⟩]
@@ -298,21 +297,21 @@ theorem exists_links (hH : H.index = 2) (hL : L.index = 2)
   rcases h with h | h <;> rcases h' with h' | h'
   · obtain ⟨s, hs, ⟨x, hx, h1⟩, ⟨y, hy, h2⟩, h3⟩ := of_mixed h
     obtain ⟨t, ht, ⟨x', hx', h1'⟩, ⟨y', hy', h2'⟩, h3'⟩ := of_mixed h'
-    rw [inf_comm] at hx' hy' h3'
+    rw [inf_comm] at hx' hy'
     refine ⟨t, ht.2, s, hs.2, ?_⟩
     have mk : ∀ {F : SimpleGraph H} {F' : SimpleGraph L} {z}, z ∈ H ⊓ L → Has F s z → Has F' t z →
         Link F F' t s := fun hz k k' => link hz hs ht k k rfl k' k' rfl
     -- `C` meets `E` and `D` meets `E'`, or `C` meets `E'` and `D` meets `E`
     by_contra! no
-    rcases h3' x hx with k | k
-    · rcases h3' y hy with k' | k'
-      · rcases h3 y' hy' with l | l
+    rcases h3' x hx.2 with k | k
+    · rcases h3' y hy.2 with k' | k'
+      · rcases h3 y' hy'.1 with l | l
         · exact no.2 (mk hy' l h2') (mk hy h2 k')
         · exact no.1 (mk hx h1 k) (mk hy' l h2')
       · exact no.1 (mk hx h1 k) (mk hy h2 k')
-    · rcases h3' y hy with k' | k'
+    · rcases h3' y hy.2 with k' | k'
       · exact no.2 (mk hx h1 k) (mk hy h2 k')
-      · rcases h3 x' hx' with l | l
+      · rcases h3 x' hx'.1 with l | l
         · exact no.1 (mk hx' l h1') (mk hy h2 k')
         · exact no.2 (mk hx h1 k) (mk hx' l h1')
   · obtain ⟨σ, hσ, ρ, hρ, h⟩ := exists_links_of_plain hH h' h
@@ -331,6 +330,29 @@ theorem exists_links (hH : H.index = 2) (hL : L.index = 2)
 
 /-! ### Four cycles -/
 
+open Classical in
+/-- The two classes of a subgroup, numbered. -/
+noncomputable def side (K : AddSubgroup A) (x : A) : ℕ := if x ∈ K then 0 else 1
+
+theorem side_le (K : AddSubgroup A) (x : A) : side K x ≤ 1 := by
+  unfold side; split_ifs <;> omega
+
+theorem side_eq {K : AddSubgroup A} : side K x = side K y ↔ (x ∈ K ↔ y ∈ K) := by
+  by_cases hx : x ∈ K <;> by_cases hy : y ∈ K <;> simp [side, hx, hy]
+
+/-- A colour made of a connected graph on `H` and its copy is one tour in each class. -/
+theorem upto_doubled {ι : Type*} {G : SimpleGraph A} {κ : Sym2 A → ι} {i : ι} (hH : H.index = 2)
+    (hρ : ρ ∉ H) (conn : C.Connected) (e : part G κ i = doubled C ρ) :
+    Upto G κ i (side H) 0 := by
+  constructor
+  · intro v u h
+    rw [e] at h
+    exact Or.inl (side_eq.2 (mem_iff_of_adj h))
+  · intro β hβ v u h
+    rw [e] at hβ
+    refine eq_of_mem_iff hH hρ conn hβ (side_eq.1 ?_)
+    omega
+
 theorem index_addSubgroupOf (hL : L.index = 2) (hσ : σ ∈ H ∧ σ ∉ L) :
     (L.addSubgroupOf H).index = 2 := by
   refine AddSubgroup.index_eq_two_iff.2 ⟨⟨σ, hσ.1⟩, fun u => ?_⟩
@@ -339,7 +361,6 @@ theorem index_addSubgroupOf (hL : L.index = 2) (hσ : σ ∈ H ∧ σ ∉ L) :
   simp only [Xor, hσ.2]
   tauto
 
-open Classical in
 /-- **Four steps, two by two.** The steps `a` and `b` generate a subgroup with two classes, and so
 do the steps `c` and `d`; together the four generate the group. -/
 theorem isHamiltonDecomposableInto_of_index_two [Finite A] (ab : Steps a b) (cd : Steps c d)
@@ -383,21 +404,6 @@ theorem isHamiltonDecomposableInto_of_index_two [Finite A] (ab : Steps a b) (cd 
     · exact k1 ▸ encard_doubled h1 hρ (encard_neighborSet (ab.restrict aH bH).symm vS.symm)
     · exact k2 ▸ encard_doubled h2 hσ (encard_neighborSet (cd.restrict cL dL) vT)
     · exact k3 ▸ encard_doubled h2 hσ (encard_neighborSet (cd.restrict cL dL).symm vT.symm)
-  -- the two classes of each subgroup are the rows and the columns
-  let side : AddSubgroup A → A → ℕ := fun K x => if x ∈ K then 0 else 1
-  have side_eq : ∀ {K x y}, side K x = side K y ↔ (x ∈ K ↔ y ∈ K) := fun {K x y} => by
-    by_cases hx : x ∈ K <;> by_cases hy : y ∈ K <;> simp [side, hx, hy]
-  have upto : ∀ {K : AddSubgroup A} {C : SimpleGraph K} {τ : A} {i : Fin 4}, K.index = 2 →
-      τ ∉ K → C.Connected → part (circulantGraph {a, b, c, d}) κ i = doubled C τ →
-      Upto (circulantGraph {a, b, c, d}) κ i (side K) 0 := by
-    intro K C τ i hK hτ conn e
-    constructor
-    · intro v u h
-      rw [e] at h
-      exact Or.inl (side_eq.2 (mem_iff_of_adj h))
-    · intro β hβ v u h
-      rw [e] at hβ
-      exact eq_of_mem_iff hK hτ conn hβ (side_eq.1 (by omega))
   have corner : ∀ {C : SimpleGraph H} {E : SimpleGraph L} {p q : Fin 4},
       part (circulantGraph {a, b, c, d}) κ p = doubled C ρ →
       part (circulantGraph {a, b, c, d}) κ q = doubled E σ → Link C E ρ σ →
@@ -415,9 +421,9 @@ theorem isHamiltonDecomposableInto_of_index_two [Finite A] (ab : Steps a b) (cd 
     · simp [side, L.add_mem_cancel_left z2, s2]
     · simp [side, z1]
     · simp [side, H.add_mem_cancel_left z1, t2]
-  have le : ∀ K x, side K x ≤ 1 := fun K x => by simp only [side]; split_ifs <;> omega
   obtain ⟨κ', f, o⟩ := exists_one_of_corners (p := 0) (p' := 1) (q := 2) (q' := 3) fair (by decide)
-    ⟨upto h1 hρ s1 k0, upto h1 hρ s2 k1⟩ ⟨upto h2 hσ t1 k2, upto h2 hσ t2 k3⟩ (le L) (le H)
+    ⟨upto_doubled h1 hρ s1 k0, upto_doubled h1 hρ s2 k1⟩
+    ⟨upto_doubled h2 hσ t1 k2, upto_doubled h2 hσ t2 k3⟩ (side_le L) (side_le H)
     fun k hk => by
       obtain rfl : k = 0 := by omega
       exact h.imp (fun h => ⟨corner k0 k2 h.1, corner k1 k3 h.2⟩)
