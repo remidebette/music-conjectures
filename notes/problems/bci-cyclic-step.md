@@ -14,6 +14,8 @@ Call `n` *admissible* when it is `k`, `2k` or `4k` with `k` odd and squarefree (
 | 9 notes is BCI | none | `isBCI_nine` (`BCISmall`, by computation) |
 | an admissible `n` is BCI | the *cyclic step* for the divisors of `n` | `isBCI_of_cyclicStep` (`BCIOfCyclicStep`) |
 | the whole conjecture | one published theorem: a minimal group is solvable (section 7) | `bciNoteClockConjecture_of_minimalSolvable` (`BCIOfSolvable`) |
+| the whole conjecture | the list of the primitive groups with a full cycle (section 7) | `bciNoteClockConjecture_of_primitiveFullCycle` (`BCIMinimalSolvable`) |
+| the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, and a bound on the orders of 2-transitive groups (section 7) | `bciNoteClockConjecture_of_classification` (`BCIChevalleyLie`) |
 | `p`, `2p`, `4p`, `pq` notes; `pqr` with `pq < r`; `4pq` with `5 ≤ p`, `4p < q`; `12p` with `p ≥ 13` | none | `BCINumbers` |
 | 30, 70, 84, 132, 154, 165, 182, 195, 220, 231, 260, 273, 286, 380 notes | none | `BCINumbers` |
 | 105 notes | none | `isBCI_105` (`BCINumbers`; `BCIBlockStepFifteen`, section 6.3) |
@@ -24,7 +26,7 @@ These are all the admissible numbers up to 300. The first one left is 308 (secti
 
 The proof uses, from libraries: Sylow's theorems and Burnside's transfer theorem (Mathlib); theorems of Jordan on primitive groups
 (Mathlib and Tau Ceti); the Burnside–Schur theorem (Axiom Math's CFSG formalisation, copied in `CFSG/`); PaperLib's definition of a
-difference set (AI-written, agent-reviewed). No classification of finite simple groups is used, except through the hypothesis of the fourth line.
+difference set (AI-written, agent-reviewed). No classification of finite simple groups is used, except through the hypotheses of the fourth to sixth lines.
 
 ## 2. From chords to permutations
 
@@ -170,8 +172,166 @@ If `ℓ | d`, 6.2 with `CyclicStep d`. If not, induction for the solvable group 
 **Every admissible number, given one theorem** (`BCIOfSolvable`). A subgroup `F` of `G` *controls* the full cycles of `G` when each of them is conjugate in `G` to one in `F`. `G` is *minimal* when no proper subgroup does. M. Muzychuk, "On the isomorphism problem for cyclic combinatorial objects", Discrete Math. 197/198 (1999), 589–606, Theorem 1.8, p. 593:
 *a minimal group is solvable*. Given this, let `F` be a minimal group that controls the full cycles of `H`. Conjugates of `c` and `c'` are in `F`, which is solvable, and 6.5 gives the step. The theorem is a hypothesis in Lean (`MinimalSolvable`), never an axiom. `scripts/bci_minimal_groups.cpp` tests its content on examples.
 
-*Why it is not proved here.* Its proof uses the classification of finite simple groups, through a list of primitive groups with a full cycle (G. A. Jones, "Cyclic regular subgroups of primitive permutation groups", J. Group Theory 5 (2002), 403–407). Axiom Math's formalisation has the classification, but the way from there to such a list was not found in any Lean library searched: it needs the
-subgroups of small index of each simple group.
+**That theorem, from a list of groups** (`BCIMinimal`, `BCIMinimalBlocks`, `BCIMinimalSolvable`). For the numbers of the conjecture, Lean proves it from
+the list of the primitive groups with a full cycle: G. A. Jones, "Primitive permutation groups containing a cycle", Bull. Aust. Math. Soc. 89 (2014), 159–165, Theorem 1.2, p. 160. On `n` points, `n` not a prime, such a group contains all the even
+permutations, or it lies between `PGL(d, q)` and `PΓL(d, q)`, with `n = (q^d − 1)/(q − 1)`. The hypothesis in Lean (`PrimitiveFullCycle n`) keeps only the
+order from the second case: it divides that of `PΓL(d, q)`. For `n = 1` it is trivially true. The proof follows Muzychuk's, pp. 598–602.
+
+Let `G` be minimal on `N` points, with a full cycle `c`. It is solvable by induction on `N`. Take a partition kept by `G`, with parts (*blocks*) of the
+least size `k > 1`. They are the cycles of `c^(N/k)`. The *kernel* `K` is the group of the elements of `G` that keep each block. The group that `G`
+induces on the set of blocks is minimal too (`IsMinimal.quotient`), so solvable, and it is enough that `K` is solvable. The group of one block is
+primitive with a full cycle, and the groups of all the blocks are conjugate under `c`.
+- *`k = 4`.* `K` is solvable, as the permutations of 4 points are.
+- *`k` is a prime.* The elements of `K` that commute with `c^(N/k)` form a normal subgroup of `G`. This is by Sylow's theorem, and by minimality, as its
+  normaliser controls the full cycles. So `K` acts on each block by affine maps, and is solvable (`IsMinimal.isSolvable_partKer`).
+- *Other `k`, the order divides that of `PΓL(d, q)`.* By Zsigmondy's theorem (Tau Ceti) some prime `r` divides `k`, and `r²` does not divide the order of
+  the group of a block. The exception, 63 points, is not a number of the conjecture. By Sylow's theorem, `G` keeps the partition in the cycles of
+  `c^(N/r)` (`IsMinimal.le_orbKeep_of_not_sq_dvd`). Its parts have `r < k` points: a contradiction.
+- *Other `k`, all the even permutations of a block.* Let `r` be an odd prime divisor of `k`, and `c'` another full cycle of `G`. On each block
+  `c^(N/r)` and `c'^(N/r)` are products of `k/r ≥ 2` cycles of `r` points, so an even permutation conjugates one to the other. An element of `K` does so
+  on all blocks at once: this is by induction on the blocks, as the alternating group is simple. So `G` keeps the partition in the cycles of
+  `c^(N/r)`: the same contradiction.
+
+*Down to the simple groups* (`BCISimpleGroups`). The proof uses less than the list: some prime divides `n` and divides the order of the group only once
+(`PrimitivePrimeOnce n`), or the group contains all the even permutations. A primitive group with a full cycle, `n` not a prime, is 2-transitive
+(Burnside–Schur). By a theorem of Burnside (Tau Ceti), it then has a normal subgroup that is elementary abelian and regular, or simple with trivial
+centraliser. The first is impossible for the numbers of the conjecture above 4. So the conjecture follows from the classification of finite simple groups
+(Tau Ceti's statement, a hypothesis) and one statement on each simple group of its list (`SimplePrimeOnce`). It is proved for the alternating groups
+(`BCIAlternating`), for `PSL(d, q)` (`BCIPSLTwo` for `d = 2`, `BCIPSL` for `d ≥ 3`), for `PSp(2m, q)` (`BCISymplectic` for `q` odd, `BCISymplecticEven` for `q` even), for `PSU(N, q)`, `N ≥ 3` (`BCIUnitaryLie`), and, from two more hypotheses, for the sporadic ones (`BCISporadic`), for all the other groups of Lie type, by one argument and a separate one for the small fields and the Tits group ([bci-lie-type-argument.md](bci-lie-type-argument.md), `BCIChevalleyLie`, `BCIChevalleySmall`, `BCITwistedLie`, `BCITwistedTwo`, `BCITwistedSmall`, `BCITrialityTwo`, `BCISuzukiRee`, `BCIReeF4Family`, `BCITitsGroup`). So no statement on a group of Lie type is left as a hypothesis (`bciNoteClockConjecture_of_classification`).
+
+*State, family by family.* The rows are the constructors of Tau Ceti's index of the classification, `CFSGIndex`, in the ranges it uses. No row of Lie type is a hypothesis of `bciNoteClockConjecture_of_classification`.
+
+| constructor of `CFSGIndex` | groups | state in Lean | statement (file) |
+|---|---|---|---|
+| `cyclic p` | cyclic, of prime order | no statement needed: the normal subgroup is not commutative | `bciNoteClockConjecture_of_lie_of_sporadic` (`BCIAlternating`) |
+| `alternating m`, `m ≥ 5` | `A_m` | proved | `simplePrimeOnce_alternatingGroup` (`BCIAlternating`) |
+| `sporadic s` | the 26 sporadic groups | proved from two hypotheses, `SporadicOrders` and `TwoTransitiveOrderBound` | `simplePrimeOnce_sporadic` (`BCISporadic`) |
+| `lie (A r q)` | `PSL(r + 1, q)` | proved, all of them | `simplePrimeOnce_lie_A` (`BCIPSL`) |
+| `lie (twistedA r q)` | `PSU(r + 1, q)` | proved, all of them | `simplePrimeOnce_lie_twistedA` (`BCIUnitaryLie`) |
+| `lie (B 2 q)` | `PSp(4, q)` | proved, all of them | `simplePrimeOnce_lie_B_two_all` (`BCISymplecticEven`) |
+| `lie (B r q)`, `r ≥ 3` | orthogonal, dimension `2r + 1`; for `q` even it is `PSp(2r, q)` | proved, all of them | `simplePrimeOnce_lie_B` (`BCIChevalleyLie`; for `q` even, `simplePrimeOnce_psp_two` in `BCISymplecticEven`) |
+| `lie (C r q)`, `r ≥ 3`; the index has `q` odd only | `PSp(2r, q)` | proved, all of them | `simplePrimeOnce_lie_C` (`BCISymplectic`) |
+| `lie (D r q)`, `r ≥ 4` | orthogonal, dimension `2r` | proved, all of them | `simplePrimeOnce_lie_D` (`BCIChevalleyLie`) |
+| `lie (twistedD r q)`, `r ≥ 4` | orthogonal, dimension `2r` | proved, all of them | `simplePrimeOnce_lie_twistedD` (`BCITwistedLie`, with `BCITwistedTwo` and `BCITwistedSmall` for `q = 2`) |
+| `lie (E6 q)`, `lie (E7 q)`, `lie (E8 q)` | exceptional | proved, all of them | `simplePrimeOnce_lie_E6`, `_E7`, `_E8` (`BCIChevalleyLie`) |
+| `lie (F4 q)` | exceptional | proved, all of them | `simplePrimeOnce_lie_F4` (`BCIChevalleyLie`) |
+| `lie (G2 q)` | exceptional | proved, all of them | `simplePrimeOnce_lie_G2` (`BCIChevalleyLie`) |
+| `lie (twistedE6 q)`, `lie (trialityD4 q)` | twisted exceptional | proved, all of them | `simplePrimeOnce_lie_twistedE6`, `simplePrimeOnce_lie_trialityD4` (`BCITwistedLie`, with `BCITrialityTwo` for `³D₄(2)`) |
+| `lie (suzuki m)`, `lie (reeG2 m)` | Suzuki groups `Sz(q)`, Ree groups `²G2(q)` | proved, all of them | `simplePrimeOnce_lie_suzuki`, `simplePrimeOnce_lie_reeG2` (`BCISuzukiRee`) |
+| `lie (reeF4 m)` | Ree groups `²F4(q)`, `q > 2` | proved, all of them | `simplePrimeOnce_lie_reeF4` (`BCIReeF4Family`) |
+| `lie tits` | Tits group `²F4(2)'` | proved | `simplePrimeOnce_lie_tits` (`BCITitsGroup`) |
+
+*The identifications.* The index has the groups `PSp(2r, q)`, `r ≥ 3` and `q` even, under `B r q`. That these are the same groups is proved in `KnownResults/GroupTheory/SpecificGroups/ChevalleyTypeBCSimple.lean`, with the special isogeny from type `B` to type `C` in characteristic 2.
+Tau Ceti does not identify its groups `B r q`, `q` odd, `D r q` and `twistedD r q` with groups of matrices; the proofs here use their root groups instead.
+
+*Towards the statement on each simple group `T`* (a plan, but for `PSL(d, q)`, `PSp(2m, q)`, `PSU(N, q)`, the alternating and the sporadic groups; only what is named here as a Lean statement is in Lean, in `BCISimpleGroupOrders` if no other file is given). Let `G` be 2-transitive on
+`n` points, with a full cycle `c` and `T` as normal subgroup with trivial centraliser.
+- If a prime `p` with `n < 2p` divides the order of `T`, then `n` is `p`, `p + 1` or `p + 2`, or `G` contains all the even permutations
+  (`simplePrimeOnce_of_prime_dvd_card`; Jordan's theorem).
+- `T` of Lie type in characteristic `p`, `p` not a divisor of `n`: the stabiliser of a point in `T` contains a Sylow `p`-subgroup, so it is in a proper
+  parabolic subgroup (Tits). A primitive prime divisor `r` of the largest factor `q^e − 1` of the order of `T` divides the order of no proper parabolic
+  subgroup, nor the number of outer automorphisms. So `r` divides `n`, and only once the order of `G`. The exceptions to Zsigmondy's theorem are treated apart.
+- `T` of Lie type in characteristic `p`, `p` odd and a divisor of `n`, `u = c^(n/p)` in `T`: a plan only. `u` fixes no point.
+  - Two steps are in Lean (`BCIFrattini`), for any group with a full cycle and `p` dividing `n` only once: the Frattini subgroup of a `p`-group of permutations
+    fixes a point (`exists_forall_mem_frattini_apply_eq`), so `u` has no conjugate in the Frattini subgroup of a Sylow `p`-subgroup of `T`; and a `p`-group that contains `u` and commutes
+    with `c^p` has order `p` (`IsFullCycle.card_eq_of_commute_pow`).
+  - By theorems of Steinberg and Lang on the automorphisms of `T`, the second step makes `u` a root element of the centraliser of `s`, the part of `c` of order prime to `p`.
+    Then `u` is conjugate into the Frattini subgroup, but for `PSL(2, q)`, `PSL(3, q)`, `PSU(3, q)`, `PSp(4, q)` and `G2(3^f)` with a graph automorphism.
+  - There, with `q = p^f`, `n` is `pf`, `2pf`, `2pf`, `pfd` with `d` a divisor of `p − 1` or `p + 1`, and `12f`. The least number of points is larger, but for `PSL(2, 9)` on 6 points, which is `A_6`;
+    for `PSp(4, p)` and `G2(3)`, `n(n − 1)` does not divide the order of `G`.
+- The same with `u` not in `T`: `u` is then a field automorphism, or a triality for `p = 3`, and the order of `c` is compared with the least number of points. A plan only.
+- `T = PSL(2, q)`, `q = p^f`: proved in Lean with no hypothesis (`simplePrimeOnce_pslTwo`, `BCIPSLTwo`). Three steps.
+  - *The automorphisms* (`exists_eq_conjGL_mul_mapAut`, `KnownResults/GroupTheory/SpecificGroups/PSLTwoAutomorphisms.lean`; O. Schreier and B. L. van der Waerden, 1928): each one is the conjugation by a matrix `g` after an automorphism `σ`
+    of the field. After a conjugation it carries `u(x)`, upper with 1 on the diagonal, to `u(α(x))`, and the lower ones to lower ones. The relation between them gives `γ(zy²) = γ(z)γ(y)²` for `γ = α/α(1)`, and as each element of the field is a square or a difference of two squares, `γ` is multiplicative.
+  - *`n` is large*: the diagonal matrices permute the characters of the group of the `u(x)`, and `n` is at least the number of characters trivial on some stabiliser. So `n ≥ (q + 1)/2`, and `n ≥ q` for `q` even (`card_squares_lt`).
+  - *`n` is small*: let `c` act by `(g, σ)`, `e` the order of `σ` and `q = k^e`. Then `c^e` is the conjugation by a matrix `B` with trace and determinant in the field with `k` elements. The powers of `B` are combinations of `B` and 1 over this field, so one of the first `k + 1` is scalar, and `n ≤ e(k + 1)`.
+    For `e ≥ 2` only `n = 6` is left, with `q` = 4 or 9. For `e = 1`, `n` is `q + 1`, `(q + 1)/2` or `q − 1`. In the first two cases a prime `r` for which `p` has order `2f` divides `n`, and the order of `G` only once. In the last one `n(n − 1)` does not divide `q(q² − 1)f`.
+- `T = PSL(d, q)`, `d ≥ 3`, `q = p^f`: proved in Lean with no hypothesis (`simplePrimeOnce_psl`, `BCIPSL`). Suppose that the square of each prime of `n` divides the order of `G`.
+  - *The automorphisms* (`exists_eq_conjGL_mul_mapAut_or`, `KnownResults/GroupTheory/SpecificGroups/PSLAutomorphisms.lean`): the conjugation by a matrix `g`, after an automorphism `σ` of the field and possibly the inverse transpose.
+    Their number divides `2 |SL(d, q)| f` (`card_mulAut_dvd_two_mul`).
+  - *`n` is large* (`card_pow_le_of_rankOne_ne`, `BCIPSLDegree`): the transvections with one centre have `q^(d−1) − 1` characters other than the trivial one, all conjugate, so `n ≥ q^(d−1)`.
+  - *`p` divides `n`*, but for `(d, q) = (6, 2)` (`dvd_card_of_primitive`). Let `r` be a prime of `q^d − 1` and of no `q^i − 1`, `0 < i < d` (Bang and Zsigmondy). As `r²` does not divide `n`, `r` divides the order of the stabiliser of
+    each point. An element of order `r` keeps no subspace, so a stabiliser that contains all the transvections with one axis is the whole group. These form a `p`-group, which then has no fixed point.
+  - *The orders of the matrices* (`BCIPSLOrders`, `KnownResults/FieldTheory/Finite/ReciprocalOrder.lean`), from the degrees of the irreducible factors of the characteristic polynomial. Let `e` be the order of `σ`, and `q = k^e`.
+    Without the inverse transpose, `n < e k^d`. This excludes `e ≥ 2`. For `e = 1` and `p` odd, `n < q^(d−1)`. For `e = 1` and `p = 2`, `c^(q−1)` is in `T` and is an odd permutation, which is impossible as `T` is simple.
+    With the inverse transpose, `n` is even. If `σ² = 1`, `c²` is an isometry of a bilinear or of a hermitian form, and its order is about `q^(d/2)` at most, up to small factors.
+  - *Small cases* (`BCIPSLArithmetic`): the bounds leave finitely many `(d, q)`. For these, no `n` between the bounds has `n(n − 1)` and the squares of its primes dividing the order of `Aut T`.
+- `T = PSp(2m, q)`, `m ≥ 2`, `q = p^f` odd: proved in Lean with no hypothesis (`simplePrimeOnce_psp`, `BCISymplectic`). The proof uses neither the full cycle nor a bound on `n`.
+  Suppose that the square of each prime of `n` divides the order of `G`. For a vector `v`, let `P v` be the image in `T` of the group of the transvections with centre `v`.
+  - *The groups `P v`* (`BCISymplecticSylow`): a Sylow `p`-subgroup `U` of the symplectic group fixes a vector `v`. The transvections with centre `v` are the centre of `U`, up to scalars, and they are commutators of elements of `U`.
+    So conjugation by any element of `G` permutes the groups `P v`.
+  - *A prime `r`* for which `p` has order `2mf` (Bang and Zsigmondy). An element of `G` of order `r` that keeps one `P v` commutes with `T` (`commute_of_map_conj_eq`, `BCISymplecticAutomorphisms`), so it is 1.
+    As `G` is the product of `T` and of the normaliser of `P v`, `r` does not divide the index of `T` in `G`. So `r` divides the order of the stabiliser of each point in `T`.
+  - *A point fixed by some `P v`*: `U` has an orbit of 1 or `p` points, as `p²` does not divide `n`, and the commutators of `U` fix them (`IsPGroup.exists_forall_commutator_smul_eq`).
+  - *The end* (`mem_of_irreducible`, `BCISymplecticSets`): the stabiliser of this point has the transvections with one centre and an element of order `r`, which keeps no subspace. So it has all the transvections, and it is the whole group.
+- `T = PSp(2m, q)`, `m ≥ 2`, `q = 2^f ≥ 4`: proved in Lean with no hypothesis (`simplePrimeOnce_psp_two`, `BCISymplecticEven`). With `q` odd, these are all the groups `B_2(q)`.
+  The plan is that for `q` odd, with `r` a prime for which 2 has order `2mf`, but two of its steps fail for `q` even. They are replaced in `BCISymplecticEvenGroup`.
+  - *`r` does not divide the index of `T` in `G`* (`not_dvd_index_range_of_two`). The graph automorphism of `PSp(4, q)` does not permute the groups `P v`. But `G` permutes the Sylow 2-subgroups. One of them, `U`, fixes a vector `v`,
+    and an element of its centre is determined by its value at one vector, so the centre has fewer than `q^(2m)` elements. If an element of order `r` normalises `U`, it commutes with its centre.
+    So it commutes with the elements of `P v`, and then it permutes the groups `P u`, which are conjugate in `T`.
+  - *A point fixed by some `P v`*. The group of the isometries that fix `v` and act trivially on the vectors orthogonal to `v`, modulo `v`, is commutative, so a larger 2-group is used:
+    that group with the transvections with centres in a space `E` orthogonal to `v`, on which the form is 0. It has an orbit of at most 4 points, as 8 does not divide `n`. The commutators of any subgroup of index 2 contain `P v`,
+    if `E` is a line and `q ≥ 8` (`symplecticTransvection_mem_of_commutator_mem`), or if `E` is a plane, for which `m ≥ 3` is needed (`symplecticTransvection_mem_of_commutator_mem_of_plane`).
+  - *For `PSp(4, 4)`* the orders are enough: `n` divides 60, is at least 17, and `n − 1`, which is 19, 29 or 59, does not divide the order of `G`.
+- `T = PSp(2m, 2)`, `m ≥ 3`: proved in Lean with no hypothesis (`simplePrimeOnce_psp_two`, as above; `simplePrimeOnce_of_isometryGroup_of_card_eq_two`). Here the full cycle is used. There is one transvection for each vector.
+  - *`G = T`* (`BCISymplecticTwo`). Every automorphism of `T` is inner (`exists_forall_eq_conj`): it maps the centre of a Sylow 2-subgroup to the centre of another one. The elements of such a centre that are not transvections have a conjugate
+    such that the product has order 4, and the product of two transvections has order 1, 2 or 3. So the automorphism permutes the transvections, and it gives a permutation of the vectors that keeps the form, whose values are 0 and 1. This one is linear.
+  - *`n` is odd.* `T` has no subgroup of index 2, so its elements are even permutations. A full cycle on an even number of points is an odd permutation.
+  - *The end* (`eq_top_of_siegelGroup_le`, over any field). A Sylow 2-subgroup fixes a point. The stabiliser has the group of the isometries that fix `v` and act trivially on the vectors orthogonal to `v`, modulo `v`, for some `v`.
+    An element of order `r` in the stabiliser moves `v` to vectors that span the space, and the stabiliser has the group of each vector not orthogonal to one of them, then of all the vectors.
+  - *For `m = 3`* there is no prime `r`. The order is `2^9 · 3^4 · 5 · 7`, so `n` divides 3, which is too small.
+- `T = PSU(N, q)`, `N ≥ 3`, `q = p^f > 2`: proved in Lean with no hypothesis (`simplePrimeOnce_lie_twistedA`, `BCIUnitaryLie`; `simplePrimeOnce_of_isUnitaryGroup`, `BCIUnitary`, for a unitary group given by its properties).
+  The proof uses neither the full cycle nor a bound on `n`. Suppose that the square of each prime of `n` divides the order of `G`. The field has `q²` elements. For an isotropic vector `v`, let `Q v` be the group of the
+  elements that fix `v` and act trivially on the vectors orthogonal to `v`, modulo `v` (`BCIUnitaryGroup`).
+  - *A prime `r`* for which `p` has order `2fM`, `M` the odd one of `N` and `N − 1` (Bang and Zsigmondy). It divides `q^M + 1`, so the number of isotropic vectors other than 0,
+    which is `(q^N − (−1)^N)(q^(N−1) + (−1)^N)` (`card_isotropic`, `BCIUnitaryCount`), and so the order of the unitary group.
+  - *`r` does not divide the index of `T` in `G`* (`BCIUnitarySylow`): conjugation by an element of `G` permutes the images of the groups `Q v`, and the step for any family below applies.
+    So `r` divides the order of the stabiliser of each point in `T`.
+  - *A small orbit*: `Q v` has an orbit of 1 or `p` points, or of 4 if `p = 2`. The stabiliser `H` of such a point has the commutators of a subgroup of `Q v` of index 1 or 2.
+    So it has all the transvections with centre `v` (`transvection_mem_of_commutator`, `BCIUnitaryStabilizer`); and it meets `Q v` in a subgroup of index less than `q²`.
+  - *The end* (`eq_top_of_index_lt`, `BCIUnitaryStabilizer`): an element of order `r` in `H` moves `v` to a vector not orthogonal to `v`. The set of the centres of the transvections of `H` is closed under these
+    transvections, and is then the set of all isotropic vectors (`mem_of_forall`, `BCIUnitarySets`). So `H` is the whole group.
+  - *For `q = 2`* the last step fails: the stabiliser of a vector that is not isotropic meets `Q v` in a subgroup of index 4. The next item is for these groups.
+- `T = PSU(N, 2)`, `N ≥ 4`: proved in Lean for `n > 4` with no other hypothesis (`simplePrimeOnce_lie_twistedA`, as above; `simplePrimeOnce_of_isUnitaryGroup_all`, `BCIUnitaryTwo`).
+  - *`N ≥ 5`* (`eq_top_of_flag`, `BCIUnitaryFlag`). A larger 2-group `P` is used: `Q v` with the elements of `Q v₁` that fix `v`, for `v₁` isotropic, orthogonal to `v` and not a multiple of it. As 8 does not divide `n`, the stabiliser `H`
+    of some point meets `P` in a subgroup of index at most 4. If `H` is not the whole group, `Q v` already meets all the classes, so `P` keeps the set `D` of the vectors `y` for which `H` has the elements of `Q v` that add `y`.
+    Then `D` is the space orthogonal to `v` and `v₁`, and either `H` has all the transvections, or it keeps a line, which the element of order `r` does not.
+  - *`N = 4`* (`simplePrimeOnce_of_isUnitaryGroup_four`). There is no prime `r`. If 4 does not divide `n`, either `H` is the whole group or it keeps a totally isotropic space of dimension 1 or 2; counting the 135 isotropic vectors, 9 divides `n`.
+    If 4 divides `n`, the orders leave 12, 20, 60, 68, 204, 340 and 1020, and `n − 1` does not divide the order of `G`.
+- *One argument for the untwisted groups of rank at least 2, not of type `A`* (in Lean): [bci-lie-type-argument.md](bci-lie-type-argument.md). It uses only that `G` is 2-transitive and `n` almost squarefree. Some groups over the fields with 2, 3 and 4 elements have proofs of their own, in the same note.
+- *Another way to the groups of Lie type*, not used. If the order of each automorphism of `T` is less than the index of each proper subgroup, there is no such `G` at all:
+  `T` is transitive, so `n` is the index of a subgroup, and it is the order of `c`.
+  - *A step for any family* (`not_dvd_index_of_opposite`, `BCIOpposite`, in Lean): let `U` be a Sylow `p`-subgroup of `T`, and `r ≠ p` a prime such that an element of order `r` that normalises `U` commutes with it.
+    If the normaliser of `U` permutes a set of conjugates of `U`, a power of `p` in number, each of which generates `T` with `U`, then `r` does not divide the index of `T` in `G`. It is used for the unitary groups (`BCIUnitarySylow`).
+  - *What a proof needs, for each family*, with a field of `q = p^f` elements:
+    (1) the automorphisms: an inner or diagonal one, after one of the field or of the diagram;
+    (2) a lower bound for the index of a proper subgroup;
+    (3) an upper bound for the order of an inner or diagonal automorphism, about `(q + 1)^r` times a power of `p`, `r` the rank, and the same over smaller fields for the others (as in `BCIPSLOrders`).
+    Since `n` is almost squarefree, the power of `p` counts at most once if `p` is odd, and at most as 4 if `p = 2`.
+  - *When `T` has no outer automorphism of order 2*, the parity of the full cycle gives that `n` is odd, as for `PSp(2m, 2)`. So a Sylow 2-subgroup of `T` fixes a point. This is also the case of `E7(2)` and `E8(2)`.
+  - *Orthogonal groups* of dimension `N ≥ 7`. For (2), at least about `q^(N−3)`, by the characters of the unipotent radical of the stabiliser of a singular line. For (3), `ReciprocalOrder.lean` gives `4p(q + 1)^(N/2)` at most. (1) is missing.
+  - *Exceptional groups.* (2) V. Landazuri and G. M. Seitz, J. Algebra 32 (1974), 418–443, gives more than is needed. (1) R. Steinberg, Canad. J. Math. 12 (1960), 606–615. (3) is the orders of the maximal tori, at most `(q + 1)^r`, and the exponent of a Sylow `p`-subgroup.
+  - *In public Lean code*, by its file names and statements: Axiom Math's CFSG and LeanEval-solutions (Apache-2.0) have (1) for the classical groups, in the form of bounds on the outer automorphisms.
+    For (2) they have `q^r ≤ 4 m²` for `PSp(2r, q)`, `q^(d−1) ≤ 4 m²` for `PSU(d, q)`, `q^r ≤ 4 m²` for the orthogonal groups of rank `r`, and `m ≥ q/2` for the exceptional ones with `q > 10`, `m` the index.
+    These are about the square root of what is needed here, or less. No file on (3) was found.
+- `T = A_m`: proved in Lean (`simplePrimeOnce_alternatingGroup`, `BCIAlternating`). Let `m ≥ 9`, and `r` a prime with `m/2 < r ≤ m` (Bertrand). If `r` does not divide `n`, it divides the order of the
+  stabiliser of a point. This one either fixes one of the `m` points, and `n = m`, or it is primitive on them. Then Bochert's bound on its index
+  (`Maroti.bochert`, `Maroti/`) is more than twice the largest order of a permutation of `m` points, and `n` is such an order. For `m ≤ 8` the orders are enough.
+- `T` sporadic: proved in Lean (`simplePrimeOnce_sporadic`, `BCISporadic`) from two hypotheses. `SporadicOrders`: the orders of the 26 groups are those of
+  Tau Ceti's table, and each has at most twice as many automorphisms; Axiom Math's formalisation of the classification has both facts. `TwoTransitiveOrderBound`:
+  the bound of A. Maróti, *On the orders of primitive groups*, J. Algebra 258 (2002), 631–640, Theorem 1.1, for 2-transitive groups, `|G| ≤ n(n − 1)(n − 2)(n − 4)⋯`
+  but for four Mathieu groups; M. JafariRaviz has a Lean proof of that theorem from the classification. If each prime of `n` divides `|G|` twice, `n` divides `60060`,
+  `n(n − 1)` divides `2|T|`, and `|T|` is at most the bound: only 12 points are left, for `M11` and `M12`.
+- 12 points, for any `T`: proved in Lean with no hypothesis (`primitivePrimeOnce_twelve`). If 9 divides `|G|`, an element of order 3 fixes at least three points,
+  and `G` has all the permutations (`eq_top_of_two_pretransitive_twelve`).
+- For `n` even, no odd power of `c` is in `T` (`IsFullCycle.pow_notMem_of_simple`): it is an odd permutation. So for `p = 2` and `n` even, `c` always acts on
+  `T` by an outer automorphism, of even order. If `n = 2m`, `m` odd, the elements of `T` that commute with `c²` form a group of odd order
+  (`IsFullCycle.odd_natCard_centralizer`). What is left is to compare `n`, the order of `c`, with the index of a subgroup of `T`. The index is bounded below by a
+  count of characters (`MulAction.card_le_of_forall_exists_conj`, `BCIIndexBound`): at least `q^(d−1)` for `PSL(d, q)`. The order of `c` is bounded by twice or four times
+  the odd orders in the centraliser of an outer involution. On paper this settles `p = 2` but for small groups, treated by their orders; not in Lean.
+
+*What is not proved here* is the list. It rests on the classification of finite simple groups. Axiom Math's formalisation has the classification, but the
+way from there to such a list was not found in any Lean library searched: it needs the subgroups of small index of each simple group.
 
 ## 8. 60 and 140 notes
 
