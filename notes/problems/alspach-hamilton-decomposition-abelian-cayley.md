@@ -299,6 +299,27 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Reach*: 24 726 more choices on note clocks of 9 to 100 notes, 18 849 left. None in the other groups: a cyclic subgroup of
     index 2 and another of odd index make the group cyclic.
   - *Not covered*: `z` of order 4; the two other steps generating only a part of `E`; no step with two tours.
+- **Eight neighbours, a step with few, long tours** (`EightNeighboursLongTours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_long_tours`): `s` makes `d ≥ 3` tours of `m` notes; each of the three other steps
+  generates the group together with `s`, and they make `g 0`, `g 1`, `g 2` tours. Two of them may be in one class modulo `s`:
+  the earlier theorems on three bundles do not allow that. On 56 notes: steps 7, 2, 4 and 12, with `s = 7`, where 2 and -12 differ
+  by twice 7.
+  - *Counting*: the bundle of the step `r` needs `g r - 1` exchanges of squares to become one tour, and a tree on the `d` classes has
+    `d - 1`. So the sum of the `g r` must be `d + 2`, or a few more with squares that change nothing for `s`.
+  - *Growing the tree* (`PlaceSquares.lean`, `GrowSquares.lean`): each step goes round all classes, so from the classes already
+    joined, each of the three leads to another one. The square can stand at any note of its class, on a tour not used yet; each
+    earlier square of another step takes at most one note away.
+  - *One square more* when `d` is odd: the tree colours the classes with two colours; around an odd circle two neighbours have the
+    same colour, and a square between them keeps one tour.
+  - *Two squares more* (`AbsorbSquares.lean`, `PairOfSquares.lean`): two copies of one square, two notes apart along `s`, and
+    between them a square to a third class. The three act on `s` as the first one alone. This is the relation `e f e = e` of
+    H. N. V. Temperley and E. H. Lieb (Proc. Roy. Soc. London A 322 (1971) 251–280).
+  - *When there is room* (`FewTours.lean`, `LongTours`): a condition on the numbers `d`, `m`, `g r` alone. It holds if the sum is
+    `d + 2` or `d + 4`, or, for odd `d`, `d + 3` or `d + 5`, and `m ≥ (d + 3) g r` for each `r`.
+  - *Reach*: 2 856 more choices on note clocks of 9 to 100 notes, 15 993 left, the first ones on 56 notes. None in the other groups
+    of 9 to 72 elements.
+  - *Not covered*: a sum less than `d + 2` or more than `d + 5`; an even `d` with an odd excess, where parity stands in the way of
+    this method; short tours; a step that generates only a part of the group together with `s`.
 - **The small groups**, by computer: the theorems above except the last four leave 19 choices in 5 groups up to 16 elements, 7 up to
   symmetry of the group; 450 in 14 groups up to 24 elements, 97 up to symmetry; 3 356 in 26 groups up to 32 elements, 223 up to
   symmetry. Steps equal to their own opposite are not counted. A list of small groups alone would not finish the
