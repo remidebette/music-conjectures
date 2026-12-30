@@ -14,9 +14,9 @@ first circle to the edge from `i - t` to `i - t + 1` of the second.
 * **`window`**: squares at `0, 1, …, g - 3`, of the two kinds in turn, for an odd `g ≥ 3` that
   divides `M` and `t`, when `M` does not divide `t`: one circle is left. On the first circle the
   squares of the two kinds alternate; on the second, those of each kind come together.
-* `exists_window`: of four windows that lie one after the other, one avoids three given places.
-* `exists_pair`: a cycle on the first circle has an edge between two places of the colour that has
-  more places, away from one given place.
+* `exists_window`: of three windows that lie one after the other, one avoids two given places.
+* `exists_choice`: an edge of each of two cycles, for one more square each, that start at two places
+  of one class; among three places of a class, two always serve.
 
 The method is our own.
 -/
@@ -169,13 +169,13 @@ theorem window {e o : ℤ → Bool} {M g t : ℤ} (hM : 0 < M) (g3 : 3 ≤ g) (o
   rw [Int.toNat_of_nonneg h0, show n - -(-n % M) = -(-n - -n % M) by ring]
   exact (Int.dvd_self_sub_emod).neg_right
 
-/-- Of four windows of `g - 1` places, one after the other with one place between, one avoids three
+/-- Of three windows of `g - 1` places, one after the other with one place between, one avoids two
 given places. -/
-theorem exists_window {M g L c : ℤ} (hg : 2 ≤ g) (hL : 4 ≤ L) (hM : M = g * L) (x : Fin 3 → ℤ) :
+theorem exists_window {M g L c : ℤ} (hg : 2 ≤ g) (hL : 3 ≤ L) (hM : M = g * L) (x : Fin 2 → ℤ) :
     ∃ j : ℤ, ∀ k n, 0 ≤ n → n ≤ g - 2 → ¬ M ∣ c + j * g + n - x k := by
   by_contra no
   push Not at no
-  choose k n h0 h1 h2 using fun j : Fin 4 => no (j : ℕ)
+  choose k n h0 h1 h2 using fun j : Fin 3 => no (j : ℕ)
   obtain ⟨i, j, ne, h⟩ := Fintype.exists_ne_map_eq_of_card_lt k (by simp)
   have h3 := (h2 i).sub (h ▸ h2 j)
   have gM : g ∣ M := ⟨L, hM⟩
@@ -192,20 +192,34 @@ theorem exists_window {M g L c : ℤ} (hg : 2 ≤ g) (hL : 4 ≤ L) (hM : M = g 
   have := Int.eq_zero_of_abs_lt_dvd h6 (abs_lt.2 ⟨by omega, by omega⟩)
   exact ne (Fin.ext (by omega))
 
-/-- **Two neighbours of the same colour.** `D` has two neighbours everywhere. If the set `U` is
-larger than its complement, some edge of `D` has both ends in `U`. -/
-theorem exists_pair {T : Type*} [Fintype T] [DecidableEq T] {D : SimpleGraph T}
-    (deg : ∀ v, (D.neighborSet v).encard = 2) {U : Finset T} (large : Uᶜ.card < U.card) :
-    ∃ p ∈ U, ∃ q ∈ U, D.Adj p q := by
-  classical
+/-- **Two edges at different places of one class.** `q u v` is a number that says how far the class
+of `v` is from the class of `u`: 0 for the same class. If every place has a neighbour with an odd
+number and one with an even number other than 0, then an edge of `D 0` that changes the class and an
+edge of `D 1` start at two places of one class, and the second one stays in the class, or the two
+numbers are not both odd or both even. Three places `x`, `p`, `p'` of one class are enough. -/
+theorem exists_choice {T : Type*} {D : Fin 2 → SimpleGraph T} {q : T → T → ℤ}
+    (both : ∀ (u : T) (i : ℤ), i = 0 ∨ i = 1 → ∃ r v, (D r).Adj u v ∧ q u v ≠ 0 ∧ q u v % 2 = i)
+    {x x₂ p p' : T} (hx : (D 0).Adj x x₂) (hq : q x x₂ ≠ 0) (px : p ≠ x) (p'x : p' ≠ x)
+    (p'p : p' ≠ p) (qpx : q p x = 0) (qp'x : q p' x = 0) (qp'p : q p' p = 0)
+    (some : ∃ v, (D 1).Adj p' v) :
+    ∃ a a₂ b b₂, (D 0).Adj a a₂ ∧ q a a₂ ≠ 0 ∧ (D 1).Adj b b₂ ∧ q b a = 0 ∧ b ≠ a ∧ b₂ ≠ a ∧
+      (q b b₂ = 0 ∨ (q a a₂ + q b b₂) % 2 = 1) := by
   by_contra no
   push Not at no
-  have := Finset.card_le_card (show (Finset.univ : Finset (T × T)).filter
-    (fun e => D.Adj e.1 e.2 ∧ e.1 ∈ U) ⊆ Finset.univ.filter fun e => D.Adj e.1 e.2 ∧ e.2 ∈ Uᶜ from
-    fun e he => by
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_compl] at he ⊢
-      exact ⟨he.1, fun h => no _ he.2 _ h he.1⟩)
-  rw [LayerStages.Two.card_from deg, LayerStages.Two.card_to deg] at this
-  omega
+  -- the edge at `p` with the other parity is in `D 0`
+  obtain ⟨v, hv, v0, v2⟩ : ∃ v, (D 0).Adj p v ∧ q p v ≠ 0 ∧ q p v % 2 = 1 - q x x₂ % 2 := by
+    obtain ⟨r, v, hv, v0, v2⟩ := both p (1 - q x x₂ % 2) (by omega)
+    fin_cases r
+    · exact ⟨v, hv, v0, v2⟩
+    · have := (no x x₂ p v hx hq hv qpx px fun h => v0 (h ▸ qpx)).2
+      omega
+  obtain ⟨w, hw⟩ := some
+  by_cases w0 : q p' w = 0
+  · by_cases wx : w = x
+    · exact (no p v p' w hv v0 hw qp'p p'p fun h => px (h ▸ wx)).1 w0
+    · exact (no x x₂ p' w hx hq hw qp'x p'x wx).1 w0
+  · have h1 := (no x x₂ p' w hx hq hw qp'x p'x fun h => w0 (h ▸ qp'x)).2
+    have h2 := (no p v p' w hv v0 hw qp'p p'p fun h => w0 (h ▸ qp'p)).2
+    omega
 
 end TwoCircles

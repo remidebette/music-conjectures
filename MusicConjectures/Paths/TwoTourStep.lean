@@ -7,7 +7,7 @@ public import MusicConjectures.Paths.TwoTourTree
 # A step with two tours, when the other steps generate the whole group
 
 The multiples of a step `y` have index 2 in a finite commutative group: `E`, and the other places.
-`z` is a step outside `E` whose multiples have odd index `g ≥ 3` and that has order 8 or more. Two
+`z` is a step outside `E` whose multiples have odd index `g ≥ 3` and that has order 6 or more. Two
 Hamilton cycles of `E`, for example those of four more steps in `E`, are copied to the other places
 by `z`. This gives four pieces: `y` with two tours, `z` with `g` tours, and two cycles with two
 tours each.
@@ -20,9 +20,10 @@ The tours of `y` take `g - 2` squares, one after the other, of two kinds in turn
 (`TwoCircles.lean`). The first cycle takes one square, which goes to the class modulo `z` that they
 do not meet: these squares lie along a tree on the classes (`TwoTourTree.lean`). So `g - 1` squares
 make one tour of `z`, with classes of two colours, passed in opposite directions. The second cycle
-needs one square more. It leaves one tour of `z` when it joins two classes of the same colour. Such
-an edge exists because `g` is odd: one colour has more places than the other, and a Hamilton cycle
-cannot go from one colour to the other at each edge.
+needs one square more. It leaves one tour of `z` when it joins two classes of the same colour. For
+this it starts at another place of the class where the square of the first cycle starts, and goes to
+a class of the right colour (`exists_edges`). Both squares then block only two places of the row of
+squares of `y`, and one of three rows is free.
 
 The method is our own; the squares are those of C. Fan, D. R. Lick and J. Liu, *Pseudo-cartesian
 product and hamiltonian decompositions of Cayley graphs on abelian groups*, Discrete Math. 158
@@ -146,14 +147,138 @@ theorem eq_of_edge (two : y + y ≠ 0) {x x' : A} (h : s(x, x + y) = s(x', x' + 
     rw [h1, add_assoc] at h2
     simpa using h2
 
+/-- **An edge of each cycle, for the two single squares.** The places of `E` are the multiples of
+`y`, and `g` is the odd number of classes modulo `z`. The edge of `D 0` changes the class; the edge
+of `D 1` starts at another place of the same class. The classes of their other ends are at
+distances one of which is odd and the other even, or the edge of `D 1` stays in the class. -/
+theorem exists_edges {E : AddSubgroup A} {D : Fin 2 → SimpleGraph E} {g M : ℕ} {L : ℤ}
+    (hy' : ∀ n m : ℤ, n • y = m • y ↔ (M : ℤ) ∣ n - m) (inE : ∀ n : ℤ, n • y ∈ E)
+    (hcls : ∀ n m : ℤ, cls z (n • y) = cls z (m • y) ↔ (g : ℤ) ∣ n - m) (hL : (M : ℤ) = g * L)
+    (L3 : 3 ≤ L) (three : 3 ≤ g) (g2 : g % 2 = 1) (name : ∀ u : E, ∃ n : ℤ, (u : A) = n • y)
+    (some : ∀ v, ((D 1).neighborSet v).encard = 2) (conn : (D 0).Connected)
+    (turn : ∃ c ∉ AddSubgroup.zmultiples z, ∀ u : E,
+      (∃ r u', (D r).Adj u u' ∧ (u' : A) = u + c) ∧ ∃ r u', (D r).Adj u u' ∧ (u' : A) = u - c) :
+    ∃ (a a₂ p p₂ : E) (α α₂ π π₂ : ℤ), (D 0).Adj a a₂ ∧ (D 1).Adj p p₂ ∧ (a : A) = α • y ∧
+      (a₂ : A) = α₂ • y ∧ (p : A) = π • y ∧ (p₂ : A) = π₂ • y ∧ ¬ (g : ℤ) ∣ α₂ - α ∧
+      (g : ℤ) ∣ π - α ∧ ¬ (M : ℤ) ∣ π - α ∧ ¬ (M : ℤ) ∣ π₂ - α ∧
+      ((π₂ - π) % g = 0 ∨ ((α₂ - α) % g + (π₂ - π) % g) % 2 = 1) := by
+  have cadd : ∀ (a b : A), cls z (a + b) = cls z a + cls z b := fun a b => rfl
+  choose num hnum using name
+  let e : ℤ → E := fun n => ⟨n • y, inE n⟩
+  have nume : ∀ {n : ℤ} {u : E}, (u : A) = n • y → (g : ℤ) ∣ num u - n := fun {n u} h =>
+    (Dvd.intro _ hL.symm).trans ((hy' _ _).1 ((hnum u).symm.trans h))
+  let q : E → E → ℤ := fun u u' => (num u' - num u) % g
+  have q0 : ∀ {u u'}, q u u' = 0 ↔ (g : ℤ) ∣ num u' - num u := Int.dvd_iff_emod_eq_zero.symm
+  -- an edge of the first cycle that changes the class, and one of the second cycle
+  obtain ⟨a, a₂, p, p₂, aD, aq, pD, paq, pa, p₂a, odd'⟩ : ∃ a a₂ b b₂, (D 0).Adj a a₂ ∧ q a a₂ ≠ 0 ∧
+      (D 1).Adj b b₂ ∧ q b a = 0 ∧ b ≠ a ∧ b₂ ≠ a ∧
+      (q b b₂ = 0 ∨ (q a a₂ + q b b₂) % 2 = 1) := by
+    have both : ∀ (u : E) (i : ℤ), i = 0 ∨ i = 1 →
+        ∃ r v, (D r).Adj u v ∧ q u v ≠ 0 ∧ q u v % 2 = i := by
+      intro u i hi
+      obtain ⟨c, hc, h⟩ := turn
+      obtain ⟨⟨r₁, u₁, h1, e1⟩, r₂, u₂, h2, e2⟩ := h u
+      have n1 : ¬ (g : ℤ) ∣ num u₁ - num u := fun h' => hc (by
+        have := (hcls _ _).2 h'
+        rw [← hnum, ← hnum, e1, cadd, add_eq_left] at this
+        exact (QuotientAddGroup.eq_zero_iff c).1 this)
+      have sum : (g : ℤ) ∣ (num u₁ - num u) + (num u₂ - num u) := by
+        have h3 : (num u₁ + num u₂) • y = (num u + num u) • y := by
+          rw [add_smul, add_smul, ← hnum, ← hnum, ← hnum, e1, e2]; abel
+        have := (Dvd.intro _ hL.symm).trans ((hy' _ _).1 h3)
+        convert this using 1; ring
+      have h3 : 0 < (num u₁ - num u) % g := lt_of_le_of_ne (Int.emod_nonneg _ (by omega))
+        fun h' => n1 (Int.dvd_of_emod_eq_zero h'.symm)
+      have h4 : (num u₁ - num u) % g < g := Int.emod_lt_of_pos _ (by omega)
+      have h5 : (num u₂ - num u) % g = g - (num u₁ - num u) % g := by
+        have h6 := sum.sub ((Int.dvd_self_sub_emod (x := num u₁ - num u) (m := g)).add
+          (Int.dvd_self_sub_emod (x := num u₂ - num u) (m := g)))
+        have h7 : 0 ≤ (num u₂ - num u) % g := Int.emod_nonneg _ (by omega)
+        have h8 : (num u₂ - num u) % g < g := Int.emod_lt_of_pos _ (by omega)
+        obtain ⟨k, hk⟩ := h6
+        have h9 : (num u₁ - num u) % g + (num u₂ - num u) % g = g * k := by rw [← hk]; ring
+        have k0 : 0 < k := by
+          by_contra h'
+          have := mul_nonpos_of_nonneg_of_nonpos (show (0 : ℤ) ≤ g by omega) (not_lt.1 h')
+          omega
+        have k1 : k < 2 := by
+          by_contra h'
+          have := mul_le_mul_of_nonneg_left (not_lt.1 h') (show (0 : ℤ) ≤ g by omega)
+          omega
+        obtain rfl : k = 1 := by omega
+        omega
+      by_cases h6 : (num u₁ - num u) % g % 2 = i
+      · exact ⟨r₁, u₁, h1, h3.ne', h6⟩
+      · exact ⟨r₂, u₂, h2, by change (num u₂ - num u) % g ≠ 0; omega,
+          by change (num u₂ - num u) % g % 2 = i; omega⟩
+    obtain ⟨x, x₂, xD, xq⟩ : ∃ x x₂ : E, (D 0).Adj x x₂ ∧ q x x₂ ≠ 0 := by
+      by_contra no
+      push Not at no
+      have : ∀ {u u' : E}, (D 0).Reachable u u' → cls z (u : A) = cls z (u' : A) := by
+        rintro u u' ⟨w⟩
+        induction w with
+        | nil => rfl
+        | @cons u v _ h _ ih =>
+          rw [← ih, hnum u, hnum v]
+          exact ((hcls _ _).2 (q0.1 (no _ _ h))).symm
+      have h1 := this (conn.preconnected (e 0) (e 1))
+      have := Int.le_of_dvd (by omega) ((dvd_sub_comm).1 ((hcls 0 1).1 h1))
+      omega
+    have nog : ∀ k : ℤ, 0 < k → k < 3 → ¬ (M : ℤ) ∣ k * g := fun k h1 h2 h => by
+      rw [hL, mul_comm (g : ℤ) L] at h
+      have := Int.le_of_dvd h1 (Int.dvd_of_mul_dvd_mul_right (by omega) h)
+      omega
+    have nek : ∀ {i j : ℤ}, 0 < i - j → i - j < 3 → e (num x + i * g) ≠ e (num x + j * g) :=
+      fun {i j} h1 h2 h => nog _ h1 h2 (by
+        have := (hy' _ _).1 (congrArg Subtype.val h)
+        convert this using 1; ring)
+    have qk : ∀ i j : ℤ, q (e (num x + i * g)) (e (num x + j * g)) = 0 := fun i j => q0.2 (by
+      have h1 := nume (u := e (num x + i * g)) rfl
+      have h2 := nume (u := e (num x + j * g)) rfl
+      have := (h2.sub h1).add (Dvd.intro_left (j - i) rfl)
+      convert this using 1; ring)
+    have ex : e (num x + 0 * g) = x := Subtype.ext (by
+      change (num x + 0 * g) • y = _
+      rw [zero_mul, add_zero, ← hnum])
+    refine TwoCircles.exists_choice both (p := e (num x + 1 * g)) (p' := e (num x + 2 * g)) xD xq
+      ?_ ?_ (nek (by omega) (by omega)) ?_ ?_ (qk 2 1) ?_
+    · have := nek (i := 1) (j := 0) (by omega) (by omega); rwa [ex] at this
+    · have := nek (i := 2) (j := 0) (by omega) (by omega); rwa [ex] at this
+    · have := qk 1 0; rwa [ex] at this
+    · have := qk 2 0; rwa [ex] at this
+    · have : ((D 1).neighborSet (e (num x + 2 * g))).Nonempty := by
+        refine Set.ne_empty_iff_nonempty.1 fun h => ?_
+        have := some (e (num x + 2 * g))
+        rw [h] at this
+        simp at this
+      exact this
+  obtain ⟨α, hα⟩ : ∃ n, n = num a := ⟨_, rfl⟩
+  obtain ⟨α₂, hα₂⟩ : ∃ n, n = num a₂ := ⟨_, rfl⟩
+  obtain ⟨π, hπ⟩ : ∃ n, n = num p := ⟨_, rfl⟩
+  obtain ⟨π₂, hπ₂⟩ : ∃ n, n = num p₂ := ⟨_, rfl⟩
+  have ane : ¬ (g : ℤ) ∣ α₂ - α := by rw [hα, hα₂]; exact fun h => aq (q0.2 h)
+  have gπ : (g : ℤ) ∣ π - α := by rw [hα, hπ, dvd_sub_comm]; exact q0.1 paq
+  have odd₂ : (π₂ - π) % g = 0 ∨ ((α₂ - α) % g + (π₂ - π) % g) % 2 = 1 := by
+    rw [hα, hα₂, hπ, hπ₂]; exact odd'
+  replace hα : (a : A) = α • y := hα ▸ hnum a
+  replace hα₂ : (a₂ : A) = α₂ • y := hα₂ ▸ hnum a₂
+  replace hπ : (p : A) = π • y := hπ ▸ hnum p
+  replace hπ₂ : (p₂ : A) = π₂ • y := hπ₂ ▸ hnum p₂
+  have πα : ¬ (M : ℤ) ∣ π - α := fun h => pa (Subtype.ext (by rw [hα, hπ]; exact (hy' _ _).2 h))
+  have π₂α : ¬ (M : ℤ) ∣ π₂ - α := fun h =>
+    p₂a (Subtype.ext (by rw [hα, hπ₂]; exact (hy' _ _).2 h))
+  exact ⟨a, a₂, p, p₂, α, α₂, π, π₂, aD, pD, hα, hα₂, hπ, hπ₂, ane, gπ, πα, π₂α, odd₂⟩
+
 /-- **A step with two tours, and two cycles copied by `z`**: four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_double [Finite A] {G : SimpleGraph A}
     {E : AddSubgroup A} (hE : E = AddSubgroup.zmultiples y) {D : Fin 2 → SimpleGraph E}
     (index : E.index = 2) (hz : z ∉ E)
     (odd : Odd (AddSubgroup.zmultiples z).index) (three : 3 ≤ (AddSubgroup.zmultiples z).index)
-    (big : 8 ≤ addOrderOf z) (deg : ∀ r v, ((D r).neighborSet v).encard = 2)
+    (big : 6 ≤ addOrderOf z) (deg : ∀ r v, ((D r).neighborSet v).encard = 2)
     (conn : ∀ r, (D r).Connected) (dis : Disjoint (D 0) (D 1))
     (step : ∀ r u u', (D r).Adj u u' → (u' : A) - u ≠ y)
+    (turn : ∃ c ∉ AddSubgroup.zmultiples z, ∀ u : E,
+      (∃ r u', (D r).Adj u u' ∧ (u' : A) = u + c) ∧ ∃ r u', (D r).Adj u u' ∧ (u' : A) = u - c)
     (hG : ∀ v w, G.Adj v w ↔ (∃ r, (double z (D r)).Adj v w) ∨ (circulantGraph {y}).Adj v w ∨
       (circulantGraph {z}).Adj v w) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 4 := by
@@ -205,14 +330,14 @@ theorem isHamiltonDecomposableInto_of_double [Finite A] {G : SimpleGraph A}
   have card2 := (AddSubgroup.zmultiples z).index_mul_card
   rw [← hE, index, hE, Nat.card_zmultiples, ← hM] at card1
   rw [Nat.card_zmultiples, ← hg] at card2
-  have L4 : 4 ≤ L := by
+  have L3 : 3 ≤ L := by
     have h1 : (g : ℤ) * addOrderOf z = g * (2 * L) := by
       have : (2 * M : ℤ) = g * addOrderOf z := by exact_mod_cast card1.trans card2.symm
       rw [← this, hL]; ring
     have := mul_left_cancel₀ (by omega) h1
     omega
-  have M12 : 12 ≤ M := by
-    have : (3 : ℤ) * 4 ≤ g * L := mul_le_mul (by omega) L4 (by omega) (by omega)
+  have M9 : 9 ≤ M := by
+    have : (3 : ℤ) * 3 ≤ g * L := mul_le_mul (by omega) L3 (by omega) (by omega)
     omega
   have y2 : y + y ≠ 0 := fun h => by
     have := Int.le_of_dvd (by omega) ((hy 2).1 (by rw [two_smul, h]))
@@ -229,21 +354,9 @@ theorem isHamiltonDecomposableInto_of_double [Finite A] {G : SimpleGraph A}
   have name : ∀ u : E, ∃ n : ℤ, (u : A) = n • y := fun u => by
     obtain ⟨n, h⟩ := (memE _).1 u.2
     exact ⟨n, h.symm⟩
-  -- an edge of the first cycle that changes the class
-  obtain ⟨a, a₂, aD, ane⟩ : ∃ a a₂ : E, (D 0).Adj a a₂ ∧ cls z (a₂ : A) ≠ cls z (a : A) := by
-    by_contra no
-    push Not at no
-    have : ∀ {u u' : E}, (D 0).Reachable u u' → cls z (u : A) = cls z (u' : A) := by
-      rintro u u' ⟨p⟩
-      induction p with
-      | nil => rfl
-      | cons h _ ih => exact (no _ _ h).symm.trans ih
-    have h1 := this ((conn 0).preconnected ⟨_, inE 0⟩ ⟨_, inE 1⟩)
-    have := Int.le_of_dvd (by omega) ((dvd_sub_comm).1 ((hcls 0 1).1 h1))
-    omega
-  obtain ⟨α, hα⟩ := name a
-  obtain ⟨α₂, hα₂⟩ := name a₂
-  rw [hα, hα₂, ne_eq, hcls] at ane
+  -- an edge of the first cycle that changes the class, and one of the second cycle
+  obtain ⟨a, a₂, p, p₂, α, α₂, π, π₂, aD, pD, hα, hα₂, hπ, hπ₂, ane, gπ, πα, π₂α, odd₂⟩ :=
+    exists_edges hy' inE hcls hL L3 three g2 name (deg 1) (conn 0) turn
   -- the two colours of the classes
   let r : ℤ → ℤ := fun n => (n - α - 1) % g
   have r0 : ∀ n, 0 ≤ r n := fun n => Int.emod_nonneg _ (by omega)
@@ -283,104 +396,31 @@ theorem isHamiltonDecomposableInto_of_double [Finite A] {G : SimpleGraph A}
       have := h.add (rd n')
       rwa [show n - n' + (n' - α - 1 - r n') = n - α - 1 - r n' by ring] at this)
     simp only [col, this]
-  -- an edge of the second cycle between two classes of the colour with more places
-  obtain ⟨p, p₂, pD, pn⟩ : ∃ p p₂ : E, (D 1).Adj p p₂ ∧ ∃ π π₂ : ℤ, (p : A) = π • y ∧
-      (p₂ : A) = π₂ • y ∧ col π = m ∧ col π₂ = m ∧ ¬ (M : ℤ) ∣ π - α ∧ ¬ (M : ℤ) ∣ π₂ - α := by
-    choose num hnum using name
-    let U : Finset E := Finset.univ.filter fun u => col (num u) = m ∧ u ≠ a
-    have numc : ∀ {n : ℤ} {u : E}, (u : A) = n • y → (g : ℤ) ∣ num u - n := fun {n u} h =>
-      (Dvd.intro _ hL.symm).trans ((hy' _ _).1 ((hnum u).symm.trans h))
-    let δ : ℤ := if m then -1 else 1
-    let e : ℤ → E := fun n => ⟨n • y, inE n⟩
-    let ψ : E → E := fun u => if u = a then e (α + g) else e (num u + δ)
-    have hδ : ∀ n, col n ≠ m → col (n + δ) = m ∧ ¬ (g : ℤ) ∣ n + δ - α := by
-      intro n h
-      have h1 : r n ≠ g - 1 := fun h' => h (by simp only [col, h', ite_true])
-      simp only [col, h1, ite_false] at h
-      have h2 := r0 n
-      have h3 := r1 n
-      have h4 := rd n
-      by_cases hm : m = true
-      · have h5 : δ = -1 := by simp only [δ, hm, ite_true]
-        rw [hm] at h
-        have h6 : r n % 2 ≠ 0 := by simpa using h
-        have h7 : (g : ℤ) ∣ n + δ - α - 1 - (r n - 1) := by
-          rw [h5]; convert h4 using 1; ring
-        refine ⟨by rw [colr (by omega) (by omega) h7, hm]; simp; omega, fun h' => ?_⟩
-        have := (ra.2 h').symm.trans (ru (by omega) (by omega) h7)
+  have cπ : col π = m := colα gπ
+  have cπ₂ : col π₂ = m := by
+    have gπ₂ : (π₂ - π) % g = (π₂ - α) % g :=
+      Int.emod_eq_emod_iff_emod_sub_eq_zero.2 (Int.emod_eq_zero_of_dvd (by
+        rw [show π₂ - π - (π₂ - α) = -(π - α) by ring]; exact gπ.neg_right))
+    rw [gπ₂] at odd₂
+    have low : ∀ {n}, (n - α) % g ≠ 0 → r n = (n - α) % g - 1 := fun {n} h => by
+      have h1 : 0 ≤ (n - α) % g := Int.emod_nonneg _ (by omega)
+      have h2 : (n - α) % g < g := Int.emod_lt_of_pos _ (by omega)
+      refine ru (by omega) (by omega) ?_
+      have := Int.dvd_self_sub_emod (x := n - α) (m := g)
+      convert this using 1; ring
+    by_cases h : (π₂ - α) % g = 0
+    · exact colα (Int.dvd_of_emod_eq_zero h)
+    · have h1 := low h
+      have h2 := low fun h' => ane (Int.dvd_of_emod_eq_zero h')
+      have h3 : r π₂ ≠ g - 1 := by
+        have : (π₂ - α) % g < g := Int.emod_lt_of_pos _ (by omega)
         omega
-      · have hm : m = false := by simpa using hm
-        have h5 : δ = 1 := by simp [δ, hm]
-        rw [hm] at h
-        have h6 : r n % 2 = 0 := by simpa using h
-        have h7 : (g : ℤ) ∣ n + δ - α - 1 - (r n + 1) := by
-          rw [h5]; convert h4 using 1; ring
-        refine ⟨by rw [colr (by omega) (by omega) h7, hm]; simp; omega, fun h' => ?_⟩
-        have := (ra.2 h').symm.trans (ru (by omega) (by omega) h7)
-        omega
-    have memU : ∀ {n : ℤ}, col n = m → ¬ (M : ℤ) ∣ n - α → e n ∈ U := fun {n} h1 h2 => by
-      refine Finset.mem_filter.2 ⟨Finset.mem_univ _, (colper (numc rfl)).trans h1, fun h => h2 ?_⟩
-      exact (hy' _ _).1 ((congrArg Subtype.val h).trans hα)
-    have nog : ∀ k : ℤ, 0 < k → k < 4 → ¬ (M : ℤ) ∣ k * g := fun k h1 h2 h => by
-      rw [hL, mul_comm (g : ℤ) L] at h
-      have := Int.le_of_dvd h1 (Int.dvd_of_mul_dvd_mul_right (by omega) h)
+      simp only [col, h3, ite_false, m]
+      rw [← decide_not, decide_eq_decide]
       omega
-    have mem1 : e (α + g) ∈ U := memU (colα (by simp)) (by simpa using nog 1 (by omega) (by omega))
-    have mem2 : e (α + 2 * g) ∈ U := memU (colα (by simp))
-      (by simpa using nog 2 (by omega) (by omega))
-    have inU : ∀ {u}, u ∈ Uᶜ → u ≠ a → col (num u) ≠ m := fun h1 h2 h3 => by
-      simp [U, h2, h3] at h1
-    have ψa : ∀ {u}, u ∈ Uᶜ → u ≠ a → ¬ (g : ℤ) ∣ num u + δ - α := fun h1 h2 =>
-      (hδ _ (inU h1 h2)).2
-    have eg : ∀ {n k : ℤ}, e n = e k → (g : ℤ) ∣ n - k := fun h =>
-      (Dvd.intro _ hL.symm).trans ((hy' _ _).1 (congrArg Subtype.val h))
-    have large : Uᶜ.card < U.card := by
-      rw [← Finset.card_image_of_injOn (f := ψ) (s := Uᶜ)]
-      · refine Finset.card_lt_card ((Finset.ssubset_iff_of_subset ?_).2 ⟨_, mem2, ?_⟩)
-        · intro w hw
-          obtain ⟨u, hu, rfl⟩ := Finset.mem_image.1 hw
-          by_cases h : u = a
-          · simpa only [ψ, h, ite_true] using mem1
-          · simp only [ψ, h, ite_false]
-            have := hδ _ (inU hu h)
-            exact memU this.1 fun h' => this.2 ((Dvd.intro _ hL.symm).trans h')
-        · intro hw
-          obtain ⟨u, hu, h'⟩ := Finset.mem_image.1 hw
-          by_cases h : u = a
-          · simp only [ψ, h, ite_true] at h'
-            have := (hy' _ _).1 (congrArg Subtype.val h')
-            refine nog 1 (by omega) (by omega) ?_
-            have := (Int.dvd_neg).2 this
-            convert this using 1; ring
-          · simp only [ψ, h, ite_false] at h'
-            refine ψa hu h ?_
-            have := (eg h').add (Dvd.intro_left (2 : ℤ) rfl)
-            convert this using 1; ring
-      · intro u hu w hw h
-        by_cases h1 : u = a <;> by_cases h2 : w = a
-        · rw [h1, h2]
-        · simp only [ψ, h1, h2, ite_true, ite_false] at h
-          refine absurd ?_ (ψa hw h2)
-          have := (eg h.symm).add (dvd_refl (g : ℤ))
-          convert this using 1; ring
-        · simp only [ψ, h1, h2, ite_true, ite_false] at h
-          refine absurd ?_ (ψa hu h1)
-          have := (eg h).add (dvd_refl (g : ℤ))
-          convert this using 1; ring
-        · simp only [ψ, h1, h2, ite_false] at h
-          have h3 : (num u + δ) • y = (num w + δ) • y := congrArg Subtype.val h
-          rw [add_smul, add_smul, add_left_inj, ← hnum, ← hnum] at h3
-          exact Subtype.ext h3
-    obtain ⟨p, hp, q, hq, h⟩ := TwoCircles.exists_pair (deg 1) large
-    have hp := (Finset.mem_filter.1 hp).2
-    have hq := (Finset.mem_filter.1 hq).2
-    have away : ∀ {u : E}, u ≠ a → ¬ (M : ℤ) ∣ num u - α := fun h h' =>
-      h (Subtype.ext ((hnum _).trans (((hy' _ _).2 h').trans hα.symm)))
-    exact ⟨p, q, h, num p, num q, hnum p, hnum q, hp.1, hq.1, away hp.2, away hq.2⟩
-  obtain ⟨π, π₂, hπ, hπ₂, cπ, cπ₂, πα, π₂α⟩ := pn
   -- the window
-  obtain ⟨j, hj⟩ := TwoCircles.exists_window (M := M) (g := g) (L := L) (c := α + 1) (by omega) L4
-    hL ![α₂, π, π₂]
+  obtain ⟨j, hj⟩ := TwoCircles.exists_window (M := M) (g := g) (L := L) (c := α + 1) (by omega) L3
+    hL ![α₂, π₂]
   set s : ℤ := α + 1 + j * g with hs
   let v : ℕ → A := fun i => (s + i) • y - ((i % 2 : ℕ) : ℤ) • z
   have v0 : ∀ {i : ℕ}, i % 2 = 0 → v i = (s + i) • y := fun {i} h => by
@@ -410,15 +450,18 @@ theorem isHamiltonDecomposableInto_of_double [Finite A] {G : SimpleGraph A}
       refine ⟨Ene (inE _) (inE _), fun h' => ?_⟩
       refine Ene (inE (s + i + 1)) (inE c) ?_
       rw [← h', add_smul _ 1, one_smul]; abel
-  have offα := off (c := α) fun n h0 h1 h => by
-    have h2 : (g : ℤ) ∣ n + 1 := by
-      have := ((Dvd.intro _ hL.symm).trans h).sub (Dvd.intro_left j rfl)
-      convert this using 1; rw [hs]; ring
-    have := Int.le_of_dvd (by omega) h2
-    omega
+  have offc : ∀ {c : ℤ}, (g : ℤ) ∣ c - α →
+      ∀ i ∈ Finset.range (g - 2), v i ≠ c • y ∧ v i + y ≠ c • y := fun {c} hc =>
+    off fun n h0 h1 h => by
+      have h2 : (g : ℤ) ∣ n + 1 := by
+        have := (((Dvd.intro _ hL.symm).trans h).sub (Dvd.intro_left j rfl)).add hc
+        convert this using 1; rw [hs]; ring
+      have := Int.le_of_dvd (by omega) h2
+      omega
+  have offα := offc (c := α) (by simp)
+  have offπ := offc gπ
   have offα₂ := off (c := α₂) (hj 0)
-  have offπ := off (c := π) (hj 1)
-  have offπ₂ := off (c := π₂) (hj 2)
+  have offπ₂ := off (c := π₂) (hj 1)
   have own : ∀ i ∈ Finset.range (g - 2), ∀ i' ∈ Finset.range (g - 2), v i ≠ v i' + y := by
     intro i hi i' hi' h
     have hi := Finset.mem_range.1 hi

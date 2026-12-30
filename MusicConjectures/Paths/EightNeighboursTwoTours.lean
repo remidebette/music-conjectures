@@ -8,14 +8,14 @@ public import MusicConjectures.Paths.TwoTourStep
 
 `S` is a set of eight elements of a finite commutative group that generates it, with the opposite
 of each element, and without 0. The multiples of one of them, `y`, have index 2; call this subgroup
-`E`. Another one, `z`, is outside `E`, its multiples have odd index and it has order 8 or more. The
+`E`. Another one, `z`, is outside `E`, its multiples have odd index and it has order 6 or more. The
 four others are in `E` and generate `E`.
 
 * **`EightSteps.isHamiltonDecomposableInto_of_two_tours`**: then the graph splits into four Hamilton
   cycles (`TwoTourStep.lean`).
 
-On 40 notes, the steps 2, 4, 5 and 6 are such a set, with `y = 2` and `z = 5`: the steps 4 and 6
-generate the even notes, 2 makes two tours, and 5 makes five tours of 8 notes. The three steps
+On 30 notes, the steps 2, 4, 5 and 6 are such a set, with `y = 2` and `z = 5`: the steps 4 and 6
+generate the even notes, 2 makes two tours, and 5 makes five tours of 6 notes. The three steps
 other than `y` generate the whole group here, so there are no layers for `y`.
 Only note clocks have such steps: a cyclic subgroup of index 2 and another of odd index make the
 group cyclic.
@@ -34,12 +34,12 @@ open SimpleGraph SymmetricSteps PaperLib.SimpleGraph
 variable {A : Type*} [AddCommGroup A] [Finite A]
 
 /-- **Eight neighbours, one step makes two tours**, another one is outside its multiples, with odd
-index and order 8 or more, and the four others generate the multiples of the first. The graph splits
+index and order 6 or more, and the four others generate the multiples of the first. The graph splits
 into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_two_tours [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S) {y z : A} (hy : y ∈ S)
     (hz : z ∈ S) (two : (AddSubgroup.zmultiples y).index = 2) (out : z ∉ AddSubgroup.zmultiples y)
-    (odd : Odd (AddSubgroup.zmultiples z).index) (big : 8 ≤ addOrderOf z)
+    (odd : Odd (AddSubgroup.zmultiples z).index) (big : 6 ≤ addOrderOf z)
     (gen : AddSubgroup.closure ((S \ {y, -y, z, -z} : Finset A) : Set A) =
       AddSubgroup.zmultiples y) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
@@ -100,13 +100,40 @@ theorem isHamiltonDecomposableInto_of_two_tours [DecidableEq A] {S : Finset A}
     rw [← iSup_adj, sup, circulantGraph_adj]
     simp
   refine TwoTourStep.isHamiltonDecomposableInto_of_double rfl two out odd three big
-    (D := D) (fun r u => ?_) (fun r => ?_) (dis (by decide)) (fun r u u' h h' => ?_) fun v w => ?_
+    (D := D) (fun r u => ?_) (fun r => ?_) (dis (by decide)) (fun r u u' h h' => ?_) ?_ fun v w => ?_
   · exact (fac r).2.2.1.2 u
   · exact (fac r).2.2.2
   · have := (adjD.1 ⟨r, h⟩).2
     rcases this with h1 | h1
     · exact (memF.1 h1).2.2.1 (by rw [← neg_sub, h'])
     · exact (memF.1 h1).2.1 h'
+  · -- one of the four steps changes the class modulo `z`
+    obtain ⟨c, hc, cz⟩ : ∃ c ∈ F, c ∉ AddSubgroup.zmultiples z := by
+      by_contra no
+      push Not at no
+      have h1 : AddSubgroup.zmultiples y ≤ AddSubgroup.zmultiples z := by
+        rw [← gen, AddSubgroup.closure_le]
+        exact fun x hx => no x hx
+      refine one ?_
+      have h2 := AddSubgroup.relIndex_mul_index h1
+      rw [two] at h2
+      rcases (Nat.dvd_prime Nat.prime_two).1 (Dvd.intro_left _ h2) with h3 | h3
+      · exact h3
+      · omega
+    have ne : ∀ {u u' : AddSubgroup.zmultiples y}, (u' : A) = u + c ∨ (u' : A) = u - c → u ≠ u' := by
+      rintro u _ h rfl
+      have : c = 0 := by
+        rcases h with h | h
+        · simpa using h
+        · rwa [eq_comm, sub_eq_self] at h
+      exact zeroF (this ▸ hc)
+    refine ⟨c, cz, fun u => ⟨?_, ?_⟩⟩
+    · obtain ⟨r, hr⟩ := (adjD (u := u) (u' := ⟨u + c, add_mem u.2 (inE c hc)⟩)).2
+        ⟨ne (Or.inl rfl), Or.inr (by simpa using hc)⟩
+      exact ⟨r, _, hr, rfl⟩
+    · obtain ⟨r, hr⟩ := (adjD (u := u) (u' := ⟨u - c, sub_mem u.2 (inE c hc)⟩)).2
+        ⟨ne (Or.inr rfl), Or.inl (by simpa using hc)⟩
+      exact ⟨r, _, hr, rfl⟩
   · have y0 : y ≠ 0 := fun h => zero (h ▸ hy)
     have z0 : z ≠ 0 := fun h => zero (h ▸ hz)
     have memS : ∀ x, x ∈ S ↔ x = y ∨ x = -y ∨ x = z ∨ x = -z ∨ x ∈ F := fun x => by
