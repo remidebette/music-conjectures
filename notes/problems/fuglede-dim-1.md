@@ -344,7 +344,8 @@ The search covers the sources above and those of [fuglede-large-prime.md](fugled
 
 ### What is missing
 
-Below 1000 one length is left, 720, for spectral ⇒ tile. The sizes that no step settles are found by `scripts/fuglede_three_primes.py`.
+Below 1000 one length is left, 720, for spectral ⇒ tile; in Lean it follows from one statement that is not proved
+([fuglede-720.md](fuglede-720.md)). The sizes that no step settles are found by `scripts/fuglede_three_primes.py`.
 
 | Length | Size left | Why |
 |---|---|---|

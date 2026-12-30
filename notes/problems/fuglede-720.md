@@ -1,10 +1,50 @@
 # 60 onsets on 720 pulses
 
-Part of [fuglede-dim-1.md](fuglede-dim-1.md). A study on paper, with computations marked as such; nothing here is
-proved in Lean. The question: does every spectral rhythm of 60 onsets on 720 = 2⁴·3²·5 pulses tile? It is the
+Part of [fuglede-dim-1.md](fuglede-dim-1.md). **Not settled**: in Lean, the conjecture on 720 pulses follows from one
+statement that is not proved (next section). The question: does every spectral rhythm of 60 onsets on 720 = 2⁴·3²·5 pulses tile? It is the
 only size that our theorems leave on 720 pulses.
 
 `A` is such a rhythm and `B` a spectrum of it, both of size 60 = 2²·3·5.
+
+## State in Lean
+
+`TilingCanons.fugledeOnClock_sevenTwenty_of_equalThirds` (`SpectralSevenTwenty.lean`): Fuglede's conjecture holds on
+720 pulses if `EqualThirds720` holds. The rest is proved with the three standard axioms:
+
+- the sizes other than 60;
+- if `A` does not tile, both places in base 3 are linked, since with one place the question is that of 60 onsets on 240
+  pulses (`linkedThree_of_not_isTiling`);
+- then the pair is in one of the 38 patterns of class sizes, in one of the two orders (`exists_inPattern_of_not_isTiling`);
+- for 35 patterns a case tree with integer certificates, checked by the kernel, leaves nothing. These trees do not use
+  which of the two rhythms fails to tile, so they cover both orders.
+
+**What is left, `EqualThirds720`**: patterns 33, 35 and 37. There `B` has 20 onsets in each class modulo 3, and `A` has
+(12, 12, 36), (12, 24, 24) or (15, 15, 30). The case trees are far too large to put in Lean: an earlier run of
+`fuglede_720_tree.py`, with the numbers `M_9` fixed one by one, closed all the choices of sizes, but 4.1 of its 4.4
+million cases are in these three patterns. That run took `A` as the side that does not tile and the smaller sizes first,
+so it covers one order only: it is not a proof of 720, even on paper.
+
+## A shorter way into the last three patterns (on paper, checked by hand once)
+
+Let `Φ_3` divide the mask of `B` and not that of `A`, as here, and let one of the two not tile. Read orders modulo 80 as
+the order of the difference in the factor `ℤ/80`.
+
+1. *`Φ_9` divides the mask of `A`.* By the section on full classes, `B` misses an order `d > 1` modulo 80. Two residues
+   modulo 80 that differ by an order `d` cannot both occur, so at most 40 residues occur, and two onsets of `B` agree modulo
+   80. Their difference has order 3 or 9, and 3 is excluded.
+   So the three children modulo 9 of each class `A_s` have equal sizes: (4, 4, 12), (4, 8, 8) or (5, 5, 10).
+2. *Two kinds of differences are missing.* There is an order `d ∣ 80`, `d > 1`, such that `B` has a difference of order
+   `d` or `3 d` and none of order `9 d`; and an order `e` such that `A` has a difference of order `e` or `9 e` and none of
+   order `3 e`. Otherwise take one child in each class `A_s`: 20 onsets `X`, whatever the choice. `X` and a class `B_t` are a
+   spectral pair on 240 pulses, and a complement of `X` there, lifted to the residues 0, 1, 2 modulo 9, is one of `A`;
+   for `B`, a common complement for the spectrum `X` serves the three classes `B_t`.
+3. *If all the differences of one side avoid the orders `2^i·m`, `m` odd, for some `1 ≤ i ≤ 4`*, that binary digit can be
+   erased, and the question is that of 60 onsets on 360 pulses (expected; the erasure for the prime 2 is not written out).
+
+Used as extra rules, these facts do not make the trees small enough (computed): on one choice of `M_9(B)` for each
+pattern (600, 600, 624), each tree with a side that does not tile was stopped at 3,000 cases without closing, and there are
+34 such choices. Without fact 3 and without naming the side that does not tile, some case stays open. So another idea is
+needed for `EqualThirds720`.
 
 ## Why the known steps fail
 
@@ -67,7 +107,7 @@ three PSD Hermitian matrices summing to `1` with a common `E_t - E_t²` have eig
 `m / 3 + r`) is now **proved in Lean** in `KnownResults/Analysis/Matrix/ThreeProjections.lean` (pure Mathlib,
 2.2 s, standard axioms), and its application to `720, 60` (`|A_{s,u}| · |B_t| = 20 m + 60 r`, with per-child `m`)
 is **proved in Lean** in `KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyClasses.lean`
-(`card_child_mul_card_eq_720_same_m`, with **one common `m_s`** for all three children of each class `s` modulo 3,
+(`card_child_mul_card_eq_of_rowOrth_same_m`, and `exists_card_class_eq` in `SpectralSevenTwentyLinks.lean`, with **one common `m_s`** for all three children of each class `s` modulo 3,
 proved via the triple-product identity `3 F_{u,u''} F_{u'',u'} = |A| F_{u,u'}` and trace cyclicity; 10 s,
 standard axioms). The place 1 is linked when some `m_s` is positive. The same holds with `A` and `B`
 exchanged, for the place 2. This contains the child cut. Moreover 60 divides `|A_s| · |B_t|`, and a class modulo 45 has at
@@ -113,8 +153,7 @@ set (`exists_missing_order_144_of_not_tiling`) are now **proved in Lean** in
 All of modulo `80` (both order `3` and order `9`, for both `A` and `B`, `isTiling_of_full_80_720`) and the
 resulting missing order mod `80` for a non-tiling set (`exists_missing_order_80_of_not_tiling`) are now
 **proved in Lean** in `KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyOrd9.lean` (6.7 s,
-standard axioms). All structural lemmas for `720, 60` are now formalized; only the exact integer Farkas
-certificate tree from `scripts/fuglede_720_tree.py` remains.
+standard axioms). What is left is said in "State in Lean" above.
 
 ## Together, no case is left (computed)
 
