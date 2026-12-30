@@ -871,8 +871,9 @@ brick. For ℓ even, replace each crossing domino, whose upper end is now x + 3�
 the first new row holds the upper ends x + ℓ of the dominoes that crossed and the lower ends y,
 and the second row the ends y + ℓ and x + 2ℓ, so each new cell is in one piece. An edge that
 crosses a gains 2ℓ and the others keep their lengths (when ℓ is even the dominoes of length ℓ
-that crossed are replaced, as said). Whether an edge crosses a depends only on its length, so the
-two parallel sides of a square cross together or not at all, and a moved square is a square. So
+that crossed are replaced, as said). Whether a side of a square crosses a depends only on its
+length (a side of length ℓ never does), so two parallel sides cross together or not at all, and
+a moved square is a square. So
 the lengths are ℓ and (n − ℓ) + 2ℓ for the first jump, k and (n − k) + 2ℓ for the other: in
 both the two lengths add to n + 2ℓ. As 2ℓ is even, the first dominoes away from a are moved
 whole. The hole and its partner are on the same side of a (for ℓ odd by the condition on the
