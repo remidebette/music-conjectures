@@ -207,8 +207,8 @@ theorem turn_low (B : Setting G κ₀ p Q a m ℓ U) {f h : A} (hf : f ∈ U) (h
   split_ifs at c0 c1 ⊢ <;> omega
 
 /-- **The second exchange goes once round**: an exchange near `x + a` can be made near `x + m a`. -/
-theorem slide_turn (B : Setting G κ₀ p Q a m ℓ U) (hj : Joining σ) (hm : 2 ≤ m) {f h : A}
-    (hf : f ∈ U) (hh : h ∈ U)
+theorem slide_turn (step : a + a ≠ 0) (far : ∀ u ∈ U, u ≠ 0 ∧ u ≠ a ∧ u + a ≠ 0)
+    (hj : Joining σ) (hm : 1 ≤ m) {f h : A} (hf : f ∈ U) (hh : h ∈ U)
     (wh : ∀ u ∈ insert 0 U, ∀ j ≤ m + 1, Whole σ (x + u + j • a))
     (apart : ∀ u ∈ insert 0 U, ∀ v ∈ insert 0 U, ∀ j, 1 ≤ j → j ≤ m → x + u + j • a ≠ x + v)
     (o : Strands.One (Equiv.addRight a) (exch (exch σ (x + f) x) (x + a) (x + h + a))) :
@@ -216,7 +216,7 @@ theorem slide_turn (B : Setting G κ₀ p Q a m ℓ U) (hj : Joining σ) (hm : 2
       Whole (exch σ x (x + f)) (x + m • a) ∧ Whole (exch σ x (x + f)) (x + h + m • a) := by
   have iU : ∀ {u}, u ∈ U → u ∈ insert 0 U := fun h => Finset.mem_insert_of_mem h
   have i0 : (0 : A) ∈ insert 0 U := Finset.mem_insert_self _ _
-  have hxf : x + f ≠ x := fun h' => (B.far f hf).1 (by simpa using h')
+  have hxf : x + f ≠ x := fun h' => (far f hf).1 (by simpa using h')
   have w0 : ∀ j ≤ m + 1, Whole σ (x + j • a) := fun j hj => by simpa using wh 0 i0 j hj
   have ap0 : ∀ v ∈ insert 0 U, ∀ j, 1 ≤ j → j ≤ m → x + j • a ≠ x + v := fun v hv j h1 h2 => by
     simpa using apart 0 i0 v hv j h1 h2
@@ -245,9 +245,8 @@ theorem slide_turn (B : Setting G κ₀ p Q a m ℓ U) (hj : Joining σ) (hm : 2
       have e0 : ∀ y : A, y + (j + 1) • a = Equiv.addRight a (y + j • a) := fun y => by
         change _ = y + j • a + a
         rw [add_smul, one_smul, add_assoc]
-      have hs := B.step
-      have ha : a ≠ 0 := fun h => hs (by rw [h, add_zero])
-      obtain ⟨u0, u1, u2⟩ := B.far h hh
+      have ha : a ≠ 0 := fun h => step (by rw [h, add_zero])
+      obtain ⟨u0, u1, u2⟩ := far h hh
       rw [e0 x, e0 (x + h)]
       refine (ih (by omega)).slide J ?_ ⟨W0 j h1 (by omega), e0 x ▸ W0 (j + 1) (by omega) h2⟩
         ⟨Wh j h1 (by omega), e0 (x + h) ▸ Wh (j + 1) (by omega) h2⟩ ?_ ?_ ?_ ?_
@@ -392,9 +391,9 @@ theorem Core.turn [Finite A] [DecidableEq ι] (hqr : q ≠ r) (B : Setting G κ�
       rcases hv with rfl | rfl | rfl <;> rcases hw with rfl | rfl | rfl <;> omega)
   rcases this with o | o
   · exact C.turn_of hqr B hm hx (round x hx) hF hf hh w0.1 (w f (iU hf)).1
-      (slide_turn B C.join hm hf hh wh apart o) c1
+      (slide_turn B.step B.far C.join (by omega) hf hh wh apart o) c1
   · exact C.turn_of hqr B hm hx (round x hx) hF hh hf w0.1 (w h (iU hh)).1
-      (slide_turn B C.join hm hh hf wh apart o) c2
+      (slide_turn B.step B.far C.join (by omega) hh hf wh apart o) c2
 
 /-- **Room for a whole turn.** Each strand that is not whole spoils at most two places of the first
 layer for each step, and each point whose colours changed spoils at most two. -/
