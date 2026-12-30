@@ -95,7 +95,8 @@ multiples have index 13 or more (`OrderFourStep.lean`). With pairs `(i, j)`, `i`
 modulo 4, the steps (0, 1), (1, 0), (2, 0) and (3, 0) are such a set, with (0, 1) as `y`.
 
 With fewer classes, the orders 4, 5 and 6 are in `EightNeighboursFew.lean`. A step with two tours,
-when the others generate the whole group, is in `EightNeighboursTwoTours.lean`.
+when the others generate the whole group, is in `EightNeighboursTwoTours.lean`. A step with few,
+long tours, where the others may share classes, is in `EightNeighboursLongTours.lean`.
 
 These are parts of the case of eight neighbours of a question of B. Alspach (Research problem
 59, *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4). Many sets of steps are
