@@ -944,7 +944,7 @@ bound beyond counting).
   211, with `ξ³` and the Frobenius map 211, with `ξ⁷` and the Frobenius map 208 again, with `ξ⁹`
   and the square of the Frobenius map 203, with `ξ²¹` and the Frobenius map 196. The set of 218
   has 8 elements in `2 G`, 6 in 14 classes and 3 in 42 classes, and its doubles are different.
-  In `(ℤ / 8) ^ 7` (the count allows 1451, the three orbits with 0 give 382) the sets kept by the
+  In `(ℤ / 8) ^ 7` (the count allows 1448, the three orbits with 0 give 382) the sets kept by the
   units of the field of 128 elements stop at 382 (two runs), and those kept by the Frobenius
   map alone reach **395**, with at most 9 elements in a class; four more runs from that set did
   not improve it, but these runs are short for that size (about 3000 moves each). In
