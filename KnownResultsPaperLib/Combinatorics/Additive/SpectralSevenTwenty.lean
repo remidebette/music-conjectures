@@ -42,8 +42,9 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SpectralTwoPowOddPrime
 # Fuglede's conjecture on 720 pulses: the assembly
 
 A nonempty rhythm on `720 = 2⁴ · 3² · 5` pulses tiles if and only if it is spectral, **if** the
-statement `TilingCanons.EqualThirds720` holds. That statement is the only step left: a spectral pair
-of 60 onsets, one side with 20 onsets in each class modulo `3` and the other not, tiles on both sides.
+statement `TilingCanons.EqualThirds720` holds: a spectral pair of 60 onsets, one side with 20 onsets in
+each class modulo `3` and the other not, tiles on both sides. That statement is proved, with other means, in
+`SpectralSevenTwentyEqualThirds.lean`, which has the theorem without the hypothesis.
 
 * `TilingCanons.exists_isTiling_of_card_eq_sixty`: 60 onsets on 720 pulses, under that hypothesis.
 * `TilingCanons.fugledeOnClock_sevenTwenty_of_equalThirds`: all the sizes, under that hypothesis.
@@ -62,9 +63,9 @@ namespace TilingCanons
 
 open ZMod
 
-/-- **The step left for 720 pulses.** In a spectral pair of 60 onsets, let `B` have 20 onsets in each
+/-- **The step that these case trees do not give.** In a spectral pair of 60 onsets, let `B` have 20 onsets in each
 class modulo `3` (`1200 = 3 · 20²` pairs with a difference divisible by `3`), and `A` not. Then both sides
-tile. It is a hypothesis here, not a theorem. -/
+tile. It is a hypothesis in this file, proved as `TilingCanons.equalThirds720`. -/
 def EqualThirds720 : Prop :=
   ∀ A B : Finset (ZMod 720), ZMod.IsSpectralPair A B → A.card = 60 →
     pairsDvd B 3 = 1200 → pairsDvd A 3 ≠ 1200 → (∃ C, IsTiling A C) ∧ ∃ C, IsTiling B C

@@ -519,17 +519,15 @@ private theorem card_filter_mod9_mod80 (D : Finset (ZMod 80)) (S : Finset (ZMod 
       · rw [← hφ1, φ.apply_symm_apply]; exact hu
   rw [← Finset.card_image_of_injective _ φ.injective, himg, Finset.card_product]
 
-/-- **Full classes of `B` mod `80` of order `9` imply `A` tiles.** -/
-theorem isTiling_of_full_80_B_ord9 {A B : Finset (ZMod 720)}
-    (h : ZMod.IsSpectralPair A B) (hA : A.card = 60)
-    (hB_full : ∀ r : ℕ, (B.filter fun b => b.val % 80 = r % 80).card = 0 ∨
-      (B.filter fun b => b.val % 80 = r % 80).card = 3)
-    (hB_mod3 : ∀ b₁ ∈ B, ∀ b₂ ∈ B, b₁ ≠ b₂ → b₁.val % 80 = b₂.val % 80 →
-      b₁.val % 3 ≠ b₂.val % 3) :
+/-- **One child in each class.** Let `A` have 60 onsets on 720 pulses. If one set `B'` is a spectrum
+of all the sets of 20 onsets made of one class modulo `9` of `A` in each class modulo `3`, then `A`
+tiles. -/
+theorem isTiling_of_forall_choice {A B' : Finset (ZMod 720)} (hA : A.card = 60)
+    (hchoice : ∀ c : Fin 3 → Fin 3,
+      let Xc := A.filter fun a => a.val % 9 = a.val % 3 + 3 * (c ⟨a.val % 3, Nat.mod_lt _ (by norm_num)⟩).val
+      Xc.card = 20 ∧ ZMod.IsSpectralPair Xc B') :
     ∃ T : Finset (ZMod 720), IsTiling A T := by
   classical
-  obtain ⟨hB'_card, hchoice⟩ := isSpectralPair_choice_of_full_80_ord9 h hA hB_full hB_mod3
-  set B' := B.filter fun b => b.val % 3 = 0
   have h80dvd : 80 ∣ 720 := by norm_num
   have hcop : Nat.Coprime 9 80 := by norm_num
   let Y₀ : Finset (ZMod 80) := B'.image fun β =>
@@ -611,6 +609,16 @@ theorem isTiling_of_full_80_B_ord9 {A B : Finset (ZMod 720)}
     ⟨Finset.mem_product.2 ⟨Finset.mem_image_of_mem _ ha₂_Xc, (Finset.mem_filter.1 ht₂).2.1⟩, by
       simpa [map_add] using heq_80.symm⟩
   exact hinj_c ha₁_Xc ha₂_Xc (congrArg Prod.fst h1)
+
+/-- **Full classes of `B` mod `80` of order `9` imply `A` tiles.** -/
+theorem isTiling_of_full_80_B_ord9 {A B : Finset (ZMod 720)}
+    (h : ZMod.IsSpectralPair A B) (hA : A.card = 60)
+    (hB_full : ∀ r : ℕ, (B.filter fun b => b.val % 80 = r % 80).card = 0 ∨
+      (B.filter fun b => b.val % 80 = r % 80).card = 3)
+    (hB_mod3 : ∀ b₁ ∈ B, ∀ b₂ ∈ B, b₁ ≠ b₂ → b₁.val % 80 = b₂.val % 80 →
+      b₁.val % 3 ≠ b₂.val % 3) :
+    ∃ T : Finset (ZMod 720), IsTiling A T := by
+  exact isTiling_of_forall_choice hA (isSpectralPair_choice_of_full_80_ord9 h hA hB_full hB_mod3).2
 
 /-- **Full classes of `A` mod `80` of order `9` imply `A` tiles.** -/
 theorem isTiling_of_full_80_A_ord9 {A B : Finset (ZMod 720)}
