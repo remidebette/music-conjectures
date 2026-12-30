@@ -97,7 +97,9 @@ theorem Placed.exists_insert (P : Placed s ν L U D C)
     (h1 : ∀ x ∈ C r, cls s x ≠ q)
     (h2 : ∀ r', ∀ b ∈ C r', ¬ (cls s b = q ∧ cls s (ν r' b) = μ r q) ∧
       ¬ (cls s b = μ r q ∧ cls s (ν r' b) = q))
-    {w : ℕ} {W : Finset A} (hW : W.card ≤ w) (near : ∀ x, cls s x = q → x ∈ D ∨ ν r x ∈ D → x ∈ W)
+    {w : ℕ} {W : Finset A} (hW : W.card ≤ w)
+    (near : ∀ x, cls s x = q → (∀ y ∈ C r, L r y ≠ L r x) → L r x ∉ U r →
+      x ∈ D ∨ ν r x ∈ D → x ∈ W)
     (room : w + ∑ r' ∈ Finset.univ.erase r, (C r').card <
       addOrderOf s / g r * (g r - ((C r).card + (U r).card))) :
     ∃ x, cls s x = q ∧ x ∉ C r ∧ Placed s ν L U D (add C r x) := by
@@ -184,6 +186,7 @@ theorem Placed.exists_insert (P : Placed s ν L U D C)
     · rfl
   · rcases mem_add.1 hy with h3 | ⟨rfl, rfl⟩
     · exact P.off r' y h3
-    · exact ⟨fun h => hY.1 (near y hx (Or.inl h)), fun h => hY.1 (near y hx (Or.inr h))⟩
+    · exact ⟨fun h => hY.1 (near y hx hl.1 hl.2 (Or.inl h)),
+        fun h => hY.1 (near y hx hl.1 hl.2 (Or.inr h))⟩
 
 end LiftedTours

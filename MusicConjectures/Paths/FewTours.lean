@@ -118,17 +118,7 @@ theorem isHamiltonDecomposableInto_of_tree (hd : 3 ≤ d) (hm : 3 ≤ m)
   have cQ : Fintype.card (A ⧸ AddSubgroup.zmultiples s) = d := by
     rw [← Nat.card_eq_fintype_card]; exact hN
   have s0 := (T 0).step_ne hm
-  have start : Grown s ν L (fun _ => ∅) ∅ {cls s 0} (fun _ => ∅) {cls s 0} :=
-    { inj := by simp
-      lab := by simp
-      ns := fun r r' a ha => by simp at ha
-      base := by simp
-      off := by simp
-      one := by simpa using oneOn_empty (ν := ν) (cls s 0)
-      ends := by simp
-      two := ⟨fun _ => true, by simp⟩
-      sub := subset_rfl
-      nonempty := by simp }
+  have start : Grown s ν L (fun _ => ∅) ∅ {cls s 0} (fun _ => ∅) {cls s 0} := grown_empty _
   obtain ⟨C, -, P, one, card⟩ := start.exists_joined (w := 0) (l := l) (e := e) H hμ nofix round
     (fun r q _ => ⟨∅, by simp, by simp⟩)
     (fun q hq q' hq' ne => (ne (by simp_all)).elim) (by simpa [cQ] using len)
@@ -397,15 +387,20 @@ theorem add_self_ne_zero {u : A} (hd : 3 ≤ (AddSubgroup.zmultiples s).index)
   have := Int.le_of_dvd (by omega) this
   omega
 
-/-- **A step `s` and three others, each of which generates the group together with `s`**: if there
-is room for the squares, the graph splits into four Hamilton cycles. -/
-theorem isHamiltonDecomposableInto_of_long_tours {u : Fin 3 → A}
-    (hd : 3 ≤ (AddSubgroup.zmultiples s).index) (hm : 4 ≤ addOrderOf s)
+/-- **Three steps, each of which generates the group together with `s`**, as three bundles of tours
+that share no edge. -/
+theorem exists_tours_of_steps {u : Fin 3 → A}
+    (hd : 3 ≤ (AddSubgroup.zmultiples s).index) (hm : 0 < addOrderOf s)
     (gen : ∀ r, AddSubgroup.closure {s, u r} = ⊤) (ne : ∀ r r', r ≠ r' → u r ≠ u r' ∧ u r ≠ -u r')
-    (long : LongTours (AddSubgroup.zmultiples s).index (addOrderOf s)
-      fun r => (AddSubgroup.zmultiples (u r)).index)
     (hG : ∀ v w, G.Adj v w ↔ (∃ r, (circulantGraph {u r}).Adj v w) ∨
-      (circulantGraph {s}).Adj v w) : PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 4 := by
+      (circulantGraph {s}).Adj v w) :
+    ∃ c : Fin 3 → ℤ,
+      (∀ r, Tour s (addOrderOf s) (AddSubgroup.zmultiples s).index (fun i => i • u r) (c r)) ∧
+      (∀ r r', r ≠ r' → Disjoint (graph s fun i => i • u r) (graph s fun i => i • u r')) ∧
+      (∀ v w, G.Adj v w ↔ (∃ r, (graph s fun i => i • u r).Adj v w) ∨
+        (circulantGraph {s}).Adj v w) ∧
+      (fun r => (AddSubgroup.zmultiples (u r)).index) =
+        fun r => Int.gcd (c r) (addOrderOf s) := by
   choose c T using fun r => exists_tour_of_closure (gen r)
   have u2 := fun r => add_self_ne_zero hd (gen r)
   have gr : ∀ r, graph s (fun i => i • u r) = circulantGraph {u r} := fun r => by
@@ -415,14 +410,21 @@ theorem isHamiltonDecomposableInto_of_long_tours {u : Fin 3 → A}
     rw [graph_adj (T r) hd]
     simp only [pt, add_smul, sub_smul, one_smul]
     rw [add_right_comm (i • u r), sub_add_eq_add_sub]
-  have dis : ∀ r r', r ≠ r' → Disjoint (graph s fun i => i • u r) (graph s fun i => i • u r') :=
-    fun r r' h => (step_tours_graphs hd (T r) (T r') (u2 r) (u2 r') (ne r r' h).1
-      fun h' => (ne r r' h).2 (eq_neg_of_add_eq_zero_left h')).1
-  have hG' : ∀ v w, G.Adj v w ↔ (∃ r, (graph s fun i => i • u r).Adj v w) ∨
-      (circulantGraph {s}).Adj v w := fun v w => by simp only [hG, gr]
-  have ix : (fun r => (AddSubgroup.zmultiples (u r)).index) =
-      fun r => Int.gcd (c r) (addOrderOf s) :=
-    funext fun r => ((T r).gcd_eq_index (by omega) rfl).symm
+  refine ⟨c, T, fun r r' h => ?_, fun v w => by simp only [hG, gr],
+    funext fun r => ((T r).gcd_eq_index hm rfl).symm⟩
+  exact (step_tours_graphs hd (T r) (T r') (u2 r) (u2 r') (ne r r' h).1
+    fun h' => (ne r r' h).2 (eq_neg_of_add_eq_zero_left h')).1
+
+/-- **A step `s` and three others, each of which generates the group together with `s`**: if there
+is room for the squares, the graph splits into four Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_long_tours {u : Fin 3 → A}
+    (hd : 3 ≤ (AddSubgroup.zmultiples s).index) (hm : 4 ≤ addOrderOf s)
+    (gen : ∀ r, AddSubgroup.closure {s, u r} = ⊤) (ne : ∀ r r', r ≠ r' → u r ≠ u r' ∧ u r ≠ -u r')
+    (long : LongTours (AddSubgroup.zmultiples s).index (addOrderOf s)
+      fun r => (AddSubgroup.zmultiples (u r)).index)
+    (hG : ∀ v w, G.Adj v w ↔ (∃ r, (circulantGraph {u r}).Adj v w) ∨
+      (circulantGraph {s}).Adj v w) : PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 4 := by
+  obtain ⟨c, T, dis, hG', ix⟩ := exists_tours_of_steps hd (by omega) gen ne hG
   rw [ix] at long
   rcases long with ⟨l, e, h1, h2, h3, h4⟩ | ⟨r₁, r₂, l, e, h1, h2, h3, h4, h5⟩
   · exact isHamiltonDecomposableInto_of_tree hd (by omega) rfl T dis hG' h1 h2 h3 h4

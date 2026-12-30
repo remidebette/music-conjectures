@@ -96,7 +96,8 @@ modulo 4, the steps (0, 1), (1, 0), (2, 0) and (3, 0) are such a set, with (0, 1
 
 With fewer classes, the orders 4, 5 and 6 are in `EightNeighboursFew.lean`. A step with two tours,
 when the others generate the whole group, is in `EightNeighboursTwoTours.lean`. A step with few,
-long tours, where the others may share classes, is in `EightNeighboursLongTours.lean`. Two steps
+long tours, where the others may share classes, is in `EightNeighboursLongTours.lean`, and with any
+number of tours for the others in `EightNeighboursStacks.lean`. Two steps
 that generate the group, with enough room for the two others, are in `EightNeighboursHost.lean`.
 Two pairs of steps that each generate a subgroup with two classes are in `PairedSteps.lean`. Two
 steps that generate the group and make two tours each, with two others that generate a subgroup with

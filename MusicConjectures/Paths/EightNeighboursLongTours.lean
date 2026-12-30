@@ -38,18 +38,14 @@ variable {A : Type*} [AddCommGroup A] [Finite A]
 example : LongTours 7 8 ![2, 4, 4] :=
   Or.inl ⟨[1, 1, 1, 2, 2, 2], some 0, by decide⟩
 
-/-- **Eight neighbours, one step with few, long tours.** Each of the three others generates the
-group together with `s`, and there is room for the exchanges. The graph splits into four Hamilton
-cycles. -/
-theorem isHamiltonDecomposableInto_of_long_tours [DecidableEq A] {S : Finset A}
+/-- The graph of the eight elements is that of the four steps. -/
+theorem adj_iff_of_closure [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) {s : A} (hs : s ∈ S) {u : Fin 3 → A}
     (hu : ∀ r, u r ∈ S) (us : ∀ r, u r ≠ s ∧ u r ≠ -s)
     (ne : ∀ r r', r ≠ r' → u r ≠ u r' ∧ u r ≠ -u r')
     (gen : ∀ r, AddSubgroup.closure {s, u r} = ⊤) (hd : 3 ≤ (AddSubgroup.zmultiples s).index)
-    (hm : 4 ≤ addOrderOf s)
-    (long : LongTours (AddSubgroup.zmultiples s).index (addOrderOf s)
-      fun r => (AddSubgroup.zmultiples (u r)).index) :
-    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+    (hm : 3 ≤ addOrderOf s) : ∀ v w, (circulantGraph (S : Set A)).Adj v w ↔
+      (∃ r, (circulantGraph {u r}).Adj v w) ∨ (circulantGraph {s}).Adj v w := by
   have own : ∀ {x : A}, x + x ≠ 0 → x ≠ -x := fun h h' => h (eq_neg_iff_add_eq_zero.1 h')
   have ss : s ≠ -s := own fun h => by
     have := addOrderOf_le_of_nsmul_eq_zero (x := s) two_pos (by rw [two_nsmul, h])
@@ -90,7 +86,7 @@ theorem isHamiltonDecomposableInto_of_long_tours [DecidableEq A] {S : Finset A}
     simp only [Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and, Fin.exists_fin_succ,
       f, Fin.cons_zero, Fin.cons_succ, exists_or, @eq_comm _ x]
     tauto
-  refine LiftedTours.isHamiltonDecomposableInto_of_long_tours hd hm gen ne long fun v w => ?_
+  intro v w
   have s0 : s ≠ 0 := fun h => ss (by simp [h])
   have u0 : ∀ r, u r ≠ 0 := fun r h => uu r (by simp [h])
   have zero : (0 : A) ∉ S := fun h => by
@@ -102,6 +98,21 @@ theorem isHamiltonDecomposableInto_of_long_tours [DecidableEq A] {S : Finset A}
     exact fun h => by simpa using neg _ h
   simp only [e1, mem, step_adj s0, step_adj (u0 _), sub_eq_iff_eq_add']
   simp only [sub_eq_add_neg]
+
+/-- **Eight neighbours, one step with few, long tours.** Each of the three others generates the
+group together with `s`, and there is room for the exchanges. The graph splits into four Hamilton
+cycles. -/
+theorem isHamiltonDecomposableInto_of_long_tours [DecidableEq A] {S : Finset A}
+    (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) {s : A} (hs : s ∈ S) {u : Fin 3 → A}
+    (hu : ∀ r, u r ∈ S) (us : ∀ r, u r ≠ s ∧ u r ≠ -s)
+    (ne : ∀ r r', r ≠ r' → u r ≠ u r' ∧ u r ≠ -u r')
+    (gen : ∀ r, AddSubgroup.closure {s, u r} = ⊤) (hd : 3 ≤ (AddSubgroup.zmultiples s).index)
+    (hm : 4 ≤ addOrderOf s)
+    (long : LongTours (AddSubgroup.zmultiples s).index (addOrderOf s)
+      fun r => (AddSubgroup.zmultiples (u r)).index) :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 :=
+  LiftedTours.isHamiltonDecomposableInto_of_long_tours hd hm gen ne long
+    (adj_iff_of_closure eight neg hs hu us ne gen hd (by omega))
 
 /-- **Eight neighbours, the numbers of tours.** The step `s` makes `d` tours, the three others
 together `d + 2` or `d + 4`, or, for odd `d`, `d + 3` or `d + 5`. Each of them generates the group

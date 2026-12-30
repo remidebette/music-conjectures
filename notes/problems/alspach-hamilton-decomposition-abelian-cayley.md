@@ -320,6 +320,19 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     of 9 to 72 elements.
   - *Not covered*: a sum less than `d + 2` or more than `d + 5`; an even `d` with an odd excess, where parity stands in the way of
     this method; short tours; a step that generates only a part of the group together with `s`.
+- **Eight neighbours, a step with long tours, any number of tours for the others** (`EightNeighboursStacks.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_stacks` and `..._of_many_tours`): as above, `s` makes `d ≥ 3` tours of `m` notes and
+  each of the three others generates the group together with `s`. Their numbers of tours `g r` add up to `d + 2` or more, without
+  an upper bound; `d` is odd or the sum is even. On 270 notes: steps 5, 3, 6 and 9, with `s = 5`.
+  - *Stacks* (`StackSquares.lean`): take three classes in a row along one step. Squares at an even number of heights in a row
+    start in the first class and in the second, in turn. One of the two orders keeps one tour of `s`: for two squares by
+    `Strands.one_or_one`, then two at a time by `e f e = e`. A stack of `k` squares joins `k + 1` tours of its step.
+  - *Room* (`StackRoom.lean`, `StackTours.lean`, `Stacked`): the three stacks keep apart, and the squares of the tree are put
+    around them, each on a tour chosen first. A condition on numbers alone; it holds if `m ≥ (d + 12) g r` for each `r`.
+  - *Reach*: little. Nothing on up to 100 notes. Of 60 000 choices drawn at random on 201 to 400 notes, the other theorems left
+    0.55 % and now 0.53 %; on 401 to 600 notes, 0.36 % and now 0.34 %. Most choices with room for stacks also have room for the
+    theorem on two steps that generate the group, below.
+  - *Not covered*: an even `d` with an odd sum; a sum less than `d + 2`; short tours.
 - **Eight neighbours, two steps that generate the group, and room** (`EightNeighboursHost.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_room`): `a` and `b` generate the group; `c` and `d` generate a subgroup `K`. Its
   classes lie in `m₂` rows of `m₁`: `a` goes along a row, `b` from row to row. The subgroup must be large enough for the numbers of
