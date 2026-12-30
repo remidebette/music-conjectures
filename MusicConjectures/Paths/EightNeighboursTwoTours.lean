@@ -99,8 +99,8 @@ theorem isHamiltonDecomposableInto_of_two_tours [DecidableEq A] {S : Finset A}
       ((u : A) - u' ∈ F ∨ (u' : A) - u ∈ F) := fun {u u'} => by
     rw [← iSup_adj, sup, circulantGraph_adj]
     simp
-  refine TwoTourStep.isHamiltonDecomposableInto_of_double rfl two out odd three big
-    (D := D) (fun r u => ?_) (fun r => ?_) (dis (by decide)) (fun r u u' h h' => ?_) ?_ fun v w => ?_
+  refine TwoTourStep.isHamiltonDecomposableInto_of_double rfl two out odd three big (D := D)
+    (fun r u => ?_) (fun r => ?_) (dis (by decide)) (fun r u u' h h' => ?_) ?_ fun v w => ?_
   · exact (fac r).2.2.1.2 u
   · exact (fac r).2.2.2
   · have := (adjD.1 ⟨r, h⟩).2
@@ -120,7 +120,8 @@ theorem isHamiltonDecomposableInto_of_two_tours [DecidableEq A] {S : Finset A}
       rcases (Nat.dvd_prime Nat.prime_two).1 (Dvd.intro_left _ h2) with h3 | h3
       · exact h3
       · omega
-    have ne : ∀ {u u' : AddSubgroup.zmultiples y}, (u' : A) = u + c ∨ (u' : A) = u - c → u ≠ u' := by
+    have ne : ∀ {u u' : AddSubgroup.zmultiples y},
+        (u' : A) = u + c ∨ (u' : A) = u - c → u ≠ u' := by
       rintro u _ h rfl
       have : c = 0 := by
         rcases h with h | h
