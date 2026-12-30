@@ -6,7 +6,7 @@ norm-section theorem (`MusicConjectures/Chords/SidonHermitian.lean`, exponent `1
 on `(ℤ / 4) ^ a × (ℤ / 2) ^ b` for `1.75 a < b < 2.25 a`, `a = 4 t`), the two-orbit `2 · 2 ^ d - 1`
 theorems (`MusicConjectures/Chords/SidonTwoOrbits.lean` for `(ℤ / 8) ^ d` and
 `(ℤ / 4) ^ d × (ℤ / 2) ^ d`), the 3-point SDP check, and the coding/literature survey.
-Lean bridge: `MusicConjectures/Chords/GreenSidon.lean` (currently 15 cases).
+Lean bridge: `MusicConjectures/Chords/GreenSidon.lean` (currently 17 cases).
 
 ## Goal
 

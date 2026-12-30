@@ -22,6 +22,8 @@ public import KnownResults.Combinatorics.Additive.SidonLargeSubgroup
 public import KnownResults.Combinatorics.Additive.SidonNoteClock
 public import KnownResultsPaperLib.Combinatorics.Additive.SidonElementary
 public import MusicConjectures.Chords.SidonClocksOfNine
+public import MusicConjectures.Chords.SidonClocksOfTwentyFiveCone
+public import MusicConjectures.Chords.SidonClocksOfTwentyFiveProd
 public import MusicConjectures.Chords.SidonElliptic
 public import MusicConjectures.Chords.SidonEllipticOdd
 public import MusicConjectures.Chords.SidonGenusTwo
@@ -82,11 +84,18 @@ question is whether it holds for every `G`, and that is open (B. Green, *100 ope
 * `G` maps onto the untwisted product `W.Point × F` (when `(|W.Point| : F) ≠ 0`) with
   `|G| ≤ 2500 · (|W.Point| - 1) ^ 2`
   (`abelianStatement_of_surjective_point_prod_field`,
-  `abelianStatement_of_addEquiv_point_prod_field`).
+  `abelianStatement_of_addEquiv_point_prod_field`);
+* `G` maps onto `(ℤ / 25) ^ m` (`m ≥ 1`) with `|G| ≤ 144 · 25 ^ m`, so `(ℤ / 25) ^ m` and
+  `(ℤ / 25) ^ m × (ℤ / 5) ^ b` for `b ≤ 3`
+  (`abelianStatement_of_surjective_pi_zmod_twentyfive`,
+  `abelianStatement_of_addEquiv_pi_zmod_twentyfive_prod_five`);
+* `G` maps onto `(ℤ / 25) ^ m × (ℤ / 5) ^ 3` (`m ≥ 1`) with `|G| ≤ 4 · 25 ^ m · 125`, so
+  `(ℤ / 25) ^ m × (ℤ / 5) ^ 3 × K` for `|K| ≤ 4`
+  (`abelianStatement_of_surjective_pi_zmod_twentyfive_prod_five_cube`).
 
-Cases 8, 9, 12, 13, 14 and 15 lift the Sidon set of the quotient along the map (Babai–Sós,
+Cases 8, 9, 12, 13, 14, 15, 16 and 17 lift the Sidon set of the quotient along the map (Babai–Sós,
 Corollary 5.7 p. 107). Cases 10 and 11 transfer a Sidon set from a subgroup (Babai–Sós, Corollary
-5.7 p. 107). `abelianStatement_of` gathers the fifteen cases.
+5.7 p. 107). `abelianStatement_of` gathers the seventeen cases.
 
 ## Sources
 
@@ -1158,6 +1167,58 @@ theorem abelianStatement_of_addEquiv_genusTwoChar2Gen_ordinary {F : Type*} [Fiel
   dsimp only [h, f] at hcnt ⊢
   omega
 
+/-- A group that maps onto `(ℤ / 25) ^ m` (`m ≥ 1`), with `|G| ≤ 144 · 25 ^ m`: the 4-sum-free
+Teichmüller slice in `WittFive` of size at least `(3 / 25) · 5 ^ m` lifts. -/
+theorem abelianStatement_of_surjective_pi_zmod_twentyfive {m : ℕ} (hm : 1 ≤ m)
+    (f : G →+ (Fin m → ZMod 25)) (hf : Function.Surjective f)
+    (hG : Fintype.card G ≤ 144 * 25 ^ m) : AbelianStatement G := by
+  classical
+  obtain ⟨S, hS, hcard⟩ := Finset.exists_isBabaiSosSidon_pi_zmod_twentyfive_cone m hm
+  obtain ⟨T, hT, hTcard, -⟩ := hS.exists_lift f hf
+  refine abelianStatement_of_exists ⟨T, hT, ?_⟩
+  rw [hTcard, Nat.card_eq_fintype_card]
+  have h25 : 25 ^ m = (5 ^ m) ^ 2 := by
+    rw [show (25 : ℕ) = 5 ^ 2 by norm_num, ← pow_mul, mul_comm, pow_mul]
+  have hle : √(Fintype.card G : ℝ) ≤ 12 * (5 ^ m : ℝ) :=
+    Real.sqrt_le_iff.2 ⟨by positivity, by
+      exact_mod_cast (show Fintype.card G ≤ (12 * 5 ^ m) ^ 2 by rw [h25] at hG; nlinarith)⟩
+  have h' : (3 : ℝ) * (5 : ℝ) ^ m ≤ (25 : ℝ) * (#S : ℝ) := by exact_mod_cast hcard
+  linarith
+
+/-- Every group `(ℤ / 25) ^ m × (ℤ / 5) ^ b` (`m ≥ 1`, `b ≤ 3`). -/
+theorem abelianStatement_of_addEquiv_pi_zmod_twentyfive_prod_five {m b : ℕ} (hm : 1 ≤ m)
+    (hb : b ≤ 3) (e : G ≃+ (Fin m → ZMod 25) × (Fin b → ZMod 5)) : AbelianStatement G := by
+  let f : G →+ (Fin m → ZMod 25) := (AddMonoidHom.fst _ _).comp e.toAddMonoidHom
+  have hf : Function.Surjective f := fun x => ⟨e.symm (x, 0), by simp [f]⟩
+  refine abelianStatement_of_surjective_pi_zmod_twentyfive hm f hf ?_
+  rw [Fintype.card_congr e.toEquiv, Fintype.card_prod, Fintype.card_fun, ZMod.card,
+    Fintype.card_fin, Fintype.card_fun, ZMod.card, Fintype.card_fin, mul_comm]
+  have h5 : 5 ^ b ≤ 144 := by
+    calc 5 ^ b ≤ 5 ^ 3 := Nat.pow_le_pow_right (by norm_num) hb
+      _ ≤ 144 := by norm_num
+  exact Nat.mul_le_mul_right _ h5
+
+/-- A group that maps onto `(ℤ / 25) ^ m × (ℤ / 5) ^ 3` (`m ≥ 1`), with
+`|G| ≤ 4 · 25 ^ m · 125`: the paired `WittFive` Sidon set of size at least `(31 / 125) · 5 ^ m`
+lifts. -/
+theorem abelianStatement_of_surjective_pi_zmod_twentyfive_prod_five_cube {m : ℕ} (hm : 1 ≤ m)
+    (f : G →+ (Fin m → ZMod 25) × (Fin 3 → ZMod 5)) (hf : Function.Surjective f)
+    (hG : Fintype.card G ≤ 4 * (25 ^ m * 125)) : AbelianStatement G := by
+  classical
+  obtain ⟨S, hS, hcard⟩ := Finset.exists_isBabaiSosSidon_pi_zmod_twentyfive_prod_five_cube m hm
+  obtain ⟨T, hT, hTcard, -⟩ := hS.exists_lift f hf
+  refine abelianStatement_of_exists ⟨T, hT, ?_⟩
+  rw [hTcard, Nat.card_eq_fintype_card]
+  have h25 : 25 ^ m = (5 ^ m) ^ 2 := by
+    rw [show (25 : ℕ) = 5 ^ 2 by norm_num, ← pow_mul, mul_comm, pow_mul]
+  have hcard_r : (31 : ℝ) * (5 : ℝ) ^ m ≤ (125 : ℝ) * (#S : ℝ) := by exact_mod_cast hcard
+  have hG_r : (Fintype.card G : ℝ) ≤ 500 * ((5 : ℝ) ^ m) ^ 2 := by
+    exact_mod_cast (show Fintype.card G ≤ 500 * (5 ^ m) ^ 2 by rw [h25] at hG; linarith)
+  have hsq : (0.01 * √(Fintype.card G : ℝ)) ^ 2 ≤ (#S : ℝ) ^ 2 := by
+    rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
+    nlinarith [pow_nonneg (show (0 : ℝ) ≤ 5 by norm_num) m]
+  exact le_of_sq_le_sq hsq (Nat.cast_nonneg _)
+
 /-- **The cases proved here, together.** -/
 theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨
     Fintype.card G ≤ 1250 * AddMonoid.exponent G ∨
@@ -1184,17 +1245,23 @@ theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨
       (W : WeierstrassCurve.Affine F) (_ : Fintype W.Point) (_ : DecidableEq W.Point)
       (f : G →+ WeierstrassCurve.Affine.GenJacTwo W),
       Function.Surjective f ∧ Fintype.card G ≤ 2500 * (Fintype.card W.Point - 1) ^ 2) ∨
-    ∃ (F : Type) (_ : Field F) (_ : Fintype F) (_ : DecidableEq F)
+    (∃ (F : Type) (_ : Field F) (_ : Fintype F) (_ : DecidableEq F)
       (W : WeierstrassCurve.Affine F) (_ : Fintype W.Point) (_ : DecidableEq W.Point),
       (Fintype.card W.Point : F) ≠ 0 ∧
       ∃ f : G →+ W.Point × F, Function.Surjective f ∧
-        Fintype.card G ≤ 2500 * (Fintype.card W.Point - 1) ^ 2) :
+        Fintype.card G ≤ 2500 * (Fintype.card W.Point - 1) ^ 2) ∨
+    (∃ m, 1 ≤ m ∧ ∃ f : G →+ (Fin m → ZMod 25), Function.Surjective f ∧
+      Fintype.card G ≤ 144 * 25 ^ m) ∨
+    ∃ m, 1 ≤ m ∧ ∃ f : G →+ (Fin m → ZMod 25) × (Fin 3 → ZMod 5), Function.Surjective f ∧
+      Fintype.card G ≤ 4 * (25 ^ m * 125)) :
     AbelianStatement G := by
   rcases h with h | h | ⟨k, hk, m, ⟨e⟩⟩ | ⟨p, hp, hp', hG⟩ | ⟨F, _, _, ⟨e⟩⟩ | ⟨m, ⟨e⟩⟩ |
     ⟨m, ⟨e⟩⟩ | ⟨a, f, hf, hG⟩ | ⟨a, f, hf, hG⟩ | ⟨F, _, _, H, ⟨e⟩, hG⟩ | ⟨p, hp, H, hH, hG⟩ |
     ⟨p, m, hp, hm, f, hf, hG⟩ | ⟨p, m, hp, hm, f, hf, hG⟩ |
     ⟨F, _, _, _, W, _, _, f, hf, hG⟩ |
-    ⟨F, _, _, _, W, _, _, hcard, f, hf, hG⟩
+    ⟨F, _, _, _, W, _, _, hcard, f, hf, hG⟩ |
+    ⟨m, hm, f, hf, hG⟩ |
+    ⟨m, hm, f, hf, hG⟩
   · exact abelianStatement_of_card_le h
   · exact abelianStatement_of_card_le_exponent h
   · exact abelianStatement_of_addEquiv_pi_zmod hk m e
@@ -1210,5 +1277,7 @@ theorem abelianStatement_of (h : Fintype.card G ≤ 562500000000 ∨
   · exact abelianStatement_of_surjective_zmod_succ_prod_pi hp hm f hf hG
   · exact abelianStatement_of_surjective_genJacTwo W f hf hG
   · exact abelianStatement_of_surjective_point_prod_field W hcard f hf hG
+  · exact abelianStatement_of_surjective_pi_zmod_twentyfive hm f hf hG
+  · exact abelianStatement_of_surjective_pi_zmod_twentyfive_prod_five_cube hm f hf hG
 
 end GreenSidon
