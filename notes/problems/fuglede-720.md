@@ -109,8 +109,12 @@ missing-order implications from non-full classes (`exists_missing_order_80_of_no
 The full-class tiling lemmas for order `p` (`isTiling_of_full_B_ord_p`, `isTiling_of_full_A_ord_p`),
 all of modulo `144` (`isTiling_of_full_144_720`), and the resulting missing order mod `144` for a non-tiling
 set (`exists_missing_order_144_of_not_tiling`) are now **proved in Lean** in
-`KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyTiling.lean` (3.4 s, standard axioms);
-what remains here is the order-`9` case modulo `80` (for both `A` and `B`).
+`KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyTiling.lean` (3.4 s, standard axioms).
+All of modulo `80` (both order `3` and order `9`, for both `A` and `B`, `isTiling_of_full_80_720`) and the
+resulting missing order mod `80` for a non-tiling set (`exists_missing_order_80_of_not_tiling`) are now
+**proved in Lean** in `KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyOrd9.lean` (6.7 s,
+standard axioms). All structural lemmas for `720, 60` are now formalized; only the exact integer Farkas
+certificate tree from `scripts/fuglede_720_tree.py` remains.
 
 ## Together, no case is left (computed)
 
