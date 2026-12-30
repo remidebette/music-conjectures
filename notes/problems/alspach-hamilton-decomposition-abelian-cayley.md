@@ -396,6 +396,18 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Reach*: 6 446 more choices in the other groups of 9 to 72 elements, 27 370 left. None on note clocks, where two steps that
     generate cannot both make an even number of tours.
   - *Not covered*: `a` or `b` in `L`; an odd number of tours, where the direction of the edges depends on the switches.
+- **Eight neighbours on every note clock of at most 100 notes** (`EightNeighboursClocks.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_note_clock`; `..._of_small_cyclic_group` for cyclic groups): nothing is asked of the
+  steps, only that they reach all notes. This is a finite check, not a proof for every size.
+  - *What is checked* (`ClockSquares.lean`): multiplication by a unit brings one step to a divisor `d` of the number of notes, with
+    `d` smallest. The kernel goes through the three other steps. It leaves out those that split into two pairs which each reach all
+    notes, since a theorem for every size settles them. For the others it reads a list.
+  - *A list is short*: start with one colour for each step, and exchange two colours on some squares, about 17 for one choice. The
+    kernel follows the four walks that come out and checks that each meets all notes once and that no edge is used twice.
+  - *How the lists were found*: by a random search (`scripts/alspach_note_clocks.py`, `.c`). With squares that never share an edge
+    the search always succeeded, on 9 821 choices; 11 873 others are multiples of these by a unit.
+  - *Reach*: the 15 993 choices on 9 to 100 notes that the theorems above left. None is left there.
+  - *Not covered*: note clocks of more than 100 notes, when no theorem above applies.
 - **The small groups**, by computer: the theorems above except the last nine leave 19 choices in 5 groups up to 16 elements, 7 up to
   symmetry of the group; 450 in 14 groups up to 24 elements, 97 up to symmetry; 3 356 in 26 groups up to 32 elements, 223 up to
   symmetry. Steps equal to their own opposite are not counted. A list of small groups alone would not finish the

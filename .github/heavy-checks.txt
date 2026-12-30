@@ -48,3 +48,6 @@ MusicConjectures.Paths.OrderFiveSheets
 MusicConjectures.Paths.OrderSixSheets
 MusicConjectures.Paths.OrderSixSheetsTwelve
 MusicConjectures.Paths.BoardSwitching
+MusicConjectures.Paths.ClockLists.Notes84To89
+MusicConjectures.Paths.ClockLists.Notes90
+MusicConjectures.Paths.ClockLists.Notes92To96
