@@ -101,6 +101,7 @@ public import MusicConjectures.Paths.BackbitePatterns
 public import MusicConjectures.Paths.BackbiteFamilies
 public import MusicConjectures.Paths.BackbiteLadder
 public import MusicConjectures.Paths.BackbiteLadderTriads
+public import MusicConjectures.Paths.BackbitePairs
 public import MusicConjectures.Paths.BackbiteTree
 public import MusicConjectures.Paths.BackbiteTreeRing
 public import MusicConjectures.Paths.BackbiteOneThreeData
