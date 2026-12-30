@@ -248,21 +248,24 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *What this way does not give*: fewer than `3 k - 2` classes. The even orders are the next item.
 - **Eight neighbours, one step of even order 8 or more** (`EightNeighbours.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_even_step`): the same for `y` of even order `k ≥ 8`, when its multiples have index
-  `3 k - 2` or more. If the index is odd, one or all three of the other steps must not be doubles `a + a`. Examples: steps 3, 8,
-  9, 24 on 192 notes, with `y = 24` of order 8; steps 4, 5, 10, 25 on 200 notes, with `y = 25` of order 8 and index 25.
+  `3 k - 2` or more. Examples: steps 3, 8, 9, 24 on 192 notes, with `y = 24` of order 8; steps 4, 8, 10, 25 on 200 notes, with
+  `y = 25` of order 8 and index 25.
   - *Many exchanges on one bundle* (`BundleChain.lean`): three exchanges in a row along the bundle, the middle one a height up,
     act like one. So exchanges can be added two by two, and one can slide along a tour. If the number of tours is odd, one
     exchange on each tour also gives one tour.
   - *Parity* (`BundleEven.lean`, `EvenOrderStep.lean`): a bundle with an even number of tours needs an odd number of exchanges.
-    If that fails for the bundle with the most tours, another bundle has an odd number of tours, and takes one more
-    exchange. For an odd index, the condition on doubles gives such a bundle: going round the three cycles, the number of steps
-    that are not doubles has the parity of the sum of the shifts.
+    If that fails for the bundle with the most tours, and another bundle has an odd number of tours, that one takes one more
+    exchange.
+  - *An odd index and only even numbers of tours* (`EvenOrderAnyIndex.lean`): a tree on the classes has one exchange too few. Colour
+    the classes with two colours along the tree. An odd cycle has two neighbours of the same colour, and one more exchange between
+    them still leaves one tour of `y`. Which two neighbours they are does not depend on how the last arcs of the tree are hung
+    (`ColumnTree.lean`), so these can then be chosen to leave room for the heights (`ColumnMarks.lean`, `ColumnRooms.lean`,
+    `ColumnHeights.lean`).
   - *Tree and heights* (`BundleTreeAny.lean`, `BundleGrow.lean`): as for an odd order, with half as many tours as heights too.
   - *Reach*: of the choices of four steps on a note clock, none of them all round, that no earlier theorem settles, in
-    random samples: 95 of 452 on 720 notes, 110 of 397 on 5 040, 7 of 91 on 30 030, 20 of 126 on 55 440, 8 of 56 on 180 180 and
-    4 of 25 on 720 720.
-  - *What this way does not give*: the order 6, fewer than `3 k - 2` classes, and an odd index when no step or two of the three are
-    not doubles. Then every bundle may have an even number of tours, and a tree has one exchange too few.
+    random samples: 95 of 452 on 720 notes, 162 of 397 on 5 040, 17 of 91 on 30 030, 36 of 126 on 55 440, 12 of 56 on 180 180
+    and 4 of 25 on 720 720.
+  - *What this way does not give*: the order 6, and fewer than `3 k - 2` classes.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
   six others are in six different classes modulo `y`, none of them the class of 0, and there are 13 classes or more. With four
   heights only in each class, the exchanges are chosen in another order.

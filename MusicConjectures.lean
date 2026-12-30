@@ -85,6 +85,11 @@ public import MusicConjectures.Paths.BundleTreeAny
 public import MusicConjectures.Paths.Cayley
 public import MusicConjectures.Paths.EvenColumns
 public import MusicConjectures.Paths.EvenLayers
+public import MusicConjectures.Paths.ColumnHeights
+public import MusicConjectures.Paths.ColumnMarks
+public import MusicConjectures.Paths.ColumnRooms
+public import MusicConjectures.Paths.ColumnTree
+public import MusicConjectures.Paths.EvenOrderAnyIndex
 public import MusicConjectures.Paths.EvenOrderStep
 public import MusicConjectures.Paths.LayerBasesMany
 public import MusicConjectures.Paths.NoteGraphs

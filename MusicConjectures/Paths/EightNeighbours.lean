@@ -6,7 +6,7 @@ public import MusicConjectures.Paths.EvenManyTours
 public import MusicConjectures.Paths.SixNeighboursAll
 public import MusicConjectures.Paths.TwoTours
 public import MusicConjectures.Paths.OneJoins
-public import MusicConjectures.Paths.EvenOrderStep
+public import MusicConjectures.Paths.EvenOrderAnyIndex
 public import MusicConjectures.Paths.OddOrderStep
 public import MusicConjectures.Paths.OrderFourStep
 public import MusicConjectures.Paths.OrderThreeStep
@@ -96,11 +96,9 @@ multiples have index 13 or more (`OrderFourStep.lean`). With pairs `(i, j)`, `i`
 modulo 4, the steps (0, 1), (1, 0), (2, 0) and (3, 0) are such a set, with (0, 1) as `y`.
 
 **`EightSteps.isHamiltonDecomposableInto_of_even_step`**: the same for `y` of any even order
-`k ≥ 8`, when its multiples have index `3 k - 2` or more (`EvenOrderStep.lean`). If this index is
-odd, one more condition: one or all three of the other steps are not doubles. On 192 notes, the
-steps 3, 8, 9 and 24 are such a set, with 24 as `y`, of order 8 and index 24. On 200 notes, so are
-the steps 4, 5, 10 and 25, with 25 as `y`: the index is 25, and of the three others only 5 is not a
-double.
+`k ≥ 8`, when its multiples have index `3 k - 2` or more (`EvenOrderStep.lean`,
+`EvenOrderAnyIndex.lean`). On 192 notes, the steps 3, 8, 9 and 24 are such a set, with 24 as `y`, of
+order 8 and index 24. On 200 notes, so are the steps 4, 8, 10 and 25, with 25 as `y`, of index 25.
 
 With fewer classes, the orders 4, 5 and 6 are in `EightNeighboursFew.lean`. A step with two tours,
 when the others generate the whole group, is in `EightNeighboursTwoTours.lean`. A step with few,
@@ -487,16 +485,13 @@ theorem isHamiltonDecomposableInto_of_odd_step [DecidableEq A] {S : Finset A}
     sep (closure_insert_rest gen y)
 
 /-- **Eight neighbours, one step has even order** `k ≥ 8`, its multiples have index `3 k - 2` or
-more, and the six others are in six different classes modulo them, none of them the class of 0. If
-the index is odd, two or six of the six others are not doubles `a + a`. The graph splits into four
-Hamilton cycles. -/
-theorem isHamiltonDecomposableInto_of_even_step [DecidableEq A] [DecidablePred (Even : A → Prop)]
+more, and the six others are in six different classes modulo them, none of them the class of 0. The
+graph splits into four Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_even_step [DecidableEq A]
     {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
     (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S) (even : Even (addOrderOf y))
     (long : 8 ≤ addOrderOf y)
     (index : 3 * addOrderOf y ≤ (AddSubgroup.zmultiples y).index + 2)
-    (pairs : Even (AddSubgroup.zmultiples y).index ∨
-      ((S \ {y, -y}).filter fun x => ¬ Even x).card % 4 = 2)
     (out : ∀ x ∈ S \ {y, -y}, x ∉ AddSubgroup.zmultiples y)
     (sep : ∀ x ∈ S \ {y, -y}, ∀ x' ∈ S \ {y, -y}, x - x' ∈ AddSubgroup.zmultiples y → x = x') :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
@@ -506,7 +501,7 @@ theorem isHamiltonDecomposableInto_of_even_step [DecidableEq A] [DecidablePred (
     omega
   obtain ⟨six, -, negL, -⟩ := rest eight zero neg hy ne
   rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
-  exact LiftedTours.isHamiltonDecomposableInto_of_even_step six negL even long index pairs out
+  exact LiftedTours.isHamiltonDecomposableInto_of_even_step six negL even long index out
     sep (closure_insert_rest gen y)
 
 /-- **Eight neighbours, one step has order 4**, its multiples have index 13 or more, and the six
