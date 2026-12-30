@@ -1,6 +1,7 @@
 module
 
 public import MusicConjectures.Paths.BundleStrands
+public import MusicConjectures.Paths.HostTurn
 public import Mathlib.Algebra.Ring.Parity
 public import Mathlib.Tactic.Module
 
@@ -10,11 +11,13 @@ public import Mathlib.Tactic.Module
 A bundle of tours has been made one tour by switches (`BundleStrands.lean`). Here more switches are
 put in, for a step `s` of any order `m ≥ 3`.
 
-* `One.slide`: a switch can be moved along the tours, as long as it meets no other one.
-* `One.triple`: switches at `x`, at `ν x + s` and at `ν (ν x)` do what the one at `x` does. This is
-  the relation `e i * e (i + 1) * e i = e i` of the algebra of H. N. V. Temperley and E. H. Lieb,
-  *Relations between the 'percolation' and 'colouring' problem and other graph-theoretical problems
-  associated with regular planar lattices*, Proc. Roy. Soc. London Ser. A 322 (1971) 251–280.
+* `One.slide_sw`: a switch can be moved along the tours, as long as it meets no other one
+  (`One.slide` in `HostTurn.lean`).
+* `One.triple_exch`: switches at `x`, at `ν x + s` and at `ν (ν x)` do what the one at `x` does.
+  This is the relation `e i * e (i + 1) * e i = e i` of the algebra of H. N. V. Temperley and E.
+  H. Lieb, *Relations between the 'percolation' and 'colouring' problem and other
+  graph-theoretical problems associated with regular planar lattices*, Proc. Roy. Soc. London Ser.
+  A 322 (1971) 251–280.
 * **`One.grow`**: so after a switch the next two free columns can get one each.
 * **`Bundle.one_of_full`**: if the number `g` of tours is odd, `g` switches, one on each tour, make
   one tour, as `g - 1` do.
@@ -40,84 +43,6 @@ theorem patch_off (hj : Joining σ) {T : Set A} (hT : ∀ t ∈ T, Whole σ t) {
   have h2 : σ e ∉ S := fun h =>
     hj.fst_ne (hT _ (hS _ h)) (e := e) (fun h' => he (h' ▸ hS _ h)) rfl
   rw [ite_eq_right h1, ite_eq_right h2, h]
-
-/-- **A switch moved to the next place.** -/
-theorem One.slide_exch (hj : Joining σ) (wa : Whole σ a) (wb : Whole σ b) (wa' : Whole σ (π a))
-    (wb' : Whole σ (π b)) (ab : a ≠ b) (n1 : π a ≠ a) (n2 : π a ≠ b) (n3 : π b ≠ a) (n4 : π b ≠ b)
-    (h : One π (exch σ a b)) : One π (exch σ (π a) (π b)) := by
-  classical
-  have ab' : π a ≠ π b := π.injective.ne ab
-  intro P hP
-  have e1 := hP.2 (π a, false)
-  have e2 := hP.2 (π a, true)
-  rw [exch_left] at e1 e2
-  have t1 := hP.1 (a, true)
-  have t2 := hP.1 (b, true)
-  simp only [tie, ite_true] at t1 t2
-  let S : Set (A × Bool) := {(a, true), (b, true), (π a, false), (π b, false)}
-  let R : A × Bool → Bool := fun e => if e ∈ S then P (π a, true) else P e
-  have hR : Inv π (exch σ a b) R := by
-    constructor
-    · rintro ⟨x, _ | _⟩
-      · have h := hP.1 (x, false)
-        simp only [tie, Bool.false_eq_true, ite_false] at h
-        simp [R, S, tie, Equiv.symm_apply_eq, h]
-      · have h := hP.1 (x, true)
-        simp only [tie, ite_true] at h
-        simp [R, S, tie, h]
-    · rintro ⟨x, β⟩
-      by_cases x1 : x = a
-      · subst x1
-        rw [exch_left]
-        have w := hP.2 (x, false)
-        have w' := hP.2 (b, false)
-        rw [exch_of_ne (e := (x, false)) n1.symm n3.symm, wa] at w
-        rw [exch_of_ne (e := (b, false)) n2.symm n4.symm, wb] at w'
-        cases β
-        · simp [R, S, n1.symm, n2.symm, n3.symm, n4.symm]
-          rw [← w, ← w', Bool.not_false, ← t1, ← t2, e1]
-        · simp [R, S]
-      by_cases x2 : x = b
-      · subst x2
-        rw [exch_right ab]
-        have w := hP.2 (a, false)
-        have w' := hP.2 (x, false)
-        rw [exch_of_ne (e := (a, false)) n1.symm n3.symm, wa] at w
-        rw [exch_of_ne (e := (x, false)) n2.symm n4.symm, wb] at w'
-        cases β
-        · simp [R, S, n1.symm, n2.symm, n3.symm, n4.symm]
-          rw [← w, ← w', Bool.not_false, ← t1, ← t2, e1]
-        · simp [R, S]
-      rw [exch_of_ne (e := (x, β)) x1 x2]
-      by_cases x3 : x = π a
-      · subst x3
-        rw [wa']
-        cases β <;> simp [R, S, n1, n2]
-      by_cases x4 : x = π b
-      · subst x4
-        rw [wb']
-        cases β <;> simp [R, S, n3, n4, e2]
-      have w := hP.2 (x, β)
-      rw [exch_of_ne (e := (x, β)) x3 x4] at w
-      exact patch_off hj (T := {a, b, π a, π b}) (by
-        rintro t (rfl | rfl | rfl | rfl) <;> assumption) (S := S)
-        (by rintro e (rfl | rfl | rfl | rfl) <;> simp) (by simp [x1, x2, x3, x4]) w
-  have k := h R hR
-  have out : ∀ e, e ∉ S → R e = P e := fun e he => by simp [R, he]
-  have wv : P (a, true) = P (a, false) := by
-    have := hP.2 (a, false)
-    rwa [exch_of_ne (e := (a, false)) n1.symm n3.symm, wa] at this
-  have o1 : (a, false) ∉ S := by simp [S, n1.symm, n3.symm]
-  have all : ∀ e, P e = P (a, false) := by
-    intro e
-    by_cases he : e ∈ S
-    · rcases he with rfl | rfl | rfl | rfl
-      · exact wv
-      · rw [← t2, e1, t1, wv]
-      · rw [t1, wv]
-      · rw [e1, t1, wv]
-    · rw [← out e he, ← out _ o1]; exact k _ _
-  exact fun e e' => (all e).trans (all e').symm
 
 /-- **Three switches in a row** that do what the first one does. -/
 theorem One.triple_exch (hj : Joining σ) (ab : a ≠ b) (bc : b ≠ c) (ac : a ≠ c)
@@ -285,21 +210,21 @@ theorem Clear.whole {y : A} (h : Clear s B y) : Whole (sw s B) y :=
   whole_of (fun h' => h y h' 0 (by simp)) fun h' => h _ h' (-1) (by simp [sub_eq_add_neg])
 
 /-- A switch moved to the next column. -/
-theorem One.slide (comm : ∀ x, ν (x + s) = ν x + s) (s0 : s ≠ 0) (sep : Sep s B) {x : A}
+theorem One.slide_sw (comm : ∀ x, ν (x + s) = ν x + s) (s0 : s ≠ 0) (sep : Sep s B) {x : A}
     (c0 : Clear s B x) (c1 : Clear s B (ν x)) (far : ∀ z : ℤ, ν x ≠ x + z • s)
     (h : One ν (sw s (insert x B))) : One ν (sw s (insert (ν x) B)) := by
   have f : ∀ y z : ℤ, ν x + y • s ≠ x + z • s := fun y z h' => far (z - y) (by
     rw [sub_smul, ← add_sub_assoc, ← h', add_sub_cancel_right])
   rw [sw_insert ((sep.insert c0).free s0)] at h
   rw [sw_insert ((sep.insert c1).free s0), ← comm]
-  refine h.slide_exch (joining_sw (sep.free s0) s0) c0.whole c0.add.whole c1.whole
-    (by rw [comm]; exact c1.add.whole) (by simpa using s0) ?_ ?_ ?_ ?_
+  refine h.slide (joining_sw (sep.free s0) s0) (by simpa using s0) ⟨c0.whole, c1.whole⟩
+    ⟨c0.add.whole, by rw [comm]; exact c1.add.whole⟩ ?_ ?_ ?_ ?_
   · simpa using far 0
   · simpa using far 1
   · rw [comm]; simpa using f 1 0
   · rw [comm]; simpa using f 1 1
 
-/-- `One.slide` along several columns. -/
+/-- `One.slide_sw` along several columns. -/
 theorem One.slides (comm : ∀ x, ν (x + s) = ν x + s) (s0 : s ≠ 0) (sep : Sep s B) {x : A} (n : ℕ)
     (cl : ∀ i ≤ n, Clear s B (ν^[i] x)) (far : ∀ y, ∀ z : ℤ, ν y ≠ y + z • s)
     (h : One ν (sw s (insert x B))) : One ν (sw s (insert (ν^[n] x) B)) := by
@@ -310,7 +235,7 @@ theorem One.slides (comm : ∀ x, ν (x + s) = ν x + s) (s0 : s ≠ 0) (sep : S
     rw [Function.iterate_succ_apply']
     have c1 := cl (n + 1) le_rfl
     rw [Function.iterate_succ_apply'] at c1
-    exact h1.slide comm s0 sep (cl n (by omega)) c1 (far _)
+    exact h1.slide_sw comm s0 sep (cl n (by omega)) c1 (far _)
 
 omit [DecidableEq A] in
 theorem iterate_add (comm : ∀ x, ν (x + s) = ν x + s) (n : ℕ) (x : A) :

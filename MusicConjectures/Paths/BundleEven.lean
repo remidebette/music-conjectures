@@ -213,7 +213,7 @@ theorem exists_first [Finite A] (round : Round (μ 0)) {E M : Finset (A ⧸ AddS
     (hM : M ⊆ E) (inj : Set.InjOn (base μ col up id) (E : Set (A ⧸ AddSubgroup.zmultiples s)))
     {t : ℕ} (t1 : 1 ≤ t) (ht : t ≤ E.card) (ev : Even (E.card + t)) (cM : 2 * M.card ≤ t + 1) :
     ∃ E', M ⊆ E' ∧ E' ⊆ E ∧ E'.card = t ∧
-      Grown (μ 0) (E'.image (base μ col up id)) (E.image (base μ col up id)) := by
+      GrownAlong (μ 0) (E'.image (base μ col up id)) (E.image (base μ col up id)) := by
   have cE : (E.image (base μ col up id)).card = E.card := Finset.card_image_of_injOn inj
   obtain ⟨S, s1, s2, s3⟩ := round.exists_grown
     (Finset.image_subset_image (f := base μ col up id) hM) t1 (by rwa [cE]) (by rwa [cE])
@@ -335,7 +335,7 @@ theorem exists_heights_any [Finite A] [DecidableEq A] {g : Fin 3 → ℕ} [∀ r
   -- the bundle 0, from its first squares
   have fill : ∀ {E' x}, E' ⊆ E 0 → Pick (L 0) (fun _ => ∅) E' x →
       (E'.card + 1 = g 0 ∨ E'.card = g 0 ∧ Odd (g 0)) →
-      Grown (μ 0) (E'.image (base μ col up id)) ((E 0).image (base μ col up id)) →
+      GrownAlong (μ 0) (E'.image (base μ col up id)) ((E 0).image (base μ col up id)) →
       ∃ x₀, Good s ν col up 0 (E 0) x₀ ∧ ∀ q ∈ E', x₀ q = x q := fun sub a c gr =>
     R.good_of_grown move s0 s2 sub (fun q hq => (hE 0 q).1 hq)
       (R.good_of_pick s0 (H 0) (fun q hq => (hE 0 q).1 (sub hq)) c a) gr
@@ -367,7 +367,7 @@ theorem exists_heights_any [Finite A] [DecidableEq A] {g : Fin 3 → ℕ} [∀ r
   have marks : ∀ Z : Finset (A ⧸ AddSubgroup.zmultiples s), Z.card ≤ 4 →
       (∀ p ∈ Z, ((E 0).filter fun q => par μ col up q = p).card ≤ 1) →
       ∃ E', E' ⊆ E 0 ∧ E'.card + 1 = g 0 ∧ (∀ q ∈ E 0, par μ col up q ∈ Z → q ∈ E') ∧
-        Grown (μ 0) (E'.image (base μ col up id)) ((E 0).image (base μ col up id)) := by
+        GrownAlong (μ 0) (E'.image (base μ col up id)) ((E 0).image (base μ col up id)) := by
     intro Z cZ hZ
     let M := (E 0).filter fun q => par μ col up q ∈ Z
     have cM : M.card ≤ 4 := by

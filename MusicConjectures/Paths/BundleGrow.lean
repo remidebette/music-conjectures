@@ -9,7 +9,7 @@ Squares are to be put in given columns of a bundle. If they are in fewer columns
 one tour, the other columns can be filled two by two (`BundleChain.lean`), for any order `m ≥ 3` of
 the step.
 
-* `Grown f S K`: from the places `S` one comes to `K` by adding, again and again, the next two
+* `GrownAlong f S K`: from the places `S` one comes to `K` by adding, again and again, the next two
   places after one that is there, along the cycle `f`.
 * **`Round.exists_grown`**: any set `K` is grown from a smaller one of given size, with the same
   parity. A few given places can be kept in it.
@@ -28,13 +28,13 @@ section cycle
 variable {X : Type*} [DecidableEq X] {f : Equiv.Perm X}
 
 /-- `K` comes from `S` by adding the next two places after one that is there, again and again. -/
-inductive Grown (f : Equiv.Perm X) (S : Finset X) : Finset X → Prop
-  | base : Grown f S S
-  | two {K : Finset X} {x : X} {p n : ℕ} (h : Grown f S K) (hx : x ∈ K) (hp : 0 < p) (hn : p < n)
-      (out : ∀ i, 0 < i → i ≤ n → f^[i] x ∉ K) :
-      Grown f S (insert (f^[p] x) (insert (f^[n] x) K))
+inductive GrownAlong (f : Equiv.Perm X) (S : Finset X) : Finset X → Prop
+  | base : GrownAlong f S S
+  | two {K : Finset X} {x : X} {p n : ℕ} (h : GrownAlong f S K) (hx : x ∈ K) (hp : 0 < p)
+      (hn : p < n) (out : ∀ i, 0 < i → i ≤ n → f^[i] x ∉ K) :
+      GrownAlong f S (insert (f^[p] x) (insert (f^[n] x) K))
 
-theorem Grown.sub {S K : Finset X} (h : Grown f S K) : S ⊆ K := by
+theorem GrownAlong.sub {S K : Finset X} (h : GrownAlong f S K) : S ⊆ K := by
   induction h with
   | base => exact subset_rfl
   | two _ _ _ _ _ ih =>
@@ -148,10 +148,10 @@ theorem Round.exists_two [Finite X] (h : Round f) {K M : Finset X} (hM : M ⊆ K
   · rw [e2, Finset.insert_erase wK]
     exact (Finset.insert_erase hy).symm
 
-/-- **Grown from a small set.** -/
+/-- **GrownAlong from a small set.** -/
 theorem Round.exists_grown [Finite X] (h : Round f) {K M : Finset X} (hM : M ⊆ K) {t : ℕ}
     (t1 : 1 ≤ t) (ht : t ≤ K.card) (ev : Even (K.card + t)) (cM : 2 * M.card ≤ t + 1) :
-    ∃ S, M ⊆ S ∧ S.card = t ∧ Grown f S K := by
+    ∃ S, M ⊆ S ∧ S.card = t ∧ GrownAlong f S K := by
   obtain ⟨k, hk⟩ : ∃ k, K.card = t + 2 * k := by
     obtain ⟨j, hj⟩ := ev
     exact ⟨j - t, by omega⟩
@@ -179,11 +179,11 @@ theorem sep_image [DecidableEq A] {K : Finset (A ⧸ AddSubgroup.zmultiples s)}
   rw [this]
 
 /-- Heights for the columns that are added. -/
-theorem Grown.exists_heights [DecidableEq A] [DecidableEq (A ⧸ AddSubgroup.zmultiples s)]
+theorem GrownAlong.exists_heights [DecidableEq A] [DecidableEq (A ⧸ AddSubgroup.zmultiples s)]
     {ν : Equiv.Perm A} {μ : Equiv.Perm (A ⧸ AddSubgroup.zmultiples s)}
     (comm : ∀ a, ν (a + s) = ν a + s) (hc : ∀ a, cls s (ν a) = μ (cls s a)) (move : ∀ k, μ k ≠ k)
     (s0 : s ≠ 0) (s2 : s + s ≠ 0) {S K : Finset (A ⧸ AddSubgroup.zmultiples s)}
-    (h : Grown μ S K) {z : A ⧸ AddSubgroup.zmultiples s → A} (hz : ∀ k ∈ S, cls s (z k) = k)
+    (h : GrownAlong μ S K) {z : A ⧸ AddSubgroup.zmultiples s → A} (hz : ∀ k ∈ S, cls s (z k) = k)
     (one : One ν (sw s (S.image z))) :
     ∃ z', (∀ k ∈ K, cls s (z' k) = k) ∧ One ν (sw s (K.image z')) ∧ ∀ k ∈ S, z' k = z k := by
   induction h with
@@ -248,7 +248,7 @@ theorem Frame.good_of_grown [DecidableEq A] [DecidableEq (A ⧸ AddSubgroup.zmul
     (s2 : s + s ≠ 0) {E E' : Finset (A ⧸ AddSubgroup.zmultiples s)} (sub : E' ⊆ E)
     (hE : ∀ q ∈ E, q ≠ o ∧ col q = r) {x : A ⧸ AddSubgroup.zmultiples s → A}
     (G : Good s ν col up r E' x)
-    (gr : Grown (μ r) (E'.image (base μ col up id)) (E.image (base μ col up id))) :
+    (gr : GrownAlong (μ r) (E'.image (base μ col up id)) (E.image (base μ col up id))) :
     ∃ x', Good s ν col up r E x' ∧ ∀ q ∈ E', x' q = x q := by
   classical
   have inj : Set.InjOn (base μ col up id) (E : Set (A ⧸ AddSubgroup.zmultiples s)) :=
