@@ -7,11 +7,12 @@ public import MusicConjectures.Paths.SixNeighboursAll
 public import MusicConjectures.Paths.TwoTours
 public import MusicConjectures.Paths.OneJoins
 public import MusicConjectures.Paths.OddOrderStep
+public import MusicConjectures.Paths.OrderFourStep
 public import MusicConjectures.Paths.OrderThreeStep
 public import MusicConjectures.Paths.ThreeLayersSmall
 
 /-!
-# Eight neighbours: seven families of steps
+# Eight neighbours: eight families of steps
 
 The first: the steps split into two parts that each generate the group. The second: one step goes
 all round. The third: the multiples of one step have index 2, 3 or 4, and the others generate a
@@ -19,6 +20,7 @@ subgroup of even index that is not too small. The fourth: the same with index 3 
 other than the whole group. The fifth: the index of the multiples of one step is not larger than the
 odd index of the subgroup. The sixth: the others generate a subgroup with few elements. The seventh:
 one step has odd order, the others are in different classes modulo it, and there are enough classes.
+The eighth: the same for a step of order 4.
 
 **`EightSteps.isHamiltonDecomposableInto_of_parts`**: a set of eight elements of a finite
 commutative group, without 0, holds the opposite of each of its elements. It splits into two parts
@@ -88,9 +90,13 @@ the heights of the exchanges are chosen one after the other along a tree (`Bundl
 `BundleTree.lean`, `OddOrderStep.lean`). On 70 notes, the steps 2, 4, 5 and 14 are such a set, with
 14 as `y`, of order 5.
 
+**`EightSteps.isHamiltonDecomposableInto_of_order_four`**: the same for `y` of order 4, when its
+multiples have index 16 or more (`OrderFourStep.lean`). With pairs `(i, j)`, `i` modulo 16 and `j`
+modulo 4, the steps (0, 1), (1, 0), (2, 0) and (3, 0) are such a set, with (0, 1) as `y`.
+
 These are parts of the case of eight neighbours of a question of B. Alspach (Research problem
 59, *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4). Many sets of steps are
-in none of the seven: on 20 notes, the steps 2, 4, 5 and 6, since only 5 leaves the even notes,
+in none of the eight: on 20 notes, the steps 2, 4, 5 and 6, since only 5 leaves the even notes,
 there are two layers, and the multiples of 5 make five tours. Two preprints of December 2026 claim
 more, and we know of no confirmation of either; neither is refereed. Q. Peng and P. Wu, *Hamilton
 decompositions of eight-regular abelian Cayley graphs* (zenodo.25152780), Theorem A p. 1, claims
@@ -454,5 +460,24 @@ theorem isHamiltonDecomposableInto_of_odd_step [DecidableEq A] {S : Finset A}
   rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
   exact LiftedTours.isHamiltonDecomposableInto_of_odd_step six negL ⟨j, hj⟩ (by omega) index out
     sep (closure_insert_rest gen y)
+
+/-- **Eight neighbours, one step has order 4**, its multiples have index 16 or more, and the six
+others are in six different classes modulo them, none of them the class of 0. The graph splits into
+four Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_order_four [DecidableEq A] {S : Finset A}
+    (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
+    (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S) (four : addOrderOf y = 4)
+    (index : 16 ≤ (AddSubgroup.zmultiples y).index)
+    (out : ∀ x ∈ S \ {y, -y}, x ∉ AddSubgroup.zmultiples y)
+    (sep : ∀ x ∈ S \ {y, -y}, ∀ x' ∈ S \ {y, -y}, x - x' ∈ AddSubgroup.zmultiples y → x = x') :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  have ne : y ≠ -y := fun h => by
+    have := addOrderOf_le_of_nsmul_eq_zero (x := y) two_pos
+      (by rw [two_nsmul]; nth_rw 2 [h]; exact add_neg_cancel y)
+    omega
+  obtain ⟨six, -, negL, -⟩ := rest eight zero neg hy ne
+  rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
+  exact LiftedTours.isHamiltonDecomposableInto_of_step_of_order_four six negL four index out sep
+    (closure_insert_rest gen y)
 
 end EightSteps

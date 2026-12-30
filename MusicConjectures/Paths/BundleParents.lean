@@ -13,8 +13,10 @@ edges of the bundle for two edges of `s`.
 
 * `Along.exists_bundle`: the tours of a bundle, numbered modulo `gcd c m`, as strands.
 * `Along.connected_of_one`: one tour of strands is one cycle.
-* **`isHamiltonDecomposableInto_of_parents`**: if no two squares share an edge of `s` and each
-  bundle becomes one tour, there are four Hamilton cycles.
+* **`isHamiltonDecomposableInto_of_squares`**: if no two squares share an edge of `s`, each bundle
+  becomes one tour and so does `s`, there are four Hamilton cycles.
+* **`isHamiltonDecomposableInto_of_parents`**: the same for squares along the tree, where `s` always
+  becomes one tour.
 
 Squares that exchange edges between the lifted tours and the step are those of C. Fan, D. R. Lick
 and J. Liu, *Pseudo-cartesian product and hamiltonian decompositions of Cayley graphs on abelian
@@ -158,6 +160,122 @@ theorem Along.connected_of_one [DecidableEq A] (T : Tour s m d p c) (hd : 3 ≤ 
 
 end
 
+/-! ### Squares that share no edge of the step -/
+
+section squares
+
+variable (s) (ν : Fin 3 → Equiv.Perm A) (B : Fin 3 → Finset A)
+
+/-- The edges of `s` left by the squares, and the edges the squares give to `s`, make one tour.
+The squares of the bundle `r` start at `B r`. -/
+def StepOne : Prop :=
+  ∀ β : A → Bool, (∀ r, ∀ a ∈ B r, β a = β (ν r a) ∧ β (a + s) = β (ν r a + s)) →
+    (∀ a, (∀ r, a ∉ B r ∧ (ν r).symm a ∉ B r) → β (a + s) = β a) → ∀ a b, β a = β b
+
+omit [AddCommGroup A] in
+/-- No edge of `s` is in two squares. -/
+def NoShared : Prop :=
+  ∀ r r', ∀ a ∈ B r, ∀ b ∈ B r', (a = b → r = r') ∧ a ≠ ν r' b ∧ (ν r a = ν r' b → r = r')
+
+end squares
+
+/-- **Three bundles joined by squares.** The step `s` has any order `m ≥ 3`. No two squares share an
+edge, the squares of each bundle make it one tour, and all squares make `s` one tour. Then there are
+four Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_squares [Finite A] [DecidableEq A]
+    {G : SimpleGraph A} (hd : 3 ≤ d) (hm : 3 ≤ m)
+    {p : Fin 3 → ℤ → A} {c : Fin 3 → ℤ} (T : ∀ r, Tour s m d (p r) (c r))
+    (dis : ∀ r r', r ≠ r' → Disjoint (graph s (p r)) (graph s (p r')))
+    (hG : ∀ v w, G.Adj v w ↔ (∃ r, (graph s (p r)).Adj v w) ∨ (circulantGraph {s}).Adj v w)
+    {ν : Fin 3 → Equiv.Perm A} (hν : ∀ r, Along s (p r) (ν r)) {B : Fin 3 → Finset A}
+    (free : ∀ r, Free s (B r)) (ns : NoShared ν B) (one : ∀ r, One (ν r) (sw s (B r)))
+    (all : StepOne s ν B) : PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 4 := by
+  let S : Fin 3 → ℤ → ℤ → Prop := fun r i y => pt s (p r) i y ∈ B r
+  have s0 := (T 0).step_ne hm
+  have H : ∀ r, Cut s (p r) (S r) := fun r =>
+    { sat := fun {i y i' y'} e h => by simp only [S] at h ⊢; rwa [← e]
+      up := fun i y h1 h2 => by
+        simp only [S] at h1 h2
+        rw [← pt_add] at h2
+        exact free r _ h1 h2
+      side := fun i y h1 h2 => by
+        simp only [S] at h1 h2
+        rw [← hν] at h2
+        exact (ns r r _ h2 _ h1).2.1 rfl }
+  -- the edges of `s` that a bundle takes
+  have post : ∀ {r v w}, (posts s (p r) (S r)).Adj v w → ∃ a ∈ B r,
+      ∃ g, (g = a ∨ g = ν r a) ∧ (v = g ∧ w = g + s ∨ w = g ∧ v = g + s) := by
+    intro r v w hh
+    rw [posts, fromRel_adj] at hh
+    have go : ∀ {v w}, (∃ i y, (S r i y ∨ S r (i - 1) y) ∧ v = pt s (p r) i y ∧
+        w = pt s (p r) i (y + 1)) → ∃ a ∈ B r, (v = a ∨ v = ν r a) ∧ w = v + s := by
+      rintro v w ⟨i, y, hS, rfl, rfl⟩
+      rcases hS with hS | hS
+      · exact ⟨_, hS, Or.inl rfl, (pt_add _ _).symm⟩
+      · exact ⟨_, hS, Or.inr (by rw [hν, sub_add_cancel]), (pt_add _ _).symm⟩
+    rcases hh.2 with hh | hh
+    · obtain ⟨a, h1, h2, h3⟩ := go hh
+      exact ⟨a, h1, v, h2, Or.inl ⟨rfl, h3⟩⟩
+    · obtain ⟨a, h1, h2, h3⟩ := go hh
+      exact ⟨a, h1, w, h2, Or.inr ⟨rfl, h3⟩⟩
+  -- the edges of the bundles that `s` takes
+  have rung : ∀ {r a}, a ∈ B r → (rungs s (p r) (S r)).Adj a (ν r a) ∧
+      (rungs s (p r) (S r)).Adj (a + s) (ν r a + s) := by
+    intro r a ha
+    obtain ⟨i, y, rfl⟩ := (T r).surj a
+    rw [hν, pt_add, pt_add]
+    exact ⟨(rungs_adj (T _) hd (H _)).2 (Or.inl ⟨Or.inl ha, rfl⟩),
+      (rungs_adj (T _) hd (H _)).2 (Or.inl ⟨Or.inr (by simpa using ha), rfl⟩)⟩
+  have twice : ∀ g : A, g + s + s ≠ g := fun g hg => by
+    have := ((T 0).order 2).1 (by
+      rw [add_assoc] at hg
+      rw [two_smul]; simpa using hg)
+    have := Int.le_of_dvd (by omega) this
+    omega
+  refine LayerStages.isHamiltonDecomposableInto_of_exchange (S := circulantGraph {s})
+    (A := fun r => graph s (p r)) (g := fun r => rungs s (p r) (S r))
+    (t := fun r => posts s (p r) (S r)) (encard_step (T 0) hm) (fun r => encard_graph (T r) hd)
+    dis (fun r => disjoint_step (T r) hd hm) (fun r => rungs_le)
+    (fun r => posts_le (T r) hm) (fun r r' hr => ?_)
+    (fun r => (H r).encard_eq (T r) hd hm) hG
+    (fun r => (hν r).connected_of_one (T r) hd hm (H r) (one r)) ?_
+  · rw [disjoint_left]
+    intro v w h1 h2
+    obtain ⟨a, ha, g, hg, h3⟩ := post h1
+    obtain ⟨b, hb, g', hg', h4⟩ := post h2
+    have ab : g ≠ g' := by
+      rintro rfl
+      have n1 := ns r r' a ha b hb
+      have n2 := ns r' r b hb a ha
+      rcases hg with rfl | rfl <;> rcases hg' with h | h
+      exacts [hr (n1.1 h), n1.2.1 h, n2.2.1 h.symm, hr (n1.2.2 h)]
+    rcases h3 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases h4 with ⟨h5, h6⟩ | ⟨h5, h6⟩
+    · exact ab h5
+    · exact twice g' (by rw [← h6, h5])
+    · exact twice g' (by rw [← h6, h5])
+    · exact ab h5
+  · classical
+    refine (connected_iff _).2 ⟨fun v w => ?_, ⟨0⟩⟩
+    set K := (circulantGraph {s} \ ⨆ r, posts s (p r) (S r)) ⊔ ⨆ r, rungs s (p r) (S r)
+    have eq : ∀ {a b : A}, K.Adj a b → decide (K.Reachable v a) = decide (K.Reachable v b) :=
+      fun h => decide_eq_decide.2 ⟨fun h' => h'.trans h.reachable,
+        fun h' => h'.trans h.symm.reachable⟩
+    have := all (fun a => decide (K.Reachable v a)) (fun r a ha =>
+      ⟨eq (Or.inr (iSup_adj.2 ⟨r, (rung ha).1⟩)), eq (Or.inr (iSup_adj.2 ⟨r, (rung ha).2⟩))⟩)
+      (fun a ha => (eq (Or.inl ⟨(step_adj s0).2 (Or.inl rfl), ?_⟩)).symm) v w
+    · exact (decide_eq_decide.1 this).1 (Reachable.refl v)
+    · rw [iSup_adj]
+      rintro ⟨r, hh⟩
+      obtain ⟨b, hb, g, hg, h3⟩ := post hh
+      have : g = a := by
+        rcases h3 with ⟨h, -⟩ | ⟨h3, h4⟩
+        · exact h.symm
+        · exact absurd (by rw [← h4, h3]) (twice g)
+      subst this
+      rcases hg with rfl | rfl
+      · exact (ha r).1 hb
+      · exact (ha r).2 (by simpa using hb)
+
 /-! ### Squares between a class and its parent -/
 
 section parents
@@ -208,7 +326,6 @@ theorem isHamiltonDecomposableInto_of_parents [Finite A] [DecidableEq A]
     (one : ∀ r, One (ν r) (sw s (bases ν col up x o r))) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 4 := by
   let B := bases ν col up x o
-  let S : Fin 3 → ℤ → ℤ → Prop := fun r i y => pt s (p r) i y ∈ B r
   have s0 := (T 0).step_ne hm
   have cs : ∀ (a : A) (y : ℤ), cls s (a + y • s) = cls s a := fun a y => (cls_eq.2 ⟨y, rfl⟩).symm
   have cs1 : ∀ a : A, cls s (a + s) = cls s a := fun a => by simp
@@ -257,98 +374,33 @@ theorem isHamiltonDecomposableInto_of_parents [Finite A] [DecidableEq A]
     · rw [← h5] at d2; rw [h4] at d1; omega
     · exact h5
   have mem : ∀ {r a}, a ∈ B r ↔ ∃ q, q ≠ o ∧ col q = r ∧ b q = a := mem_bases ν col up x
-  have H : ∀ r, Cut s (p r) (S r) := fun r =>
-    { sat := fun {i y i' y'} e h => by simp only [S] at h ⊢; rwa [← e]
-      up := fun i y h1 h2 => by
-        simp only [S] at h1 h2
-        rw [← pt_add] at h2
-        obtain ⟨q, q1, q2, q3⟩ := mem.1 h1
-        obtain ⟨q', q4, q5, q6⟩ := mem.1 h2
-        obtain rfl := single q1 q4 (q2.trans q5.symm) (by rw [q3, q6, cs1])
-        rw [q3] at q6
-        exact s0 (by simpa using q6.symm)
-      side := fun i y h1 h2 => by
-        simp only [S] at h1 h2
-        rw [← hν] at h2
-        obtain ⟨q, q1, q2, q3⟩ := mem.1 h1
-        obtain ⟨q', q4, q5, q6⟩ := mem.1 h2
-        rw [← q3, ← q2] at q6
-        have e : q = q' := sep (a := b q') q1 q4
-          (by rw [q6]; rcases bo q with h | h <;> simp [h.2])
-          (by rcases bo q' with h | h <;> simp [h.1])
-        rw [← e] at q6
-        exact nn _ _ (congrArg (cls s) q6.symm) }
-  -- the edges of `s` that a bundle takes
-  have post : ∀ {r v w}, (posts s (p r) (S r)).Adj v w → ∃ q, q ≠ o ∧ col q = r ∧
-      ∃ g, (g = x q ∨ g = n q) ∧ (v = g ∧ w = g + s ∨ w = g ∧ v = g + s) := by
-    intro r v w hh
-    rw [posts, fromRel_adj] at hh
-    have go : ∀ {v w}, (∃ i y, (S r i y ∨ S r (i - 1) y) ∧ v = pt s (p r) i y ∧
-        w = pt s (p r) i (y + 1)) → ∃ q, q ≠ o ∧ col q = r ∧ (v = x q ∨ v = n q) ∧ w = v + s := by
-      rintro v w ⟨i, y, hS, rfl, rfl⟩
-      rcases hS with hS | hS
-      · obtain ⟨q, q1, q2, q3⟩ := mem.1 hS
-        refine ⟨q, q1, q2, ?_, (pt_add _ _).symm⟩
-        rw [← q3]
-        rcases bo q with h | h <;> simp [h.1]
-      · obtain ⟨q, q1, q2, q3⟩ := mem.1 hS
-        refine ⟨q, q1, q2, ?_, (pt_add _ _).symm⟩
-        have := hν r (i - 1) y
-        rw [sub_add_cancel, ← q3, ← q2] at this
-        rw [← q2, ← this]
-        rcases bo q with h | h <;> simp [h.2]
-    rcases hh.2 with hh | hh
-    · obtain ⟨q, h1, h2, h3, h4⟩ := go hh
-      exact ⟨q, h1, h2, v, h3, Or.inl ⟨rfl, h4⟩⟩
-    · obtain ⟨q, h1, h2, h3, h4⟩ := go hh
-      exact ⟨q, h1, h2, w, h3, Or.inr ⟨rfl, h4⟩⟩
-  -- the edges of the bundles that `s` takes
-  have rung : ∀ {q}, q ≠ o → (rungs s (p (col q)) (S (col q))).Adj (x q) (n q) ∧
-      (rungs s (p (col q)) (S (col q))).Adj (x q + s) (n q + s) := by
-    intro q hq
-    have h1 : b q ∈ B (col q) := mem.2 ⟨q, hq, rfl, rfl⟩
-    obtain ⟨i, y, e⟩ := (T (col q)).surj (b q)
-    have h2 : S (col q) i y := by simp only [S]; rwa [← e]
-    have a1 : (rungs s (p (col q)) (S (col q))).Adj (b q) (ν (col q) (b q)) := by
-      rw [e, hν]
-      exact (rungs_adj (T _) hd (H _)).2 (Or.inl ⟨Or.inl h2, rfl⟩)
-    have a2 : (rungs s (p (col q)) (S (col q))).Adj (b q + s) (ν (col q) (b q) + s) := by
-      rw [e, hν, pt_add, pt_add]
-      exact (rungs_adj (T _) hd (H _)).2 (Or.inl ⟨Or.inr (by simpa using h2), rfl⟩)
-    rcases bo q with ⟨h3, h4⟩ | ⟨h3, h4⟩ <;> rw [h4, h3] at a1 a2
-    exacts [⟨a1, a2⟩, ⟨a1.symm, a2.symm⟩]
-  have twice : ∀ g : A, g + s + s ≠ g := fun g hg => by
-    have := ((T 0).order 2).1 (by
-      rw [add_assoc] at hg
-      rw [two_smul]; simpa using hg)
-    have := Int.le_of_dvd (by omega) this
-    omega
-  refine LayerStages.isHamiltonDecomposableInto_of_exchange (S := circulantGraph {s})
-    (A := fun r => graph s (p r)) (g := fun r => rungs s (p r) (S r))
-    (t := fun r => posts s (p r) (S r)) (encard_step (T 0) hm) (fun r => encard_graph (T r) hd)
-    dis (fun r => disjoint_step (T r) hd hm) (fun r => rungs_le)
-    (fun r => posts_le (T r) hm) (fun r r' hr => ?_)
-    (fun r => (H r).encard_eq (T r) hd hm) hG
-    (fun r => (hν r).connected_of_one (T r) hd hm (H r) (one r)) ?_
-  · rw [disjoint_left]
-    intro v w h1 h2
-    obtain ⟨q, q1, q2, g, hg, h3⟩ := post h1
-    obtain ⟨q', q4, q5, g', hg', h4⟩ := post h2
-    have ab : g ≠ g' := by
-      rintro rfl
-      exact hr (by rw [← q2, ← q5, sep q1 q4 hg hg'])
-    rcases h3 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases h4 with ⟨h5, h6⟩ | ⟨h5, h6⟩
-    · exact ab h5
-    · exact twice g' (by rw [← h6, h5])
-    · exact twice g' (by rw [← h6, h5])
-    · exact ab h5
-  · set K := (circulantGraph {s} \ ⨆ r, posts s (p r) (S r)) ⊔ ⨆ r, rungs s (p r) (S r) with hK
-    let β : A → K.ConnectedComponent := K.connectedComponentMk
-    obtain ⟨M, hM⟩ := (Set.finite_range fun g => ρ (cls s g)).bddAbove
-    have ru : ∀ {q}, q ≠ o → β (x q) = β (n q) ∧ β (x q + s) = β (n q + s) := fun {q} hq =>
-      ⟨ConnectedComponent.sound (Adj.reachable (Or.inr (iSup_adj.2 ⟨_, (rung hq).1⟩))),
-        ConnectedComponent.sound (Adj.reachable (Or.inr (iSup_adj.2 ⟨_, (rung hq).2⟩)))⟩
-    have rx : ∀ q, ρ (cls s (x q)) = ρ q := fun q => by rw [hx]
+  have rx : ∀ q, ρ (cls s (x q)) = ρ q := fun q => by rw [hx]
+  refine isHamiltonDecomposableInto_of_squares hd hm T dis hG hν (B := B) (fun r a h1 h2 => ?_)
+    (fun r r' a ha b' hb => ?_) one fun β sq hgap => ?_
+  · obtain ⟨q, q1, q2, q3⟩ := mem.1 h1
+    obtain ⟨q', q4, q5, q6⟩ := mem.1 h2
+    obtain rfl := single q1 q4 (q2.trans q5.symm) (by rw [q3, q6, cs1])
+    rw [q3] at q6
+    exact s0 (by simpa using q6.symm)
+  · obtain ⟨q, q1, q2, rfl⟩ := mem.1 ha
+    obtain ⟨q', q4, q5, rfl⟩ := mem.1 hb
+    subst q2 q5
+    have e1 : b q = x q ∨ b q = n q := (bo q).imp And.left And.left
+    have e2 : b q' = x q' ∨ b q' = n q' := (bo q').imp And.left And.left
+    have e3 : ν (col q) (b q) = x q ∨ ν (col q) (b q) = n q :=
+      (bo q).symm.imp And.right And.right
+    have e4 : ν (col q') (b q') = x q' ∨ ν (col q') (b q') = n q' :=
+      (bo q').symm.imp And.right And.right
+    refine ⟨fun h => congrArg col (sep q1 q4 e1 (h ▸ e2)), fun h => ?_,
+      fun h => congrArg col (sep q1 q4 e3 (h ▸ e4))⟩
+    have := sep q1 q4 e1 (h ▸ e4)
+    rw [← this] at h
+    exact nn _ _ (congrArg (cls s) h.symm)
+  · obtain ⟨M, hM⟩ := (Set.finite_range fun g => ρ (cls s g)).bddAbove
+    have ru : ∀ {q}, q ≠ o → β (x q) = β (n q) ∧ β (x q + s) = β (n q + s) := fun {q} hq => by
+      have h := sq _ (b q) (mem.2 ⟨q, hq, rfl, rfl⟩)
+      rcases bo q with ⟨h3, h4⟩ | ⟨h3, h4⟩ <;> rw [h4, h3] at h
+      exacts [h, ⟨h.1.symm, h.2.symm⟩]
     have go := eq_add_of_rank (β := β) (ρ := fun g => ρ (cls s g)) (B := M) (m := m) (s := s)
       (E := fun g g' => ∃ q, q ≠ o ∧ (g = x q ∧ g' = n q ∨ g = n q ∧ g' = x q)) (by omega)
       (by rw [← natCast_zsmul]; exact ((T 0).order _).2 (dvd_refl _))
@@ -356,17 +408,15 @@ theorem isHamiltonDecomposableInto_of_parents [Finite A] [DecidableEq A]
       (fun {g g'} ⟨q, h1, h2⟩ => by
         rcases h2 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
         exacts [ru h1, ⟨(ru h1).1.symm, (ru h1).2.symm⟩])
-      (fun g hg => by
-        refine ConnectedComponent.sound (Adj.reachable (Or.inl ⟨?_, ?_⟩))
-        · exact (step_adj s0).2 (Or.inl rfl)
-        · rw [iSup_adj]
-          rintro ⟨r, hh⟩
-          obtain ⟨q, q1, -, g', hg', h3⟩ := post hh
-          rcases h3 with ⟨rfl, -⟩ | ⟨h3, h4⟩
-          · rcases hg' with h | h
-            · exact hg _ ⟨q, q1, Or.inl ⟨h, rfl⟩⟩
-            · exact hg _ ⟨q, q1, Or.inr ⟨h, rfl⟩⟩
-          · exact twice g (by rw [h3, ← h4]))
+      (fun g hg => (hgap g fun r => by
+        have no : ∀ q, q ≠ o → g ≠ x q ∧ g ≠ n q := fun q hq =>
+          ⟨fun h => hg _ ⟨q, hq, Or.inl ⟨h, rfl⟩⟩, fun h => hg _ ⟨q, hq, Or.inr ⟨h, rfl⟩⟩⟩
+        refine ⟨fun h => ?_, fun h => ?_⟩ <;> obtain ⟨q, hq, rfl, h2⟩ := mem.1 h
+        · rcases bo q with ⟨h3, -⟩ | ⟨h3, -⟩
+          exacts [(no q hq).1 (h2.symm.trans h3), (no q hq).2 (h2.symm.trans h3)]
+        · rw [Equiv.eq_symm_apply] at h2
+          rcases bo q with ⟨-, h3⟩ | ⟨-, h3⟩
+          exacts [(no q hq).2 (h2.symm.trans h3), (no q hq).1 (h2.symm.trans h3)]).symm)
       (fun g => by simp only [cs1]) (fun g => hM ⟨g, rfl⟩)
       (fun {g g'} ⟨q, h1, h2⟩ => by
         have := dec q h1
@@ -408,7 +458,6 @@ theorem isHamiltonDecomposableInto_of_parents [Finite A] [DecidableEq A]
           exact cl (by rw [hx])
     have all : ∀ g, β g = β (x o) := fun g =>
       (cl (by rw [hx])).trans (desc _ (cls s g) le_rfl)
-    exact (connected_iff _).2 ⟨fun v w => ConnectedComponent.exact ((all v).trans (all w).symm),
-      ⟨0⟩⟩
+    exact fun a b => (all a).trans (all b).symm
 
 end LiftedTours
