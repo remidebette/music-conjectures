@@ -204,8 +204,9 @@ theorem exists_labels [Finite A] (order : ∀ y : ℤ, y • s = 0 ↔ (4 : ℤ)
     (fix : ∀ q, μ₀ q ≠ q) {ν : Bool → Equiv.Perm A}
     {μ : Bool → Equiv.Perm (A ⧸ AddSubgroup.zmultiples s)}
     (comm : ∀ b a, ν b (a + s) = ν b a + s) (hμ : ∀ b a, cls s (ν b a) = μ b (cls s a))
-    (nc : ∀ b, NoCommon μ₀ (μ b)) {l : Bool → A → ZMod 4} (hl : ∀ b a, l b (a + s) = l b a + 1)
+    {l : Bool → A → ZMod 4} (hl : ∀ b a, l b (a + s) = l b a + 1)
     {E : Bool → Finset (A ⧸ AddSubgroup.zmultiples s)} (K : Finset (A ⧸ AddSubgroup.zmultiples s))
+    (nc : ∀ q ∈ K, ∀ b, ¬ (cols (μ b) (E b)).Adj q (μ₀ q))
     (sp : Spread (μ true) (μ false) (E true) (E false)) (cE : ∀ b, (E b).card ≤ 4) :
     ∃ x : Bool → A ⧸ AddSubgroup.zmultiples s → A, (∀ b q, cls s (x b q) = q) ∧
       (∀ b, Set.InjOn (fun q => l b (x b q)) (E b)) ∧
@@ -272,15 +273,17 @@ theorem exists_labels [Finite A] (order : ∀ y : ℤ, y • s = 0 ↔ (4 : ℤ)
   let bad : A ⧸ AddSubgroup.zmultiples s → Equiv.Perm (ZMod 4) × Equiv.Perm (ZMod 4) → Prop :=
     fun q p => ∃ a ∈ Z p, cls s a = q ∧ ν₀ a + (2 : ℤ) • s ∈ Z p
   obtain ⟨p, hp⟩ := exists_third (conf μ₀ V K) bad fun q hq S hS => by
-    obtain ⟨-, h1, h2⟩ := Finset.mem_filter.1 hq
+    obtain ⟨hqK, h1, h2⟩ := Finset.mem_filter.1 hq
     obtain ⟨b, e, c, he, hc, hv, hZ⟩ := pl _ h1
     obtain ⟨b', e', c', he', hc', hv', hZ'⟩ := pl _ h2
     have ne : (b, n b e) ≠ (b', n b' e') := by
       intro h
       obtain ⟨rfl, h⟩ := Prod.mk.inj h
       obtain rfl := hn b he he' h
+      have no := fun h => nc q hqK b (cols_adj.2 ⟨(fix q).symm, h⟩)
       rcases hv with rfl | rfl <;> rcases hv' with h' | h'
-      exacts [fix _ h', (nc b _).1 h', (nc b _).2 h', fix _ h']
+      exacts [fix _ h', no (Or.inl ⟨he, h'⟩),
+        no (Or.inr ⟨by rwa [h'], (congrArg (μ b) h').symm⟩), fix _ h']
     obtain ⟨y, hy⟩ := cls_eq.1 (show cls s (ν₀ c + (2 : ℤ) • s) = cls s c' by
       rw [hc', ← hc, ← hμ₀]; exact (cls_eq.2 ⟨_, rfl⟩).symm)
     refine le_trans (Nat.mul_le_mul_left 3 (Finset.card_le_card ?_)) (card_bad ne (-(y : ZMod 4)))
