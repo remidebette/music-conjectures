@@ -82,10 +82,17 @@ theorem isHamiltonDecomposableInto_of_even_tours [Finite A] {G : SimpleGraph A} 
       exact exists_ne k
     obtain ⟨i, hi⟩ := round r k q
     exact hq (hi.symm.trans (Function.iterate_fixed h i))
-  obtain ⟨K, q₀, κ, n0, tree, sum, two, same, c1, c2, ⟨j₁, j1, l1, r1⟩, j₂, j2, l2, r2⟩ :=
-    exists_columns round move (cN ▸ odd) h8 (by omega) (pos 1) (pos 2)
-      (by have := part 1; have := le 1; omega)
-      (by have := part 2; have := le 1; omega)
+  obtain ⟨K, q₀, -, n0, tree, sum, ring, c1, c2, -, ⟨j₁, j1, l1, r1⟩, j₂, j2, l2, r2⟩ :=
+    exists_columns (m := m) (g₁ := g 1) (g₂ := g 2) round move h8 (pos 1) (pos 2)
+      (by have := le 1; omega) (by have := le 1; omega)
+      g12 (by have := part 1; omega) (by have := part 2; omega)
+  obtain ⟨κ, two, same⟩ := ring (cN ▸ odd)
+  have l1 : j₁ * g 1 ≤ m := by
+    rcases l1 with rfl | ⟨-, h⟩
+    exacts [(one_mul _).trans_le (le 1), h]
+  have l2 : j₂ * g 2 ≤ m := by
+    rcases l2 with rfl | ⟨-, h⟩
+    exacts [(one_mul _).trans_le (le 2), h]
   -- the columns with one more
   let K' : Fin 3 → Finset (A ⧸ AddSubgroup.zmultiples s) := ![insert q₀ (K 0), K 1, K 2]
   have c0 : (K' 0).card = (K 0).card + 1 := Finset.card_insert_of_notMem n0

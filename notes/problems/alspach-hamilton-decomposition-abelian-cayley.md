@@ -245,7 +245,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     first squares avoids one more height. No computer search is used.
   - *Reach*: 4 260 more choices on note clocks of 9 to 100 notes, all with `k = 5`, 50 464 left. None in the other groups of
     9 to 72 elements, which are too small. The order 7 begins at 133 elements.
-  - *What this way does not give*: fewer than `3 k - 2` classes. The even orders are the next item.
+  - *What this way does not give*: fewer than `3 k - 2` classes, but for the item after the next one. The even orders are the next item.
 - **Eight neighbours, one step of even order 8 or more** (`EightNeighbours.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_even_step`): the same for `y` of even order `k ≥ 8`, when its multiples have index
   `3 k - 2` or more. Examples: steps 3, 8, 9, 24 on 192 notes, with `y = 24` of order 8; steps 4, 8, 10, 25 on 200 notes, with
@@ -265,7 +265,23 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Reach*: of the choices of four steps on a note clock, none of them all round, that no earlier theorem settles, in
     random samples: 95 of 452 on 720 notes, 162 of 397 on 5 040, 17 of 91 on 30 030, 36 of 126 on 55 440, 12 of 56 on 180 180
     and 4 of 25 on 720 720.
-  - *What this way does not give*: the order 6, and fewer than `3 k - 2` classes.
+  - *What this way does not give*: the order 6, and fewer than `3 k - 2` classes. The next item has a part of these.
+- **Eight neighbours, one step of order 8 or more and 88 classes or more** (`EightNeighbours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_many_classes`): the same for `y` of any order `k ≥ 8`, when its multiples have index
+  88 or more. The bound does not grow with `k`. Example: steps 4, 8, 12, 89 on 2 848 notes, with `y = 89` of order 32 and
+  index 89.
+  - *Few exchanges on the tree* (`ManyClasses.lean`): two of the three bundles have at most 11 exchanges each between classes of
+    their own, whatever their numbers of tours. These are between classes of a set `S` with 23 elements or fewer. With exchanges of
+    the first bundle they make a tree on the classes, the one of `ColumnRooms.lean`.
+  - *A stack for the other tours* (`TowerSquares.lean`): the exchanges of a stack are between three classes in a row along the
+    bundle, one at each height, in turn between the first two classes and between the last two. One of the two ways to start
+    keeps one tour of `y`. Heights can be left out two by two.
+  - *Which heights* (`TowerBundles.lean`): at most six exchanges of the first bundle meet the three classes, so they block at
+    most six tours. The stack leaves these out, and a few more, and the tree takes them. The three classes are away from `S` and
+    from the other stacks: at most 3 (23 + 6) = 87 places are bad, hence 88 classes.
+  - *Reach*, in random samples as above, of what the other theorems leave: 50 of 235 choices on 5 040 notes, 43 of 74 on 30 030,
+    62 of 90 on 55 440, 33 of 44 on 180 180, 18 of 21 on 720 720, none on 720 notes.
+  - *What this way does not give*: orders of 8 or more with fewer than 88 classes and fewer than `3 k - 2`; the order 6; the order 7 with fewer than 19 classes.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
   six others are in six different classes modulo `y`, none of them the class of 0, and there are 13 classes or more. With four
   heights only in each class, the exchanges are chosen in another order.

@@ -7,13 +7,14 @@ public import MusicConjectures.Paths.SixNeighboursAll
 public import MusicConjectures.Paths.TwoTours
 public import MusicConjectures.Paths.OneJoins
 public import MusicConjectures.Paths.EvenOrderAnyIndex
+public import MusicConjectures.Paths.ManyClasses
 public import MusicConjectures.Paths.OddOrderStep
 public import MusicConjectures.Paths.OrderFourStep
 public import MusicConjectures.Paths.OrderThreeStep
 public import MusicConjectures.Paths.ThreeLayersSmall
 
 /-!
-# Eight neighbours: eight families of steps
+# Eight neighbours: ten families of steps
 
 The first: the steps split into two parts that each generate the group. The second: one step goes
 all round. The third: the multiples of one step have index 2, 3 or 4, and the others generate a
@@ -21,7 +22,8 @@ subgroup of even index that is not too small. The fourth: the same with index 3 
 other than the whole group. The fifth: the index of the multiples of one step is not larger than the
 odd index of the subgroup. The sixth: the others generate a subgroup with few elements. The seventh:
 one step has odd order, the others are in different classes modulo it, and there are enough classes.
-The eighth: the same for a step of order 4.
+The eighth: the same for a step of order 4. The ninth: the same for an even order. The tenth: the
+same for any order from 8 on, when there are 88 classes or more.
 
 **`EightSteps.isHamiltonDecomposableInto_of_parts`**: a set of eight elements of a finite
 commutative group, without 0, holds the opposite of each of its elements. It splits into two parts
@@ -99,6 +101,10 @@ modulo 4, the steps (0, 1), (1, 0), (2, 0) and (3, 0) are such a set, with (0, 1
 `k ≥ 8`, when its multiples have index `3 k - 2` or more (`EvenOrderStep.lean`,
 `EvenOrderAnyIndex.lean`). On 192 notes, the steps 3, 8, 9 and 24 are such a set, with 24 as `y`, of
 order 8 and index 24. On 200 notes, so are the steps 4, 8, 10 and 25, with 25 as `y`, of index 25.
+
+**`EightSteps.isHamiltonDecomposableInto_of_many_classes`**: the same for `y` of any order `k ≥ 8`,
+when its multiples have index 88 or more, however large `k` is (`ManyClasses.lean`). On 2848 notes,
+the steps 4, 8, 12 and 89 are such a set, with 89 as `y`, of order 32 and index 89.
 
 With fewer classes, the orders 4, 5 and 6 are in `EightNeighboursFew.lean`. A step with two tours,
 when the others generate the whole group, is in `EightNeighboursTwoTours.lean`. A step with few,
@@ -503,6 +509,25 @@ theorem isHamiltonDecomposableInto_of_even_step [DecidableEq A]
   rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
   exact LiftedTours.isHamiltonDecomposableInto_of_even_step six negL even long index out
     sep (closure_insert_rest gen y)
+
+/-- **Eight neighbours, one step has order 8 or more**, its multiples have index 88 or more, and the
+six others are in six different classes modulo them, none of them the class of 0. The graph splits
+into four Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_many_classes [DecidableEq A]
+    {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
+    (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S) (long : 8 ≤ addOrderOf y)
+    (index : 88 ≤ (AddSubgroup.zmultiples y).index)
+    (out : ∀ x ∈ S \ {y, -y}, x ∉ AddSubgroup.zmultiples y)
+    (sep : ∀ x ∈ S \ {y, -y}, ∀ x' ∈ S \ {y, -y}, x - x' ∈ AddSubgroup.zmultiples y → x = x') :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  have ne : y ≠ -y := fun h => by
+    have := addOrderOf_le_of_nsmul_eq_zero (x := y) two_pos
+      (by rw [two_nsmul]; nth_rw 2 [h]; exact add_neg_cancel y)
+    omega
+  obtain ⟨six, -, negL, -⟩ := rest eight zero neg hy ne
+  rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
+  exact LiftedTours.isHamiltonDecomposableInto_of_many_classes six negL long index out sep
+    (closure_insert_rest gen y)
 
 /-- **Eight neighbours, one step has order 4**, its multiples have index 13 or more, and the six
 others are in six different classes modulo them, none of them the class of 0. The graph splits into
