@@ -44,3 +44,6 @@ MusicConjectures.Paths.BackbiteRings.Notes33A
 MusicConjectures.Paths.BackbiteRings.Notes33B
 MusicConjectures.Paths.BackbiteRings.Notes33CPart1
 MusicConjectures.Paths.BackbiteRings.Notes33CPart2
+MusicConjectures.Paths.OrderFiveSheets
+MusicConjectures.Paths.OrderSixSheets
+MusicConjectures.Paths.OrderSixSheetsTwelve

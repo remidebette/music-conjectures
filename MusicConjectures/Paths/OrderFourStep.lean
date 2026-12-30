@@ -1,13 +1,14 @@
 module
 
 public import MusicConjectures.Paths.BundleFill
+public import MusicConjectures.Paths.BundleMates
 public import MusicConjectures.Paths.OddOrderStep
 
 /-!
 # A step of order 4 and six steps in different classes
 
 * **`LiftedTours.isHamiltonDecomposableInto_of_step_of_order_four`**: `s` is an element of order 4
-  of a finite commutative group, and there are at least 16 classes modulo its multiples. Six
+  of a finite commutative group, and there are at least 13 classes modulo its multiples. Six
   elements, with the opposite of each, are in six different classes, none in the class of 0; with
   `s` they generate the group. The graph splits into four Hamilton cycles.
 
@@ -16,11 +17,11 @@ edges of `s` one tour in each class. Squares join them all. With only four heigh
 the squares are chosen in this order:
 
 1. The bundle 0 is one with an odd number of tours, if there is one. The bundles 1 and 2 need 3, 1
-   or 0 squares each. Together these have different ends (`BundleMatching.lean`).
+   or 0 squares each. Together these have different ends (`BundleMates.lean`).
 2. Squares of the bundle 0 complete them to a tree on the classes, and few of these have both ends
-   taken. If all three bundles have an even number of tours and the number of classes is odd, a tree
-   has the wrong parity: one more square is added between two classes of the same colour, when the
-   tree is coloured with two colours (`BundleSquares.lean`).
+   taken (`BundleMatching.lean`). If all three bundles have an even number of tours and the number
+   of classes is odd, a tree has the wrong parity: one more square is added between two classes of
+   the same colour, when the tree is coloured with two colours (`BundleSquares.lean`).
 3. The heights in the bundles 1 and 2 are chosen by an average (`BundleLabels.lean`).
 4. Those in the bundle 0 are chosen column by column (`BundleFill.lean`).
 
@@ -99,9 +100,9 @@ theorem exists_label_four (order : ∀ y : ℤ, y • s = 0 ↔ (4 : ℤ) ∣ y)
 theorem forall_fin_three {P : Fin 3 → Prop} : (∀ r, P r) ↔ P 0 ∧ P 1 ∧ P 2 :=
   Fin.forall_fin_succ.trans (by simp [Fin.forall_fin_succ])
 
-/-- **Three bundles modulo a step of order 4**, over 16 classes or more. -/
+/-- **Three bundles modulo a step of order 4**, over 13 classes or more. -/
 theorem isHamiltonDecomposableInto_of_four_bundles [Finite A] {d : ℕ} {G : SimpleGraph A}
-    (hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d) (hd : 16 ≤ d)
+    (hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d) (hd : 13 ≤ d)
     {p : Fin 3 → ℤ → A} {c : Fin 3 → ℤ} (T : ∀ r, Tour s 4 d (p r) (c r))
     {C : Fin 3 → SimpleGraph (A ⧸ AddSubgroup.zmultiples s)}
     (dis : ∀ r r', r ≠ r' → ∀ {v w}, (C r).Adj v w → ¬ (C r').Adj v w)
@@ -366,11 +367,11 @@ theorem isHamiltonDecomposableInto_of_four_bundles [Finite A] {d : ℕ} {G : Sim
 
 /-- **A step of order 4.** The six steps `L` are in six different classes modulo `s`, none of them
 the class of 0. With `s`, of order 4, they generate the group, and the multiples of `s` have index
-16 or more. The graph splits into four Hamilton cycles. -/
+13 or more. The graph splits into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_step_of_order_four [Finite A] {L : Finset A}
     (six : L.card = 6)
     (neg : ∀ x ∈ L, -x ∈ L) (four : addOrderOf s = 4)
-    (index : 16 ≤ (AddSubgroup.zmultiples s).index)
+    (index : 13 ≤ (AddSubgroup.zmultiples s).index)
     (zero : ∀ x ∈ L, x ∉ AddSubgroup.zmultiples s)
     (sep : ∀ x ∈ L, ∀ y ∈ L, x - y ∈ AddSubgroup.zmultiples s → x = y)
     (gen : AddSubgroup.closure (insert s (L : Set A)) = ⊤) :
