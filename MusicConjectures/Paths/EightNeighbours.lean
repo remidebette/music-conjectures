@@ -23,7 +23,7 @@ other than the whole group. The fifth: the index of the multiples of one step is
 odd index of the subgroup. The sixth: the others generate a subgroup with few elements. The seventh:
 one step has odd order, the others are in different classes modulo it, and there are enough classes.
 The eighth: the same for a step of order 4. The ninth: the same for an even order. The tenth: the
-same for any order from 8 on, when there are 88 classes or more.
+same for any order from 3 on, when there are 88 classes or more.
 
 **`EightSteps.isHamiltonDecomposableInto_of_parts`**: a set of eight elements of a finite
 commutative group, without 0, holds the opposite of each of its elements. It splits into two parts
@@ -102,9 +102,11 @@ modulo 4, the steps (0, 1), (1, 0), (2, 0) and (3, 0) are such a set, with (0, 1
 `EvenOrderAnyIndex.lean`). On 192 notes, the steps 3, 8, 9 and 24 are such a set, with 24 as `y`, of
 order 8 and index 24. On 200 notes, so are the steps 4, 8, 10 and 25, with 25 as `y`, of index 25.
 
-**`EightSteps.isHamiltonDecomposableInto_of_many_classes`**: the same for `y` of any order `k ≥ 8`,
-when its multiples have index 88 or more, however large `k` is (`ManyClasses.lean`). On 2848 notes,
-the steps 4, 8, 12 and 89 are such a set, with 89 as `y`, of order 32 and index 89.
+**`EightSteps.isHamiltonDecomposableInto_of_many_classes`**: the same for any `y` that is not
+its own opposite, when its multiples have index 88 or more, whatever its order (`ManyClasses.lean`
+for the orders 6 and 8 or more, the theorems above for the others). On 2848 notes, the steps 4, 8,
+12 and 89 are such a set, with 89 as `y`, of order 32 and index 89. On 534 notes, so are the steps
+2, 6, 12 and 89, with 89 as `y`, of order 6.
 
 With fewer classes, the orders 4, 5 and 6 are in `EightNeighboursFew.lean`. A step with two tours,
 when the others generate the whole group, is in `EightNeighboursTwoTours.lean`. A step with few,
@@ -510,25 +512,6 @@ theorem isHamiltonDecomposableInto_of_even_step [DecidableEq A]
   exact LiftedTours.isHamiltonDecomposableInto_of_even_step six negL even long index out
     sep (closure_insert_rest gen y)
 
-/-- **Eight neighbours, one step has order 8 or more**, its multiples have index 88 or more, and the
-six others are in six different classes modulo them, none of them the class of 0. The graph splits
-into four Hamilton cycles. -/
-theorem isHamiltonDecomposableInto_of_many_classes [DecidableEq A]
-    {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
-    (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S) (long : 8 ≤ addOrderOf y)
-    (index : 88 ≤ (AddSubgroup.zmultiples y).index)
-    (out : ∀ x ∈ S \ {y, -y}, x ∉ AddSubgroup.zmultiples y)
-    (sep : ∀ x ∈ S \ {y, -y}, ∀ x' ∈ S \ {y, -y}, x - x' ∈ AddSubgroup.zmultiples y → x = x') :
-    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
-  have ne : y ≠ -y := fun h => by
-    have := addOrderOf_le_of_nsmul_eq_zero (x := y) two_pos
-      (by rw [two_nsmul]; nth_rw 2 [h]; exact add_neg_cancel y)
-    omega
-  obtain ⟨six, -, negL, -⟩ := rest eight zero neg hy ne
-  rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
-  exact LiftedTours.isHamiltonDecomposableInto_of_many_classes six negL long index out sep
-    (closure_insert_rest gen y)
-
 /-- **Eight neighbours, one step has order 4**, its multiples have index 13 or more, and the six
 others are in six different classes modulo them, none of them the class of 0. The graph splits into
 four Hamilton cycles. -/
@@ -546,6 +529,31 @@ theorem isHamiltonDecomposableInto_of_order_four [DecidableEq A] {S : Finset A}
   obtain ⟨six, -, negL, -⟩ := rest eight zero neg hy ne
   rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
   exact LiftedTours.isHamiltonDecomposableInto_of_step_of_order_four six negL four index out sep
+    (closure_insert_rest gen y)
+
+/-- **Eight neighbours, one step has 88 classes or more**, and is not its own opposite. The six
+others are in six different classes modulo its multiples, none of them the class of 0. The graph
+splits into four Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_many_classes [DecidableEq A]
+    {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
+    (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S) (ne : y ≠ -y)
+    (index : 88 ≤ (AddSubgroup.zmultiples y).index)
+    (out : ∀ x ∈ S \ {y, -y}, x ∉ AddSubgroup.zmultiples y)
+    (sep : ∀ x ∈ S \ {y, -y}, ∀ x' ∈ S \ {y, -y}, x - x' ∈ AddSubgroup.zmultiples y → x = x') :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  have h0 : 0 < addOrderOf y := addOrderOf_pos y
+  have h1 : addOrderOf y ≠ 1 := fun h => zero (AddMonoid.addOrderOf_eq_one_iff.1 h ▸ hy)
+  have h2 : addOrderOf y ≠ 2 := fun h => ne (eq_neg_of_add_eq_zero_left (by
+    rw [← two_nsmul, ← h, addOrderOf_nsmul_eq_zero]))
+  rcases (by omega : addOrderOf y = 3 ∨ addOrderOf y = 5 ∨ addOrderOf y = 7 ∨ addOrderOf y = 4 ∨
+    addOrderOf y = 6 ∨ 8 ≤ addOrderOf y) with h | h | h | h | h
+  · exact isHamiltonDecomposableInto_of_order_three eight zero neg gen hy h out sep
+  · exact isHamiltonDecomposableInto_of_odd_step eight zero neg gen hy ⟨2, h⟩ (by omega) out sep
+  · exact isHamiltonDecomposableInto_of_odd_step eight zero neg gen hy ⟨3, h⟩ (by omega) out sep
+  · exact isHamiltonDecomposableInto_of_order_four eight zero neg gen hy h (by omega) out sep
+  obtain ⟨six, -, negL, -⟩ := rest eight zero neg hy ne
+  rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
+  exact LiftedTours.isHamiltonDecomposableInto_of_many_classes six negL h index out sep
     (closure_insert_rest gen y)
 
 end EightSteps
