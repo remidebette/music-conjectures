@@ -33,6 +33,13 @@ srcDir = ".."
 [[lean_lib]]
 name = "Maroti"
 srcDir = ".."
+roots = ["Maroti.Alternating"]
+
+# The other files of the same author, on the sporadic groups (Maroti/README.md): they need CFSG.
+[[lean_lib]]
+name = "MarotiSporadic"
+roots = ["Maroti.AlmostSimple", "Maroti.Bound", "Maroti.Interface", "Maroti.MinDegree",
+  "Maroti.Sporadic", "Maroti.Statement"]
 
 [[lean_lib]]
 name = "KnownResultsPaperLib"

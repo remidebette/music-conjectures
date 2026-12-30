@@ -333,7 +333,7 @@ against its pin before it is sent.
 
 Apache License 2.0 (`LICENSE`), like formal-conjectures, PaperLib and Mathlib. Statements taken from
 formal-conjectures keep their own header. The files under `CFSG/` are Axiom Math's, with their
-`LICENSE`, but for `CFSG/ThirdParty/QiuzhenCFSG/`, by Tianjiao Nie and contributors, with its own; the one under `Maroti/` is Mahdi JafariRaviz's, with its `LICENSE` and the changes made listed in its
+`LICENSE`, but for `CFSG/ThirdParty/QiuzhenCFSG/`, by Tianjiao Nie and contributors, with its own; those under `Maroti/` and `join/Maroti/` are Mahdi JafariRaviz's, each with its `LICENSE` and the changes made listed in its
 `README.md`.
 
 ## Continuous integration

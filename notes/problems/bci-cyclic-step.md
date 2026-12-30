@@ -16,17 +16,18 @@ Call `n` *admissible* when it is `k`, `2k` or `4k` with `k` odd and squarefree (
 | the whole conjecture | one published theorem: a minimal group is solvable (section 7) | `bciNoteClockConjecture_of_minimalSolvable` (`BCIOfSolvable`) |
 | the whole conjecture | the list of the primitive groups with a full cycle (section 7) | `bciNoteClockConjecture_of_primitiveFullCycle` (`BCIMinimalSolvable`) |
 | the whole conjecture | the classification of finite simple groups, the orders of the sporadic ones, and a bound on the orders of 2-transitive groups (section 7) | `bciNoteClockConjecture_of_classification` (`BCIChevalleyLie`) |
+| the whole conjecture | the classification of finite simple groups alone | `bciNoteClockConjecture_of_classificationStatement` (in the separate project [`join/`](../../join/README.md), which CI does not build) |
 | `p`, `2p`, `4p`, `pq` notes; `pqr` with `pq < r`; `4pq` with `5 ≤ p`, `4p < q`; `12p` with `p ≥ 13` | none | `BCINumbers` |
 | 30, 70, 84, 132, 154, 165, 182, 195, 220, 231, 260, 273, 286, 380 notes | none | `BCINumbers` |
 | 105 notes | none | `isBCI_105` (`BCINumbers`; `BCIBlockStepFifteen`, section 6.3) |
 | 60 and 140 notes | none | `isBCI_60`, `isBCI_140` (`BCIFourPQ`, section 8) |
 | 210 notes | none | `isBCI_210` (`BCITwoTen`, section 9) |
 
-These are all the admissible numbers up to 300. The first one left is 308 (section 10).
+These are all the admissible numbers up to 300. With no hypothesis, the first one left is 308 (section 10).
 
 The proof uses, from libraries: Sylow's theorems and Burnside's transfer theorem (Mathlib); theorems of Jordan on primitive groups
 (Mathlib and Tau Ceti); the Burnside–Schur theorem (Axiom Math's CFSG formalisation, copied in `CFSG/`); PaperLib's definition of a
-difference set (AI-written, agent-reviewed). No classification of finite simple groups is used, except through the hypotheses of the fourth to sixth lines.
+difference set (AI-written, agent-reviewed). No classification of finite simple groups is used, except through the hypotheses of the fourth to seventh lines.
 
 ## 2. From chords to permutations
 
@@ -205,7 +206,7 @@ centraliser. The first is impossible for the numbers of the conjecture above 4. 
 |---|---|---|---|
 | `cyclic p` | cyclic, of prime order | no statement needed: the normal subgroup is not commutative | `bciNoteClockConjecture_of_lie_of_sporadic` (`BCIAlternating`) |
 | `alternating m`, `m ≥ 5` | `A_m` | proved | `simplePrimeOnce_alternatingGroup` (`BCIAlternating`) |
-| `sporadic s` | the 26 sporadic groups | proved from two hypotheses, `SporadicOrders` and `SporadicOrderBound`; the first is proved in the separate project [`join/`](../../join/README.md) | `simplePrimeOnce_sporadic` (`BCISporadic`), `sporadicOrders` (`join/BCIJoin/Sporadic.lean`) |
+| `sporadic s` | the 26 sporadic groups | proved from two hypotheses, `SporadicOrders` and `SporadicOrderBound`; both are proved in the separate project [`join/`](../../join/README.md) | `simplePrimeOnce_sporadic` (`BCISporadic`), `sporadicOrders`, `sporadicOrderBound` (`join/BCIJoin/`) |
 | `lie (A r q)` | `PSL(r + 1, q)` | proved, all of them | `simplePrimeOnce_lie_A` (`BCIPSL`) |
 | `lie (twistedA r q)` | `PSU(r + 1, q)` | proved, all of them | `simplePrimeOnce_lie_twistedA` (`BCIUnitaryLie`) |
 | `lie (B 2 q)` | `PSp(4, q)` | proved, all of them | `simplePrimeOnce_lie_B_two_all` (`BCISymplecticEven`) |
@@ -318,10 +319,9 @@ Tau Ceti does not identify its groups `B r q`, `q` odd, `D r q` and `twistedD r 
   stabiliser of a point. This one either fixes one of the `m` points, and `n = m`, or it is primitive on them. Then Bochert's bound on its index
   (`Maroti.bochert`, `Maroti/`) is more than twice the largest order of a permutation of `m` points, and `n` is such an order. For `m ≤ 8` the orders are enough.
 - `T` sporadic: proved in Lean (`simplePrimeOnce_sporadic`, `BCISporadic`) from two hypotheses. `SporadicOrders`: the orders of the 26 groups are those of
-  Tau Ceti's table, and each has at most twice as many automorphisms; Axiom Math's formalisation of the classification has both facts, and `join/` puts them in this form (`sporadicOrders`), so there the
-  conjecture has two hypotheses left (`bciNoteClockConjecture_of_classification'`). `SporadicOrderBound`:
+  Tau Ceti's table, and each has at most twice as many automorphisms; Axiom Math's formalisation of the classification has both facts, and `join/` puts them in this form (`sporadicOrders`). `SporadicOrderBound`:
   the bound of A. Maróti, *On the orders of primitive groups*, J. Algebra 258 (2002), 631–640, Theorem 1.1, for 2-transitive groups with one of eleven sporadic groups as `T`, `|G| ≤ n(n − 1)(n − 2)(n − 4)⋯`
-  but for four Mathieu groups; M. JafariRaviz has a Lean proof of that theorem from the classification. If each prime of `n` divides `|G|` twice, `n` divides `60060`,
+  but for four Mathieu groups; M. JafariRaviz has a Lean proof of that theorem from the classification, and his part on the sporadic groups, which does not need it, is used in `join/` (`sporadicOrderBound`), so there the conjecture has one hypothesis left, the classification (`bciNoteClockConjecture_of_classificationStatement`). If each prime of `n` divides `|G|` twice, `n` divides `60060`,
   `n(n − 1)` divides `2|T|`, `|T|` divides `n!`, and for the eleven groups `|T|` is at most the bound: only 12 points are left, for `M11` and `M12`.
 - 12 points, for any `T`: proved in Lean with no hypothesis (`primitivePrimeOnce_twelve`). If 9 divides `|G|`, an element of order 3 fixes at least three points,
   and `G` has all the permutations (`eq_top_of_two_pretransitive_twelve`).
