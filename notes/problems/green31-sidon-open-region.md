@@ -97,7 +97,7 @@ ordinary curves in characteristic `2` are included):
 
 ## The groups left
 
-A group is left when all fifteen conditions are false. Condition 3 is false exactly when some prime
+A group is left when all seventeen conditions are false. Condition 3 is false exactly when some prime
 `p` has `p`-rank at least 12, that is, `G` holds `(ℤ / p) ^ 12`. So `p ^ 12` divides `n`.
 
 - **The smallest order left is `562 500 001 792 = 2 ^ 11 · 274 658 204`.** It is the first
