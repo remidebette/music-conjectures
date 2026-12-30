@@ -16,7 +16,7 @@ A trade on the square `x, x + a, x + u, x + u + a` gives two edges `a` of the ho
 * `Setting`: what is asked of the colours at the start.
 * `Core`: what stays true from one trade to the next, but for the host being one cycle.
 * `Core.trade`: one more trade, one more gap closed.
-* `State.pair`: two gaps in a row are closed with two trades, taken in one of two orders, that keep
+* `Core.pair`: two gaps in a row are closed with two trades, taken in one of two orders, that keep
   the host in one piece (`Strands.one_or_one`).
 -/
 
