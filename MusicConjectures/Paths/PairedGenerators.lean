@@ -14,6 +14,11 @@ each. The steps `c` and `d` give two cycles in each class of `L` (four neighbour
 between the first colour and one of these cycles joins the two tours of both. One trade between the
 second colour and the other cycle does the same (`exists_one_of_squares`).
 
+The smallest example that the theorems named in `EightNeighbours.lean` leave has 12 elements: pairs
+`(i, j)` with `i` modulo 6 and `j` modulo 2, and the steps (1, 0), (1, 1) for one pair, (2, 0),
+(2, 1) for the other. On a note clock there is only one subgroup with two classes, so there are no
+such steps.
+
 * `upto_zmultiples`: the edges of one step, as a colour.
 * **`isHamiltonDecomposableInto_of_tours`**: the graph of the four steps splits into four Hamilton
   cycles. Nothing is asked of the size of the group.
@@ -216,3 +221,24 @@ theorem isHamiltonDecomposableInto_of_tours [Finite A] (ab : Steps a b) (cd : St
       (sq1 (Or.inl rfl) k3 ht (l2 0 (zero_mem _)) (l2 _ (by rwa [zero_add])))
 
 end PairedSteps
+
+namespace EightSteps
+
+open SimpleGraph PaperLib.SimpleGraph ColourSwitch
+
+variable {A : Type*} [AddCommGroup A] [Finite A]
+
+/-- **Eight neighbours, two generating steps with two tours each**, and two steps that generate a
+subgroup with two classes, which holds neither of the first two. -/
+theorem isHamiltonDecomposableInto_of_tours [DecidableEq A] {S : Finset A} (eight : S.card = 8)
+    (neg : ∀ x ∈ S, -x ∈ S) {a b c d : A} (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S) (hd : d ∈ S)
+    (ab : Steps a b) (cd : Steps c d) (ac : Steps a c) (ad : Steps a d) (bc : Steps b c)
+    (bd : Steps b d) (gen : AddSubgroup.closure {a, b} = ⊤)
+    (h1 : (AddSubgroup.zmultiples a).index = 2) (h2 : (AddSubgroup.zmultiples b).index = 2)
+    (h3 : (AddSubgroup.closure {c, d}).index = 2) (oa : a ∉ AddSubgroup.closure {c, d})
+    (ob : b ∉ AddSubgroup.closure {c, d}) :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  rw [EdgeColours.circulantGraph_eq eight neg ha hb hc hd ab cd ac ad bc bd]
+  exact PairedSteps.isHamiltonDecomposableInto_of_tours ab cd ac ad bc bd gen h1 h2 h3 oa ob
+
+end EightSteps
