@@ -41,8 +41,8 @@ static int tours(int c) {
   return count;
 }
 
-static void change(int c, int v, int old, int new) {
-  if (nb[c][v][0] == old) nb[c][v][0] = new; else nb[c][v][1] = new;
+static void change(int c, int v, int prev, int next) {
+  if (nb[c][v][0] == prev) nb[c][v][0] = next; else nb[c][v][1] = next;
 }
 
 /* exchanges the edges x-y, z-w of the colour i with the edges x-z, y-w of the colour j */
