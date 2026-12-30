@@ -178,6 +178,15 @@ public import MusicConjectures.Paths.BackbiteRings.Notes33CBook
 public import MusicConjectures.Paths.BackbiteRings.Notes33CPart1
 public import MusicConjectures.Paths.BackbiteRings.Notes33CPart2
 public import MusicConjectures.Paths.BackbiteAnySteps
+public import MusicConjectures.Paths.BackbiteFold
+public import MusicConjectures.Paths.BackbiteLayers
+public import MusicConjectures.Paths.BackbiteLayersRules
+public import MusicConjectures.Paths.BackbiteLayersRing
+public import MusicConjectures.Paths.BackbiteLayersLast
+public import MusicConjectures.Paths.BackbiteLayersSmall3
+public import MusicConjectures.Paths.BackbiteLayersSweep3
+public import MusicConjectures.Paths.BackbiteLayersThree
+public import MusicConjectures.Paths.BackbiteThirdOfOctave
 public import MusicConjectures.Paths.BackbiteStuck
 public import MusicConjectures.Paths.BackbiteTriads
 public import MusicConjectures.Paths.BackbiteKeys
