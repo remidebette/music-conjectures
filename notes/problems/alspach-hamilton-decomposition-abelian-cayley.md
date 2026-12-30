@@ -266,7 +266,21 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     checks a list of 311 sets of such pairings: whatever two free heights the next column has, a set of the list is reached.
   - *Reach*: 6 130 more choices on note clocks of 9 to 100 notes, 44 334 left; 51 320 more in the other groups of 9 to 72
     elements, all of 56, 64 or 72 elements, 112 036 left.
-  - *Not covered*: fewer than 13 classes, and the even orders from 6 on.
+  - *Not covered here*: fewer than 13 classes (next item), and the even orders from 6 on.
+- **Eight neighbours, a step of order 4, 5 or 6 with few classes** (`EightNeighboursFew.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_order_four_of_own`, `..._of_order_five_of_own`, `..._of_order_six_of_own`): the six
+  others are in six different classes modulo `y`, none of them the class of 0, and no step is its own opposite. Then the orders 4
+  and 5 are settled for every number of classes, and the order 6 for 12 classes or fewer.
+  - *The group in numbers* (`SmallLifts.lean`): three steps and `y` satisfy three relations with small coefficients. For given
+    order and number of classes there are finitely many such groups, fewer up to the order and the signs of the steps, and the
+    kernel checks that the list has them all.
+  - *The walks* (`FourWalks.lean`): for each group, four closed walks written as numbers. The kernel follows them and checks that
+    each passes every element once and that no edge is used twice. `scripts/alspach_small_lifts.py` finds the walks and writes the
+    lists: 492 groups for the order 4 and 7 to 12 classes, 822 for the order 5, 1464 for the order 6.
+  - *Reach*: 759 more choices on note clocks of 9 to 100 notes, 43 575 left; 33 852 more in the other groups of 9 to 72 elements,
+    78 184 left. Of these, 35 259 and 69 120 have no step with six different classes modulo it: that is the larger part.
+  - *Not covered*: the even orders from 6 on, but for the order 6 with 12 classes or fewer; odd orders `k ≥ 7` with fewer than
+    `3 k - 2` classes; steps that are their own opposites, when there are 12 classes or fewer.
 - **The small groups**, by computer: the theorems above except the last three leave 19 choices in 5 groups up to 16 elements, 7 up to
   symmetry of the group; 450 in 14 groups up to 24 elements, 97 up to symmetry; 3 356 in 26 groups up to 32 elements, 223 up to
   symmetry. Steps equal to their own opposite are not counted. A list of small groups alone would not finish the
