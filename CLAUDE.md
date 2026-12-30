@@ -18,6 +18,32 @@ and Hearsight's `spec/bridge` imports selected modules from here. When a definit
 keep its name and say in its docstring which file it comes from. What Hearsight can use goes back
 by hand, in a Hearsight session, under Hearsight's own rules (its CLAUDE.md).
 
+## Running Lean here
+
+- **Run `lake` from the root of the repository or of a worktree.** elan reads the version of Lean
+  from the `lean-toolchain` file there; branches may name different versions, so each worktree has
+  its own. `lake --version` in that folder is the test.
+- **"no default toolchain configured" is not a missing installation.** It means that `lake` or
+  `lean` was started in a folder without a `lean-toolchain` above it. Change to the root and run it
+  again. Do not run `elan default`: no default is needed. `elan toolchain list` shows the
+  installed versions; if the one in `lean-toolchain` is missing, elan would download it: ask first
+  ("Downloads" below). If `lake` is not found at all, look for elan's folder of programs
+  (`~/.elan/bin`, or where the system's package manager puts links) and add it to `PATH`.
+- **One worktree per task**, so that agents do not change each other's files. The packages are
+  several GB and are shared: make `.lake/packages` in the new worktree a link (on Windows a
+  junction, `New-Item -ItemType Junction`) to the `.lake/packages` of a worktree with the same
+  `lean-toolchain` and `lake-manifest.json`. `.lake/build` is the worktree's own, never a link.
+  With shared packages, never run `lake update` or `lake exe cache get`: it would change them for
+  every worktree.
+- **One heavy build at a time** on a shared machine. Look for running `lake` and `lean` processes
+  first (`Get-CimInstance Win32_Process` with their command lines, or `ps`), wait for them, and
+  stop only your own.
+- **While working**, build only the module you touch, by its name:
+  `lake build MusicConjectures.Paths.FairWeb`; `lake env lean file.lean` checks a scratch file
+  against what is built.
+- **Before pushing**, `lake build --wfail`, then `lake env lean scripts/CheckAxioms.lean` (it reads
+  the built library, so it comes after the build).
+
 ## Rules
 
 - **Left to Solve.** At most one API request every few seconds, and stop at the first 429 or 5xx

@@ -31,7 +31,8 @@ The summaries below are ours.
 - **PaperLib v4.36.0**, `Combinatorics/IntegerTiling` (23 modules, about 25,600 lines, read for
   the declarations used): all of Coven–Meyerowitz (T1, T2, Thm A, B1, B2, Lemma 1.2, Lemma 2.1),
   Newman, Tijdeman, Sands for two primes, de Bruijn–Lam–Leung for two primes, Wang's
-  decidability for the plane. The (T2) conjecture is stated (`ZMod.CovenMeyerowitzConjecture`).
+  decidability for the plane. The (T2) conjecture is stated (`ZMod.CovenMeyerowitzConjecture`);
+  it is proved here, in `CovenMeyerowitzConjecture.lean`.
   Nothing on periodic factors, Vuza canons or good groups. Spectral sets are in another folder,
   `Analysis/Fourier/SpectralMeasure/` (`TileSpectrum.lean`): finite spectral pairs on `ZMod M`,
   Łaba's dual spectrum and his theorem that (T1) and (T2) give a spectrum, and the lift of
@@ -74,9 +75,11 @@ cyclic analogue: `A ⊆ ℤ/n` with `|A|` frequencies pairwise orthogonal on `A`
   pulse cycle whose length has at most two prime factors
   (`fugledeOnClock_of_card_primeFactors_le_two`, `SpectralTwoPrimes.lean`), with shorter separate
   proofs for `p^k` (`SpectralPrimePower.lean`), `p^k q` (`SpectralPrimePowerMulPrime.lean`) and
-  `p^k q²` pulses (`SpectralPrimePowerMulPrimeSq.lean`), and on some with three: `p^a q r` with `q`, `r` odd
-  (`SpectralThreePrimes.lean`), 90 (`SpectralNinety.lean`), 180 and 252
-  (`SpectralOneHundredEighty.lean`), and 270 (`SpectralTwoHundredSeventy.lean`). `FugledeOnClock` asks for a nonempty set: the empty one is spectral, with no frequency, and tiles nothing.
+  `p^k q²` pulses (`SpectralPrimePowerMulPrimeSq.lean`), and on some with
+  three or more: `p^a m` with `m` square-free, so 90, 270 and 378
+  (`SpectralPrimePowMulSquarefree.lean`), 180, 252, 360, 504, 540 and 600
+  (`SpectralTwoPowOddPrimeSq.lean`), 450 (`SpectralTwoPrimeSqPrimeSq.lean`), and `M m` when the primes of
+  `m` are large enough for `M` (`SpectralLargePrime.lean`). `FugledeOnClock` asks for a nonempty set: the empty one is spectral, with no frequency, and tiles nothing.
 
 ## Next steps (not started)
 

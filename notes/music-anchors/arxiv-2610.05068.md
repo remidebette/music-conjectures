@@ -34,7 +34,8 @@ Same layout as the index, `notes/music-anchors/README.md`. The sources are in
 
 **Words used elsewhere for the same things.** Backbite: backbite move, an end attack made
 inside one chain (Monte Carlo for dense polymers, M. L. Mansfield, J. Chem. Phys. 77 (1982),
-p. 1555), Pósa rotation (graph theory, L. Pósa, "Hamiltonian circuits in random graphs", Discrete Math. 14 (1976) 359-364). Hamiltonian path: compact polymer, self-avoiding walk filling the
+p. 1555), Pósa rotation (graph theory, L. Pósa, "Hamiltonian circuits in random graphs", Discrete Math. 14 (1976) 359-364, p. 360,
+there called an allowable transformation). Hamiltonian path: compact polymer, self-avoiding walk filling the
 lattice (physics), snake (puzzles), row or complete chain of chords (music theory). All paths
 linked: the move is ergodic or irreducible (physics, Markov chains), the reconfiguration graph
 is connected (A. Kazazi, arXiv:2610.05068). Triad graph: dual of the Tonnetz, chicken-wire

@@ -5,7 +5,7 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPrimePowerMulP
 /-!
 # Powers of a prime in sums of roots of unity, and the two reductions of `ℤ/p b`
 
-What `SpectralUnusedPrimePower.lean`, `SpectralTwoDigits.lean` and `SpectralPairCounts.lean` use:
+What `SpectralUnusedPrimePower.lean`, `SpectralDigitErasure.lean` and `SpectralPairCounts.lean` use:
 
 * `UnusedPrime.IsPMul N c l z`: `z` is `c ^ l` times an integer combination of `N`-th roots of
   unity. A number for which this holds with every `l` is `0` (`eq_zero_of_forall_isPMul`), through

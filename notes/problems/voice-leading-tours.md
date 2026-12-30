@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Id | none: our own question. Nearest on Left to Solve: [mo-306781](https://lefttosolve.com/p/mo-306781), "Gray codes for combinations", which only asks for a Lean statement |
+| Id | none: our own question. Nearest on Left to Solve: [mo-306781](https://lefttosolve.com/p/mo-306781), "Gray codes for combinations", solved on the site (PR #246674) |
 | Kind | the basic question is **solved** (Enns 1993, below); the variant "voices move in turn" is open as far as we found |
 | Graph | the k-token graph F_k(C_n) of the cycle; on 12 notes, 3 voices: 220 chords |
 | Script | [`scripts/voice_tours.py`](../../scripts/voice_tours.py) (Python, computed, nothing proved) |
@@ -334,7 +334,7 @@ Proved, Mathlib only, no `sorry`, no `native_decide`; `#print axioms` gives
    notes (section Lean above), and G(n, 4) on odd note clocks (Enns's Lemma 6): both theorems
    in full (`ennsTours`, `ennsClosedTours`). Nobody's Lean found for Enns's theorem (search not
    yet done for this point).
-3. **Left to Solve**: a faithful statement for mo-306781 (needs the go-ahead).
+3. **Left to Solve**: nothing left to offer for mo-306781, solved there (PR #246674).
 4. **Hearsight**: a figure playing a closed tour of the 220 three-note chords on the Tonnetz or
    the pads (not started; not yet heard).
 

@@ -14,10 +14,11 @@ Muzychuk's theorem on CI note clocks (section "What is known").
 | part | state |
 |---|---|
 | "only if" | proved in Lean (`IsBCI.eq_nine_or_exists`) |
-| "if", all the 142 numbers up to 200, and infinite families (`p`, `2 p`, `4 p`, `p q`, …) | proved in Lean (`BCINumbers.lean`, `BCIFourPQ.lean`) |
+| "if", all the numbers up to 300, and infinite families (`p`, `2 p`, `4 p`, `p q`, …) | proved in Lean (`BCINumbers.lean`, `BCIFourPQ.lean`, `BCITwoTen.lean`) |
 | "if", every number | proved in Lean given one published theorem, taken as a hypothesis: Theorem 1.8 (p. 593) of M. Muzychuk, "On the isomorphism problem for cyclic combinatorial objects", Discrete Math. 197/198 (1999), 589–606 (`bciNoteClockConjecture_of_minimalSolvable`) |
 | "if", every number, from a more basic hypothesis | proved in Lean given the list of primitive groups with a full cycle: Theorem 1.2 (p. 160) of G. A. Jones, "Primitive permutation groups containing a cycle", Bull. Aust. Math. Soc. 89 (2014), 159–165 (`bciNoteClockConjecture_of_primitiveFullCycle`) |
-| "if", with no hypothesis | open; 210 is the first number left |
+| "if", every number, from published theorems on finite groups only | proved in Lean given the classification of finite simple groups, the orders of the sporadic groups, and the bound of A. Maróti, "On the orders of primitive groups", J. Algebra 258 (2002), 631–640, Theorem 1.1, for 2-transitive groups (`bciNoteClockConjecture_of_classification`, `BCIChevalleyLie.lean`) |
+| "if", with no hypothesis | open; 308 is the first number left |
 
 What was not found in the papers below: in the "only if" half, 18; in the "if" half, `2 k` when `k` has two primes or
 more, and `4 k`: 12, 20, 28, 30, 42, 44, …

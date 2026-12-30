@@ -1,8 +1,21 @@
 module
 
+public import KnownResults.Combinatorics.Additive.CovenMeyerowitzT2
+public import KnownResults.Combinatorics.Additive.CyclicTilingSlices
+public import KnownResults.Combinatorics.Additive.CyclicTilingSpectrum
 public import KnownResults.Combinatorics.Additive.DifferenceBasis
+public import KnownResults.Combinatorics.Additive.BabaiSosSidon
+public import KnownResults.Combinatorics.Additive.SidonGreedy
+public import KnownResults.Combinatorics.Additive.SidonCubeRoot
+public import KnownResults.Combinatorics.Additive.SidonNoteClock
+public import KnownResults.Combinatorics.Additive.SidonLargeSubgroup
+public import KnownResults.Combinatorics.Additive.SidonCubes
+public import KnownResults.Combinatorics.Additive.SidonBox
+public import KnownResults.Combinatorics.Additive.SidonWittTwo
+public import KnownResults.Combinatorics.Additive.SidonClocksOfFour
 public import KnownResults.Combinatorics.Graph.CirculantDistance
 public import KnownResults.Combinatorics.Graph.CirculantCokernel
+public import KnownResults.Combinatorics.Graph.OreCrossing
 public import KnownResults.LinearAlgebra.Matrix.CompanionCokernel
 public import KnownResults.Computability.OmegaAutomata.Defs
 public import KnownResults.Computability.OmegaAutomata.ParityHierarchy
@@ -22,10 +35,13 @@ public import KnownResults.Combinatorics.Additive.CyclicMultiplier
 public import KnownResults.Combinatorics.Additive.SelfConjugatePrime
 public import KnownResults.Analysis.Fourier.ZModHexachord
 public import KnownResults.Analysis.Matrix.EqualProjections
+public import KnownResults.Analysis.Matrix.TraceCongruence
 public import KnownResults.FieldTheory.Finite.FewSlopes
 public import KnownResults.FieldTheory.Finite.ReciprocalOrder
 public import KnownResults.RingTheory.ZMod.DifferencesUpToMultipliers
 public import KnownResults.RingTheory.Regular.LinkageTwo
+public import KnownResults.Analysis.Fourier.FiniteSpectrumCyclic
+public import KnownResults.Analysis.Fourier.FiniteSpectrumRational
 public import KnownResults.Analysis.Fourier.ZModCirculant
 public import KnownResults.Combinatorics.Enumerative.ChordNecklaces
 public import KnownResults.Combinatorics.Graph.LeafExchange
@@ -72,6 +88,7 @@ public import KnownResults.Combinatorics.Graph.BrickHamiltonian
 public import KnownResults.Combinatorics.Graph.HoneycombContacts
 public import KnownResults.Combinatorics.Graph.ArcTransitiveHaar
 public import KnownResults.Combinatorics.Graph.DihedralHamiltonian
+public import KnownResults.Combinatorics.Graph.FactorGroupLemma
 public import KnownResults.Combinatorics.Graph.CyclicHaarHamiltonian
 public import KnownResults.Combinatorics.Graph.HaarPaths
 public import KnownResults.Combinatorics.Graph.CubicHaarPaths
@@ -144,6 +161,8 @@ public import KnownResults.GroupTheory.SpecificGroups.PSLTransvectionGroups
 public import KnownResults.GroupTheory.SpecificGroups.PSLTwoAutomorphisms
 public import KnownResults.GroupTheory.SpecificGroups.SLTransvectionGroups
 public import KnownResults.LinearAlgebra.Matrix.ProjectiveOrderTwo
+public import KnownResults.Combinatorics.Hypergraph.SparseIndepBounds
+public import KnownResults.Combinatorics.Hypergraph.SparseIndepOdds
 public import KnownResults.Probability.HiddenMarkovModel.Backward
 public import KnownResults.Probability.HiddenMarkovModel.Viterbi
 public import KnownResults.Probability.HiddenMarkovModel.Posterior

@@ -19,7 +19,8 @@ Fuglede's conjecture on `ℤ/n`.
   and sizes with at most two prime factors, are the special cases of the first item.
 
 Pulse cycles with three squared primes, from `2²·3²·5² = 900` on, are not covered by the results
-cited here.
+cited here. `CovenMeyerowitzConjecture.lean` proves tile ⇒ spectral for every `n`, by the argument of
+two preprints of 2026; this file keeps the case that rests on published theorems.
 
 The proofs are PaperLib's (AI-written and agent-reviewed): the condition (T2) of Coven and
 Meyerowitz for both voices (`ZMod.IsTiling.satisfiesT2_of_card_primeFactors_gcd_le_two`,
@@ -63,13 +64,9 @@ theorem isSpectral_of_isTiling_of_card_primeFactors_gcd_le_two {A B : Finset (ZM
   obtain ⟨hA, hB⟩ := h.satisfiesT2_of_card_primeFactors_gcd_le_two hgcd
   exact ⟨isSpectral_of_isTiling_of_satisfiesT2 h hA, isSpectral_of_isTiling_of_satisfiesT2 h.symm hB⟩
 
-/-- **Pulse cycles with at most two squared primes.** If at most two primes `p` have `p² ∣ n`
-(square-free `n`, `n` with two prime factors, 60, 180, 360, …), every rhythm that tiles the
-pulse cycle is spectral, and so are its entries. -/
-theorem isSpectral_of_isTiling_of_card_sq_primeFactors_le_two
-    (hn : (n.primeFactors.filter fun p => p ^ 2 ∣ n).card ≤ 2) {A B : Finset (ZMod n)}
-    (h : IsTiling A B) : TilingCanons.IsSpectral A ∧ TilingCanons.IsSpectral B := by
-  refine isSpectral_of_isTiling_of_card_primeFactors_gcd_le_two h ((Finset.card_le_card ?_).trans hn)
+/-- A prime that divides the sizes of both voices of a canon has its square in the length. -/
+theorem primeFactors_gcd_subset_of_isTiling {A B : Finset (ZMod n)} (h : IsTiling A B) :
+    (Nat.gcd A.card B.card).primeFactors ⊆ n.primeFactors.filter fun p => p ^ 2 ∣ n := by
   intro p hp
   have hpp := Nat.prime_of_mem_primeFactors hp
   have hdA := (Nat.dvd_of_mem_primeFactors hp).trans (Nat.gcd_dvd_left _ _)
@@ -79,5 +76,14 @@ theorem isSpectral_of_isTiling_of_card_sq_primeFactors_le_two
     NeZero.ne n⟩, ?_⟩
   rw [← hmul, sq]
   exact mul_dvd_mul hdA hdB
+
+/-- **Pulse cycles with at most two squared primes.** If at most two primes `p` have `p² ∣ n`
+(square-free `n`, `n` with two prime factors, 60, 180, 360, …), every rhythm that tiles the
+pulse cycle is spectral, and so are its entries. -/
+theorem isSpectral_of_isTiling_of_card_sq_primeFactors_le_two
+    (hn : (n.primeFactors.filter fun p => p ^ 2 ∣ n).card ≤ 2) {A B : Finset (ZMod n)}
+    (h : IsTiling A B) : TilingCanons.IsSpectral A ∧ TilingCanons.IsSpectral B := by
+  exact isSpectral_of_isTiling_of_card_primeFactors_gcd_le_two h
+    ((Finset.card_le_card (primeFactors_gcd_subset_of_isTiling h)).trans hn)
 
 end TilingCanons
