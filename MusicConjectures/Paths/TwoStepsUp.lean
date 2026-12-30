@@ -302,13 +302,13 @@ theorem State.fill_rest [Fintype T] [DecidableEq T] (size : 29 ≤ Fintype.card 
   obtain ⟨u, hu⟩ := ea
   obtain ⟨v, hv⟩ := eb
   obtain ⟨w, hw⟩ := ec
-  obtain ⟨e₁, σ₁, S₁, o₁, z₁, f₁⟩ := S.fill_run size (by simp) (deg r') w (g := c) h1 (by omega)
+  obtain ⟨e₁, σ₁, S₁, o₁, z₁, f₁, -⟩ := S.fill_run size (by simp) (deg r') w (g := c) h1 (by omega)
     fun j j1 j2 => no _ _ (by rintro (⟨-, h⟩ | ⟨h, -⟩); exacts [by omega, rr' h])
-  obtain ⟨e₂, σ₂, S₂, o₂, z₂, f₂⟩ := S₁.fill_run size (by simp) (deg r) v (g := b) o₁ (by omega)
+  obtain ⟨e₂, σ₂, S₂, o₂, z₂, f₂, -⟩ := S₁.fill_run size (by simp) (deg r) v (g := b) o₁ (by omega)
     fun j j1 j2 => by
       rw [z₁ _ rr'.symm]
       exact no _ _ (by rintro (⟨h, -⟩ | ⟨-, h⟩); exacts [rr' h.symm, by omega])
-  obtain ⟨e₃, σ₃, S₃, o₃, z₃, f₃⟩ := S₂.fill_run size (by simp) (deg r) (u - 1) (g := 2) o₂
+  obtain ⟨e₃, σ₃, S₃, o₃, z₃, f₃, -⟩ := S₂.fill_run size (by simp) (deg r) (u - 1) (g := 2) o₂
     (by omega) fun j j1 j2 => by
       by_contra k
       rcases (f₂ j).1 k with k | k
@@ -323,7 +323,7 @@ theorem State.fill_rest [Fintype T] [DecidableEq T] (size : 29 ≤ Fintype.card 
         (∀ i', i' ≠ i → e' i' = e i') ∧ (∀ j, e' i j ≠ none ↔ e i j ≠ none ∨ j = 0 ∨ j = 0 + 1) ∧
           ∀ p q, e' i 0 = some (p, q) → q ∉ E i := by
     intro i e σ S o h
-    obtain ⟨e', σ', S', o', z, f, k⟩ := S.fill_next size (by simp) (deg i) o (g := 0) (by omega)
+    obtain ⟨e', σ', S', o', z, f, k, -⟩ := S.fill_next size (by simp) (deg i) o (g := 0) (by omega)
       (h _ (by omega)) (h _ (by omega)) (E := E i ∪ ends (e i 2))
       ((Finset.card_union_le _ _).trans (Nat.add_le_add (cE i) (card_ends _)))
       (by rintro j (rfl | h); exacts [Finset.subset_union_right, by omega])

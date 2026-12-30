@@ -184,6 +184,90 @@ theorem connected_of_const {K : SimpleGraph (Fin (m + 1) × T)}
   exact (connected_iff _).2 ⟨fun v w => ConnectedComponent.exact ((h v).trans (h w).symm),
     ⟨(0, 0)⟩⟩
 
+/-- **One colour, with an exchange in the last gap too**: the copies of a closed run, joined by one
+exchange in each gap, stay in one piece when the edge `u v` of the last layer and the edge `x y` of
+the first are exchanged with the steps from `u` to `x` and from `v` to `y`. The two edges are passed
+the same way round and `m` is even, or in opposite ways and it is odd. -/
+theorem connected_joined_wrap {D : SimpleGraph T} {f : ℕ → T} {N : ℕ} (R : IsRun D f N)
+    {p q : ℕ → T} {n : ∀ g, p g ≠ q g} (adj : ∀ g, D.Adj (p g) (q g)) (m1 : 1 ≤ m) {u v x y : T}
+    (d1 : Dir f N u v) (d2 : m % 2 = 0 ∧ Dir f N x y ∨ m % 2 = 1 ∧ Dir f N y x) :
+    ((flat D (m + 1) \ given p q n (m + 1) ⊔ taken p q (m + 1)) \
+      sq (pt m m u) (pt m m v) (pt m 0 x) (pt m 0 y) ⊔
+        sq (pt m m u) (pt m 0 x) (pt m m v) (pt m 0 y)).Connected := by
+  obtain ⟨u', v', d3, e3, d4⟩ : ∃ u' v', Dir f N u' v' ∧ s(u', v') = s(x, y) ∧
+      (m % 2 = 0 ∧ x = u' ∨ m % 2 = 1 ∧ x = v') := by
+    rcases d2 with ⟨h, d2⟩ | ⟨h, d2⟩
+    exacts [⟨_, _, d2, rfl, Or.inl ⟨h, rfl⟩⟩, ⟨_, _, d2, Sym2.eq_swap, Or.inr ⟨h, rfl⟩⟩]
+  have m0 : ∀ {t t' : T}, pt m m t ≠ pt m 0 t' := fun h => by
+    have := ((pt_inj le_rfl (Nat.zero_le _)).1 h).1; omega
+  have keep : ∀ {i : ℕ} (hi : i ≤ m) {t t' : T}, D.Adj t t' →
+      (∀ g < m, i = g ∨ i = g + 1 → s(t, t') ≠ s(p g, q g)) →
+      (flat D (m + 1) \ given p q n (m + 1) ⊔ taken p q (m + 1)).Adj (pt m i t) (pt m i t') := by
+    intro i hi t t' h h'
+    refine Or.inl ⟨⟨rfl, h⟩, ?_⟩
+    rintro ⟨-, g, hg, h2, h3⟩
+    rw [pt_eq (by omega)] at h2
+    exact h' g (by omega) h2 (Sym2.eq_iff.2 h3)
+  set K := (flat D (m + 1) \ given p q n (m + 1) ⊔ taken p q (m + 1)) \
+    sq (pt m m u) (pt m m v) (pt m 0 x) (pt m 0 y) ⊔
+      sq (pt m m u) (pt m 0 x) (pt m m v) (pt m 0 y)
+  -- the edges, all written in the direction in which they are passed
+  have hdir : ∀ g, ∃ P Q, Dir f N P Q ∧ s(P, Q) = s(p g, q g) := fun g => by
+    rcases R.dir_or (adj g) with h | h
+    exacts [⟨_, _, h, rfl⟩, ⟨_, _, h, Sym2.eq_swap⟩]
+  choose P' Q' hD hE using hdir
+  let P : ℕ → T := fun j => if j = 0 then u' else if j = m + 1 then u else P' (j - 1)
+  let Q : ℕ → T := fun j => if j = 0 then v' else if j = m + 1 then v else Q' (j - 1)
+  have P0 : P 0 = u' := by simp [P]
+  have Q0 : Q 0 = v' := by simp [Q]
+  have Pm : P (m + 1) = u := by simp [P]
+  have Qm : Q (m + 1) = v := by simp [Q]
+  have Pg : ∀ g < m, P (g + 1) = P' g := fun g hg => by simp [P, hg.ne]
+  have Qg : ∀ g < m, Q (g + 1) = Q' g := fun g hg => by simp [Q, hg.ne]
+  have vert : ∀ g < m, ∀ t, (t = p g ∨ t = q g) →
+      K.connectedComponentMk (pt m g t) = K.connectedComponentMk (pt m (g + 1) t) := by
+    intro g hg t ht
+    refine ConnectedComponent.sound (Adj.reachable
+      (Or.inl ⟨Or.inr ⟨rfl, g, by omega, ?_, ht⟩, ?_⟩))
+    · rw [pt_eq (by omega), pt_eq (by omega)]; exact Or.inl ⟨rfl, rfl⟩
+    · rw [sq_adj]
+      rintro ⟨h | h, -⟩ <;> rcases Sym2.eq_iff.1 h with ⟨h2, h3⟩ | ⟨h2, h3⟩ <;>
+        have h2 := ((pt_inj (by omega) (by omega)).1 h2).1 <;>
+        have h3 := ((pt_inj (by omega) (by omega)).1 h3).1 <;> omega
+  have ends : ∀ g, (P' g = p g ∨ P' g = q g) ∧ (Q' g = p g ∨ Q' g = q g) :=
+    fun g => by rcases Sym2.eq_iff.1 (hE g) with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> simp [h1, h2]
+  refine connected_of_const (wrap_const (m := m) R (P := P) (Q := Q) (fun j hj => ?_)
+    (F := fun i t => K.connectedComponentMk (pt m i t)) (fun i hi t t' h h2 h3 => ?_)
+    (fun i hi => ?_) (fun i hi => ?_) ?_)
+  · rcases Nat.eq_zero_or_pos j with rfl | h0
+    · rwa [P0, Q0]
+    · obtain ⟨g, rfl⟩ : ∃ g, j = g + 1 := ⟨j - 1, by omega⟩
+      rcases Nat.lt_or_ge g m with h | h
+      · rw [Pg g h, Qg g h]; exact hD g
+      · obtain rfl : g = m := by omega
+        rwa [Pm, Qm]
+  · refine ConnectedComponent.sound (Adj.reachable (Or.inl ⟨keep hi h fun g hg h' => ?_, ?_⟩))
+    · rcases h' with rfl | rfl
+      · rwa [Pg _ hg, Qg _ hg, hE] at h3
+      · rwa [Pg _ hg, Qg _ hg, hE] at h2
+    · rw [sq_adj]
+      have same : ∀ {j t₁ t₂}, j ≤ m → s(pt m i t, pt m i t') = s(pt m j t₁, pt m j t₂) →
+          i = j ∧ s(t, t') = s(t₁, t₂) := fun {j t₁ t₂} hj h => by
+        rcases Sym2.eq_iff.1 h with ⟨h4, h5⟩ | ⟨h4, h5⟩ <;>
+          obtain ⟨h6, rfl⟩ := (pt_inj hi hj).1 h4 <;> obtain ⟨-, rfl⟩ := (pt_inj hi hj).1 h5
+        exacts [⟨h6, rfl⟩, ⟨h6, Sym2.eq_swap⟩]
+      rintro ⟨h | h, -⟩
+      · obtain ⟨rfl, k⟩ := same le_rfl h
+        rw [Pm, Qm] at h3; exact h3 k
+      · obtain ⟨rfl, k⟩ := same (Nat.zero_le _) h
+        rw [P0, Q0, e3] at h2; exact h2 k
+  · rw [Pg i hi]; exact vert i hi _ (ends i).1
+  · rw [Qg i hi]; exact vert i hi _ (ends i).2
+  · have h : K.connectedComponentMk (pt m m u) = K.connectedComponentMk (pt m 0 x) :=
+      ConnectedComponent.sound (Adj.reachable (Or.inr (sq_adj.2 ⟨Or.inl rfl, m0⟩)))
+    rw [Pm, P0, Q0]
+    exact d4.imp (fun ⟨h1, h2⟩ => ⟨h1, h2 ▸ h⟩) fun ⟨h1, h2⟩ => ⟨h1, h2 ▸ h⟩
+
 /-- **All exchanges made, one more in the last gap, one steep tour**: three Hamilton cycles, if the
 two edges of the last exchange are passed the same way round and the number `m + 1` of layers is
 odd, or if they are passed in opposite ways and it is even. -/
@@ -208,10 +292,6 @@ theorem State.isHamiltonDecomposableInto_wrap [Finite T] [DecidableEq T] {G : Si
   have uv' : (C false).Adj (u + s) (v + s) := by
     rcases d2 with ⟨-, d2⟩ | ⟨-, d2⟩
     exacts [R.adj_of_dir d2, (R.adj_of_dir d2).symm]
-  obtain ⟨u', v', d3, e3, d4⟩ : ∃ u' v', Dir f N u' v' ∧ s(u', v') = s(u + s, v + s) ∧
-      (m % 2 = 0 ∧ u + s = u' ∨ m % 2 = 1 ∧ u + s = v') := by
-    rcases d2 with ⟨h, d2⟩ | ⟨h, d2⟩
-    exacts [⟨_, _, d2, rfl, Or.inl ⟨h, rfl⟩⟩, ⟨_, _, d2, Sym2.eq_swap, Or.inr ⟨h, rfl⟩⟩]
   -- the two edges of the last exchange are still in the first colour
   have last : ∀ g < m, g + 1 = m → s(u, v) ≠ s(p false g, q false g) := fun g hg h h' => by
     subst h; exact S.turn (at' false g hg) w1 h'.symm
@@ -239,67 +319,7 @@ theorem State.isHamiltonDecomposableInto_wrap [Finite T] [DecidableEq T] {G : Si
     (keep (Nat.zero_le _) uv' fun g hg h => by obtain rfl : g = 0 := by omega
                                                exact first)
     (wr u) (wr v) m0 m0 ?_ (connected_joined (hC true) (by omega) (adj _)) ?_
-  · -- the first colour
-    set K := (flat (C false) (m + 1) \ given (p false) (q false) n₁ (m + 1) ⊔
-      taken (p false) (q false) (m + 1)) \ sq (pt m m u) (pt m m v) (pt m 0 (u + s))
-        (pt m 0 (v + s)) ⊔ sq (pt m m u) (pt m 0 (u + s)) (pt m m v) (pt m 0 (v + s))
-    -- the edges, all written in the direction in which they are passed
-    have hdir : ∀ g, ∃ P Q, Dir f N P Q ∧ s(P, Q) = s(p false g, q false g) := fun g => by
-      rcases R.dir_or (adj false g) with h | h
-      exacts [⟨_, _, h, rfl⟩, ⟨_, _, h, Sym2.eq_swap⟩]
-    choose P' Q' hD hE using hdir
-    let P : ℕ → T := fun j => if j = 0 then u' else if j = m + 1 then u else P' (j - 1)
-    let Q : ℕ → T := fun j => if j = 0 then v' else if j = m + 1 then v else Q' (j - 1)
-    have P0 : P 0 = u' := by simp [P]
-    have Q0 : Q 0 = v' := by simp [Q]
-    have Pm : P (m + 1) = u := by simp [P]
-    have Qm : Q (m + 1) = v := by simp [Q]
-    have Pg : ∀ g < m, P (g + 1) = P' g := fun g hg => by simp [P, hg.ne]
-    have Qg : ∀ g < m, Q (g + 1) = Q' g := fun g hg => by simp [Q, hg.ne]
-    have vert : ∀ g < m, ∀ t, (t = p false g ∨ t = q false g) →
-        K.connectedComponentMk (pt m g t) = K.connectedComponentMk (pt m (g + 1) t) := by
-      intro g hg t ht
-      refine ConnectedComponent.sound (Adj.reachable
-        (Or.inl ⟨Or.inr ⟨rfl, g, by omega, ?_, ht⟩, ?_⟩))
-      · rw [pt_eq (by omega), pt_eq (by omega)]; exact Or.inl ⟨rfl, rfl⟩
-      · rw [sq_adj]
-        rintro ⟨h | h, -⟩ <;> rcases Sym2.eq_iff.1 h with ⟨h2, h3⟩ | ⟨h2, h3⟩ <;>
-          have h2 := ((pt_inj (by omega) (by omega)).1 h2).1 <;>
-          have h3 := ((pt_inj (by omega) (by omega)).1 h3).1 <;> omega
-    have ends : ∀ g, (P' g = p false g ∨ P' g = q false g) ∧
-        (Q' g = p false g ∨ Q' g = q false g) :=
-      fun g => by rcases Sym2.eq_iff.1 (hE g) with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> simp [h1, h2]
-    refine connected_of_const (wrap_const (m := m) R (P := P) (Q := Q) (fun j hj => ?_)
-      (F := fun i t => K.connectedComponentMk (pt m i t)) (fun i hi t t' h h2 h3 => ?_)
-      (fun i hi => ?_) (fun i hi => ?_) ?_)
-    · rcases Nat.eq_zero_or_pos j with rfl | h0
-      · rwa [P0, Q0]
-      · obtain ⟨g, rfl⟩ : ∃ g, j = g + 1 := ⟨j - 1, by omega⟩
-        rcases Nat.lt_or_ge g m with h | h
-        · rw [Pg g h, Qg g h]; exact hD g
-        · obtain rfl : g = m := by omega
-          rwa [Pm, Qm]
-    · refine ConnectedComponent.sound (Adj.reachable (Or.inl ⟨keep hi h fun g hg h' => ?_, ?_⟩))
-      · rcases h' with rfl | rfl
-        · rwa [Pg _ hg, Qg _ hg, hE] at h3
-        · rwa [Pg _ hg, Qg _ hg, hE] at h2
-      · rw [sq_adj]
-        have same : ∀ {j t₁ t₂}, j ≤ m → s(pt m i t, pt m i t') = s(pt m j t₁, pt m j t₂) →
-            i = j ∧ s(t, t') = s(t₁, t₂) := fun {j t₁ t₂} hj h => by
-          rcases Sym2.eq_iff.1 h with ⟨h4, h5⟩ | ⟨h4, h5⟩ <;>
-            obtain ⟨h6, rfl⟩ := (pt_inj hi hj).1 h4 <;> obtain ⟨-, rfl⟩ := (pt_inj hi hj).1 h5
-          exacts [⟨h6, rfl⟩, ⟨h6, Sym2.eq_swap⟩]
-        rintro ⟨h | h, -⟩
-        · obtain ⟨rfl, k⟩ := same le_rfl h
-          rw [Pm, Qm] at h3; exact h3 k
-        · obtain ⟨rfl, k⟩ := same (Nat.zero_le _) h
-          rw [P0, Q0, e3] at h2; exact h2 k
-    · rw [Pg i hi]; exact vert i hi _ (ends i).1
-    · rw [Qg i hi]; exact vert i hi _ (ends i).2
-    · have h : K.connectedComponentMk (pt m m u) = K.connectedComponentMk (pt m 0 (u + s)) :=
-        ConnectedComponent.sound (Adj.reachable (Or.inr (sq_adj.2 ⟨Or.inl rfl, m0⟩)))
-      rw [Pm, P0, Q0]
-      exact d4.imp (fun ⟨h1, h2⟩ => ⟨h1, h2 ▸ h⟩) fun ⟨h1, h2⟩ => ⟨h1, h2 ▸ h⟩
+  · exact connected_joined_wrap R (adj false) m1 d1 d2
   · -- the steep colour
     set K := steep' s (m + 1) n₁ n₂ \ sq (pt m m u) (pt m 0 (u + s)) (pt m m v) (pt m 0 (v + s)) ⊔
       sq (pt m m u) (pt m m v) (pt m 0 (u + s)) (pt m 0 (v + s))

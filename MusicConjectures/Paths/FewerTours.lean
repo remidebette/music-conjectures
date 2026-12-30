@@ -57,7 +57,7 @@ theorem State.fill_next [Fintype ι] [DecidableEq ι] [Fintype T] [DecidableEq T
     (hE : ∀ j, j = g + 2 ∨ g = j + 1 → ends (e r j) ⊆ E) :
     ∃ e' σ', State C m ∅ e' σ' ∧ One (up m s) σ' ∧ (∀ i, i ≠ r → e' i = e i) ∧
       (∀ j, e' r j ≠ none ↔ e r j ≠ none ∨ j = g ∨ j = g + 1) ∧
-      ∀ p q, e' r g = some (p, q) → q ∉ E := by
+      (∀ p q, e' r g = some (p, q) → q ∉ E) ∧ ∀ i j, e i j ≠ none → e' i j = e i j := by
   -- the edges of the other cycles in the two gaps
   let F := (Finset.univ.erase r).biUnion fun i => ends (e i g) ∪ ends (e i (g + 1))
   have cF : F.card ≤ 8 := by
@@ -82,7 +82,7 @@ theorem State.fill_next [Fintype ι] [DecidableEq ι] [Fintype T] [DecidableEq T
         simpa [ends, h] using this
       constructor <;> intro k <;> rcases Sym2.eq_iff.1 k with ⟨k, k'⟩ | ⟨k, k'⟩ <;> tauto)
     (by simp)
-  refine ⟨_, σ', S', h1', fun i hi => ?_, fun j => ?_, fun p q h => ?_⟩
+  refine ⟨_, σ', S', h1', fun i hi => ?_, fun j => ?_, fun p q h => ?_, fun i j h => ?_⟩
   · funext j
     simp [LayerStages.put, hi]
   · by_cases k : j = g + 1
@@ -92,6 +92,9 @@ theorem State.fill_next [Fintype ι] [DecidableEq ι] [Fintype T] [DecidableEq T
       · simp [LayerStages.put, k, k']
   · have h : u = p ∧ b = q := by simpa [LayerStages.put] using h
     exact h.2 ▸ bE
+  · have k : ¬ (i = r ∧ j = g + 1) := by rintro ⟨rfl, rfl⟩; exact h h0'
+    have k' : ¬ (i = r ∧ j = g) := by rintro ⟨rfl, rfl⟩; exact h h0
+    simp only [LayerStages.put, k, k', ite_false]
 
 /-- **Gaps filled two at a time**: the cycle `r` is free in the `2 * n` gaps from `g` on. The other
 cycles may be anywhere. -/
@@ -102,14 +105,15 @@ theorem State.fill_run [Fintype ι] [DecidableEq ι] [Fintype T] [DecidableEq T]
       {σ : (Fin (m + 1) × T) × Bool → (Fin (m + 1) × T) × Bool}, State C m ∅ e σ →
       One (up m s) σ → g + 2 * n ≤ m → (∀ j, g ≤ j → j < g + 2 * n → e r j = none) →
       ∃ e' σ', State C m ∅ e' σ' ∧ One (up m s) σ' ∧ (∀ i, i ≠ r → e' i = e i) ∧
-        ∀ j, e' r j ≠ none ↔ e r j ≠ none ∨ g ≤ j ∧ j < g + 2 * n := by
+        (∀ j, e' r j ≠ none ↔ e r j ≠ none ∨ g ≤ j ∧ j < g + 2 * n) ∧
+          ∀ i j, e i j ≠ none → e' i j = e i j := by
   induction n with
   | zero => exact fun {g e σ} S h1 _ _ => ⟨e, σ, S, h1, fun _ _ => rfl,
-      fun j => ⟨Or.inl, fun h => h.resolve_right (by omega)⟩⟩
+      fun j => ⟨Or.inl, fun h => h.resolve_right (by omega)⟩, fun _ _ _ => rfl⟩
   | succ n ih =>
     intro g e σ S h1 hg h0
     let E := (if g = 0 then ∅ else ends (e r (g - 1))) ∪ ends (e r (g + 2))
-    obtain ⟨e₁, σ₁, S₁, o₁, z₁, f₁, -⟩ := S.fill_next size three deg h1 (g := g) (by omega)
+    obtain ⟨e₁, σ₁, S₁, o₁, z₁, f₁, -, y₁⟩ := S.fill_next size three deg h1 (g := g) (by omega)
       (h0 _ le_rfl (by omega)) (h0 _ (by omega) (by omega)) (E := E)
       ((Finset.card_union_le _ _).trans (Nat.add_le_add (by
         by_cases k : g = 0
@@ -118,12 +122,13 @@ theorem State.fill_run [Fintype ι] [DecidableEq ι] [Fintype T] [DecidableEq T]
         rintro j (rfl | rfl)
         · exact Finset.subset_union_right
         · exact fun x hx => Finset.mem_union_left _ (by simpa using hx))
-    obtain ⟨e₂, σ₂, S₂, o₂, z₂, f₂⟩ := ih (g := g + 2) S₁ o₁ (by omega) (fun j j1 j2 => by
+    obtain ⟨e₂, σ₂, S₂, o₂, z₂, f₂, y₂⟩ := ih (g := g + 2) S₁ o₁ (by omega) (fun j j1 j2 => by
       by_contra k
       rcases (f₁ j).1 k with k | k | k
       · exact k (h0 j (by omega) (by omega))
       all_goals omega)
-    refine ⟨e₂, σ₂, S₂, o₂, fun i hi => by rw [z₂ i hi, z₁ i hi], fun j => ?_⟩
+    refine ⟨e₂, σ₂, S₂, o₂, fun i hi => by rw [z₂ i hi, z₁ i hi], fun j => ?_,
+      fun i j h => by rw [y₂ i j (by rwa [y₁ i j h]), y₁ i j h]⟩
     rw [f₂, f₁]
     constructor
     · rintro ((k | k | k) | k)
@@ -379,7 +384,7 @@ theorem exists_state_of_fewer_tours [Finite T] [DecidableEq T] {n k : ℕ}
     by_contra h'
     exact h ((f₄ i j).1 h')
   -- the gaps that are left, two at a time
-  obtain ⟨e₅, σ₅, S₅, o₅, z₅, f₅⟩ := S₄.fill_run size (by simp) (deg r) g (g := 0) o₄ (by omega)
+  obtain ⟨e₅, σ₅, S₅, o₅, z₅, f₅, -⟩ := S₄.fill_run size (by simp) (deg r) g (g := 0) o₄ (by omega)
     (fun j _ hj => none₄ _ _ (by
       rintro (⟨h, -⟩ | ⟨h, -⟩ | ⟨-, h, -⟩)
       · exact rr' h.symm
@@ -387,21 +392,21 @@ theorem exists_state_of_fewer_tours [Finite T] [DecidableEq T] {n k : ℕ}
         exacts [r1 h.symm, rr' h.symm]
       · omega))
   rcases hx with ⟨odd, rfl, rfl⟩ | ⟨even, rfl, rfl⟩
-  · obtain ⟨e₆, σ₆, S₆, o₆, z₆, f₆⟩ := S₅.fill_run size (by simp) (deg r') (h + 1) (g := 1) o₅
+  · obtain ⟨e₆, σ₆, S₆, o₆, z₆, f₆, -⟩ := S₅.fill_run size (by simp) (deg r') (h + 1) (g := 1) o₅
       (by omega)
       (fun j j1 j2 => by
         rw [z₅ _ rr']
         refine none₄ _ _ ?_
         rintro (⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩)
         exacts [by omega, r2 h.symm, rr' h])
-    obtain ⟨e₇, σ₇, S₇, o₇, z₇, f₇⟩ := S₆.fill_run size (by simp) (deg x) 1 (g := 0) o₆ (by omega)
-      (fun j j1 j2 => by
+    obtain ⟨e₇, σ₇, S₇, o₇, z₇, f₇, -⟩ := S₆.fill_run size (by simp) (deg x) 1 (g := 0) o₆
+      (by omega) (fun j j1 j2 => by
         rw [z₆ _ r2, z₅ _ r1]
         refine none₄ _ _ ?_
         rintro (⟨h, -⟩ | ⟨-, h⟩ | ⟨h, -⟩)
         exacts [r2 h, by omega, r1 h])
-    obtain ⟨e₈, σ₈, S₈, o₈, z₈, f₈⟩ := S₇.fill_run size (by simp) (deg x) h (g := 3) o₇ (by omega)
-      (fun j j1 j2 => by
+    obtain ⟨e₈, σ₈, S₈, o₈, z₈, f₈, -⟩ := S₇.fill_run size (by simp) (deg x) h (g := 3) o₇
+      (by omega) (fun j j1 j2 => by
         by_contra k
         rcases (f₇ j).1 k with k | k
         · rw [z₆ _ r2, z₅ _ r1] at k
@@ -419,15 +424,15 @@ theorem exists_state_of_fewer_tours [Finite T] [DecidableEq T] {n k : ℕ}
     · rw [f₈, f₇, z₆ _ r2, z₅ _ r1, f₄]
       simp only [r1, r2, false_and, true_and, false_or, or_false]
       omega
-  · obtain ⟨e₆, σ₆, S₆, o₆, z₆, f₆⟩ := S₅.fill_run size (by simp) (deg x) (h - 1) (g := 2) o₅
+  · obtain ⟨e₆, σ₆, S₆, o₆, z₆, f₆, -⟩ := S₅.fill_run size (by simp) (deg x) (h - 1) (g := 2) o₅
       (by omega)
       (fun j j1 j2 => by
         rw [z₅ _ rr']
         refine none₄ _ _ ?_
         rintro (⟨-, h⟩ | ⟨-, h⟩ | ⟨h, -⟩)
         exacts [by omega, by omega, rr' h])
-    obtain ⟨e₇, σ₇, S₇, o₇, z₇, f₇⟩ := S₆.fill_run size (by simp) (deg r'') h (g := 0) o₆ (by omega)
-      (fun j j1 j2 => by
+    obtain ⟨e₇, σ₇, S₇, o₇, z₇, f₇, -⟩ := S₆.fill_run size (by simp) (deg r'') h (g := 0) o₆
+      (by omega) (fun j j1 j2 => by
         rw [z₆ _ r2, z₅ _ r1]
         refine none₄ _ _ ?_
         rintro (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩)
