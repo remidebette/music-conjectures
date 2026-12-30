@@ -786,3 +786,55 @@ In `W₂(F) × F ≃+ (ℤ / 4)^k × (ℤ / 2)^k` (`q = 2^k`, `n = q³`, `√n =
 - `MusicConjectures/Chords/SidonReduction.lean` (PR #304).
 - [`constantterm/gln`](https://github.com/constantterm/gln) (`ForMathlib/NumberTheory/PrimeNumberTheorem/Theorems.lean`,
   `ForMathlib/WittVector/SecondCoeff.lean`, `ForMathlib/Combinatorics/CardBound.lean`).
+
+## 20. Structure of PR #307's `936` set in `(ℤ / 8)^8` and the `((k + 3) / 3)(2^k - 1) + 1` ansatz
+
+In `GR(8, k)` (`k` even, `3 ∣ (2^k - 1)`, `C = ⟨ξ³⟩` of size `(2^k - 1) / 3`), PR #307 found the
+`936`-element set (`11 · 85 + 1`, `3.66 · 2^8`) for `k = 8` (`f = x^8 + x^4 + x^3 + x^2 + 1`):
+
+```
+S(a, b) = {0} ∪ 2 (T* \ C) ∪ 5 C ∪ ⋃_{i=0..k-1} σ^i (ξ C (1 + 2 ξ^a + 4 ξ^b))
+```
+
+with `(a, b) = (127, 186)`. Independent Python checks:
+
+1. **Strict Sidon:** `S(127, 186)` at `k = 8` is **strictly** Sidon (`bad = 0, bad_strict = 0`,
+   size `936`).
+2. **Mod-4 and `5 = 1 + 4` duality:**
+   - All `936` elements are distinct modulo `4`.
+   - `a = 127 = 2^7 - 1 ≡ -2⁻¹ (mod 255)`, so `ξ (1 + 2 ξ^127) ≡ ξ + 2 ξ^{1/2} (mod 4)`. In
+     `WittEight` coordinates `(x₀, x₁, x₂)`, the `8` orbits `s_i = σ^i(ξ C u)` are
+     `{(t, α_i t², β_i t⁴) : t ∈ ξ^{2^i} C}` with `α_i = ξ^{-2^i}` (`Tr(ξ^127) = 0`,
+     `Tr(ξ^186) = 1`, `1 + 186 = 187 = 11 · 17` so `ξ · ξ^186 ∈ 𝔽₁₆ˣ`).
+   - Across all `255` values of `b` with `a = 127` and `5 C`, **`b = 186` is unique**.
+   - Multiplying by `5 = 1 + 4` swaps `5 C ↔ 1 C` and sends `ξ^b ↦ ξ^b + 1`. In `𝔽₂₅₆`,
+     `ξ^186 + 1 = ξ^61`, and scanning all `255` values of `b` with `1 C` and `a = 127` finds the
+     unique hit `b = 61`.
+3. **Trace hyperplane at `2 t + 4 y`:**
+   - At `2 · 1 (mod 4)`: `56` pairs hit `2 · 1 + 4 y` (`55` from `2(T*\C) + 2(T*\C)`, `1` from
+     `5 C + 5 C`), all `56` distinct mod `8` and all with `Tr(y) = 0`.
+   - At `2 · ξ (mod 4)`: `68` pairs hit `2 · ξ + 4 y` (`1` from `0 + 2 ξ`, `57` from
+     `2(T*\C) + 2(T*\C)`, `10` from `s_i + s_j`: 4 doubles `s₀+s₀, s₂+s₂, s₄+s₄, s₆+s₆` and 6
+     cross-pairs `s₀+s₂, s₀+s₆, s₁+s₅, s₂+s₄, s₃+s₇, s₄+s₆`), all `68` distinct mod `8` and all
+     with `Tr(y / ξ) = 0`.
+   - Reason: for any `a, b ∈ T*` with `a + b = t`, `2 a + 2 b = 2 t + 4 √(a b)` has
+     `Tr(√(a b) / t) = Tr((a / t)(1 + a / t)) = 0` automatically; `0 + 2 t` and `5 + 5` give
+     `y = 0`; and `s_i + s_i` gives `y / t = ξ^127` with `Tr(ξ^127) = 0`. Thus the entire
+     `2^(k-1)`-element half-space `Tr(y / t) = 1` at `2 t (mod 4)` is untouched by `S + S`.
+4. **Analogous sets at `k = 4, 6, 10`:**
+   - `k = 4` (`f = x⁴ + x + 1`, `7 · 5 + 1 = 36`): `0` hits across all `(a, b) ∈ [0, 14]²`.
+   - `k = 6` (`f = x⁶ + x + 1`, `9 · 21 + 1 = 190`): **4** hits across all `13 × 63 = 819`
+     Frobenius-representative pairs `(a, b)` with `5 C`: `(7, 54)` (`Tr(y/ξ) = 0` split on `17`
+     pairs), `(11, 7)`, `(23, 36)`, `(23, 45)` (`Tr(y) = 0` split on `16` pairs). Smaller than the
+     best known `218` (PR #306).
+   - `k = 10` (`f = x¹⁰ + x³ + 1`, `13 · 341 + 1 = 4434`): `0` hits for `a = 511 = 2^9 - 1` across
+     `130` tested values of `b` (`b < 100` or `33 ∣ (b + 1)`). Since `k = 6` succeeded at
+     `a = 7, 11, 23` rather than `31 = 2^5 - 1`, `a = 511` alone does not rule out `k = 10`.
+5. **Merged PR status:** PRs #293, #298, #299, #301, #302, #303, #304, #305, #306, #307, #308,
+   #309 are all squash-merged into `main`.
+
+## Sources (for §20)
+
+- PR #306 (`notes/problems/green31-above-cube-root.md`: `218` in `(ℤ / 8)^6`, `395` in `(ℤ / 8)^7`).
+- PR #307 (`notes/problems/green31-above-cube-root.md`: `936` in `(ℤ / 8)^8`, `28` in `(ℤ / 2)^4 × (ℤ / 3)^4`).
+- `MusicConjectures/Chords/SidonThreeOrbitsAll.lean` (PR #285).
