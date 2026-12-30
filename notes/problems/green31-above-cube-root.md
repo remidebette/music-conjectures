@@ -1026,6 +1026,29 @@ bound beyond counting).
   adds whole candidates as it does orbits. It reaches 32 elements, and 33 when any 3 elements
   of a block may be taken, against 46 known and 41 for the free search. The condition between
   different classes, which the family does not see, is what stops it.
+- **Three more tests, none better.**
+  *Graphs of functions.* A set of `√n` elements in `(ℤ / 8) ^ (2 m)` could be the graph
+  `{(x, f(x))}` of a function on `(ℤ / 8) ^ m`. For `m = 1` no function `ℤ / 8 → ℤ / 8` has a
+  Sidon graph (complete search): a Sidon set with different first digits has at most 7
+  elements, where the maximum in `(ℤ / 8) ^ 2` is 8. For `m = 2` the orbit search restricted to
+  sets with different first two digits gives 39 to 41 with no symmetry, as the unrestricted
+  one, and 42 at best with a symmetry (a unit of order 3 of `GR(8, 2)` on both halves, with
+  or without the Frobenius map), against 46.
+  *Lifting from `(ℤ / 4) ^ k`.* Take a Sidon set `T` of `2 ^ k` elements modulo 4 (the
+  Teichmüller set) and above each `t` the elements `t + 4 b`, `b` in a set `B_t` of
+  `(ℤ / 2) ^ k`. The union is a Sidon set exactly when the sets of sums of two different
+  elements of the `B_t` are disjoint, so the `B_t` have 2 elements for at most `2 ^ k - 1`
+  values of `t` and the set has at most `2 · 2 ^ k - 1` elements: the two-orbit sets. More
+  generally a Sidon set of `(ℤ / 8) ^ k` has at most `2 ^ k - 1` pairs of elements that are
+  equal modulo `4 G`.
+  *Symmetries of order a power of 2.* The 1536 sets of 8 elements of `(ℤ / 8) ^ 2` that
+  contain 0 are one orbit of the affine group, and the group of affine maps that keep one of
+  them has order 8 (with orbits of 4, 2, 1 and 1 elements on the set); its differences miss 9
+  elements of the group, one of order 2 and a coset of a subgroup `ℤ / 4 × ℤ / 2` made of
+  elements of order 8. The orbit search with linear maps `1 + 4 B` or `1 + 2 B` (random `B`,
+  one or two maps) in `(ℤ / 8) ^ 3` gives 19 at best, and 21 only with `x → 5 x`: no set of 22.
+  For comparison, the differences of the set of 46 in `(ℤ / 8) ^ 4` are all 255 elements of
+  `2 G` and 1800 of the 3840 others.
 - **The same search in `(ℤ / 2) ^ 4 × (ℤ / 3) ^ 4`.** In this group of 1296 elements, written
   `(ℤ / 6) ^ 4`, a Sidon set has at most 36 elements and 28 are known
   (`green31-mixing-testbed.md`). The search among unions of orbits
