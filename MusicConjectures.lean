@@ -411,6 +411,7 @@ public import MusicConjectures.Paths.JoinTours
 public import MusicConjectures.Paths.OddThreeTours
 public import MusicConjectures.Paths.OneJoins
 public import MusicConjectures.Paths.FewerTours
+public import MusicConjectures.Paths.SharedGaps
 public import MusicConjectures.Paths.TwoStepsUp
 public import MusicConjectures.Paths.ShiftBlocks
 public import MusicConjectures.Paths.SmallTurnLayers

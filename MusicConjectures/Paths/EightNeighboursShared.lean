@@ -16,15 +16,18 @@ has 87 classes or fewer, a large note clock is settled (`EightNeighboursLargeClo
 
 **`EightSteps.isHamiltonDecomposableInto_of_hasRoom`** adds one more kind, on any note clock. `y`
 has `n` classes, and the six other steps generate a subgroup with `M` classes and 29 elements or
-more. If `n` is at least 2 and at most `M - 3`, or `M - 1` when `M` is odd, the graph splits, unless
-`n` is even and none of the six is twice a note (`EightSteps.HasRoom`). This rests on
-`FewerTours.lean`, and on `OneJoins.lean` when `n` and `M` are odd. Example: the steps 4, 5, 10 and
-15 on 180 notes. The multiples of 4 have 4 classes, and the subgroup of the others has 5.
+more. If `n` is at least 2 and at most `M - 3`, or `M - 1` when `M` is odd, or if `n` is at least 22
+and `n + 39` at most `3 M`, the graph splits, unless `n` is even and none of the six is twice a note
+(`EightSteps.HasRoom`). This rests on `FewerTours.lean`, on `OneJoins.lean` when `n` and `M` are
+odd, and on `SharedGaps.lean` for the last condition. Example: the steps 4, 5, 10 and 15 on 180
+notes. The multiples of 4 have 4 classes, and the subgroup of the others has 5.
 
 **`EightSteps.isHamiltonDecomposableInto_of_goUpTogether`** is for two steps `x` and `x'` whose
 difference is in the subgroup `K` of the four others. If they have `n` and `n'` classes, 2 or more
-each, and `K` has `n + n' + 7` or more and 29 elements or more, the graph splits, unless `n` or `n'`
-is even and none of the four is twice a note (`EightSteps.GoUpTogether`). This is `TwoStepsUp.lean`.
+each, and `K` has 29 elements or more, and at least `n + n' + 7` classes or half of `n + n' + 38`,
+the graph splits, unless `n` or `n'` is even and none of the four is twice a note
+(`EightSteps.GoUpTogether`). This is `TwoStepsUp.lean`. Example: the steps 13, 429, 32 and 64 on
+2080 notes, with 13, 13 and 32 classes.
 
 So one kind of case is left:
 
@@ -116,7 +119,8 @@ theorem add_self_ne_zero_of_cyclic [Finite A] [IsAddCyclic A] {S : Finset A} (ev
   omega
 
 /-- `y` **has room**: it has `n ≥ 2` classes, and the subgroup of the six other steps has `M`, at
-least `n + 3`, or at least `n + 1` if `M` is odd; the subgroup has 29 elements or more; and `n` is
+least `n + 3`, or at least `n + 1` if `M` is odd, or `n ≥ 22` and `3 M` is at least `n + 39`; the
+subgroup has 29 elements or more; and `n` is
 odd, or one of the six is twice an element. -/
 def HasRoom [DecidableEq A] (S : Finset A) (y : A) : Prop :=
   (AddSubgroup.zmultiples y).index ≠ 1 ∧
@@ -124,7 +128,9 @@ def HasRoom [DecidableEq A] (S : Finset A) (y : A) : Prop :=
         (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index ∨
       Odd (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index ∧
         (AddSubgroup.zmultiples y).index <
-          (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index) ∧
+          (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index ∨
+      22 ≤ (AddSubgroup.zmultiples y).index ∧ (AddSubgroup.zmultiples y).index + 39 ≤
+        3 * (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index) ∧
     29 ≤ Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)) ∧
       (Odd (AddSubgroup.zmultiples y).index ∨ ∃ x, x + x ∈ S \ {y, -y})
 
@@ -137,18 +143,26 @@ theorem isHamiltonDecomposableInto_of_hasRoom [Finite A] [IsAddCyclic A] [Decida
   obtain ⟨one, le, size, two⟩ := room
   have n0 : (AddSubgroup.zmultiples y).index ≠ 0 := AddSubgroup.index_ne_zero_of_finite
   have gen' := closure_insert_rest gen y
+  -- the two numbers of classes have no common divisor
+  have cop := index_sup_eq_gcd (AddSubgroup.zmultiples y)
+    (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A))
+  rw [AddSubgroup.zmultiples_eq_closure, ← AddSubgroup.closure_union, Set.singleton_union, gen',
+    AddSubgroup.index_top, ← AddSubgroup.zmultiples_eq_closure] at cop
+  rw [← or_assoc] at le
+  rcases le with le | ⟨n22, le⟩
+  swap
+  · obtain ⟨-, zeroL, -, cycles⟩ := rest eight zero neg hy fun h =>
+      add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg y hy (eq_neg_iff_add_eq_zero.1 h)
+    rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
+    refine LayerStages.isHamiltonDecomposableInto_of_shared_gaps
+      (fun h => zeroL (Finset.mem_coe.1 h)) rfl gen' size n22 le ?_ cycles
+    refine or_iff_not_imp_left.2 fun h => ⟨?_, two.resolve_left h⟩
+    by_contra h'
+    have := Nat.dvd_gcd (Nat.not_odd_iff_even.1 h).two_dvd (Nat.not_odd_iff_even.1 h').two_dvd
+    omega
   rcases Nat.even_or_odd (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index with
     even | odd
-  · -- the two numbers of classes have no common divisor
-    have top : AddSubgroup.zmultiples y ⊔ AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A) =
-        ⊤ := by
-      rw [eq_top_iff, ← gen', AddSubgroup.closure_le, Set.insert_subset_iff]
-      exact ⟨AddSubgroup.mem_sup_left (AddSubgroup.mem_zmultiples y), fun t ht =>
-        AddSubgroup.mem_sup_right (AddSubgroup.subset_closure ht)⟩
-    have cop := index_sup_eq_gcd (AddSubgroup.zmultiples y)
-      (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A))
-    rw [top, AddSubgroup.index_top] at cop
-    have le := le.resolve_right fun h => Nat.not_even_iff_odd.2 h.1 even
+  · have le := le.resolve_right fun h => Nat.not_even_iff_odd.2 h.1 even
     have oddn : Odd (AddSubgroup.zmultiples y).index := by
       by_contra h
       have := Nat.dvd_gcd (Nat.not_odd_iff_even.1 h).two_dvd even.two_dvd
@@ -254,14 +268,16 @@ theorem closure_insert_rest_two [DecidableEq A] {S : Finset A}
 
 /-- `x` and `x'` **go up together**: they are two steps, neither equal nor opposite, and their
 difference is in the subgroup `K` that the four other steps generate. `x` has `n ≥ 2` classes and
-`x'` has `n' ≥ 2`, and `K` has `n + n' + 7` classes or more, and 29 elements or more; and `n` and
-`n'` are odd, or one of the four is twice an element. -/
+`x'` has `n' ≥ 2`, and `K` has 29 elements or more, and at least `n + n' + 7` classes, or half of
+`n + n' + 38`; and `n` and `n'` are odd, or one of the four is twice an element. -/
 def GoUpTogether [DecidableEq A] (S : Finset A) (x x' : A) : Prop :=
   x' ≠ x ∧ x' ≠ -x ∧
     x' - x ∈ AddSubgroup.closure (((S \ {x, -x}) \ {x', -x'} : Finset A) : Set A) ∧
     (AddSubgroup.zmultiples x).index ≠ 1 ∧ (AddSubgroup.zmultiples x').index ≠ 1 ∧
-    (AddSubgroup.zmultiples x).index + (AddSubgroup.zmultiples x').index + 7 ≤
-      (AddSubgroup.closure (((S \ {x, -x}) \ {x', -x'} : Finset A) : Set A)).index ∧
+    ((AddSubgroup.zmultiples x).index + (AddSubgroup.zmultiples x').index + 7 ≤
+        (AddSubgroup.closure (((S \ {x, -x}) \ {x', -x'} : Finset A) : Set A)).index ∨
+      (AddSubgroup.zmultiples x).index + (AddSubgroup.zmultiples x').index + 38 ≤
+        2 * (AddSubgroup.closure (((S \ {x, -x}) \ {x', -x'} : Finset A) : Set A)).index) ∧
     29 ≤ Nat.card (AddSubgroup.closure (((S \ {x, -x}) \ {x', -x'} : Finset A) : Set A)) ∧
       (Odd (AddSubgroup.zmultiples x).index ∧ Odd (AddSubgroup.zmultiples x').index ∨
         ∃ z, z + z ∈ (S \ {x, -x}) \ {x', -x'})

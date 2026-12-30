@@ -142,18 +142,25 @@ section joins
 variable [DecidableEq ι] [Fintype T] [DecidableEq T] {r : ι} {g : ℕ} {e : ι → ℕ → Option (T × T)}
   {σ : (Fin (m + 1) × T) × Bool → (Fin (m + 1) × T) × Bool} {c : T → T} {δ : T → Bool}
 
+/-- **One join**, at an edge between two tours, in a gap that this cycle has not used. The edges of
+the other cycles in the gap are elsewhere. -/
+theorem Level.join_of (S : State C m ∅ e σ) (L : Level m ∅ s e σ c δ) (hg : g ≤ m)
+    (h0 : e r g = none) {p q : T} (ha : ∀ i, i ≠ r → ∀ p' q', e i g = some (p', q') →
+      p ≠ p' ∧ p ≠ q' ∧ q ≠ p' ∧ q ≠ q') (hpq : (C r).Adj p q) (ne : c p ≠ c q) :
+    ∃ σ' δ', State C m ∅ (LayerStages.put e r g p q) σ' ∧
+      Level m ∅ s (LayerStages.put e r g p q) σ' (glue c p q) δ' := by
+  obtain ⟨w1, w2⟩ := S.whole_pair_of h0 ha hg
+  exact ⟨_, _, S.put_of h0 ha hg hpq (by simp) (fun g' p' q' _ h k => by
+    have := (L.entry h).1
+    rcases Sym2.eq_iff.1 k with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    exacts [ne this, ne this.symm]), L.merge S hg w1 w2 ne⟩
+
 /-- **One join**, at an edge between two tours, in a gap that is empty. -/
 theorem Level.join (S : State C m ∅ e σ) (L : Level m ∅ s e σ c δ) (hg : g ≤ m)
     (h0 : ∀ i, e i g = none) {p q : T} (hpq : (C r).Adj p q) (ne : c p ≠ c q) :
     ∃ σ' δ', State C m ∅ (LayerStages.put e r g p q) σ' ∧
-      Level m ∅ s (LayerStages.put e r g p q) σ' (glue c p q) δ' := by
-  have ha : ∀ i, i ≠ r → ∀ p' q', e i g = some (p', q') →
-      p ≠ p' ∧ p ≠ q' ∧ q ≠ p' ∧ q ≠ q' := fun i _ p' q' h => by rw [h0] at h; cases h
-  obtain ⟨w1, w2⟩ := S.whole_pair_of (h0 r) ha hg
-  exact ⟨_, _, S.put_of (h0 r) ha hg hpq (by simp) (fun g' p' q' _ h k => by
-    have := (L.entry h).1
-    rcases Sym2.eq_iff.1 k with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    exacts [ne this, ne this.symm]), L.merge S hg w1 w2 ne⟩
+      Level m ∅ s (LayerStages.put e r g p q) σ' (glue c p q) δ' :=
+  L.join_of S hg (h0 r) (fun i _ p' q' h => by rw [h0] at h; cases h) hpq ne
 
 /-- **One cycle joins `n` times**, in the gaps from `g` on, which are empty. What was exchanged
 before stays. -/
@@ -223,10 +230,10 @@ end joins
 
 /-! ### The first edge -/
 
-/-- **The first edge.** Two connected graphs or more have no common proper colouring with two colours
-that depends on the class only. Then there are two of them, and an edge between two classes in the first:
-if a colouring of the classes tells the ends of this edge apart, it does not tell those of some edge
-of the second apart. -/
+/-- **The first edge.** Two connected graphs or more have no common proper colouring with two
+colours that depends on the class only. Then there are two of them, and an edge between two classes
+in the first: if a colouring of the classes tells the ends of this edge apart, it does not tell
+those of some edge of the second apart. -/
 theorem exists_first_edge [Nontrivial ι] {l : T → T} (conn : ∀ r, (C r).Connected) {v w : T}
     (two : l v ≠ l w)
     (cls : ∀ ε : T → Bool, (∀ t, ε (t + s) = ε t) → ∀ t t', l t = l t' → ε t = ε t')

@@ -325,6 +325,12 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Reach on large note clocks*: on six note clocks between 38 and 101 million notes, choices of steps that share a class were drawn.
     Of 443 that no earlier theorem settles, this one settles 279. In 136 of the others there are such steps, but `K` has too few
     classes; in 28 no two steps have their difference in the subgroup of the two others.
+  - *Joins in the same gap* (`SharedGaps.lean`): all the cycles of a layer join tours in each gap, at edges that share no end; the last
+    14 tours or so are joined by one cycle. So a step with `n ≥ 22` tours has room if the six others generate a subgroup with
+    `M ≥ (n + 39) / 3` classes (`LayerStages.isHamiltonDecomposableInto_of_shared_gaps`), and two steps go up together if `K` has
+    `(n + n' + 38) / 2` classes or more, with the same condition of parity. Examples: steps 21, 23, 42, 63 on 966 notes; steps 13,
+    32, 64, 429 on 2080. Of the 443 choices above, 344 are now settled. In 40 of the 99 others an even number of tours meets three odd
+    steps; in 59 the subgroups have too few classes.
   - *What is left on large note clocks* (`EightNeighboursShared.lean`,
     `EightSteps.isHamiltonDecomposableInto_or_forall_sharesClass`): above 36 785 340 notes, a choice of steps that is not settled has no
     steps of these two kinds, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
