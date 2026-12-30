@@ -38,7 +38,8 @@ centre (`ChevalleyDatum.quotientCenterEquivFixedPointCandidate`). So the stateme
   `³D₄(q)` of `BCITwistedLie.lean`, the Suzuki groups and the Ree groups `²G₂(q)` of
   `BCISuzukiRee.lean`, the Ree groups `²F₄(q)`, `q > 2`, of `BCIReeF4Family.lean`, and the Tits
   group `²F₄(2)'` of `BCITitsGroup.lean`: the whole conjecture from the classification, the
-  orders of the sporadic groups and the bound of A. Maróti on the orders of 2-transitive groups.
+  orders of the sporadic groups and the bound of A. Maróti on the orders of 2-transitive groups, for
+  eleven sporadic groups.
 -/
 
 @[expose] public section
@@ -270,9 +271,9 @@ theorem simplePrimeOnce_lie_G2 {q : PrimePower} (hv : (LieTypeIndex.G2 q).Valid)
 omit hn
 
 /-- **The whole conjecture from the classification of finite simple groups, the orders of the
-sporadic groups and the bound of A. Maróti.** -/
+sporadic groups and the bound of A. Maróti for eleven of them.** -/
 theorem bciNoteClockConjecture_of_classification (hC : ClassificationStatement.{0})
-    (hO : SporadicOrders) (hB : TwoTransitiveOrderBound) : BCINoteClockConjecture :=
+    (hO : SporadicOrders) (hB : SporadicOrderBound) : BCINoteClockConjecture :=
   bciNoteClockConjecture_of_lie_ne_ABC hC hO hB fun n hn _ _ i hA hC' _ hA' => by
     obtain ⟨i, hv⟩ := i
     cases i with

@@ -9,7 +9,7 @@ hypotheses of `bciNoteClockConjecture_of_classification` that Axiom Math proves.
 |---|---|
 | `SporadicOrders`: the orders of the 26 sporadic groups, and at most twice as many automorphisms | proved, `sporadicOrders` (`BCIJoin/Sporadic.lean`) |
 | `TauCeti.ClassificationStatement`: the classification | still a hypothesis |
-| `TwoTransitiveOrderBound`: Maróti's bound on the order of a 2-transitive group | still a hypothesis |
+| `SporadicOrderBound`: Maróti's bound on the order of a 2-transitive group, for eleven sporadic groups | still a hypothesis |
 
 `bciNoteClockConjecture_of_classification'` is the conjecture from the last two. Its axioms are
 `propext`, `Classical.choice` and `Quot.sound`.

@@ -26,6 +26,9 @@ a nontrivial element `g ∈ H` fixing `Bᶜ` pointwise with some `a ∈ g.suppor
 which moves `a` since `B` is a base. Then `g.supportFinset ∩ h.supportFinset = {a}`, which is
 impossible. Therefore `b ≤ m / 2`, and the pointwise stabilizer of `B` in `Perm (Fin m)` has
 cardinality `(m - b)!` and intersection `⊥` with `H`, giving `((m + 1) / 2)! ≤ (m - b)! ≤ H.index`.
+
+*Changed from the original* (mahdi-jfri/MarotiOrdersOfPrimitiveGroups, by Mahdi JafariRaviz,
+Apache-2.0): ported to Lean 4.37, as `Maroti/README.md` says.
 -/
 
 @[expose] public section

@@ -15,17 +15,20 @@ are hypotheses, never axioms:
 * `SporadicOrders`: the orders of the 26 groups that Tau Ceti presents are the ones of its table, and
   each has at most twice as many automorphisms. The Lean proof of the classification by Axiom Math
   (AxiomMath/CFSG) has both facts (`sporadicOrdersTable_holds`, `sporadicOuterLeTwo_holds`).
-* `TwoTransitiveOrderBound`: a 2-transitive group on `n` points contains the even permutations, or
-  `n` is 11, 12, 23 or 24, or its order is at most `n (n - 1) (n - 2) (n - 4) ⋯ (n - 2 ^ k)`, for
-  `2 ^ (k + 1) ≤ n`. This is the 2-transitive case of A. Maróti, *On the orders of primitive groups*,
-  J. Algebra 258 (2002), 631–640, Theorem 1.1; M. JafariRaviz has a Lean proof of that theorem from
-  the classification (mahdi-jfri/MarotiOrdersOfPrimitiveGroups, `theorem_1_1_of_classification`).
+* `SporadicOrderBound`: a 2-transitive group on `n` points, with one of eleven sporadic groups
+  (`boundedSporadic`) as normal subgroup, contains the even permutations, or `n` is 11, 12, 23 or 24,
+  or its order is at most `n (n - 1) (n - 2) (n - 4) ⋯ (n - 2 ^ k)`, for `2 ^ (k + 1) ≤ n`. This is a
+  part of A. Maróti, *On the orders of primitive groups*, J. Algebra 258 (2002), 631–640, Theorem 1.1
+  (`TwoTransitiveOrderBound` is its 2-transitive case). M. JafariRaviz has a Lean proof of that
+  theorem from the classification (mahdi-jfri/MarotiOrdersOfPrimitiveGroups), and his part on the
+  sporadic groups does not need the classification.
 
 *Proof.* Let `G` be 2-transitive on `n` points, with `T` as normal subgroup with trivial centraliser.
 Its order divides twice the order of `T`. If each prime `r` of `n` divides it twice, `n` divides
 `60060 = 4 · 3 · 5 · 7 · 11 · 13`, as the larger primes divide the orders of the table only once. Also
-`n (n - 1)` divides twice the order of `T`, and this order is at most the bound. Among the 96 divisors
-only `n = 12` is left, for the Mathieu groups `M11` and `M12`.
+`n (n - 1)` divides twice the order of `T`, this order divides `n!`, and for the eleven groups it is
+at most the bound. Among the 96 divisors only `n = 12` is left, for the Mathieu groups `M11` and
+`M12`.
 
 On 12 points no list is needed (`primitivePrimeOnce_twelve`): a primitive group with a full cycle
 contains the even permutations, or 9 does not divide its order. For if 9 divides it, the stabiliser of
@@ -53,6 +56,23 @@ def TwoTransitiveOrderBound : Prop :=
   ∀ (X : Type) [Fintype X] [DecidableEq X] (G : Subgroup (Equiv.Perm X)),
     MulAction.IsMultiplyPretransitive G X 2 → alternatingGroup X ≤ G ∨
       Nat.card X ∈ [11, 12, 23, 24] ∨ Nat.card G ≤ orderBound (Nat.card X)
+
+/-- The sporadic groups for which a bound on the order of a 2-transitive group is needed: for the
+others, the order does not divide `n!`. -/
+def boundedSporadic : List TauCeti.SporadicName :=
+  [.J2, .HS, .McL, .He, .Ru, .Th, .Co1, .J4, .Fi24Prime, .B, .M]
+
+/-- `TwoTransitiveOrderBound` for the groups with a sporadic normal subgroup of `boundedSporadic`
+with trivial centraliser (a hypothesis). -/
+def SporadicOrderBound : Prop :=
+  ∀ (X : Type) [Fintype X] [DecidableEq X] (G : Subgroup (Equiv.Perm X)) (S : Subgroup G),
+    MulAction.IsMultiplyPretransitive G X 2 → S.Normal → Subgroup.centralizer (S : Set G) = ⊥ →
+      ∀ s ∈ boundedSporadic, Nonempty (S ≃* s.Group) → alternatingGroup X ≤ G ∨
+        Nat.card X ∈ [11, 12, 23, 24] ∨ Nat.card G ≤ orderBound (Nat.card X)
+
+theorem TwoTransitiveOrderBound.sporadicOrderBound (h : TwoTransitiveOrderBound) :
+    SporadicOrderBound :=
+  fun X _ _ G _ h2 _ _ _ _ _ => h X G h2
 
 /-- The order of a 2-transitive group on `n` points is a multiple of `n (n - 1)`. -/
 theorem mul_pred_dvd_card {X : Type*} [Finite X] [Nontrivial X] {G : Subgroup (Equiv.Perm X)}
@@ -127,13 +147,15 @@ theorem sporadic_check : ∀ a ∈ [1, 2, 4], ∀ b ∈ [1, 3], ∀ c ∈ [1, 5]
     ∀ f ∈ [1, 13], ∀ s : TauCeti.SporadicName, a * b * c * d * e * f ≤ 4 ∨
       a * b * c * d * e * f ∈ [5, 7, 11, 12, 13] ∨
       ¬ a * b * c * d * e * f * (a * b * c * d * e * f - 1) ∣ 2 * TauCeti.sporadicOrder s ∨
-      orderBound (a * b * c * d * e * f) < TauCeti.sporadicOrder s ∨
-      ∃ r ∈ [2, 3, 5, 7, 11, 13], r ∣ a * b * c * d * e * f ∧
-        ¬ r ^ 2 ∣ 2 * TauCeti.sporadicOrder s := by
+      (s ∈ boundedSporadic ∧ orderBound (a * b * c * d * e * f) < TauCeti.sporadicOrder s) ∨
+      (∃ r ∈ [2, 3, 5, 7, 11, 13], r ∣ a * b * c * d * e * f ∧
+        ¬ r ^ 2 ∣ 2 * TauCeti.sporadicOrder s) ∨
+      ¬ TauCeti.sporadicOrder s ∣ (a * b * c * d * e * f).factorial := by
   decide +kernel
 
-/-- **The statement on the sporadic groups**, given their orders and the bound of A. Maróti. -/
-theorem simplePrimeOnce_sporadic (hO : SporadicOrders) (hB : TwoTransitiveOrderBound) {n : ℕ}
+/-- **The statement on the sporadic groups**, given their orders and, for eleven of them, the bound of
+A. Maróti. -/
+theorem simplePrimeOnce_sporadic (hO : SporadicOrders) (hB : SporadicOrderBound) {n : ℕ}
     (hn : AlmostSquarefree n) (hnp : ¬ n.Prime) (h4 : 4 < n) (s : TauCeti.SporadicName) :
     SimplePrimeOnce s.Group n := by
   intro X _ _ G S h2 hc hS hcent ⟨e⟩
@@ -153,10 +175,13 @@ theorem simplePrimeOnce_sporadic (hO : SporadicOrders) (hB : TwoTransitiveOrderB
     exact Finite.of_injective _ (DFunLike.coe_injective (F := MulAut s.Group))
   have hG := ((Nat.card_congr (φ.ofInjective hφ).toEquiv ▸
     φ.range.card_subgroup_dvd_card).trans (hO s).2 : Nat.card G ∣ _)
-  have hle : TauCeti.sporadicOrder s ≤ orderBound n := by
+  have hfac : TauCeti.sporadicOrder s ∣ n.factorial := by
+    rw [← (hO s).1, ← Nat.card_congr e.toEquiv, ← hcard, ← Nat.card_perm]
+    exact S.card_subgroup_dvd_card.trans G.card_subgroup_dvd_card
+  have hle : s ∈ boundedSporadic → TauCeti.sporadicOrder s ≤ orderBound n := fun hs => by
     rw [← (hO s).1, ← Nat.card_congr e.toEquiv]
     refine (Nat.le_of_dvd Nat.card_pos S.card_subgroup_dvd_card).trans ?_
-    rcases (hB X G h2).resolve_left hA with h | h
+    rcases (hB X G S h2 hS hcent s hs ⟨e⟩).resolve_left hA with h | h
     · rw [hcard] at h
       simp only [List.mem_cons, List.not_mem_nil, or_false] at h
       rcases h with rfl | rfl | rfl | rfl
@@ -200,7 +225,7 @@ theorem simplePrimeOnce_sporadic (hO : SporadicOrders) (hB : TwoTransitiveOrderB
   obtain ⟨a, ha, b, hb, c, hc', d, hd, e, he, f, hf, hnf⟩ := hlist
   have h := sporadic_check a ha b hb c hc' d hd e he f hf s
   rw [← hnf] at h
-  rcases h with h | h | h | h | ⟨r, hr1, hrn, h⟩
+  rcases h with h | h | h | ⟨hs, h⟩ | ⟨r, hr1, hrn, h⟩ | h
   · omega
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl
@@ -208,15 +233,16 @@ theorem simplePrimeOnce_sporadic (hO : SporadicOrders) (hB : TwoTransitiveOrderB
   · have h3 := mul_pred_dvd_card h2
     rw [hcard] at h3
     exact h (h3.trans hG)
-  · omega
+  · exact h.not_ge (hle hs)
   · refine h (hr r ?_ hrn)
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr1
     rcases hr1 with rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+  · exact h hfac
 
 /-- **The whole conjecture from the classification of finite simple groups, the orders of the
 sporadic groups, the bound of A. Maróti and the statement on the simple groups of Lie type.** -/
 theorem bciNoteClockConjecture_of_lie (hC : TauCeti.ClassificationStatement.{0})
-    (hO : SporadicOrders) (hB : TwoTransitiveOrderBound)
+    (hO : SporadicOrders) (hB : SporadicOrderBound)
     (hL : ∀ n, AlmostSquarefree n → ¬ n.Prime → 4 < n → ∀ i,
       SimplePrimeOnce (TauCeti.CFSGIndex.lie i).Group n) : BCINoteClockConjecture :=
   bciNoteClockConjecture_of_lie_of_sporadic hC hL fun _ hn hp h4 s =>

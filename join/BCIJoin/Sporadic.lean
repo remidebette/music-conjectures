@@ -47,7 +47,7 @@ theorem sporadicOrders : SporadicOrders := fun s => by
 
 /-- **The conjecture from the classification and Maróti's bound.** -/
 theorem bciNoteClockConjecture_of_classification' (hC : TauCeti.ClassificationStatement.{0})
-    (hB : TwoTransitiveOrderBound) : BCINoteClockConjecture :=
+    (hB : SporadicOrderBound) : BCINoteClockConjecture :=
   bciNoteClockConjecture_of_classification hC sporadicOrders hB
 
 end OrbitCover.Squarefree

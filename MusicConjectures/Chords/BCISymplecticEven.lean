@@ -373,7 +373,7 @@ sporadic groups, the bound of A. Maróti and the statement on the simple groups 
 than `A_r(q) = PSL(r + 1, q)`, `C_r(q) = PSp(2 r, q)`, `B_2(q) = PSp(4, q)`, and
 `²A_r(q) = PSU(r + 1, q)`. -/
 theorem bciNoteClockConjecture_of_lie_ne_ABC (hC : TauCeti.ClassificationStatement.{0})
-    (hO : SporadicOrders) (hB : TwoTransitiveOrderBound)
+    (hO : SporadicOrders) (hB : SporadicOrderBound)
     (hL : ∀ n, AlmostSquarefree n → ¬ n.Prime → 4 < n → ∀ i : TauCeti.ValidLieTypeIndex,
       (∀ r q, i.1 ≠ .A r q) → (∀ r q, i.1 ≠ .C r q) → (∀ q, i.1 ≠ .B 2 q) →
         (∀ r q, i.1 ≠ .twistedA r q) → SimplePrimeOnce i.Group n) :
