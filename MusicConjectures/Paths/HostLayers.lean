@@ -97,9 +97,11 @@ theorem exch_comm {a b : A} (h : a ≠ b) : exch σ a b = exch σ b a := by
   · simp [exch, h1, h]
   · simp [exch, h1]
 
-/-- **One more trade** closes one more gap for the colour `q`. -/
-theorem Core.trade [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ U)
-    (C : Core G κ₀ X p Q a ℓ κ σ F W n) (hq : q ∈ Q) (hx : ℓ x = n q) (hm : n q + 1 < m)
+/-- **One more trade** joins one more layer for the colour `q`: one end of the edge `x, x + a` is
+in this layer, and the other in a layer that `q` has joined. -/
+theorem Core.trade_of [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ U)
+    (C : Core G κ₀ X p Q a ℓ κ σ F W n) (hq : q ∈ Q)
+    (hx : (ℓ x ≤ n q ∧ ℓ (x + a) = n q + 1) ∨ (ℓ x = n q + 1 ∧ ℓ (x + a) ≤ n q))
     (hu : u ∈ U) (w1 : Whole σ x) (w2 : Whole σ (x + u)) (e1 : (part G κ q).Adj x (x + u))
     (e2 : (part G κ q).Adj (x + a) (x + u + a)) :
     Core G κ₀ X p Q a ℓ (trade κ p q x (x + a) (x + u) (x + u + a)) (exch σ x (x + u))
@@ -107,9 +109,8 @@ theorem Core.trade [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ 
   obtain ⟨u0, u1, u2⟩ := B.far u hu
   have hpq : p ≠ q := fun h => B.out (h ▸ hq)
   have hxu : x ≠ x + u := fun h => u0 (by simpa using h.symm)
-  have l1 : ℓ (x + a) = n q + 1 := by rw [B.up x (by omega), hx]
-  have l2 : ℓ (x + u) = n q := by rw [B.flat u hu, hx]
-  have l3 : ℓ (x + u + a) = n q + 1 := by rw [B.up _ (by omega), l2]
+  have l2 : ℓ (x + u) = ℓ x := B.flat u hu x
+  have l3 : ℓ (x + u + a) = ℓ (x + a) := by rw [add_right_comm, B.flat u hu]
   have p1 : (part G κ p).Adj x (x + a) := by simpa [pt, w1 false] using C.link (x, false)
   have p2 : (part G κ p).Adj (x + u) (x + u + a) := by
     simpa [pt, w2 false] using C.link (x + u, false)
@@ -170,12 +171,15 @@ theorem Core.trade [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ 
       rw [Function.update_self]
       have old := C.glue r hr β (S.merge hpq C.fair (Z := fun v => decide (ℓ v ≤ n r))
         (fun v w h => decide_eq_decide.2 (by have := C.across r hr v w h; omega))
-        (by simp [hx, l1]) hβ)
+        (by
+          rcases hx with ⟨h1, h2⟩ | ⟨h1, h2⟩
+          · simp [h1, h2]
+          · simp [h1, h2]) hβ)
       have new : β x = β (x + a) := hβ _ _ (Pq.2 (Or.inr (Or.inl rfl)))
       have low : ∀ y, ℓ y ≤ n r + 1 → β y = β x := fun y h => by
-        rcases h.lt_or_eq with h | h
-        · exact old y x (Or.inr (by omega))
-        · rw [new]; exact old y (x + a) (Or.inl (by omega))
+        by_cases h' : ℓ y = ℓ x ∨ (ℓ y ≤ n r ∧ ℓ x ≤ n r)
+        · exact old y x h'
+        · rw [new]; exact old y (x + a) (by omega)
       rintro y z (h | ⟨h1, h2⟩)
       · exact old y z (Or.inl h)
       · rw [low y h1, low z h2]
@@ -185,9 +189,25 @@ theorem Core.trade [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ 
   · intro i h1 h2
     rw [part_trade_other h1 (fun h => h2 (h ▸ hq)) S, C.rest i h1 h2]
 
+/-- One more trade between two layers that follow each other. -/
+theorem Core.trade [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ U)
+    (C : Core G κ₀ X p Q a ℓ κ σ F W n) (hq : q ∈ Q) (hx : ℓ x = n q) (hm : n q + 1 < m)
+    (hu : u ∈ U) (w1 : Whole σ x) (w2 : Whole σ (x + u)) (e1 : (part G κ q).Adj x (x + u))
+    (e2 : (part G κ q).Adj (x + a) (x + u + a)) :
+    Core G κ₀ X p Q a ℓ (EdgeColours.trade κ p q x (x + a) (x + u) (x + u + a)) (exch σ x (x + u))
+      (F ∪ {x, x + a, x + u, x + u + a}) (W ∪ {x, x + u}) (Function.update n q (n q + 1)) :=
+  C.trade_of B hq (Or.inl ⟨hx.le, by rw [B.up x (by omega), hx]⟩) hu w1 w2 e1 e2
+
 /-- The points whose colours change with two trades in a row. -/
 def touched (x f h a : A) : Finset A :=
   {x, x + f} ∪ {x + a, x + f + a, x + h + a} ∪ {x + a + a, x + h + a + a}
+
+theorem touched_eq (F : Finset A) (x f h a : A) :
+    F ∪ {x, x + a, x + f, x + f + a} ∪ {x + a, x + a + a, x + h + a, x + h + a + a} =
+      F ∪ touched x f h a := by
+  ext v
+  simp only [touched, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
+  tauto
 
 /-- The strands that two trades in a row join in a new way. -/
 def moved (x f h a : A) : Finset A := {x, x + f} ∪ {x + a, x + h + a}
@@ -262,12 +282,7 @@ theorem Core.pair [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ U
     rw [r h, Function.update_self, Function.update_idem] at C2
     have hxf : x + f ≠ x := fun h' => (B.far f hf).1 (by simpa using h')
     rw [exch_comm hxf]
-    have bF : F ∪ {x, x + a, x + f, x + f + a} ∪ {x + a, x + a + a, x + h + a, x + h + a + a} =
-        F ∪ touched x f h a := by
-      ext v
-      simp only [touched, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
-      tauto
-    rw [bF, Finset.union_assoc W] at C2
+    rw [touched_eq, Finset.union_assoc W] at C2
     exact ⟨_, C2⟩
   have la : ℓ (x + a) = n q + 1 := by rw [B.up x (by omega), hx]
   have lf : ℓ (x + f) = n q := by rw [B.flat f hf, hx]

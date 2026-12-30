@@ -333,13 +333,14 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     0.55 % and now 0.53 %; on 401 to 600 notes, 0.36 % and now 0.34 %. Most choices with room for stacks also have room for the
     theorem on two steps that generate the group, below.
   - *Not covered*: an even `d` with an odd sum; a sum less than `d + 2`; short tours.
-- **Eight neighbours, two steps that generate the group, and room** (`EightNeighboursHost.lean`,
-  `EightSteps.isHamiltonDecomposableInto_of_room`): `a` and `b` generate the group; `c` and `d` generate a subgroup `K`. Its
-  classes lie in `m₂` rows of `m₁`: `a` goes along a row, `b` from row to row. The subgroup must be large enough for the numbers of
-  tours of `a` and `b` (the module has the bounds), and a step that goes round an even number of classes or rows must not end at the
-  difference of two of `0`, `±c`, `±d`. Examples the earlier theorems leave: steps 2, 4, 5 and 16 on 240 notes, one row of two
-  classes; 4, 9, 6 and 30 on 900 notes, two rows of three classes, where only 4 and 9 generate together and neither meets all the
-  classes.
+- **Eight neighbours, two steps that generate the group, in a large group** (`EightNeighboursHost.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_large`): each step makes at most `t` tours, two of them generate the group, and the
+  group has more than `t (12 t + 52)` elements. Nothing else is asked. So for given numbers of tours, only finitely many groups are
+  left, if two steps generate. `EightSteps.isHamiltonDecomposableInto_of_room` has finer bounds: `a` and `b` generate the group,
+  `c` and `d` generate a subgroup `K`. Its classes lie in `m₂` rows of `m₁`: `a` goes along a row, `b` from row to row. The
+  subgroup must be large enough for the numbers of tours (the module has the bounds). Examples the earlier theorems leave: steps 2,
+  4, 5 and 16 on 240 notes, one row of two classes; 4, 9, 6 and 30 on 900 notes, two rows of three classes, where only 4 and 9
+  generate together and neither meets all the classes.
   - *Hosts*: `a` and `b` give two Hamilton cycles, `c` and `d` two cycles in each class of `K` (four neighbours, known). The cycle
     with most of the edges of step `a` trades some of them with the cycles of the classes, a square at a time, and so joins them.
     Only `2 (m₁ m₂ - 1)` squares are needed.
@@ -348,8 +349,11 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Two trades at once* (`HostLayers.lean`): one trade can cut the host in two. Of two trades in a row, taken in one order or in the
     other, one order keeps it in one piece (`Strands.one_or_one`). At a note `x`, each cycle of the class has two neighbours, and
     they give the two orders. Two gaps between classes are closed together.
-  - *An odd number of gaps* (`HostTurn.lean`): the first gap is closed for both cycles, near `x` and near `x + m₁ a`. An exchange can
-    be moved along whole strands, so this is the same argument.
+  - *An odd number of gaps*: with an even number of classes, one gap is left for each of the two cycles. The other classes are joined
+    first, and one class last: one cycle joins it from below, the other from above (`HostWrap.lean`). These are again two trades in a
+    row. The cycles must share a step at the two ends of a turn, which fails near the switched squares of `c` and `d` only. The other
+    way (`HostTurn.lean`) closes the first gap for both cycles, near `x` and near `x + m₁ a`, by moving an exchange along whole
+    strands.
   - *Rows* (`HostGrid.lean`): the cycle of `a` joins the classes of each row, one row after the other. Then the cycle of `b` joins
     the rows. The trades of the first cycle do not cut the strands of the second.
   - *Room*: each pair of trades changes the colours at seven notes in three classes, so what is asked of `K` does not grow with
@@ -357,7 +361,9 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Reach*: nothing on up to 100 notes, nor in the other groups up to 72 elements. Above that it settles most of what the other
     theorems leave, and more on larger note clocks. Of 12 000 choices of four steps drawn at random, none of which goes all round,
     the other theorems (but for `EightNeighboursStacks.lean`) leave 22 % on 300 notes, 25 % on 600 and 34 % on 2 520; with this one
-    11 %, 8 % and 3 % are left.
+    8 %, 4 % and 2 % are left.
+  - *Not covered*: no two steps that generate (steps with 6, 10, 15 and 30 tours, on any multiple of 30); steps so short that they
+    make more tours as the group grows.
   - *Not covered*: a small `K`; no two steps that generate the group, as always when three are needed; an even number of classes or
     rows with one of these differences.
 - **Eight neighbours, two pairs with two classes each** (`PairedSteps.lean`,
