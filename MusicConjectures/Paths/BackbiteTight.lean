@@ -34,8 +34,11 @@ We formalize bounded-level reachability `BoundedLinked` (backbites and reversals
    `level ≤ L` yield `L - 2` rungs and ends at most `2` lines apart.
 
 These formalize Steps 1 and 3 of `attempt4.md`, Lemma 1 and the ending cases of the box theorem
-in `attempt10.md`, Lemma 3 of `attempt11.md` (two interlaced boxes close to `L - 4` rungs), and
-three elementary escape lemmas for tight closed rows without a box.
+in `attempt10.md`, Lemma 3 of `attempt11.md` (two interlaced boxes close to `L - 4` rungs),
+three elementary escape lemmas for tight closed rows without a box, and the general `RailWalk`
+prefix lemmas allowing an arbitrary sequence of smooth-for-smooth moves before the final step
+(including `railWalk_then_rung_close_line`, which covers the `(24,3,3)` rows where `level` drops
+by closing the line distance to `0`).
 -/
 
 @[expose] public section
@@ -1102,6 +1105,424 @@ theorem box_pair_closes (hd : 2 ≤ d)
   exact (bounded_backbite_rev R.level_reverse hb1 (le_of_eq hl0_lev) hl1_lev).trans
     ((BoundedLinked.backbite hb2 hl1_lev hl2_lev).trans
       (BoundedLinked.backbite hb3 hl2_lev (by omega)))
+
+/-! ### Arbitrary smooth-for-smooth prefixes (`RailWalk`) -/
+
+/-- One smooth-for-smooth step: either a backbite at the first vertex that adds a rail and removes
+a rail, or reversing the path. -/
+def RailStep (D : SimpleGraph V) (l l' : List V) : Prop :=
+  (∃ A B : List V, ∃ x : V, ∃ hA : 2 ≤ A.length,
+    l = A ++ x :: B ∧ l' = A.reverse ++ x :: B ∧
+    D.Adj (A[0]'(by omega)) x ∧
+    D.Adj (A.getLast (ne_nil_of_length_pos (by omega))) x) ∨
+  l' = l.reverse
+
+/-- Any finite sequence of smooth-for-smooth backbites and reversals. -/
+def RailWalk (D : SimpleGraph V) : List V → List V → Prop :=
+  Relation.ReflTransGen (RailStep D)
+
+theorem RailStep.move (R : Rails d N h G D f) {l l' : List V} (h : RailStep D l l') :
+    Move G l l' := by
+  rcases h with ⟨A, B, x, hA, rfl, rfl, hadd, _⟩ | rfl
+  · exact .inl (backbiteAt_append hA (R.sub hadd))
+  · exact .inr rfl
+
+theorem RailStep.rungs {l l' : List V} (h : RailStep D l l') :
+    rungs D l' = rungs D l := by
+  rcases h with ⟨A, B, x, hA, rfl, rfl, hadd, hrm⟩ | rfl
+  · have hAne : A ≠ [] := ne_nil_of_length_pos (by omega)
+    exact rungs_backbite_rail_rm_rail hAne (by rwa [head_eq_getElem hAne]) hrm
+  · exact rungs_reverse l
+
+theorem RailStep.endLineDist {l l' : List V} (h : RailStep D l l')
+    (hl : l ≠ []) (hl' : l' ≠ []) :
+    lineDist d (R.line (l'.head hl')) (R.line (l'.getLast hl')) =
+      lineDist d (R.line (l.head hl)) (R.line (l.getLast hl)) := by
+  rcases h with ⟨A, B, x, hA, rfl, rfl, hadd, hrm⟩ | rfl
+  · have hAne : A ≠ [] := ne_nil_of_length_pos (by omega)
+    have hAr : A.reverse ≠ [] := by simpa using hAne
+    rw [head_append_of_ne_nil hAr, head_reverse, getLast_append_of_ne_nil _ (cons_ne_nil x B),
+        head_append_of_ne_nil hAne, getLast_append_of_ne_nil _ (cons_ne_nil x B),
+        head_eq_getElem hAne, R.lineDist_rail_eq hrm, R.lineDist_rail_eq hadd]
+  · rw [head_reverse hl', getLast_reverse, lineDist_comm]
+
+theorem RailStep.level {l l' : List V} (h : RailStep D l l') :
+    R.level l' = R.level l := by
+  by_cases hl : l = []
+  · subst hl
+    rcases h with ⟨A, B, x, hA, hnil, _, _, _⟩ | rfl
+    · have : A.length + (B.length + 1) = 0 := by simpa using congrArg List.length hnil.symm
+      omega
+    · rfl
+  · have hl' : l' ≠ [] := by
+      rcases h with ⟨A, B, x, hA, _, rfl, _, _⟩ | rfl
+      · simp
+      · simpa using hl
+    rw [R.level_eq_head_last hl', R.level_eq_head_last hl, h.rungs, h.endLineDist R hl hl']
+
+theorem RailStep.ne_nil {l l' : List V} (h : RailStep D l l') (hl : l ≠ []) : l' ≠ [] := by
+  rcases h with ⟨A, B, x, _, _, rfl, _, _⟩ | rfl
+  · simp
+  · simpa using hl
+
+/-- A `RailWalk` preserves `rungs`, `level`, and end-line distance, and stays within
+`BoundedLinked G R.level B` for any `B ≥ R.level l₀`. -/
+theorem railWalk_preserves {l₀ l : List V} (hw : RailWalk D l₀ l) :
+    rungs D l = rungs D l₀ ∧ R.level l = R.level l₀ ∧
+    (∀ B, R.level l₀ ≤ B → BoundedLinked G R.level B l₀ l) ∧
+    (∀ h0 : l₀ ≠ [], ∃ hl : l ≠ [],
+      lineDist d (R.line (l.head hl)) (R.line (l.getLast hl)) =
+        lineDist d (R.line (l₀.head h0)) (R.line (l₀.getLast h0))) := by
+  induction hw with
+  | refl =>
+    exact ⟨rfl, rfl, fun B _ => BoundedLinked.refl _ B l₀, fun h0 => ⟨h0, rfl⟩⟩
+  | @tail b c _ hstep ih =>
+    obtain ⟨hr, hl, hbl, hdist⟩ := ih
+    refine ⟨hstep.rungs.trans hr, (hstep.level R).trans hl, ?_, ?_⟩
+    · intro B hB
+      exact (hbl B hB).trans
+        (BoundedLinked.step (hstep.move R) (hl ▸ hB) ((hstep.level R).trans hl ▸ hB))
+    · intro h0
+      obtain ⟨hb, hdb⟩ := hdist h0
+      refine ⟨hstep.ne_nil hb, (hstep.endLineDist R hb (hstep.ne_nil hb)).trans hdb⟩
+
+/-- **Ending E1 after an arbitrary `RailWalk` prefix:** one smooth-for-rung backbite reaches
+`L - 2` rungs and ends at most `2` lines apart (`level ≤ L`). -/
+theorem railWalk_then_rm_rung
+    {l₀ l : List V} {A B : List V} {x : V} {L : ℕ}
+    (hw : RailWalk D l₀ l)
+    (hr₀ : rungs D l₀ = L - 1) (hl₀_lev : R.level l₀ = L) (hLpos : 2 ≤ L)
+    (hsplit : l = A ++ x :: B ∨ l.reverse = A ++ x :: B)
+    (hA : 2 ≤ A.length)
+    (hrail : D.Adj (A[0]'(by omega)) x)
+    (hrung_g : G.Adj (A.getLast (ne_nil_of_length_pos (by omega))) x)
+    (hrung_nr : ¬ D.Adj (A.getLast (ne_nil_of_length_pos (by omega))) x) :
+    ∃ l', BoundedLinked G R.level L l₀ l' ∧
+      rungs D l' = L - 2 ∧
+      (∃ hne : l' ≠ [], lineDist d (R.line (l'.head hne)) (R.line (l'.getLast hne)) ≤ 2) := by
+  obtain ⟨hr, hl, hbl, _⟩ := railWalk_preserves R hw
+  have hr_l : rungs D l = L - 1 := hr.trans hr₀
+  have hlev_l : R.level l = L := hl.trans hl₀_lev
+  have hl_ne : l ≠ [] := by
+    rcases hsplit with h | h <;> intro hn <;> simp [hn] at h
+  have hAne : A ≠ [] := ne_nil_of_length_pos (by omega)
+  have hAr : A.reverse ≠ [] := by simpa using hAne
+  have hdist_l : lineDist d (R.line (l.head hl_ne)) (R.line (l.getLast hl_ne)) = 1 := by
+    have := hlev_l
+    rw [R.level_eq_head_last hl_ne, hr_l] at this; omega
+  set l' : List V := A.reverse ++ x :: B
+  have hlink : BoundedLinked G R.level L l l' → BoundedLinked G R.level L l₀ l' :=
+    (hbl L (le_of_eq hl₀_lev)).trans
+  have hhead_A : A.head hAne = A[0]'(by omega) := head_eq_getElem hAne
+  have hr' : rungs D l' = L - 2 := by
+    have heq_r : rungs D (A ++ x :: B) = L - 1 := by
+      rcases hsplit with h | h
+      · rw [← h, hr_l]
+      · rw [← h, rungs_reverse, hr_l]
+    have := rungs_backbite_rail_rm_rung (D := D) (B := B) (x := x) hAne
+      (by rwa [hhead_A]) hrung_nr
+    change rungs D l' + 1 = rungs D (A ++ x :: B) at this
+    omega
+  have hd_last : lineDist d (R.line (A[0]'(by omega))) (R.line ((x :: B).getLast (cons_ne_nil x B))) = 1 := by
+    have hsplit_d : lineDist d (R.line ((A ++ x :: B).head (by simp [hAne])))
+        (R.line ((A ++ x :: B).getLast (by simp [hAne]))) = 1 := by
+      rcases hsplit with h | h
+      · subst h; exact hdist_l
+      · have hnr : l.reverse ≠ [] := by simpa using hl_ne
+        have h1 : lineDist d (R.line (l.reverse.head hnr)) (R.line (l.reverse.getLast hnr)) = 1 := by
+          rw [head_reverse hnr, getLast_reverse, lineDist_comm]; exact hdist_l
+        have heq_h : (A ++ x :: B).head (by simp [hAne]) = l.reverse.head hnr := by simp [h]
+        have heq_l : (A ++ x :: B).getLast (by simp [hAne]) = l.reverse.getLast hnr := by simp [h]
+        rw [heq_h, heq_l]; exact h1
+    rw [head_append_of_ne_nil hAne, hhead_A, getLast_append_of_ne_nil _ (cons_ne_nil x B)] at hsplit_d
+    exact hsplit_d
+  have hdist' : lineDist d (R.line (l'.head (by simp [l', hAr])))
+      (R.line (l'.getLast (by simp [l', hAr]))) ≤ 2 := by
+    rw [head_append_of_ne_nil hAr, head_reverse, getLast_append_of_ne_nil _ (cons_ne_nil x B)]
+    have ht := R.lineDist_step_le_of_adj hrung_g.symm ((x :: B).getLast (cons_ne_nil x B))
+    have hxd : lineDist d (R.line ((x :: B).getLast (cons_ne_nil x B))) (R.line x) = 1 := by
+      rw [lineDist_comm, R.lineDist_rail_eq hrail.symm, hd_last]
+    rw [hxd, lineDist_comm] at ht; exact ht
+  have hlev' : R.level l' ≤ L := by
+    rw [R.level_eq_head_last (by simp [l', hAr]), hr']; omega
+  refine ⟨l', hlink ?_, hr', ⟨by simp [l', hAr], hdist'⟩⟩
+  rcases hsplit with h | h
+  · have hb : BackbiteAt G l l' := by rw [h]; exact backbiteAt_append hA (R.sub hrail)
+    exact BoundedLinked.backbite hb (le_of_eq hlev_l) hlev'
+  · have hb : BackbiteAt G l.reverse l' := by rw [h]; exact backbiteAt_append hA (R.sub hrail)
+    exact bounded_backbite_rev R.level_reverse hb (le_of_eq hlev_l) hlev'
+
+/-- **Ending E0 after an arbitrary `RailWalk` prefix:** one rung-for-rung backbite whose new end
+lands on the same line as the opposite end drops `lineDist` from `1` to `0`, reaching `level = L - 1`
+(this covers the long-run `(24,3,3)` tight-no-box rows that fail pure-rail and 3-move escapes). -/
+theorem railWalk_then_rung_close_line
+    {l₀ l : List V} {A B : List V} {x : V} {L : ℕ}
+    (hw : RailWalk D l₀ l)
+    (hr₀ : rungs D l₀ = L - 1) (hl₀_lev : R.level l₀ = L) (hLpos : 1 ≤ L)
+    (hsplit : l = A ++ x :: B ∨ l.reverse = A ++ x :: B)
+    (hA : 2 ≤ A.length)
+    (hadd_g : G.Adj (A[0]'(by omega)) x) (hadd_nr : ¬ D.Adj (A[0]'(by omega)) x)
+    (hrm_nr : ¬ D.Adj (A.getLast (ne_nil_of_length_pos (by omega))) x)
+    (hsame : (d : ℤ) ∣ R.line (A.getLast (ne_nil_of_length_pos (by omega))) -
+      R.line ((x :: B).getLast (cons_ne_nil x B))) :
+    ∃ l', BoundedLinked G R.level L l₀ l' ∧
+      rungs D l' = L - 1 ∧ R.level l' = L - 1 := by
+  obtain ⟨hr, hl, hbl, _⟩ := railWalk_preserves R hw
+  have hr_l : rungs D l = L - 1 := hr.trans hr₀
+  have hlev_l : R.level l = L := hl.trans hl₀_lev
+  have hAne : A ≠ [] := ne_nil_of_length_pos (by omega)
+  have hAr : A.reverse ≠ [] := by simpa using hAne
+  set l' : List V := A.reverse ++ x :: B
+  have hr' : rungs D l' = L - 1 := by
+    have heq_r : rungs D (A ++ x :: B) = L - 1 := by
+      rcases hsplit with h | h
+      · rw [← h, hr_l]
+      · rw [← h, rungs_reverse, hr_l]
+    have := rungs_backbite_rung_rm_rung (D := D) (B := B) (x := x) hAne
+      (by rwa [head_eq_getElem hAne]) hrm_nr
+    change rungs D l' = rungs D (A ++ x :: B) at this
+    omega
+  have hlev' : R.level l' = L - 1 := by
+    rw [R.level_eq_head_last (by simp [l', hAr]),
+        head_append_of_ne_nil hAr, head_reverse,
+        getLast_append_of_ne_nil _ (cons_ne_nil x B),
+        hr', lineDist_of_dvd hsame, add_zero]
+  refine ⟨l', (hbl L (le_of_eq hl₀_lev)).trans ?_, hr', hlev'⟩
+  rcases hsplit with h | h
+  · have hb : BackbiteAt G l l' := by rw [h]; exact backbiteAt_append hA hadd_g
+    exact BoundedLinked.backbite hb (le_of_eq hlev_l) (by omega)
+  · have hb : BackbiteAt G l.reverse l' := by rw [h]; exact backbiteAt_append hA hadd_g
+    exact bounded_backbite_rev R.level_reverse hb (le_of_eq hlev_l) (by omega)
+
+/-- **Arbitrary `RailWalk` prefix followed by `rail_flip_step`.** -/
+theorem railWalk_then_flip
+    {l₀ : List V} {x y rm p' q u : V} {A M B : List V} {L : ℕ}
+    (hw : RailWalk D l₀ (x :: A ++ [u, q] ++ M ++ [rm, y] ++ B ++ [p']))
+    (hr₀ : rungs D l₀ = L - 1) (hl₀_lev : R.level l₀ = L) (hLpos : 2 ≤ L)
+    (hxy : D.Adj x y) (hrmy : D.Adj rm y)
+    (hp'q : D.Adj p' q) (huq_g : G.Adj u q) (huq_nr : ¬ D.Adj u q) :
+    ∃ l', BoundedLinked G R.level L l₀ l' ∧
+      rungs D l' = L - 2 ∧
+      (∃ hne : l' ≠ [], lineDist d (R.line (l'.head hne)) (R.line (l'.getLast hne)) ≤ 2) := by
+  obtain ⟨hr, hl, hbl, _⟩ := railWalk_preserves R hw
+  have hL : rungs D (x :: A ++ [u, q] ++ M ++ [rm, y] ++ B ++ [p']) = L - 1 := hr.trans hr₀
+  have hlev : R.level (x :: A ++ [u, q] ++ M ++ [rm, y] ++ B ++ [p']) = L := hl.trans hl₀_lev
+  have hdist0 : lineDist d (R.line x) (R.line p') = 1 := by
+    rw [R.level_of_eq (show x :: A ++ [u, q] ++ M ++ [rm, y] ++ B ++ [p'] =
+          x :: (A ++ [u, q] ++ M ++ [rm, y] ++ B ++ [p']) by simp [append_assoc]),
+        show (x :: (A ++ [u, q] ++ M ++ [rm, y] ++ B ++ [p'])).getLast (by simp) = p' by simp,
+        hL] at hlev
+    omega
+  obtain ⟨l', hfl, hr', hd'⟩ :=
+    rail_flip_step R hL hLpos hxy hrmy hp'q huq_g huq_nr hdist0
+  exact ⟨l', (hbl L (le_of_eq hl₀_lev)).trans hfl, hr', hd'⟩
+
+/-- **Ending E2 after an arbitrary `RailWalk` prefix** (generalizing `three_move_tight_no_box`
+to any length of smooth-for-smooth moves before the rung-step `e₂ - w` and gap `p' - q`). -/
+theorem railWalk_then_rung_and_gap (hd : 2 ≤ d)
+    {l₀ : List V} {e₂ w w' u q p' : V} {S₁ S₂ S₃ : List V} {L : ℕ}
+    (hw : RailWalk D l₀ (e₂ :: S₁ ++ [u, q] ++ S₂ ++ [w', w] ++ S₃ ++ [p']))
+    (hr₀ : rungs D l₀ = L - 1) (hl₀_lev : R.level l₀ = L) (hLpos : 2 ≤ L)
+    (he₂w_g : G.Adj e₂ w) (he₂w_nr : ¬ D.Adj e₂ w)
+    (hww'_g : G.Adj w w') (hww'_nr : ¬ D.Adj w w')
+    (hw_line : (d : ℤ) ∣ R.line w - R.line p')
+    (hp'q : D.Adj p' q) (hqu_g : G.Adj q u) (hqu_nr : ¬ D.Adj q u) :
+    ∃ l', BoundedLinked G R.level L l₀ l' ∧
+      rungs D l' = L - 2 ∧
+      (∃ hne : l' ≠ [], lineDist d (R.line (l'.head hne)) (R.line (l'.getLast hne)) ≤ 2) := by
+  obtain ⟨hr, hl, hbl, _⟩ := railWalk_preserves R hw
+  set l₁ : List V := e₂ :: S₁ ++ [u, q] ++ S₂ ++ [w', w] ++ S₃ ++ [p']
+  have hr1 : rungs D l₁ = L - 1 := hr.trans hr₀
+  have hl1_lev : R.level l₁ = L := hl.trans hl₀_lev
+  have hl_p'w' : lineDist d (R.line p') (R.line w') = 1 := by
+    have := R.lineDist_adj_rung hd hww'_g hww'_nr
+    rw [← lineDist_congr hw_line (show (d : ℤ) ∣ R.line w' - R.line w' by simp)]
+    exact this
+  -- Rung step at e₂: add e₂-w, remove w-w'
+  set A₂ : List V := e₂ :: S₁ ++ [u, q] ++ S₂ ++ [w']
+  set B₂ : List V := S₃ ++ [p']
+  have hl1_split : l₁ = A₂ ++ w :: B₂ := by simp [l₁, A₂, B₂, append_assoc]
+  have hA2_ne : A₂ ≠ [] := by simp [A₂]
+  set l₂ : List V := A₂.reverse ++ w :: B₂
+  have hb2 : BackbiteAt G l₁ l₂ := by
+    rw [hl1_split]; exact backbiteAt_append (by simp [A₂]; omega) (by simpa [A₂] using he₂w_g)
+  have hr2 : rungs D l₂ = L - 1 := by
+    have := rungs_backbite_rung_rm_rung (D := D) (B := B₂) (x := w) hA2_ne
+      (by simp [A₂, he₂w_nr]) (by simp [A₂]; exact fun h => hww'_nr h.symm)
+    change rungs D l₂ = rungs D (A₂ ++ w :: B₂) at this
+    rw [← hl1_split, hr1] at this; exact this
+  have hl2_eq : l₂ = w' :: (S₂.reverse ++ [q, u] ++ S₁.reverse ++ [e₂, w] ++ S₃ ++ [p']) := by
+    simp [l₂, A₂, B₂, reverse_append, append_assoc]
+  have hl2_lev : R.level l₂ = L := by
+    rw [R.level_of_eq hl2_eq,
+        show (w' :: (S₂.reverse ++ [q, u] ++ S₁.reverse ++ [e₂, w] ++ S₃ ++ [p'])).getLast (by simp) = p' by simp,
+        hr2, lineDist_comm, hl_p'w']; omega
+  -- Gap step at p': add p'-q, remove q-u
+  set A₃ : List V := p' :: S₃.reverse ++ [w, e₂] ++ S₁ ++ [u]
+  set B₃ : List V := S₂ ++ [w']
+  have hl2_rev : l₂.reverse = A₃ ++ q :: B₃ := by simp [hl2_eq, A₃, B₃, reverse_append, append_assoc]
+  have hA3_ne : A₃ ≠ [] := by simp [A₃]
+  set l₃ : List V := A₃.reverse ++ q :: B₃
+  have hb3 : BackbiteAt G l₂.reverse l₃ := by
+    rw [hl2_rev]; exact backbiteAt_append (by simp [A₃]; omega) (by simpa [A₃] using R.sub hp'q)
+  have hr3 : rungs D l₃ = L - 2 := by
+    have := rungs_backbite_rail_rm_rung (D := D) (B := B₃) (x := q) hA3_ne
+      (by simp [A₃, hp'q]) (by simp [A₃]; exact fun h => hqu_nr h.symm)
+    change rungs D l₃ + 1 = rungs D (A₃ ++ q :: B₃) at this
+    rw [← hl2_rev, rungs_reverse, hr2] at this; omega
+  have hl3_eq : l₃ = u :: (S₁.reverse ++ [e₂, w] ++ S₃ ++ [p', q] ++ S₂ ++ [w']) := by
+    simp [l₃, A₃, B₃, reverse_append, append_assoc]
+  have hdist : lineDist d (R.line u) (R.line w') ≤ 2 := by
+    have h1 := R.lineDist_step_le_of_adj hqu_g w'
+    have hqp' : lineDist d (R.line w') (R.line q) = 1 := by
+      rw [lineDist_comm, R.lineDist_rail_eq hp'q.symm, hl_p'w']
+    rw [hqp'] at h1; rw [lineDist_comm]; exact h1
+  have hl3_lev : R.level l₃ ≤ L := by
+    rw [R.level_of_eq hl3_eq,
+        show (u :: (S₁.reverse ++ [e₂, w] ++ S₃ ++ [p', q] ++ S₂ ++ [w'])).getLast (by simp) = w' by simp,
+        hr3]; omega
+  refine ⟨l₃, (hbl L (le_of_eq hl₀_lev)).trans
+      ((BoundedLinked.backbite hb2 (le_of_eq hl1_lev) (le_of_eq hl2_lev)).trans
+        (bounded_backbite_rev R.level_reverse hb3 (le_of_eq hl2_lev) hl3_lev)),
+    hr3, ⟨by simp [hl3_eq], ?_⟩⟩
+  rw [show l₃.head (by simp [hl3_eq]) = u by simp [hl3_eq],
+      show l₃.getLast (by simp [hl3_eq]) = w' by simp [hl3_eq]]
+  exact hdist
+
+/-- **Ending E3 after an arbitrary `RailWalk` prefix** (generalizing `four_move_rail_then_gap`
+to any length of smooth-for-smooth moves before `e₂ - w`, `p' - q`, and `w' - w''`). -/
+theorem railWalk_then_rung_rail_gap (hd : 2 ≤ d)
+    {l₀ : List V} {e₂ w w' w'' z u q p' : V} {S₁ S₂ S₃ : List V} {L : ℕ}
+    (hw : RailWalk D l₀ (e₂ :: S₁ ++ [u, q] ++ S₂ ++ [w', w] ++ S₃ ++ [p']))
+    (hr₀ : rungs D l₀ = L - 1) (hl₀_lev : R.level l₀ = L) (hLpos : 2 ≤ L)
+    (he₂w_g : G.Adj e₂ w) (he₂w_nr : ¬ D.Adj e₂ w)
+    (hww'_r : D.Adj w w')
+    (hw_line : (d : ℤ) ∣ R.line w - R.line p')
+    (hp'q : D.Adj p' q) (hqu_g : G.Adj q u) (hqu_nr : ¬ D.Adj q u)
+    (hw'w'' : D.Adj w' w'') (hzw''_g : G.Adj z w'') (hzw''_nr : ¬ D.Adj z w'')
+    (hsplit : ∃ X Y : List V,
+      w' :: S₂.reverse ++ [q, p'] ++ S₃.reverse ++ [w, e₂] ++ S₁ ++ [u] =
+        X ++ [z, w''] ++ Y) :
+    ∃ l', BoundedLinked G R.level L l₀ l' ∧
+      rungs D l' = L - 2 ∧
+      (∃ hne : l' ≠ [], lineDist d (R.line (l'.head hne)) (R.line (l'.getLast hne)) ≤ 2) := by
+  obtain ⟨hr, hl, hbl, _⟩ := railWalk_preserves R hw
+  set l₁ : List V := e₂ :: S₁ ++ [u, q] ++ S₂ ++ [w', w] ++ S₃ ++ [p']
+  have hr1 : rungs D l₁ = L - 1 := hr.trans hr₀
+  have hl1_lev : R.level l₁ = L := hl.trans hl₀_lev
+  have hl_w'_p' : lineDist d (R.line w') (R.line p') = 0 := by
+    rw [R.lineDist_rail_eq hww'_r.symm,
+        lineDist_congr hw_line (show (d : ℤ) ∣ R.line p' - R.line p' by simp), lineDist_self]
+  -- Move 1 (at e₂): add rung e₂-w, remove rail w-w'
+  set A₂ : List V := e₂ :: S₁ ++ [u, q] ++ S₂ ++ [w']
+  set B₂ : List V := S₃ ++ [p']
+  have hl1_split : l₁ = A₂ ++ w :: B₂ := by simp [l₁, A₂, B₂, append_assoc]
+  have hA2_ne : A₂ ≠ [] := by simp [A₂]
+  set l₂ : List V := A₂.reverse ++ w :: B₂
+  have hb2 : BackbiteAt G l₁ l₂ := by
+    rw [hl1_split]; exact backbiteAt_append (by simp [A₂]; omega) (by simpa [A₂] using he₂w_g)
+  have hr2 : rungs D l₂ = L := by
+    have := rungs_backbite_rung_rm_rail (D := D) (B := B₂) (x := w) hA2_ne
+      (by simp [A₂, he₂w_nr]) (by simp [A₂, hww'_r.symm])
+    change rungs D l₂ = rungs D (A₂ ++ w :: B₂) + 1 at this
+    rw [← hl1_split, hr1] at this; omega
+  have hl2_eq : l₂ = w' :: (S₂.reverse ++ [q, u] ++ S₁.reverse ++ [e₂, w] ++ S₃ ++ [p']) := by
+    simp [l₂, A₂, B₂, reverse_append, append_assoc]
+  have hl2_lev : R.level l₂ = L := by
+    rw [R.level_of_eq hl2_eq,
+        show (w' :: (S₂.reverse ++ [q, u] ++ S₁.reverse ++ [e₂, w] ++ S₃ ++ [p'])).getLast (by simp) = p' by simp,
+        hr2, hl_w'_p']; omega
+  -- Move 2 (at p'): add gap p'-q, remove rung q-u
+  set A₃ : List V := p' :: S₃.reverse ++ [w, e₂] ++ S₁ ++ [u]
+  set B₃ : List V := S₂ ++ [w']
+  have hl2_rev : l₂.reverse = A₃ ++ q :: B₃ := by simp [hl2_eq, A₃, B₃, reverse_append, append_assoc]
+  have hA3_ne : A₃ ≠ [] := by simp [A₃]
+  set l₃ : List V := A₃.reverse ++ q :: B₃
+  have hb3 : BackbiteAt G l₂.reverse l₃ := by
+    rw [hl2_rev]; exact backbiteAt_append (by simp [A₃]; omega) (by simpa [A₃] using R.sub hp'q)
+  have hr3 : rungs D l₃ = L - 1 := by
+    have := rungs_backbite_rail_rm_rung (D := D) (B := B₃) (x := q) hA3_ne
+      (by simp [A₃, hp'q]) (by simp [A₃]; exact fun h => hqu_nr h.symm)
+    change rungs D l₃ + 1 = rungs D (A₃ ++ q :: B₃) at this
+    rw [← hl2_rev, rungs_reverse, hr2] at this; omega
+  have hl3_rev_eq : l₃.reverse =
+      w' :: (S₂.reverse ++ [q, p'] ++ S₃.reverse ++ [w, e₂] ++ S₁ ++ [u]) := by
+    simp [l₃, A₃, B₃, reverse_append, append_assoc]
+  have hl_w'_u : lineDist d (R.line w') (R.line u) = 1 := by
+    rw [R.lineDist_rail_eq hww'_r.symm,
+        lineDist_congr hw_line (show (d : ℤ) ∣ R.line u - R.line u by simp),
+        R.lineDist_rail_eq hp'q, R.lineDist_adj_rung hd hqu_g hqu_nr]
+  have hl3_lev : R.level l₃ = L := by
+    rw [← R.level_reverse, R.level_of_eq hl3_rev_eq,
+        show (w' :: (S₂.reverse ++ [q, p'] ++ S₃.reverse ++ [w, e₂] ++ S₁ ++ [u])).getLast (by simp) = u by simp,
+        rungs_reverse, hr3, hl_w'_u]; omega
+  -- Move 3 (at w'): add gap w'-w'', remove rung z-w''
+  obtain ⟨X, Y, hXY⟩ := hsplit
+  have hX_ne : X ≠ [] := by
+    intro hX; subst hX
+    simp only [nil_append] at hXY
+    exact hzw''_nr (by injection hXY with h1; exact h1 ▸ hw'w'')
+  have hX_head : X.head hX_ne = w' := by
+    cases X with
+    | nil => exact absurd rfl hX_ne
+    | cons a t => simpa using (congrArg List.head? hXY).symm
+  set A₄ : List V := X ++ [z]
+  have hA4_ne : A₄ ≠ [] := by simp [A₄]
+  have hA4_len : 2 ≤ A₄.length := by
+    have : 1 ≤ X.length := length_pos_of_ne_nil hX_ne
+    simp [A₄]; omega
+  have hA4_head : A₄.head hA4_ne = w' := by
+    rw [head_append_of_ne_nil hX_ne, hX_head]
+  have hA4_last : A₄.getLast hA4_ne = z := by simp [A₄]
+  have hl3_split : l₃.reverse = A₄ ++ w'' :: Y := by
+    rw [hl3_rev_eq]; simpa [A₄, append_assoc] using hXY
+  set l₄ : List V := A₄.reverse ++ w'' :: Y
+  have hb4 : BackbiteAt G l₃.reverse l₄ := by
+    rw [hl3_split]
+    exact backbiteAt_append hA4_len (by
+      rw [← head_eq_getElem hA4_ne, hA4_head]; exact R.sub hw'w'')
+  have hr4 : rungs D l₄ = L - 2 := by
+    have := rungs_backbite_rail_rm_rung (D := D) (B := Y) (x := w'') hA4_ne
+      (by rwa [hA4_head]) (by rw [hA4_last]; exact hzw''_nr)
+    change rungs D l₄ + 1 = rungs D (A₄ ++ w'' :: Y) at this
+    rw [← hl3_split, rungs_reverse, hr3] at this; omega
+  have hdist_end : ∃ hne : l₄ ≠ [], lineDist d (R.line (l₄.head hne)) (R.line (l₄.getLast hne)) ≤ 2 := by
+    have hl4_eq : l₄ = z :: (X.reverse ++ w'' :: Y) := by simp [l₄, A₄, reverse_append]
+    refine ⟨by simp [hl4_eq], ?_⟩
+    rw [show l₄.head (by simp [hl4_eq]) = z by simp [hl4_eq]]
+    cases Y with
+    | nil =>
+      have hl : l₄.getLast (by simp [hl4_eq]) = w'' := by simp [hl4_eq]
+      rw [hl, R.lineDist_adj_rung hd hzw''_g hzw''_nr]; omega
+    | cons y yt =>
+      have hlast_y : (w'' :: y :: yt).getLast (by simp) = u := by
+        have h1 : (X ++ [z, w''] ++ y :: yt).getLast? = some u := by
+          rw [← hXY, getLast?_eq_some_getLast (by simp)]; simp
+        have h2 : (X ++ [z, w''] ++ y :: yt).getLast? = some ((w'' :: y :: yt).getLast (by simp)) := by
+          rw [getLast?_append_of_ne_nil _ (cons_ne_nil y yt),
+              getLast?_eq_some_getLast (cons_ne_nil y yt)]; simp
+        exact Option.some.inj (h2.symm.trans h1)
+      have hl : l₄.getLast (by simp [hl4_eq]) = u := by
+        have h1 : (A₄.reverse ++ w'' :: y :: yt).getLast? = some ((w'' :: y :: yt).getLast (by simp)) := by
+          rw [getLast?_append_of_ne_nil _ (cons_ne_nil w'' _),
+              getLast?_eq_some_getLast (cons_ne_nil w'' _)]
+        have h2 : l₄.getLast? = some (l₄.getLast (by simp [hl4_eq])) :=
+          getLast?_eq_some_getLast (by simp [hl4_eq])
+        exact Option.some.inj (h2.symm.trans (h1.trans (congrArg some hlast_y)))
+      rw [hl]
+      have ht := R.lineDist_step_le_of_adj hzw''_g.symm u
+      have hw''u : lineDist d (R.line u) (R.line w'') = 1 := by
+        rw [lineDist_comm, R.lineDist_rail_eq hw'w''.symm, hl_w'_u]
+      rw [hw''u, lineDist_comm d (R.line u) (R.line z)] at ht
+      exact ht
+  have hl4_lev : R.level l₄ ≤ L := by
+    obtain ⟨hne, hd2⟩ := hdist_end
+    rw [R.level_eq_head_last hne, hr4]; omega
+  refine ⟨l₄, (hbl L (le_of_eq hl₀_lev)).trans
+      ((BoundedLinked.backbite hb2 (le_of_eq hl1_lev) (le_of_eq hl2_lev)).trans
+        ((bounded_backbite_rev R.level_reverse hb3 (le_of_eq hl2_lev) (le_of_eq hl3_lev)).trans
+          (bounded_backbite_rev R.level_reverse hb4 (le_of_eq hl3_lev) hl4_lev))),
+    hr4, hdist_end⟩
 
 end Rails
 
