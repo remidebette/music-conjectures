@@ -383,9 +383,20 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     does this.
   - *Reach*: 9 476 more choices in the other groups of 9 to 72 elements, 33 816 left. None on note clocks, where two steps that
     generate have numbers of tours without a common divisor.
-  - *Not covered*: different numbers of tours for `a` and `b`. If both are even or both odd, exchanges that only join could still be
-    enough, with more cycles in `L`. If not, as on every note clock, one exchange must leave a tour whole.
-- **The small groups**, by computer: the theorems above except the last eight leave 19 choices in 5 groups up to 16 elements, 7 up to
+  - *Not covered*: different numbers of tours for `a` and `b`; the next theorem takes a part of it.
+- **Eight neighbours, two generating steps with even numbers of tours** (`EvenTours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_even_tours`): `a` and `b` generate the group, the multiples of each have an even number
+  of classes, `c` and `d` generate a subgroup `L` with two classes, neither `a` nor `b` is in `L`, and `c` is made of `2 a` and `2 b`.
+  The smallest example has 24 elements: pairs modulo 12 and 2, steps (1, 0), (2, 1), (4, 0), (1, 1).
+  - *Start*: the two Hamilton cycles of `a` and `b` (four neighbours), and two cycles in each class of `L`.
+  - *Two trades that keep a tour whole* (`SameWay.lean`, `ColourSwitch.keep_switched`): each long cycle trades once with a colour of
+    `L`. The colour of `L` becomes one tour. The long cycle stays one tour because it runs along the two edges it gives in the same
+    way: with an even number of classes, its edges of step `a` go forward in every other class of the multiples of `a`, and backward
+    in the others.
+  - *Reach*: 6 446 more choices in the other groups of 9 to 72 elements, 27 370 left. None on note clocks, where two steps that
+    generate cannot both make an even number of tours.
+  - *Not covered*: `a` or `b` in `L`; an odd number of tours, where the direction of the edges depends on the switches.
+- **The small groups**, by computer: the theorems above except the last nine leave 19 choices in 5 groups up to 16 elements, 7 up to
   symmetry of the group; 450 in 14 groups up to 24 elements, 97 up to symmetry; 3 356 in 26 groups up to 32 elements, 223 up to
   symmetry. Steps equal to their own opposite are not counted. A list of small groups alone would not finish the
   problem: sets where any three steps generate are left too, and steps that make many tours of few layers, in groups of any size.
