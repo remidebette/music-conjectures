@@ -284,7 +284,7 @@ theorem State.fill_ends (size : 29 ≤ Fintype.card T) (three : Fintype.card ι 
     obtain ⟨n, hn⟩ := even r
     have := le r
     have fr : ∀ j, e₁ r j ≠ none ↔ j < hi r := fun j => by rw [f₁, ite_eq_right hr]
-    obtain ⟨e₂, σ₂, S₂, o₂, z₂, f₂⟩ := S₁.fill_run size three (deg r) n (g := hi r) o₁ (by omega)
+    obtain ⟨e₂, σ₂, S₂, o₂, z₂, f₂, -⟩ := S₁.fill_run size three (deg r) n (g := hi r) o₁ (by omega)
       fun j h _ => by
         by_contra k
         have := (fr j).1 k

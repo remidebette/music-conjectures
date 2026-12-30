@@ -331,9 +331,17 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     `(n + n' + 38) / 2` classes or more, with the same condition of parity. Examples: steps 21, 23, 42, 63 on 966 notes; steps 13,
     32, 64, 429 on 2080. Of the 443 choices above, 344 are now settled. In 40 of the 99 others an even number of tours meets three odd
     steps; in 59 the subgroups have too few classes.
+  - *One even step, and a step that fills its layers alone* (`OneEvenStep.lean`,
+    `EightSteps.isHamiltonDecomposableInto_of_oneFills`): `y` has an even number `n` of tours; another step `b` generates alone the
+    subgroup of the six others, and so do the four that are left; this subgroup has 29 elements or more, and `M > n` classes. Then
+    a note clock is settled, even if none of the six is twice a note. Two numbers of classes without a common divisor: so `M` is
+    odd. With one exchange of each cycle in each of the `M - 1` gaps between layers, the number of tours would stay even. One
+    exchange more is made from the last layer back to the first, with the tour of `b`: it passes all its steps in the same direction,
+    and its copies stay in one piece because `M` is odd. Example: steps 2, 3, 9, 15 on 210 notes. This settles the 40 choices above;
+    59 of the 443 are left.
   - *What is left on large note clocks* (`EightNeighboursShared.lean`,
     `EightSteps.isHamiltonDecomposableInto_or_forall_sharesClass`): above 36 785 340 notes, a choice of steps that is not settled has no
-    steps of these two kinds, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
+    steps of these three kinds, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
     or the difference of two others is a multiple of it. `EightSteps.SharedClassStatement` names that case; it is a hypothesis, not a
     theorem.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
