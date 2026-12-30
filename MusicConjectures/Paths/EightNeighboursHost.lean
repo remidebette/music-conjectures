@@ -14,17 +14,17 @@ from class to class in a row, of `m₁` classes, and `b` from row to row, with `
 `K` is large enough for the numbers of tours of `a` and of `b` (`HostLayers.Room`). Let `s` be the
 larger of these two numbers, and `N` the number of elements of `K`.
 
-* If `m₁` is odd and not 1, `N` is more than `10 s + 105`. If `m₁` is even, `N` is more than `20 s`,
-  and also more than `10 s + 145` if `m₁` is not 2.
-* If `m₂` is odd and not 1, `N` is more than `10 s + 405`. If `m₂` is even, `N` is more than
-  `20 s + 80`, and also more than `10 s + 445` if `m₂` is not 2.
+* Let `w` be `2 s` if there is one row, and `s` if there are more. If `m₁` is more than 2, `N` is
+  more than `3 w + 28`. If `m₁` is even, `N` is more than `10 w`.
+* If `m₂` is more than 2, `m₁ N` is more than `6 s + 24 m₁ + 28`. If `m₂` is even, `m₁ N` is more
+  than `20 s + 32 m₁`.
 * If `m₁` is even, `m₁ a` is not the difference of two of `0`, `±c`, `±d`; the same for `m₂ b` if
   `m₂` is even.
 
 Nothing else is asked of `m₁` and `m₂`, so for given `s`, `m₁` and `m₂` only finitely many groups
 are left out by the size. The steps 2, 4, 5 and 16 are such a set on every multiple of 20 from 220
-notes on, with 5 as `a` and 4 as `b`: one row of two classes. So are the steps 8, 9, 60 and 234 on
-1800 notes, with 8 as `a` and 9 as `b`: two rows of three classes. There only 8 and 9 generate
+notes on, with 5 as `a` and 4 as `b`: one row of two classes. So are the steps 4, 9, 6 and 30 on
+900 notes, with 4 as `a` and 9 as `b`: two rows of three classes. There only 4 and 9 generate
 together, and neither of them alone meets all the classes of the two others.
 
 This is part of the case of eight neighbours of a question of B. Alspach (Research problem 59,

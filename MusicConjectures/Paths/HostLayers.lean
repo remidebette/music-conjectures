@@ -39,6 +39,7 @@ structure Setting (G : SimpleGraph A) (κ₀ : Sym2 A → ι) (p : ι) (Q : Set 
   out : p ∉ Q
   step : a + a ≠ 0
   far : ∀ u ∈ U, u ≠ 0 ∧ u ≠ a ∧ u + a ≠ 0
+  fair : Fair G κ₀
   up : ∀ x, ℓ x + 1 < m → ℓ (x + a) = ℓ x + 1
   flat : ∀ u ∈ U, ∀ x, ℓ (x + u) = ℓ x
   two : ∀ q ∈ Q, ∀ x, ∃ f ∈ U, ∃ h ∈ U, f ≠ h ∧ (part G κ₀ q).Adj x (x + f) ∧
@@ -184,32 +185,32 @@ theorem Core.trade [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ 
   · intro i h1 h2
     rw [part_trade_other h1 (fun h => h2 (h ▸ hq)) S, C.rest i h1 h2]
 
-/-- The points touched by two trades in a row. -/
-def nine (x f h a : A) : Finset A :=
-  {x, x + f, x + h} ∪ {x + a, x + f + a, x + h + a} ∪ {x + a + a, x + f + a + a, x + h + a + a}
+/-- The points whose colours change with two trades in a row. -/
+def touched (x f h a : A) : Finset A :=
+  {x, x + f} ∪ {x + a, x + f + a, x + h + a} ∪ {x + a + a, x + h + a + a}
 
-/-- **Two gaps in a row** are closed with the host in one piece, near a point `x` where nothing was
-touched. -/
+/-- The strands that two trades in a row join in a new way. -/
+def moved (x f h a : A) : Finset A := {x, x + f} ∪ {x + a, x + h + a}
+
+/-- **Two gaps in a row** are closed with the host in one piece, near a point `x` where the
+strands from `x` and from its two neighbours are whole in two layers. -/
 theorem Core.pair [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ U)
     (C : Core G κ₀ X p Q a ℓ κ σ F W n) (one : Strands.One (Equiv.addRight a) σ) (hq : q ∈ Q)
-    (hx : ℓ x = n q) (hm : n q + 2 < m)
-    (hF : ∀ f ∈ insert 0 U, x + f ∉ W ∪ F ∧ x + f + a ∉ W ∪ F ∧ x + f + a + a ∉ W ∪ F) :
-    ∃ f ∈ U, ∃ h ∈ U, ∃ κ' σ', Core G κ₀ X p Q a ℓ κ' σ' (F ∪ nine x f h a) (W ∪ nine x f h a)
-      (Function.update n q (n q + 2)) ∧ Strands.One (Equiv.addRight a) σ' := by
-  obtain ⟨f, hf, h, hh, hfh, e1, e2⟩ := B.two q hq x
-  have wh : ∀ {v}, v ∉ W ∪ F → Whole σ v := fun hv => C.wh _ fun h' =>
-    hv (Finset.mem_union_left _ h')
+    (hx : ℓ x = n q) (hm : n q + 2 < m) {f h : A} (hf : f ∈ U) (hh : h ∈ U) (hfh : f ≠ h)
+    (e1 : (part G κ₀ q).Adj x (x + f)) (e2 : (part G κ₀ q).Adj x (x + h))
+    (z : x ∉ W ∧ x + a ∉ W) (z1 : x + f ∉ W ∧ x + f + a ∉ W) (z2 : x + h ∉ W ∧ x + h + a ∉ W)
+    (hF : x ∉ F ∧ x + a ∉ F ∧ x + a + a ∉ F) :
+    ∃ f ∈ U, ∃ h ∈ U, ∃ κ' σ', Core G κ₀ X p Q a ℓ κ' σ' (F ∪ touched x f h a)
+      (W ∪ moved x f h a) (Function.update n q (n q + 2)) ∧
+        Strands.One (Equiv.addRight a) σ' := by
+  have wh : ∀ {v}, v ∉ W → Whole σ v := fun hv => C.wh _ hv
   have key : ∀ f ∈ U, ∀ h ∈ U, f ≠ h → (part G κ₀ q).Adj x (x + f) →
-      (part G κ₀ q).Adj x (x + h) → ∃ κ', Core G κ₀ X p Q a ℓ κ'
-        (exch (exch σ (x + f) x) (x + a) (x + h + a)) (F ∪ nine x f h a)
-        (W ∪ nine x f h a) (Function.update n q (n q + 2)) := by
-    intro f hf h hh hfh e1 e2
-    have z := hF 0 (Finset.mem_insert_self _ _)
-    have z1 := hF f (Finset.mem_insert_of_mem hf)
-    have z2 := hF h (Finset.mem_insert_of_mem hh)
-    rw [add_zero] at z
-    have move : ∀ {v w}, v ∉ W ∪ F → ((part G κ q).Adj v w ↔ (part G κ₀ q).Adj v w) :=
-      fun hv => by simp only [part, C.free _ fun h' => hv (Finset.mem_union_right _ h')]
+      (part G κ₀ q).Adj x (x + h) → x + f ∉ W → x + h + a ∉ W → ∃ κ', Core G κ₀ X p Q a ℓ κ'
+        (exch (exch σ (x + f) x) (x + a) (x + h + a)) (F ∪ touched x f h a)
+        (W ∪ moved x f h a) (Function.update n q (n q + 2)) := by
+    intro f hf h hh hfh e1 e2 z1 z2
+    have move : ∀ {v w}, v ∉ F → ((part G κ q).Adj v w ↔ (part G κ₀ q).Adj v w) :=
+      fun hv => by simp only [part, C.free _ hv]
     have r : ∀ u, x + a + u = x + u + a := fun u => by abel
     have r' : ∀ u, x + a + a + u = x + u + a + a := fun u => by abel
     have f1 := B.lift q hq f hf x (by omega) e1
@@ -218,8 +219,8 @@ theorem Core.pair [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ U
     have h2 := B.lift q hq h hh (x + a) (by omega) h1
     rw [r] at f1 h1
     rw [r'] at h2
-    have C1 := C.trade B hq hx (by omega) hf (wh z.1) (wh z1.1)
-      ((move z.1).2 e1) ((move z.2.1).2 f1)
+    have C1 := C.trade B hq hx (by omega) hf (wh z.1) (wh z1)
+      ((move hF.1).2 e1) ((move hF.2.1).2 f1)
     have lf : ℓ (x + f) = n q := by rw [B.flat f hf, hx]
     have lh : ℓ (x + h) = n q := by rw [B.flat h hh, hx]
     have lfa : ℓ (x + f + a) = n q + 1 := by rw [B.up _ (by omega), lf]
@@ -241,38 +242,33 @@ theorem Core.pair [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ U
       · rfl
       · exact absurd g2 (by tauto)
       · exact hv.2
-    have wa : Whole σ (x + a) := (wh z.2.1)
-    have wha : Whole σ (x + h + a) := (wh z2.2.1)
+    have wa : Whole σ (x + a) := (wh z.2)
+    have wha : Whole σ (x + h + a) := (wh z2)
     have C2 := C1.trade (x := x + a) (u := h) B hq
       (by rw [Function.update_self, la]) (by rw [Function.update_self]; omega) hh
       (wa.exch (ne (by omega)) (ne (by omega)))
       (by rw [r]; exact wha.exch (ne (by omega)) (ne (by omega)))
       (by
         rw [r]
-        refine keep ((move z.2.1).2 h1) (fun g => ?_) (fun g => ?_)
+        refine keep ((move hF.2.1).2 h1) (fun g => ?_) (fun g => ?_)
         · rcases Sym2.eq_iff.1 g with ⟨g, -⟩ | ⟨g, -⟩ <;> exact ne (by omega) g
         · rcases Sym2.eq_iff.1 g with ⟨-, g⟩ | ⟨g, g'⟩
           · exact hd (add_right_cancel g)
           · exact hxh (add_right_cancel g'))
       (by
         rw [r h]
-        refine keep ((move z.2.2).2 h2) (fun g => ?_) (fun g => ?_) <;>
+        refine keep ((move hF.2.2).2 h2) (fun g => ?_) (fun g => ?_) <;>
           rcases Sym2.eq_iff.1 g with ⟨g, -⟩ | ⟨g, -⟩ <;> exact ne (by omega) g)
     rw [r h, Function.update_self, Function.update_idem] at C2
     have hxf : x + f ≠ x := fun h' => (B.far f hf).1 (by simpa using h')
     rw [exch_comm hxf]
-    have big : ∀ {F v}, v ∉ F ∪ nine x f h a →
-        v ∉ F ∪ {x, x + a, x + f, x + f + a} ∪ {x + a, x + a + a, x + h + a, x + h + a + a} ∧
-        v ∉ F ∪ {x, x + f} ∪ {x + a, x + h + a} := by
-      intro F v
-      simp only [nine, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
+    have bF : F ∪ {x, x + a, x + f, x + f + a} ∪ {x + a, x + a + a, x + h + a, x + h + a + a} =
+        F ∪ touched x f h a := by
+      ext v
+      simp only [touched, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
-    exact ⟨_, C2.fair, C2.join, C2.link, C2.shape, fun v hv => C2.free v (big hv).1,
-      fun v hv => C2.wh v (big hv).2, C2.across, C2.glue, C2.rest⟩
-  have z := hF 0 (Finset.mem_insert_self _ _)
-  have z1 := hF f (Finset.mem_insert_of_mem hf)
-  have z2 := hF h (Finset.mem_insert_of_mem hh)
-  rw [add_zero] at z
+    rw [bF, Finset.union_assoc W] at C2
+    exact ⟨_, C2⟩
   have la : ℓ (x + a) = n q + 1 := by rw [B.up x (by omega), hx]
   have lf : ℓ (x + f) = n q := by rw [B.flat f hf, hx]
   have lh : ℓ (x + h) = n q := by rw [B.flat h hh, hx]
@@ -281,16 +277,15 @@ theorem Core.pair [Finite A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ U
   have := one_or_one C.join one (a := x + f) (b := x) (c := x + h)
     (fun h' => (B.far f hf).1 (by simpa using h')) (fun h' => hfh (add_left_cancel h'))
     (fun h' => (B.far h hh).1 (by simpa using h'.symm))
-    ⟨(wh z1.1), (wh z1.2.1)⟩ ⟨(wh z.1), (wh z.2.1)⟩
-    ⟨(wh z2.1), (wh z2.2.1)⟩ (by
+    ⟨wh z1.1, wh z1.2⟩ ⟨wh z.1, wh z.2⟩ ⟨wh z2.1, wh z2.2⟩ (by
       intro v hv w hw g
       have g := congrArg ℓ g
       simp only [List.mem_cons, List.not_mem_nil, or_false, Equiv.coe_addRight] at hv hw g
       rcases hv with rfl | rfl | rfl <;> rcases hw with rfl | rfl | rfl <;> omega)
   rcases this with o | o
-  · obtain ⟨κ', C'⟩ := key f hf h hh hfh e1 e2
+  · obtain ⟨κ', C'⟩ := key f hf h hh hfh e1 e2 z1.1 z2.2
     exact ⟨f, hf, h, hh, κ', _, C', o⟩
-  · obtain ⟨κ', C'⟩ := key h hh f hf hfh.symm e2 e1
+  · obtain ⟨κ', C'⟩ := key h hh f hf hfh.symm e2 e1 z2.1 z1.2
     exact ⟨h, hh, f, hf, κ', _, C', o⟩
 
 /-! ### Closing all the gaps -/
@@ -304,113 +299,143 @@ theorem count_union (F F' : Finset A) (i : ℕ) :
   rw [count, Finset.filter_union]
   exact Finset.card_union_le _ _
 
-/-- Three points in each of three layers. -/
-theorem count_nine (B : Setting G κ₀ p Q a m ℓ U) {f h : A} (hf : f ∈ U) (hh : h ∈ U)
+omit [AddCommGroup A] [DecidableEq A] in
+/-- A set in one layer. -/
+theorem count_layer {T : Finset A} {g c : ℕ} (hT : T.card ≤ c) (hg : ∀ v ∈ T, ℓ v = g) (i : ℕ) :
+    count ℓ T i ≤ if i = g then c else 0 := by
+  split_ifs with h
+  · exact (Finset.card_filter_le _ _).trans hT
+  · rw [count, Finset.filter_false_of_mem fun v hv => by rw [hg v hv]; exact fun h' => h h'.symm]
+    simp
+
+/-- Two trades in a row change the colours of at most three points in a layer, and move two strands
+in each of two layers. -/
+theorem count_touched (B : Setting G κ₀ p Q a m ℓ U) {f h : A} (hf : f ∈ U) (hh : h ∈ U)
     (hm : ℓ x + 2 < m) (i : ℕ) :
-    count ℓ (nine x f h a) i ≤ if ℓ x ≤ i ∧ i ≤ ℓ x + 2 then 3 else 0 := by
-  have l0 : ∀ v ∈ ({x, x + f, x + h} : Finset A), ℓ v = ℓ x := by
-    simp [B.flat f hf, B.flat h hh]
+    count ℓ (touched x f h a) i ≤
+        (if i = ℓ x then 2 else if i = ℓ x + 1 then 3 else if i = ℓ x + 2 then 2 else 0) ∧
+      count ℓ (moved x f h a) i ≤ if i = ℓ x ∨ i = ℓ x + 1 then 2 else 0 := by
+  have lf := B.flat f hf x
+  have lh := B.flat h hh x
+  have la := B.up x (by omega)
+  have lfa := B.up (x + f) (by omega)
+  have lha := B.up (x + h) (by omega)
+  have laa := B.up (x + a) (by omega)
+  have lhaa := B.up (x + h + a) (by omega)
+  have l0 : ∀ v ∈ ({x, x + f} : Finset A), ℓ v = ℓ x := by simp [lf]
   have l1 : ∀ v ∈ ({x + a, x + f + a, x + h + a} : Finset A), ℓ v = ℓ x + 1 := by
-    have := l0
-    simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq] at this ⊢
-    refine ⟨?_, ?_, ?_⟩ <;> rw [B.up _ (by omega)] <;> omega
-  have l2 : ∀ v ∈ ({x + a + a, x + f + a + a, x + h + a + a} : Finset A), ℓ v = ℓ x + 2 := by
-    have := l1
-    simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq] at this ⊢
-    refine ⟨?_, ?_, ?_⟩ <;> rw [B.up _ (by omega)] <;> omega
-  have one : ∀ (T : Finset A) (g : ℕ), T.card ≤ 3 → (∀ v ∈ T, ℓ v = g) →
-      count ℓ T i ≤ if i = g then 3 else 0 := by
-    intro T g hT hg
-    split_ifs with h
-    · exact (Finset.card_filter_le _ _).trans hT
-    · rw [count, Finset.filter_false_of_mem fun v hv => by rw [hg v hv]; exact fun h' => h h'.symm]
-      simp
-  have c := (count_union ({x, x + f, x + h} ∪ {x + a, x + f + a, x + h + a})
-    {x + a + a, x + f + a + a, x + h + a + a} i (ℓ := ℓ))
-  have c' := (count_union {x, x + f, x + h} {x + a, x + f + a, x + h + a} i (ℓ := ℓ))
-  have c0 := one _ _ Finset.card_le_three l0
-  have c1 := one _ _ Finset.card_le_three l1
-  have c2 := one _ _ Finset.card_le_three l2
-  rw [nine]
-  split_ifs at c0 c1 c2 ⊢ <;> omega
+    simp [la, lfa, lha, lf, lh]
+  have l1' : ∀ v ∈ ({x + a, x + h + a} : Finset A), ℓ v = ℓ x + 1 := by simp [la, lha, lh]
+  have l2 : ∀ v ∈ ({x + a + a, x + h + a + a} : Finset A), ℓ v = ℓ x + 2 := by
+    simp [laa, lhaa, la, lha, lh]
+  have c := count_union ({x, x + f} ∪ {x + a, x + f + a, x + h + a}) {x + a + a, x + h + a + a} i
+    (ℓ := ℓ)
+  have c' := count_union {x, x + f} {x + a, x + f + a, x + h + a} i (ℓ := ℓ)
+  have d := count_union {x, x + f} {x + a, x + h + a} i (ℓ := ℓ)
+  have c0 := count_layer Finset.card_le_two l0 i
+  have c1 := count_layer Finset.card_le_three l1 i
+  have c1' := count_layer Finset.card_le_two l1' i
+  have c2 := count_layer Finset.card_le_two l2 i
+  rw [touched, moved]
+  constructor <;> split_ifs at c0 c1 c1' c2 ⊢ <;> omega
 
-/-- **Room.** If little was touched in three layers in a row, some place there is free. -/
-theorem exists_free [Fintype A] (B : Setting G κ₀ p Q a m ℓ U) (F : Finset A) {g : ℕ}
-    (hm : g + 2 < m)
-    (room : (U.card + 1) * (count ℓ F g + count ℓ F (g + 1) + count ℓ F (g + 2)) <
-      count ℓ Finset.univ g) :
-    ∃ x, ℓ x = g ∧ ∀ f ∈ insert 0 U, x + f ∉ F ∧ x + f + a ∉ F ∧ x + f + a + a ∉ F := by
-  by_contra hcon
-  push Not at hcon
-  let T : A → Finset A := fun f =>
-    ((F.filter fun v => ℓ v = g).image fun v => v - f) ∪
-    ((F.filter fun v => ℓ v = g + 1).image fun v => v - a - f) ∪
-    ((F.filter fun v => ℓ v = g + 2).image fun v => v - a - a - f)
-  have hT : ∀ f, (T f).card ≤ count ℓ F g + count ℓ F (g + 1) + count ℓ F (g + 2) := fun f =>
+/-- **Room.** If little was touched in three layers in a row, some place there is free. A strand
+that is not whole spoils its own place and those of its two neighbours in the colour `q`. -/
+theorem exists_free [Fintype A] (B : Setting G κ₀ p Q a m ℓ U) (F W : Finset A) (hq : q ∈ Q)
+    {g : ℕ} (hm : g + 2 < m)
+    (room : 3 * (count ℓ W g + count ℓ W (g + 1)) +
+      (count ℓ F g + count ℓ F (g + 1) + count ℓ F (g + 2)) < count ℓ Finset.univ g) :
+    ∃ x, ℓ x = g ∧ ∃ f ∈ U, ∃ h ∈ U, f ≠ h ∧ (part G κ₀ q).Adj x (x + f) ∧
+      (part G κ₀ q).Adj x (x + h) ∧ (x ∉ W ∧ x + a ∉ W) ∧ (x + f ∉ W ∧ x + f + a ∉ W) ∧
+      (x + h ∉ W ∧ x + h + a ∉ W) ∧ x ∉ F ∧ x + a ∉ F ∧ x + a + a ∉ F := by
+  classical
+  let near : A → Finset A := fun v => insert v ((part G κ₀ q).neighborSet v).toFinset
+  have hnear : ∀ v, (near v).card ≤ 3 := fun v => by
+    refine (Finset.card_insert_le _ _).trans ?_
+    have h := B.fair q v
+    rw [Set.encard_eq_coe_toFinset_card] at h
+    have h : ((part G κ₀ q).neighborSet v).toFinset.card = 2 := by exact_mod_cast h
+    omega
+  let V : Finset A := (W.filter fun v => ℓ v = g) ∪
+    (W.filter fun v => ℓ v = g + 1).image fun v => v - a
+  let T : Finset A := (F.filter fun v => ℓ v = g) ∪
+    ((F.filter fun v => ℓ v = g + 1).image fun v => v - a) ∪
+    ((F.filter fun v => ℓ v = g + 2).image fun v => v - a - a)
+  have hV : V.card ≤ count ℓ W g + count ℓ W (g + 1) :=
+    (Finset.card_union_le _ _).trans (add_le_add le_rfl Finset.card_image_le)
+  have hT : T.card ≤ count ℓ F g + count ℓ F (g + 1) + count ℓ F (g + 2) :=
     (Finset.card_union_le _ _).trans (add_le_add ((Finset.card_union_le _ _).trans
-      (add_le_add Finset.card_image_le Finset.card_image_le)) Finset.card_image_le)
-  have sub : (Finset.univ.filter fun v => ℓ v = g) ⊆ (insert 0 U).biUnion T := by
-    intro x hx
-    have hx : ℓ x = g := by simpa using hx
-    obtain ⟨f, hf, h⟩ := hcon x hx
-    have lf : ℓ (x + f) = g := by
-      rcases Finset.mem_insert.1 hf with rfl | hf
-      · rw [add_zero, hx]
-      · rw [B.flat f hf, hx]
-    have l1 : ℓ (x + f + a) = g + 1 := by rw [B.up _ (by omega), lf]
-    have l2 : ℓ (x + f + a + a) = g + 2 := by rw [B.up _ (by omega), l1]
-    refine Finset.mem_biUnion.2 ⟨f, hf, ?_⟩
-    simp only [T, Finset.mem_union, Finset.mem_image, Finset.mem_filter]
-    by_cases h1 : x + f ∈ F
-    · exact Or.inl (Or.inl ⟨_, ⟨h1, lf⟩, by abel⟩)
-    by_cases h2 : x + f + a ∈ F
-    · exact Or.inl (Or.inr ⟨_, ⟨h2, l1⟩, by abel⟩)
-    · exact Or.inr ⟨_, ⟨h h1 h2, l2⟩, by abel⟩
-  have := (Finset.card_le_card sub).trans (Finset.card_biUnion_le_card_mul _ _ _ fun f _ => hT f)
-  have h2 := Nat.mul_le_mul_right (count ℓ F g + count ℓ F (g + 1) + count ℓ F (g + 2))
-    (Finset.card_insert_le (0 : A) U)
-  exact absurd (this.trans h2) (not_le.2 room)
+      (add_le_add le_rfl Finset.card_image_le)) Finset.card_image_le)
+  have small : (V.biUnion near ∪ T).card < count ℓ Finset.univ g := by
+    have h1 := Finset.card_union_le (V.biUnion near) T
+    have h2 := Finset.card_biUnion_le_card_mul V near 3 fun v _ => hnear v
+    omega
+  obtain ⟨x, hx, hx'⟩ := Finset.exists_mem_notMem_of_card_lt_card small
+  have hx : ℓ x = g := by simpa using hx
+  simp only [Finset.mem_union, Finset.mem_biUnion, not_or, not_exists, not_and] at hx'
+  obtain ⟨h1, h2⟩ := hx'
+  have la : ∀ y, ℓ y = g → ℓ (y + a) = g + 1 := fun y hy => by rw [B.up y (by omega), hy]
+  -- the strands that are met are whole
+  have wh : ∀ y, ℓ y = g → x ∈ near y → y ∉ W ∧ y + a ∉ W := fun y hy hn =>
+    ⟨fun h => h1 y (by simp [V, h, hy]) hn, fun h => h1 y (by
+      simp only [V, Finset.mem_union, Finset.mem_image, Finset.mem_filter]
+      exact Or.inr ⟨_, ⟨h, la y hy⟩, add_sub_cancel_right _ _⟩) hn⟩
+  obtain ⟨f, hf, h, hh, hfh, e1, e2⟩ := B.two q hq x
+  refine ⟨x, hx, f, hf, h, hh, hfh, e1, e2, wh x hx (by simp [near]),
+    wh _ (by rw [B.flat f hf, hx]) (by simp [near, e1.symm]),
+    wh _ (by rw [B.flat h hh, hx]) (by simp [near, e2.symm]), fun h' => h2 ?_, fun h' => h2 ?_,
+    fun h' => h2 ?_⟩ <;> simp only [T, Finset.mem_union, Finset.mem_image, Finset.mem_filter]
+  · exact Or.inl (Or.inl ⟨h', hx⟩)
+  · exact Or.inl (Or.inr ⟨_, ⟨h', la x hx⟩, by abel⟩)
+  · exact Or.inr ⟨_, ⟨h', by rw [B.up _ (by rw [la x hx]; omega), la x hx]⟩, by abel⟩
 
-/-- **All the gaps of one colour from the gap `s` on**, two at a time. `T` holds all that was
-touched. -/
+/-- **All the gaps of one colour from the gap `s` on**, two at a time. The colours change at the
+points of `T`, and the strands of `T'` are moved. -/
 theorem Core.close [Fintype A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ U)
     (C : Core G κ₀ X p Q a ℓ κ σ F W n) (one : Strands.One (Equiv.addRight a) σ) (hq : q ∈ Q)
     {s : ℕ} (hn : n q = s)
-    (room : ∀ g, g + 2 < m → (U.card + 1) * (count ℓ (W ∪ F) g + count ℓ (W ∪ F) (g + 1) +
-      count ℓ (W ∪ F) (g + 2) + 3) < count ℓ Finset.univ g) :
-    ∀ t, s + 2 * t < m → ∃ κ' σ' T, Core G κ₀ X p Q a ℓ κ' σ' (F ∪ T) (W ∪ T)
+    (room : ∀ g, s ≤ g → g + 2 < m → 3 * (count ℓ W g + count ℓ W (g + 1)) +
+      (count ℓ F g + count ℓ F (g + 1) + count ℓ F (g + 2)) + 2 < count ℓ Finset.univ g) :
+    ∀ t, s + 2 * t < m → ∃ κ' σ' T T', Core G κ₀ X p Q a ℓ κ' σ' (F ∪ T) (W ∪ T')
         (Function.update n q (s + 2 * t)) ∧ Strands.One (Equiv.addRight a) σ' ∧
-      ∀ i, count ℓ T i ≤ if i < s + 2 * t then 6 else if i = s + 2 * t then 3 else 0
-  | 0, _ => ⟨κ, σ, ∅, by
+      (∀ i, count ℓ T i ≤ (if s ≤ i ∧ i < s + 2 * t then 2 else 0) +
+        if s < i ∧ i ≤ s + 2 * t then 2 else 0) ∧
+      ∀ i, count ℓ T' i ≤ if s ≤ i ∧ i < s + 2 * t then 2 else 0
+  | 0, _ => ⟨κ, σ, ∅, ∅, by
       rw [mul_zero, add_zero, ← hn, Function.update_eq_self, Finset.union_empty,
         Finset.union_empty]
-      exact C, one, fun _ => by simp [count]⟩
+      exact C, one, fun _ => by simp [count], fun _ => by simp [count]⟩
   | t + 1, ht => by
-    obtain ⟨κ', σ', T, C', one', h⟩ := Core.close B C one hq hn room t (by omega)
-    have h0 := h (s + 2 * t)
-    have h1 := h (s + 2 * t + 1)
-    have h2 := h (s + 2 * t + 2)
-    rw [ite_eq_right (by omega), ite_eq_left (by omega)] at h0
-    rw [ite_eq_right (by omega), ite_eq_right (by omega)] at h1 h2
-    have e : W ∪ T ∪ (F ∪ T) = W ∪ F ∪ T := by
-      ext v; simp only [Finset.mem_union]; tauto
-    have k := fun i => count_union (W ∪ F) T i (ℓ := ℓ)
-    obtain ⟨x, hx, free⟩ := exists_free B (W ∪ T ∪ (F ∪ T)) (g := s + 2 * t) (by omega)
-      ((Nat.mul_le_mul_left _ (by
-        rw [e]
-        have k0 := k (s + 2 * t)
-        have k1 := k (s + 2 * t + 1)
-        have k2 := k (s + 2 * t + 2)
-        omega)).trans_lt (room (s + 2 * t) (by omega)))
-    obtain ⟨f, hf, h', hh, κ'', σ'', C'', one''⟩ := C'.pair B one' hq (x := x)
-      (by rw [Function.update_self, hx]) (by rw [Function.update_self]; omega) free
+    obtain ⟨κ', σ', T, T', C', one', h, h'⟩ := Core.close B C one hq hn room t (by omega)
+    obtain ⟨x, hx, f, hf, k, hk, hfk, e1, e2, z, z1, z2, zF⟩ :=
+      exists_free B (F ∪ T) (W ∪ T') hq (g := s + 2 * t) (by omega) (by
+        have r := room (s + 2 * t) (by omega) (by omega)
+        have k0 := count_union F T (s + 2 * t) (ℓ := ℓ)
+        have k1 := count_union F T (s + 2 * t + 1) (ℓ := ℓ)
+        have k2 := count_union F T (s + 2 * t + 2) (ℓ := ℓ)
+        have k3 := count_union W T' (s + 2 * t) (ℓ := ℓ)
+        have k4 := count_union W T' (s + 2 * t + 1) (ℓ := ℓ)
+        have h0 : count ℓ T (s + 2 * t) ≤ 2 := (h _).trans (by split_ifs <;> omega)
+        have h1 : count ℓ T (s + 2 * t + 1) ≤ 0 := (h _).trans (by split_ifs <;> omega)
+        have h2 : count ℓ T (s + 2 * t + 2) ≤ 0 := (h _).trans (by split_ifs <;> omega)
+        have h3 : count ℓ T' (s + 2 * t) ≤ 0 := (h' _).trans (by split_ifs <;> omega)
+        have h4 : count ℓ T' (s + 2 * t + 1) ≤ 0 := (h' _).trans (by split_ifs <;> omega)
+        omega)
+    obtain ⟨f, hf, k, hk, κ'', σ'', C'', one''⟩ := C'.pair B one' hq (x := x)
+      (by rw [Function.update_self, hx]) (by rw [Function.update_self]; omega) hf hk hfk e1 e2 z z1
+      z2 zF
     rw [Function.update_self, Function.update_idem, Finset.union_assoc, Finset.union_assoc] at C''
-    refine ⟨κ'', σ'', _, C'', one'', fun i => ?_⟩
-    have c1 := count_union T (nine x f h' a) i (ℓ := ℓ)
-    have c2 := count_nine B hf hh (x := x) (by omega) i
-    have c3 := h i
-    rw [hx] at c2
-    split_ifs at c2 c3 ⊢ <;> omega
+    refine ⟨κ'', σ'', _, _, C'', one'', fun i => ?_, fun i => ?_⟩
+    · have c1 := count_union T (touched x f k a) i (ℓ := ℓ)
+      have c2 := (count_touched B hf hk (x := x) (by omega) i).1
+      have c3 := h i
+      rw [hx] at c2
+      split_ifs at c2 c3 ⊢ <;> omega
+    · have c1 := count_union T' (moved x f k a) i (ℓ := ℓ)
+      have c2 := (count_touched B hf hk (x := x) (by omega) i).2
+      have c3 := h' i
+      rw [hx] at c2
+      split_ifs at c2 c3 ⊢ <;> omega
 
 omit [DecidableEq A] in
 /-- The host is one cycle. -/

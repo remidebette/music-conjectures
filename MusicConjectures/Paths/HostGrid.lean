@@ -22,7 +22,7 @@ namespace HostLayers
 open SimpleGraph EdgeColours Strands
 
 variable {A ι : Type*} [AddCommGroup A] {G : SimpleGraph A} {κ₀ κ : Sym2 A → ι}
-  {p p' q r : ι} {a b : A} {m₁ m₂ N w : ℕ} {i k : A → ℕ} {U : Finset A}
+  {p p' q r : ι} {a b : A} {m₁ m₂ N w w₁ w₂ : ℕ} {i k : A → ℕ} {U : Finset A}
   {σ σ' : A × Bool → A × Bool} {F W W' : Finset A} {X : ι → SimpleGraph A}
 
 /-- `i x` is the place of the layer of `x` in its row, and `k x` is the row. -/
@@ -32,6 +32,7 @@ structure Grid (G : SimpleGraph A) (κ₀ : Sym2 A → ι) (p p' q r : ι) (a b 
   step : a + a ≠ 0 ∧ b + b ≠ 0
   far : ∀ u ∈ U, (u ≠ 0 ∧ u ≠ a ∧ u + a ≠ 0) ∧ u ≠ 0 ∧ u ≠ b ∧ u + b ≠ 0
   four : U.card ≤ 4
+  fair : Fair G κ₀
   lt : ∀ x, i x < m₁ ∧ k x < m₂
   up : ∀ x, i x + 1 < m₁ → i (x + a) = i x + 1 ∧ k (x + a) = k x
   up' : ∀ x, k x + 1 < m₂ → k (x + b) = k x + 1
@@ -45,16 +46,15 @@ structure Grid (G : SimpleGraph A) (κ₀ : Sym2 A → ι) (p p' q r : ι) (a b 
   round : ∀ x, i (x + m₁ • a) = i x ∧ k (x + m₁ • a) = k x
   round' : ∀ x, k x = 0 → k (x + m₂ • b) = 0
 
-/-- The layers have at least `N` points, and at most `w` strands are cut at the start in each of
-the two long cycles. A step that goes round an even number of layers does not end at the difference
-of two elements of `D`, that is of `0` and of the steps of the layers. -/
-def GridRoom (a b : A) (m₁ m₂ : ℕ) (D : Set A) (N w : ℕ) : Prop :=
-  ((m₁ % 2 = 1 ∧ (m₁ = 1 ∨ 5 * (w + 21) < N)) ∨
-    (m₁ % 2 = 0 ∧ (m₁ = 2 ∨ 5 * (w + 29) < N) ∧ 10 * w < N ∧
-      ∀ u ∈ D, ∀ v ∈ D, m₁ • a + u ≠ v)) ∧
-  ((m₂ % 2 = 1 ∧ (m₂ = 1 ∨ 5 * w + 405 < N)) ∨
-    (m₂ % 2 = 0 ∧ (m₂ = 2 ∨ 5 * w + 445 < N) ∧ 10 * w + 80 < N ∧
-      ∀ u ∈ D, ∀ v ∈ D, m₂ • b + u ≠ v))
+/-- The layers have at least `N` points. At most `w₁` strands of a row are cut at the start in the
+first long cycle, and at most `w₂` strands in the second. A step that goes round an even number of
+layers does not end at the difference of two elements of `D`, that is of `0` and of the steps of the
+layers. -/
+def GridRoom (a b : A) (m₁ m₂ : ℕ) (D : Set A) (N w₁ w₂ : ℕ) : Prop :=
+  ((m₁ ≤ 2 ∨ 3 * w₁ + 28 < N) ∧
+    (m₁ % 2 = 1 ∨ (10 * w₁ < N ∧ ∀ u ∈ D, ∀ v ∈ D, m₁ • a + u ≠ v))) ∧
+  (m₂ ≤ 2 ∨ 3 * w₂ + 24 * m₁ + 28 < N * m₁) ∧
+    (m₂ % 2 = 1 ∨ (10 * w₂ + 32 * m₁ < N * m₁ ∧ ∀ u ∈ D, ∀ v ∈ D, m₂ • b + u ≠ v))
 
 /-- The numbers of the layers when the rows before `j` are joined: the row `j` comes first. -/
 def label (m₁ m₂ : ℕ) (i k : A → ℕ) (j : ℕ) (x : A) : ℕ :=
@@ -109,7 +109,8 @@ theorem Grid.row (B : Grid G κ₀ p p' q r a b m₁ m₂ i k U) (j : ℕ) :
     have h := (label_lt B.lt).1 (by omega : label m₁ m₂ i k j x < m₁)
     simp only [label, h, ite_true] at hx
     exact ⟨h, hx⟩
-  refine ⟨by simp [B.out.1, B.out.2.1], B.step.1, fun u hu => (B.far u hu).1, fun x hx => ?_,
+  refine ⟨by simp [B.out.1, B.out.2.1], B.step.1, fun u hu => (B.far u hu).1, B.fair,
+    fun x hx => ?_,
     fun u hu x => ?_, B.two, fun c hc u hu x hx => B.lift c hc u hu x (low x hx).2⟩
   · obtain ⟨h1, h2⟩ := low x hx
     obtain ⟨h3, h4⟩ := B.up x h2
@@ -119,7 +120,7 @@ theorem Grid.row (B : Grid G κ₀ p p' q r a b m₁ m₂ i k U) (j : ℕ) :
 /-- The rows as a line of layers. -/
 theorem Grid.rows (B : Grid G κ₀ p p' q r a b m₁ m₂ i k U) :
     Setting G κ₀ p' {q, r} b m₂ k U :=
-  ⟨by simp [B.out.2.2.1, B.out.2.2.2.1], B.step.2, fun u hu => (B.far u hu).2, B.up',
+  ⟨by simp [B.out.2.2.1, B.out.2.2.2.1], B.step.2, fun u hu => (B.far u hu).2, B.fair, B.up',
     fun u hu x => (B.flat u hu x).2, B.two, B.lift'⟩
 
 omit [AddCommGroup A] in
@@ -138,15 +139,16 @@ theorem count_row (lt : ∀ x, i x < m₁ ∧ k x < m₂) (F : Finset A) (g : �
 variable [DecidableEq A]
 
 /-- **The rows, one after the other.** After `j` rows, only points of these rows were touched, at
-most 20 in each layer. -/
+most 8 in each layer. -/
 theorem Grid.join_rows [Fintype A] [DecidableEq ι] (B : Grid G κ₀ p p' q r a b m₁ m₂ i k U)
     (cell : ∀ s < m₁, ∀ g < m₂, N ≤ (Finset.univ.filter fun v => i v = s ∧ k v = g).card)
-    (room : GridRoom a b m₁ m₂ ↑(insert 0 U) N w) (hW : W.card ≤ w)
+    (room : GridRoom a b m₁ m₂ ↑(insert 0 U) N w₁ w₂)
+    (hW : ∀ j, (W.filter fun v => k v = j).card ≤ w₁)
     (C : Core G κ₀ X p {q, r} a (label m₁ m₂ i k 0) κ₀ σ ∅ W fun _ => 0)
     (one : Strands.One (Equiv.addRight a) σ) :
     ∀ j ≤ m₂, ∃ κ' σ' F' W', Core G κ₀ X p {q, r} a (label m₁ m₂ i k j) κ' σ' F' W' (fun _ => 0) ∧
       Strands.One (Equiv.addRight a) σ' ∧ (∀ v ∈ F', k v < j) ∧ (∀ v ∈ W', v ∈ W ∨ k v < j) ∧
-      ∀ s g, (F'.filter fun v => i v = s ∧ k v = g).card ≤ 20
+      ∀ s g, (F'.filter fun v => i v = s ∧ k v = g).card ≤ 8
   | 0, _ => ⟨κ₀, σ, ∅, W, C, one, by simp, fun v hv => Or.inl hv, by simp⟩
   | j + 1, hj => by
     obtain ⟨κ', σ', F', W', C', one', f1, f2, f3⟩ :=
@@ -162,55 +164,56 @@ theorem Grid.join_rows [Fintype A] [DecidableEq ι] (B : Grid G κ₀ p p' q r a
       have := f1 v hv
       have := (low hg h).1
       omega
-    have old : ∀ g < m₁, count (label m₁ m₂ i k j) (W' ∪ F') g ≤
-        count (label m₁ m₂ i k j) W g := fun g hg => by
-      refine Finset.card_le_card fun v hv => ?_
-      rw [Finset.mem_filter] at hv ⊢
-      have h := (low hg hv.2).1
-      refine ⟨?_, hv.2⟩
-      rcases Finset.mem_union.1 hv.1 with h' | h'
-      · exact (f2 v h').resolve_right (by omega)
-      · exact absurd (f1 v h') (by omega)
-    have three : ∀ g, g + 2 < m₁ → count (label m₁ m₂ i k j) (W' ∪ F') g +
-        count (label m₁ m₂ i k j) (W' ∪ F') (g + 1) +
-        count (label m₁ m₂ i k j) (W' ∪ F') (g + 2) ≤ w := fun g hg => by
-      have h0 := old g (by omega)
-      have h1 := old (g + 1) (by omega)
-      have h2 := old (g + 2) hg
-      have h3 := count_three W g (ℓ := label m₁ m₂ i k j)
-      omega
+    -- the strands of this row that are cut
+    have old : ∀ v ∈ W', k v = j → v ∈ W := fun v hv h => (f2 v hv).resolve_right (by omega)
+    have two : ∀ g, g + 2 < m₁ → count (label m₁ m₂ i k j) W' g +
+        count (label m₁ m₂ i k j) W' (g + 1) ≤ w₁ := fun g hg => by
+      refine le_trans ?_ ((count_two (W.filter fun v => k v = j) g
+        (ℓ := label m₁ m₂ i k j)).trans (hW j))
+      refine add_le_add (Finset.card_le_card fun v hv => ?_) (Finset.card_le_card fun v hv => ?_)
+      all_goals
+        rw [Finset.mem_filter] at hv
+        have h := (low (by omega) hv.2).1
+        simp only [Finset.mem_filter]
+        exact ⟨⟨old v hv.1 h, h⟩, hv.2⟩
     have line : Line a m₁ (label m₁ m₂ i k j) U F' W' N := by
-      refine room.1.imp (fun h => ⟨h.1, fun g hg => ?_⟩) fun h =>
-        ⟨h.1, fun g hg => ?_, ?_, ?_, h.2.2.2⟩
-      · have := three g hg
-        have := h.2.resolve_left (by omega)
+      refine ⟨fun g hg => ?_, ?_⟩
+      · have h1 := two g hg
+        have h2 := room.1.1.resolve_left (by omega)
+        rw [fresh g (by omega), fresh (g + 1) (by omega), fresh (g + 2) hg]
         omega
-      · have := three g hg
-        have := h.2.1.resolve_left (by omega)
-        omega
-      · have h1 : (W'.filter fun v => label m₁ m₂ i k j v < m₁).card ≤ w := by
-          refine (Finset.card_le_card fun v hv => ?_).trans hW
-          rw [Finset.mem_filter] at hv
-          exact (f2 v hv.1).resolve_right (by have := (label_lt B.lt).1 hv.2; omega)
-        have m0 : m₁ ≠ 0 := fun h0 => by have := (B.lt 0).1; omega
+      rcases Nat.mod_two_eq_zero_or_one m₁ with even | odd
+      swap
+      · exact Or.inl odd
+      have h := room.1.2.resolve_left (by omega)
+      have m0 : m₁ ≠ 0 := fun h0 => by have := (B.lt 0).1; omega
+      refine Or.inr ⟨even, ?_, ?_, h.2⟩
+      · have h1 : (W'.filter fun v => label m₁ m₂ i k j v < m₁).card ≤ w₁ := by
+          refine (Finset.card_le_card fun v hv => ?_).trans (hW j)
+          rw [Finset.mem_filter] at hv ⊢
+          have h := (label_lt B.lt).1 hv.2
+          exact ⟨old v hv.1 h, h⟩
         rw [fresh 0 (by omega), fresh 1 (by omega)]
-        have := h.2.2.1
+        have := h.1
         omega
       · intro x hx
         have h1 := low (by have := (B.lt x).1; omega) hx
         have h2 := B.round x
         simp [label, h1.1, h1.2, h2.1, h2.2]
-    obtain ⟨κ'', σ'', T, n', C'', one'', n1, n2, cT⟩ := C'.line B.out.2.2.2.2.2 (B.row j) one'
+    obtain ⟨κ'', σ'', T, S, n', C'', one'', n1, n2, cT, cS⟩ :=
+      C'.line B.out.2.2.2.2.2 (B.row j) one'
       B.four (N := N) (fun g hg => (cell g hg j (by omega)).trans
         (Finset.card_le_card fun v hv => by
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hv ⊢
         simp [label, hv.1, hv.2])) line
-    have rowT : ∀ v ∈ T, k v = j := fun v hv => by
+    have row : ∀ {T : Finset A}, (∀ i', count (label m₁ m₂ i k j) T i' ≤
+        if i' < m₁ then 8 else 0) → ∀ v ∈ T, k v = j := fun {T} cT v hv => by
       by_contra h
       have h1 := cT (label m₁ m₂ i k j v)
       rw [ite_eq_right (fun h' => h ((label_lt B.lt).1 h')), Nat.le_zero, count,
         Finset.card_eq_zero, Finset.filter_eq_empty_iff] at h1
       exact h1 hv rfl
+    have rowT := row cT
     refine ⟨κ'', σ'', _, _, C''.relabel ?_, one'', ?_, ?_, ?_⟩
     · rintro c (rfl | rfl) x y <;> rw [label_succ B.lt] <;> omega
     · intro v hv
@@ -220,7 +223,7 @@ theorem Grid.join_rows [Fintype A] [DecidableEq ι] (B : Grid G κ₀ p p' q r a
     · intro v hv
       rcases Finset.mem_union.1 hv with h | h
       · exact (f2 v h).imp_right (by omega)
-      · exact Or.inr (by have := rowT v h; omega)
+      · exact Or.inr (by have := row cS v h; omega)
     · intro s g
       by_cases h : g = j
       · subst h
@@ -241,7 +244,8 @@ theorem Grid.join_rows [Fintype A] [DecidableEq ι] (B : Grid G κ₀ p p' q r a
 of the layers are one cycle each. -/
 theorem exists_one_grid [Fintype A] [DecidableEq ι] (B : Grid G κ₀ p p' q r a b m₁ m₂ i k U)
     (cell : ∀ s < m₁, ∀ g < m₂, N ≤ (Finset.univ.filter fun v => i v = s ∧ k v = g).card)
-    (room : GridRoom a b m₁ m₂ ↑(insert 0 U) N w) (hW : W.card ≤ w) (hW' : W'.card ≤ w)
+    (room : GridRoom a b m₁ m₂ ↑(insert 0 U) N w₁ w₂)
+    (hW : ∀ j, (W.filter fun v => k v = j).card ≤ w₁) (hW' : W'.card ≤ w₂)
     (C : Core G κ₀ (part G κ₀) p {q, r} a (label m₁ m₂ i k 0) κ₀ σ ∅ W fun _ => 0)
     (one : Strands.One (Equiv.addRight a) σ)
     (join : Joining σ') (link : ∀ e, (part G κ₀ p').Adj (pt b e) (pt b (σ' e)))
@@ -267,46 +271,31 @@ theorem exists_one_grid [Fintype A] [DecidableEq ι] (B : Grid G κ₀ p p' q r 
       exact Or.inl (by omega)
     · rw [rel, rel]
       exact Or.inl (by omega)
-  have cF : ∀ g, count k F₁ g ≤ 20 * m₁ := fun g => by
+  have cF : ∀ g, count k F₁ g ≤ 8 * m₁ := fun g => by
     rw [count_row B.lt]
-    refine (Finset.sum_le_card_nsmul _ _ 20 fun s _ => f₁ s g).trans ?_
+    refine (Finset.sum_le_card_nsmul _ _ 8 fun s _ => f₁ s g).trans ?_
     rw [Finset.card_range, smul_eq_mul, mul_comm]
   have cU : ∀ g < m₂, N * m₁ ≤ count k Finset.univ g := fun g hg => by
     rw [count_row B.lt]
     refine le_trans ?_ (Finset.card_nsmul_le_sum _ _ N fun s hs =>
       cell s (Finset.mem_range.1 hs) g hg)
     rw [Finset.card_range, smul_eq_mul, mul_comm]
-  have three : ∀ g, count k (W' ∪ F₁) g + count k (W' ∪ F₁) (g + 1) + count k (W' ∪ F₁) (g + 2) ≤
-      w + 60 * m₁ := fun g => by
-    have h0 := count_union W' F₁ g (ℓ := k)
-    have h1 := count_union W' F₁ (g + 1) (ℓ := k)
-    have h2 := count_union W' F₁ (g + 2) (ℓ := k)
-    have h3 := count_three W' g (ℓ := k)
-    have := cF g
-    have := cF (g + 1)
-    have := cF (g + 2)
-    omega
-  -- what is enough for one layer is enough for a row
-  have wide : ∀ u v, u + v < N → u + v * m₁ < N * m₁ := fun u v h => by
-    have h1 := Nat.mul_lt_mul_of_pos_right h m1
-    have h2 := Nat.le_mul_of_pos_right u m1
-    rw [Nat.add_mul] at h1
-    omega
   have line : Line b m₂ k U F₁ W' (N * m₁) := by
-    refine room.2.imp (fun h => ⟨h.1, fun g hg => ?_⟩) fun h =>
-      ⟨h.1, fun g hg => ?_, ?_, B.round', h.2.2.2⟩
-    · have h1 := three g
-      have h2 := wide _ _ (h.2.resolve_left (by omega))
+    refine ⟨fun g hg => ?_, ?_⟩
+    · have h1 := count_two W' g (ℓ := k)
+      have h2 := room.2.1.resolve_left (by omega)
+      have := cF g
+      have := cF (g + 1)
+      have := cF (g + 2)
       omega
-    · have h1 := three g
-      have h2 := wide _ _ (h.2.1.resolve_left (by omega))
-      omega
-    · have h1 := (Finset.card_filter_le W' fun v => k v < m₂).trans hW'
-      have h2 := wide _ _ h.2.2.1
-      have := cF 0
-      have := cF 1
-      omega
-  obtain ⟨κ₂, σ₂, T, n', C₃, one₂, n1, n2, -⟩ := C₂.line o6 B.rows one' B.four cU line
+    · rcases Nat.mod_two_eq_zero_or_one m₂ with odd | odd
+      · have h := room.2.2.resolve_left (by omega)
+        have h1 := (Finset.card_filter_le W' fun v => k v < m₂).trans hW'
+        have := cF 0
+        have := cF 1
+        exact Or.inr ⟨odd, by omega, B.round', h.2⟩
+      · exact Or.inl odd
+  obtain ⟨κ₂, σ₂, T, S, n', C₃, one₂, n1, n2, -⟩ := C₂.line o6 B.rows one' B.four cU line
   refine ⟨κ₂, C₃.fair, ?_, C₃.host one₂, C₃.all (by simp) fun x => ?_, C₃.all (by simp) fun x => ?_⟩
   · intro β hβ
     rw [C₃.rest p o5 (by simp [o1, o2])] at hβ

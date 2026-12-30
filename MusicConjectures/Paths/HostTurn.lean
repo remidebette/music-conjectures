@@ -174,19 +174,37 @@ theorem exists_steps (B : Setting G κ₀ p {q, r} a m ℓ U) (hqr : q ≠ r) (h
       rcases h2 with rfl | rfl <;> rw [hg] <;> exact e2' _ (by decide)
   exact ⟨_, e1 f, _, e1 h, fun h' => fh (e0 h'), key f h h1, key h f h2⟩
 
-/-- The points touched by the two trades of a turn are in the first two layers. -/
+/-- The two trades of a turn change the colours of at most four points in each of the first two
+layers, and move at most four strands, all of the first layer. -/
 theorem turn_low (B : Setting G κ₀ p Q a m ℓ U) {f h : A} (hf : f ∈ U) (hh : h ∈ U) (hm : 1 < m)
-    (hx : ℓ x = 0) (hy : ℓ (x + m • a) = 0) :
-    ∀ v ∈ ({x, x + a, x + f, x + f + a} ∪
-      {x + m • a, x + m • a + a, x + h + m • a, x + h + m • a + a} : Finset A), ℓ v ≤ 1 := by
+    (hx : ℓ x = 0) (hy : ℓ (x + m • a) = 0) (i : ℕ) :
+    count ℓ ({x, x + a, x + f, x + f + a} ∪
+        {x + m • a, x + m • a + a, x + h + m • a, x + h + m • a + a}) i ≤ (if i ≤ 1 then 4 else 0) ∧
+      count ℓ ({x, x + f} ∪ {x + m • a, x + h + m • a}) i ≤ if i = 0 then 4 else 0 := by
   have l1 : ℓ (x + f) = 0 := by rw [B.flat f hf, hx]
   have l2 : ℓ (x + h + m • a) = 0 := by rw [add_right_comm, B.flat h hh, hy]
-  have l3 : ∀ y, ℓ y = 0 → ℓ (y + a) ≤ 1 := fun y hy => by rw [B.up _ (by omega), hy]
-  intro v hv
-  simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton] at hv
-  rcases hv with (rfl | rfl | rfl | rfl) | rfl | rfl | rfl | rfl
-  exacts [hx.le.trans zero_le_one, l3 _ hx, l1.le.trans zero_le_one, l3 _ l1,
-    hy.le.trans zero_le_one, l3 _ hy, l2.le.trans zero_le_one, l3 _ l2]
+  have l3 : ∀ y, ℓ y = 0 → ℓ (y + a) = 1 := fun y hy => by rw [B.up _ (by omega), hy]
+  have c0 := count_layer (T := {x, x + f, x + m • a, x + h + m • a}) (ℓ := ℓ) Finset.card_le_four
+    (g := 0) (by simp [hx, hy, l1, l2]) i
+  have c1 := count_layer (T := {x + a, x + f + a, x + m • a + a, x + h + m • a + a}) (ℓ := ℓ)
+    Finset.card_le_four (g := 1) (by simp [l3, hx, hy, l1, l2]) i
+  have e : ({x, x + a, x + f, x + f + a} ∪
+      {x + m • a, x + m • a + a, x + h + m • a, x + h + m • a + a} : Finset A) =
+      {x, x + f, x + m • a, x + h + m • a} ∪
+        {x + a, x + f + a, x + m • a + a, x + h + m • a + a} := by
+    ext v
+    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
+    tauto
+  have e' : ({x, x + f} ∪ {x + m • a, x + h + m • a} : Finset A) =
+      {x, x + f, x + m • a, x + h + m • a} := by
+    ext v
+    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
+    tauto
+  have c := count_union {x, x + f, x + m • a, x + h + m • a}
+    {x + a, x + f + a, x + m • a + a, x + h + m • a + a} i (ℓ := ℓ)
+  rw [e, e']
+  refine ⟨?_, c0⟩
+  split_ifs at c0 c1 ⊢ <;> omega
 
 /-- **The second exchange goes once round**: an exchange near `x + a` can be made near `x + m a`. -/
 theorem slide_turn (B : Setting G κ₀ p Q a m ℓ U) (hj : Joining σ) (hm : 2 ≤ m) {f h : A}
@@ -275,8 +293,9 @@ theorem Core.turn_of [Finite A] [DecidableEq ι] (hqr : q ≠ r) (B : Setting G 
       Whole (exch σ x (x + f)) (x + m • a) ∧ Whole (exch σ x (x + f)) (x + h + m • a))
     (hc : ∃ s t, ((s = q ∧ t = r) ∨ (s = r ∧ t = q)) ∧
       (part G κ₀ s).Adj x (x + f) ∧ (part G κ₀ t).Adj (x + m • a) (x + m • a + h)) :
-    ∃ κ' σ' T, T.card ≤ 8 ∧ (∀ v ∈ T, ℓ v ≤ 1) ∧
-      Core G κ₀ X p {q, r} a ℓ κ' σ' (F ∪ T) (W ∪ T) (fun i => if i = q ∨ i = r then 1 else 0) ∧
+    ∃ κ' σ' T T', (∀ i, count ℓ T i ≤ (if i ≤ 1 then 4 else 0) ∧
+        count ℓ T' i ≤ if i = 0 then 4 else 0) ∧
+      Core G κ₀ X p {q, r} a ℓ κ' σ' (F ∪ T) (W ∪ T') (fun i => if i = q ∨ i = r then 1 else 0) ∧
       Strands.One (Equiv.addRight a) σ' := by
   obtain ⟨s, t, hst, e1, e2⟩ := hc
   have hs : s ∈ ({q, r} : Set ι) := by rcases hst with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
@@ -310,19 +329,8 @@ theorem Core.turn_of [Finite A] [DecidableEq ι] (hqr : q ≠ r) (B : Setting G 
       refine move hF.2.2.2 ?_
       have := B.lift t ht h hh (x + m • a) (by omega) e2
       rwa [add_right_comm (x + m • a)] at this)
-  rw [update_two st hst, hhm] at C2
-  let T : Finset A := {x, x + a, x + f, x + f + a} ∪
-    {x + m • a, x + m • a + a, x + h + m • a, x + h + m • a + a}
-  have big : ∀ {F v}, v ∉ F ∪ T → v ∉ F ∪ {x, x + a, x + f, x + f + a} ∪
-      {x + m • a, x + m • a + a, x + h + m • a, x + h + m • a + a} ∧
-      v ∉ F ∪ {x, x + f} ∪ {x + m • a, x + h + m • a} := by
-    intro F v
-    simp only [T, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
-    tauto
-  refine ⟨_, _, T, ?_, ?_, ⟨C2.fair, C2.join, C2.link, C2.shape, fun v hv => C2.free v (big hv).1,
-    fun v hv => C2.wh v (big hv).2, C2.across, C2.glue, C2.rest⟩, o.1⟩
-  · exact (Finset.card_union_le _ _).trans (add_le_add Finset.card_le_four Finset.card_le_four)
-  · exact turn_low B hf hh (by omega) hx lm
+  rw [update_two st hst, hhm, Finset.union_assoc, Finset.union_assoc] at C2
+  exact ⟨_, _, _, _, turn_low B hf hh (by omega) hx lm, C2, o.1⟩
 
 /-- **The first gap, for both colours.** The strands are whole along `m + 2` places from `x` and
 from its neighbours, the colours did not change at the ends of the two trades, and `m a` is not the
@@ -333,8 +341,9 @@ theorem Core.turn [Finite A] [DecidableEq ι] (hqr : q ≠ r) (B : Setting G κ�
     (off : ∀ u ∈ insert 0 U, ∀ v ∈ insert 0 U, m • a + u ≠ v) (hx : ℓ x = 0)
     (free : ∀ u ∈ insert 0 U, ∀ j ≤ m + 1, x + u + j • a ∉ W)
     (hF : x ∉ F ∧ x + a ∉ F ∧ x + m • a ∉ F ∧ x + m • a + a ∉ F) :
-    ∃ κ' σ' T, T.card ≤ 8 ∧ (∀ v ∈ T, ℓ v ≤ 1) ∧
-      Core G κ₀ X p {q, r} a ℓ κ' σ' (F ∪ T) (W ∪ T) (fun i => if i = q ∨ i = r then 1 else 0) ∧
+    ∃ κ' σ' T T', (∀ i, count ℓ T i ≤ (if i ≤ 1 then 4 else 0) ∧
+        count ℓ T' i ≤ if i = 0 then 4 else 0) ∧
+      Core G κ₀ X p {q, r} a ℓ κ' σ' (F ∪ T) (W ∪ T') (fun i => if i = q ∨ i = r then 1 else 0) ∧
       Strands.One (Equiv.addRight a) σ' := by
   have iU : ∀ {u}, u ∈ U → u ∈ insert 0 U := fun h => Finset.mem_insert_of_mem h
   have i0 : (0 : A) ∈ insert 0 U := Finset.mem_insert_self _ _
@@ -467,95 +476,111 @@ theorem exists_free_turn [Fintype A] (B : Setting G κ₀ p Q a m ℓ U) (F W : 
 /-- Room in the layers `0, …, m - 1`, each with at least `N` points, for a line of layers. When `m`
 is even, `m a` is not the difference of two steps of the layers. -/
 def Line (a : A) (m : ℕ) (ℓ : A → ℕ) (U F W : Finset A) (N : ℕ) : Prop :=
-  (m % 2 = 1 ∧ ∀ g, g + 2 < m → 5 * (count ℓ (W ∪ F) g + count ℓ (W ∪ F) (g + 1) +
-      count ℓ (W ∪ F) (g + 2) + 21) < N) ∨
-    (m % 2 = 0 ∧ (∀ g, g + 2 < m → 5 * (count ℓ (W ∪ F) g + count ℓ (W ∪ F) (g + 1) +
-      count ℓ (W ∪ F) (g + 2) + 29) < N) ∧
-      5 * (2 * (W.filter fun v => ℓ v < m).card) + 2 * (count ℓ F 0 + count ℓ F 1) < N ∧
+  (∀ g, g + 2 < m → 3 * (count ℓ W g + count ℓ W (g + 1)) +
+      (count ℓ F g + count ℓ F (g + 1) + count ℓ F (g + 2)) + 28 < N) ∧
+    (m % 2 = 1 ∨ (m % 2 = 0 ∧
+      10 * (W.filter fun v => ℓ v < m).card + 2 * (count ℓ F 0 + count ℓ F 1) < N ∧
       (∀ x, ℓ x = 0 → ℓ (x + m • a) = 0) ∧
-      ∀ u ∈ insert 0 U, ∀ v ∈ insert 0 U, m • a + u ≠ v)
+      ∀ u ∈ insert 0 U, ∀ v ∈ insert 0 U, m • a + u ≠ v))
 
 omit [AddCommGroup A] in
-theorem count_three (T : Finset A) (g : ℕ) :
-    count ℓ T g + count ℓ T (g + 1) + count ℓ T (g + 2) ≤ T.card := by
-  rw [count, count, count, ← Finset.card_union_of_disjoint, ← Finset.card_union_of_disjoint]
+theorem count_two (T : Finset A) (g : ℕ) : count ℓ T g + count ℓ T (g + 1) ≤ T.card := by
+  rw [count, count, ← Finset.card_union_of_disjoint]
   · exact Finset.card_le_card (by grind)
-  · rw [Finset.disjoint_left]; grind
   · rw [Finset.disjoint_left]; grind
 
 /-- **A line of layers**, of any length: the two colours join the layers `0, …, m - 1`, and the host
-stays in one piece. At most 20 points are touched in each of these layers, and none elsewhere. -/
+stays in one piece. The colours change at no more than 8 points in each of these layers, and nothing
+changes elsewhere. -/
 theorem Core.line [Fintype A] [DecidableEq ι] (hqr : q ≠ r) (B : Setting G κ₀ p {q, r} a m ℓ U)
     (C : Core G κ₀ X p {q, r} a ℓ κ σ F W fun _ => 0) (one : Strands.One (Equiv.addRight a) σ)
     (hU : U.card ≤ 4) {N : ℕ} (hN : ∀ g < m, N ≤ count ℓ Finset.univ g)
     (h : Line a m ℓ U F W N) :
-    ∃ κ' σ' T n', Core G κ₀ X p {q, r} a ℓ κ' σ' (F ∪ T) (W ∪ T) n' ∧
+    ∃ κ' σ' T T' n', Core G κ₀ X p {q, r} a ℓ κ' σ' (F ∪ T) (W ∪ T') n' ∧
       Strands.One (Equiv.addRight a) σ' ∧ n' q + 1 = m ∧ n' r + 1 = m ∧
-      ∀ i, count ℓ T i ≤ if i < m then 20 else 0 := by
+      (∀ i, count ℓ T i ≤ if i < m then 8 else 0) ∧
+      ∀ i, count ℓ T' i ≤ if i < m then 8 else 0 := by
   -- the gaps from `s` on, for both colours
   have both : ∀ {κ σ F W s t n}, Core G κ₀ X p {q, r} a ℓ κ σ F W n →
       Strands.One (Equiv.addRight a) σ → n q = s → n r = s → m = s + 2 * t + 1 →
-      (∀ g, g + 2 < m → 5 * (count ℓ (W ∪ F) g + count ℓ (W ∪ F) (g + 1) +
-        count ℓ (W ∪ F) (g + 2) + 21) < N) →
-      ∃ κ' σ' T n', Core G κ₀ X p {q, r} a ℓ κ' σ' (F ∪ T) (W ∪ T) n' ∧
+      (∀ g, s ≤ g → g + 2 < m → 3 * (count ℓ W g + count ℓ W (g + 1)) +
+        (count ℓ F g + count ℓ F (g + 1) + count ℓ F (g + 2)) +
+          (if g = s then 24 else 28) < N) →
+      ∃ κ' σ' T T' n', Core G κ₀ X p {q, r} a ℓ κ' σ' (F ∪ T) (W ∪ T') n' ∧
         Strands.One (Equiv.addRight a) σ' ∧ n' q + 1 = m ∧ n' r + 1 = m ∧
-        ∀ i, count ℓ T i ≤ if i < m then 12 else 0 := by
+        (∀ i, count ℓ T i ≤ (if s ≤ i ∧ i < m then 4 else 0) + if s < i ∧ i < m then 4 else 0) ∧
+        ∀ i, count ℓ T' i ≤ if s ≤ i ∧ i < m then 4 else 0 := by
     intro κ σ F W s t n C one h1 h2 hm room
-    obtain ⟨κ₁, σ₁, T₁, C₁, one₁, c₁⟩ := C.close B one (q := q) (by simp) h1
-      (fun g hg => (Nat.mul_le_mul (by omega : U.card + 1 ≤ 5) (by omega)).trans_lt
-        ((room g hg).trans_le (hN g (by omega)))) t (by omega)
-    obtain ⟨κ₂, σ₂, T₂, C₂, one₂, c₂⟩ := C₁.close B one₁ (q := r) (by simp)
+    obtain ⟨κ₁, σ₁, T₁, S₁, C₁, one₁, c₁, d₁⟩ := C.close B one (q := q) (by simp) h1
+      (fun g sg hg => lt_of_lt_of_le (by
+        have := room g sg hg
+        split_ifs at this <;> omega) (hN g (by omega))) t (by omega)
+    obtain ⟨κ₂, σ₂, T₂, S₂, C₂, one₂, c₂, d₂⟩ := C₁.close B one₁ (q := r) (by simp)
       (by rw [Function.update_of_ne hqr.symm, h2])
-      (fun g hg => (Nat.mul_le_mul (by omega : U.card + 1 ≤ 5) (by
-        have e : W ∪ T₁ ∪ (F ∪ T₁) = W ∪ F ∪ T₁ := by
-          ext v; simp only [Finset.mem_union]; tauto
-        rw [e]
-        have k0 := count_union (W ∪ F) T₁ g (ℓ := ℓ)
-        have k1 := count_union (W ∪ F) T₁ (g + 1) (ℓ := ℓ)
-        have k2 := count_union (W ∪ F) T₁ (g + 2) (ℓ := ℓ)
-        have h0 := c₁ g
-        have h1 := c₁ (g + 1)
-        have h2 := c₁ (g + 2)
-        split_ifs at h0 h1 h2 <;> omega)).trans_lt
-        ((room g hg).trans_le (hN g (by omega)))) t (by omega)
+      (fun g sg hg => lt_of_lt_of_le (by
+        have := room g sg hg
+        have k0 := count_union F T₁ g (ℓ := ℓ)
+        have k1 := count_union F T₁ (g + 1) (ℓ := ℓ)
+        have k2 := count_union F T₁ (g + 2) (ℓ := ℓ)
+        have k3 := count_union W S₁ g (ℓ := ℓ)
+        have k4 := count_union W S₁ (g + 1) (ℓ := ℓ)
+        have h0 : count ℓ T₁ g ≤ if g = s then 2 else 4 :=
+          (c₁ g).trans (by split_ifs <;> omega)
+        have h1 : count ℓ T₁ (g + 1) ≤ 4 := (c₁ _).trans (by split_ifs <;> omega)
+        have h2 : count ℓ T₁ (g + 2) ≤ 4 := (c₁ _).trans (by split_ifs <;> omega)
+        have h3 : count ℓ S₁ g ≤ 2 := (d₁ _).trans (by split_ifs <;> omega)
+        have h4 : count ℓ S₁ (g + 1) ≤ 2 := (d₁ _).trans (by split_ifs <;> omega)
+        split_ifs at this h0 <;> omega) (hN g (by omega))) t (by omega)
     rw [Finset.union_assoc, Finset.union_assoc] at C₂
-    refine ⟨κ₂, σ₂, _, _, C₂, one₂, ?_, ?_, fun i => ?_⟩
+    refine ⟨κ₂, σ₂, _, _, _, C₂, one₂, ?_, ?_, fun i => ?_, fun i => ?_⟩
     · rw [Function.update_of_ne hqr, Function.update_self, hm]
     · rw [Function.update_self, hm]
     · have k := count_union T₁ T₂ i (ℓ := ℓ)
       have h1 := c₁ i
       have h2 := c₂ i
       split_ifs at h1 h2 ⊢ <;> omega
-  rcases h with ⟨h1, h2⟩ | ⟨h1, h2, h3, round, off⟩
-  · obtain ⟨κ', σ', T, n', C', one', e1, e2, c⟩ := both C one (s := 0) (t := m / 2) rfl rfl
-      (by omega) h2
-    exact ⟨κ', σ', T, n', C', one', e1, e2, fun i => (c i).trans (by split_ifs <;> omega)⟩
+    · have k := count_union S₁ S₂ i (ℓ := ℓ)
+      have h1 := d₁ i
+      have h2 := d₂ i
+      split_ifs at h1 h2 ⊢ <;> omega
+  obtain ⟨h2, h1 | ⟨h1, h3, round, off⟩⟩ := h
+  · obtain ⟨κ', σ', T, T', n', C', one', e1, e2, c, d⟩ := both C one (s := 0) (t := m / 2) rfl rfl
+      (by omega) fun g _ hg => by have := h2 g hg; split_ifs <;> omega
+    exact ⟨κ', σ', T, T', n', C', one', e1, e2, fun i => (c i).trans (by split_ifs <;> omega),
+      fun i => (d i).trans (by split_ifs <;> omega)⟩
   · by_cases m0 : m = 0
     · subst m0
       exact absurd (add_zero (0 : A)) (by simpa using off 0 (by simp) 0 (by simp))
     obtain ⟨x, hx, free, hF⟩ := exists_free_turn B F W (by omega) round
-      ((Nat.add_le_add_right (Nat.mul_le_mul_right _ (by omega : U.card + 1 ≤ 5)) _).trans_lt
-        (h3.trans_le (hN 0 (by omega))))
-    obtain ⟨κ₁, σ₁, T₁, k₁, l₁, C₁, one₁⟩ := C.turn hqr B one hU (by omega) round off hx free hF
-    obtain ⟨κ', σ', T, n', C', one', e1, e2, c⟩ := both C₁ one₁ (s := 1) (t := m / 2 - 1)
-      (by simp) (by simp) (by omega) (fun g hg => (Nat.mul_le_mul_left 5 (by
-        have e : W ∪ T₁ ∪ (F ∪ T₁) = W ∪ F ∪ T₁ := by
-          ext v; simp only [Finset.mem_union]; tauto
-        rw [e]
-        have k0 := count_union (W ∪ F) T₁ g (ℓ := ℓ)
-        have k1 := count_union (W ∪ F) T₁ (g + 1) (ℓ := ℓ)
-        have k2 := count_union (W ∪ F) T₁ (g + 2) (ℓ := ℓ)
-        have k3 := count_three T₁ g (ℓ := ℓ)
-        omega)).trans_lt (h2 g hg))
+      (lt_of_le_of_lt (by
+        have := Nat.mul_le_mul_right (2 * (W.filter fun v => ℓ v < m).card)
+          (by omega : U.card + 1 ≤ 5)
+        omega) (h3.trans_le (hN 0 (by omega))))
+    obtain ⟨κ₁, σ₁, T₁, S₁, c₁, C₁, one₁⟩ := C.turn hqr B one hU (by omega) round off hx free hF
+    obtain ⟨κ', σ', T, T', n', C', one', e1, e2, c, d⟩ := both C₁ one₁ (s := 1) (t := m / 2 - 1)
+      (by simp) (by simp) (by omega) fun g sg hg => by
+        have := h2 g hg
+        have k0 := count_union F T₁ g (ℓ := ℓ)
+        have k1 := count_union F T₁ (g + 1) (ℓ := ℓ)
+        have k2 := count_union F T₁ (g + 2) (ℓ := ℓ)
+        have k3 := count_union W S₁ g (ℓ := ℓ)
+        have k4 := count_union W S₁ (g + 1) (ℓ := ℓ)
+        have h0 : count ℓ T₁ g ≤ if g = 1 then 4 else 0 :=
+          (c₁ g).1.trans (by split_ifs <;> omega)
+        have h1 : count ℓ T₁ (g + 1) ≤ 0 := (c₁ _).1.trans (by split_ifs <;> omega)
+        have h2 : count ℓ T₁ (g + 2) ≤ 0 := (c₁ _).1.trans (by split_ifs <;> omega)
+        have h3 : count ℓ S₁ g ≤ 0 := (c₁ _).2.trans (by split_ifs <;> omega)
+        have h4 : count ℓ S₁ (g + 1) ≤ 0 := (c₁ _).2.trans (by simp)
+        split_ifs at h0 <;> split_ifs <;> omega
     rw [Finset.union_assoc, Finset.union_assoc] at C'
-    refine ⟨κ', σ', _, n', C', one', e1, e2, fun i => ?_⟩
-    have k := count_union T₁ T i (ℓ := ℓ)
-    have h1 := c i
-    have h2 : count ℓ T₁ i ≤ if i < m then 8 else 0 := by
-      split_ifs with hi
-      · exact (Finset.card_filter_le _ _).trans k₁
-      · rw [count, Finset.filter_false_of_mem fun v hv => by have := l₁ v hv; omega]
-        simp
-    split_ifs at h1 h2 ⊢ <;> omega
+    refine ⟨κ', σ', _, _, n', C', one', e1, e2, fun i => ?_, fun i => ?_⟩
+    · have k := count_union T₁ T i (ℓ := ℓ)
+      have h1 := c i
+      have h2 := (c₁ i).1
+      split_ifs at h1 h2 ⊢ <;> omega
+    · have k := count_union S₁ T' i (ℓ := ℓ)
+      have h1 := d i
+      have h2 := (c₁ i).2
+      split_ifs at h1 h2 ⊢ <;> omega
 
 end HostLayers
