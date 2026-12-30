@@ -532,6 +532,7 @@ public import MusicConjectures.Chords.TetradTwentyFour
 public import MusicConjectures.Chords.SidonClassCount
 public import MusicConjectures.Chords.SidonClocksOfNine
 public import MusicConjectures.Chords.SidonClocksOfTwentyFive
+public import MusicConjectures.Chords.SidonClocksOfTwentyFiveCone
 public import MusicConjectures.Chords.SidonElliptic
 public import MusicConjectures.Chords.SidonEllipticOdd
 public import MusicConjectures.Chords.SidonEllipticExamples
