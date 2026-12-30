@@ -13,9 +13,11 @@ Two colours `i` and `j` can trade the edges of the square `x`, `x + s i`, `x + s
 `x + s i + s j` where the strands are whole: each of them joins two of its own strands. So all that
 happens to a colour is seen on its strands.
 
-* `Web`: the colours, their strands, and the finite set `F` outside which all strands are whole.
+* `Web`: the colours, their strands, and for each colour `i` the finite set `F i` of *spoiled
+  places*, outside which its strands are whole.
+* `Few`: how many places of a set there are in one class of each subgroup.
 * `Web.trade`: a trade between two colours.
-* `Can`: a colouring exists with given tours (`Tours`) and few points in `F`.
+* `Can`: a colouring exists with given tours (`Tours`) and few spoiled places.
 * **`Can.join`**: a trade that joins two tours for each of the two colours.
 * **`Can.pair`**: two trades with a colour that is one tour, and that stays one tour.
 -/
@@ -27,7 +29,8 @@ namespace HostLayers
 open SimpleGraph EdgeColours Strands
 
 variable {A ι : Type*} [AddCommGroup A] {G : SimpleGraph A} {κ : Sym2 A → ι} {s : ι → A}
-  {i j : ι} {σ : ι → A × Bool → A × Bool} {F : Finset A} {x : A} {n : ℕ}
+  {i j : ι} {σ : ι → A × Bool → A × Bool} {F : ι → Finset A} {x : A}
+  {n : ι → AddSubgroup A → ℕ}
   {R : ι → Set (A → Bool)}
 
 /-- No two of the steps are equal or opposite, and none is its own opposite. -/
@@ -38,15 +41,16 @@ structure Apart (s : ι → A) : Prop where
 
 theorem Apart.zero (h : Apart s) (i : ι) : s i ≠ 0 := fun h' => h.two i (by rw [h', add_zero])
 
-/-- Each colour is made of strands along its step, joined by `σ i`. They are whole outside `F`. -/
+/-- Each colour is made of strands along its step, joined by `σ i`. Those of the colour `i`
+are whole outside `F i`. -/
 structure Web (G : SimpleGraph A) (s : ι → A) (κ : Sym2 A → ι) (σ : ι → A × Bool → A × Bool)
-    (F : Finset A) : Prop where
+    (F : ι → Finset A) : Prop where
   fair : Fair G κ
   join : ∀ i, Joining (σ i)
   link : ∀ i e, (part G κ i).Adj (pt (s i) e) (pt (s i) (σ i e))
   shape : ∀ i y β, σ i (y, β) = (y, !β) ∨
     ∃ z, σ i (y, β) = (z, β) ∧ z ≠ y + s i ∧ y ≠ z + s i
-  whole : ∀ i, ∀ v ∉ F, Whole (σ i) v
+  whole : ∀ i, ∀ v ∉ F i, Whole (σ i) v
 
 /-- Only the strand from `v` has the edge from `v` to `v + s i`. -/
 theorem Web.eq_of_edge (C : Web G s κ σ F) (hs : Apart s) {e : A × Bool} {v : A}
@@ -133,11 +137,15 @@ theorem Web.half (C : Web G s κ σ F) (hs : Apart s) (hij : i ≠ j) (w1 : Whol
 def swap (s : ι → A) (σ : ι → A × Bool → A × Bool) (i j : ι) (x : A) : ι → A × Bool → A × Bool :=
   fun t => if t = i then exch (σ i) x (x + s j) else if t = j then exch (σ j) x (x + s i) else σ t
 
+/-- The spoiled places after a trade: two more for each of the two colours. -/
+def spoil (s : ι → A) (F : ι → Finset A) (i j : ι) (x : A) : ι → Finset A :=
+  fun t => if t = i then F i ∪ {x, x + s j} else if t = j then F j ∪ {x, x + s i} else F t
+
 /-- **A trade between two colours.** -/
 theorem Web.trade (C : Web G s κ σ F) (hs : Apart s) (hij : i ≠ j) (w1 : Whole (σ i) x)
     (w2 : Whole (σ i) (x + s j)) (w3 : Whole (σ j) x) (w4 : Whole (σ j) (x + s i)) :
     Web G s (EdgeColours.trade κ i j x (x + s i) (x + s j) (x + s i + s j)) (swap s σ i j x)
-      (F ∪ {x, x + s i, x + s j}) := by
+      (spoil s F i j x) := by
   have S := C.square hs hij w1 w2 w3 w4
   have h1 := C.half hs hij w1 w2 w3 w4
   have h2 := C.half hs hij.symm w3 w4 w1 w2
@@ -150,9 +158,10 @@ theorem Web.trade (C : Web G s κ σ F) (hs : Apart s) (hij : i ≠ j) (w1 : Who
   refine ⟨C.fair.trade S hij, fun t => ?_, fun t => ?_, fun t => ?_, fun t v hv => ?_⟩
   all_goals
     unfold swap
+    try unfold spoil at hv
     by_cases t1 : t = i
     · subst t1
-      simp only [ite_true]
+      simp only [ite_true] at *
       first
       | exact (C.join t).exch n1 w1 w2
       | exact h1.1
@@ -173,10 +182,46 @@ theorem Web.trade (C : Web G s κ σ F) (hs : Apart s) (hij : i ≠ j) (w1 : Who
     | exact C.shape t
     | exact C.whole t v (by grind)
 
-/-- There are colours along the steps whose tours are given by `R`, with whole strands outside a set
-of at most `n` points. -/
-def Can (G : SimpleGraph A) (s : ι → A) (n : ℕ) (R : ι → Set (A → Bool)) : Prop :=
-  ∃ κ σ F, Web G s κ σ F ∧ F.card ≤ n ∧ ∀ i, Tours (Equiv.addRight (s i)) (σ i) (R i)
+/-! ### Counting the spoiled places -/
+
+open Classical in
+/-- Each class of a subgroup `M` has at most `n M` points of `F`. -/
+def Few (F : Finset A) (n : AddSubgroup A → ℕ) : Prop :=
+  ∀ (M : AddSubgroup A) (x : A), (F.filter fun y => y - x ∈ M).card ≤ n M
+
+omit [DecidableEq A] in
+theorem Few.mono {F : Finset A} {n n' : AddSubgroup A → ℕ} (h : Few F n) (hn : ∀ M, n M ≤ n' M) :
+    Few F n' := fun M x => (h M x).trans (hn M)
+
+theorem Few.union {F D : Finset A} {n : AddSubgroup A → ℕ} (h : Few F n) {c : ℕ} (hD : D.card ≤ c) :
+    Few (F ∪ D) fun M => n M + c := by
+  classical
+  intro M x
+  rw [Finset.filter_union]
+  exact (Finset.card_union_le _ _).trans
+    (add_le_add (h M x) ((Finset.card_filter_le _ _).trans hD))
+
+theorem Few.add {F D : Finset A} {n m : AddSubgroup A → ℕ} (h : Few F n) (h' : Few D m) :
+    Few (F ∪ D) fun M => n M + m M := by
+  classical
+  intro M x
+  rw [Finset.filter_union]
+  exact (Finset.card_union_le _ _).trans (add_le_add (h M x) (h' M x))
+
+/-- A trade spoils at most two more places for each colour. -/
+theorem Few.spoil (h : ∀ t, Few (F t) (n t)) (t : ι) :
+    Few (HostLayers.spoil s F i j x t) fun M => n t M + 2 := by
+  unfold HostLayers.spoil
+  split_ifs with h1 h2
+  · subst h1; exact (h t).union Finset.card_le_two
+  · subst h2; exact (h t).union Finset.card_le_two
+  · exact (h t).mono fun M => Nat.le_add_right _ _
+
+/-- There are colours along the steps whose tours are given by `R`, with at most `n i M` spoiled
+places for the colour `i` in each class of a subgroup `M`. -/
+def Can (G : SimpleGraph A) (s : ι → A) (n : ι → AddSubgroup A → ℕ) (R : ι → Set (A → Bool)) :
+    Prop :=
+  ∃ κ σ F, Web G s κ σ F ∧ (∀ i, Few (F i) (n i)) ∧ ∀ i, Tours (Equiv.addRight (s i)) (σ i) (R i)
 
 omit [DecidableEq A] [DecidableEq ι] in
 theorem Can.one (h : Can G s n R) (c : ∀ i, ∀ Z ∈ R i, ∀ x y, Z x = Z y) :
@@ -188,44 +233,75 @@ theorem Can.one (h : Can G s n R) (c : ∀ i, ∀ Z ∈ R i, ∀ x y, Z x = Z y)
   rintro ⟨y, _ | _⟩ <;> simp [tie, pt]
 
 omit [DecidableEq A] [DecidableEq ι] in
-theorem Can.mono (h : Can G s n R) {n' : ℕ} (hn : n ≤ n') : Can G s n' R := by
+theorem Can.mono (h : Can G s n R) {n' : ι → AddSubgroup A → ℕ} (hn : ∀ i M, n i M ≤ n' i M) :
+    Can G s n' R := by
   obtain ⟨κ, σ, F, C, c, T⟩ := h
-  exact ⟨κ, σ, F, C, c.trans hn, T⟩
+  exact ⟨κ, σ, F, C, fun i => (c i).mono (hn i), T⟩
 
 /-- Two tours are joined, for the colours `i` and `j`. -/
 def joined (s : ι → A) (R : ι → Set (A → Bool)) (i j : ι) (x : A) : ι → Set (A → Bool) :=
   fun t => if t = i then {Z ∈ R i | Z x = Z (x + s j)} else
     if t = j then {Z ∈ R j | Z x = Z (x + s i)} else R t
 
-/-- A place in a class of `L` that keeps `D` away from `F`. -/
-theorem exists_place [Finite A] (L : AddSubgroup A) (F D : Finset A) (x : A)
-    (room : D.card * F.card < Nat.card L) : ∃ l ∈ L, ∀ d ∈ D, x + l + d ∉ F := by
+omit [DecidableEq A] [DecidableEq ι] in
+/-- A place in a class of `L` whose neighbours are not spoiled: `P` lists each neighbour with the
+colour that needs it. -/
+theorem exists_place [Finite A] (L : AddSubgroup A) (few : ∀ t, Few (F t) (n t))
+    (P : Finset (A × ι)) (x : A) (room : ∑ p ∈ P, n p.2 L < Nat.card L) :
+    ∃ l ∈ L, ∀ p ∈ P, x + l + p.1 ∉ F p.2 := by
   classical
   have := Fintype.ofFinite A
   by_contra h
   push Not at h
   have : (Finset.univ.filter fun l => l ∈ L) ⊆
-      (D ×ˢ F).image fun p => p.2 - p.1 - x := by
+      P.biUnion fun p => ((F p.2).filter fun y => y - (x + p.1) ∈ L).image fun y =>
+        y - (x + p.1) := by
     intro l hl
-    obtain ⟨d, hd, h'⟩ := h l (by simpa using hl)
-    exact Finset.mem_image.2 ⟨(d, x + l + d), Finset.mem_product.2 ⟨hd, h'⟩, by simp only []; abel⟩
-  have h1 := (Finset.card_le_card this).trans Finset.card_image_le
-  rw [Finset.card_product] at h1
+    have hl := (Finset.mem_filter.1 hl).2
+    obtain ⟨p, hp, h'⟩ := h l hl
+    have e : x + l + p.1 - (x + p.1) = l := by abel
+    exact Finset.mem_biUnion.2 ⟨p, hp, Finset.mem_image.2
+      ⟨_, Finset.mem_filter.2 ⟨h', by rwa [e]⟩, e⟩⟩
+  have h1 := (Finset.card_le_card this).trans (Finset.card_biUnion_le.trans
+    (Finset.sum_le_sum fun p _ => Finset.card_image_le.trans (few p.2 L (x + p.1))))
   have h2 : (Finset.univ.filter fun l => l ∈ L).card = Nat.card L := by
     rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
   omega
 
+omit [AddCommGroup A] in
+/-- The places that some colours need, counted. -/
+theorem sum_places_union_le (P : Finset (A × ι)) (E : Finset A) (j : ι) (m : ι → ℕ) :
+    ∑ p ∈ P ∪ E ×ˢ {j}, m p.2 ≤ ∑ p ∈ P, m p.2 + E.card * m j := by
+  have h : ∑ p ∈ E ×ˢ ({j} : Finset ι), m p.2 = E.card * m j := by
+    rw [Finset.sum_product]; simp
+  rw [← h, ← Finset.sum_union_inter]
+  exact Nat.le_add_right _ _
+
+omit [AddCommGroup A] in
+theorem sum_places_le (D E E' : Finset A) (i j j' : ι) (m : ι → ℕ) :
+    ∑ p ∈ (D ×ˢ {i} ∪ E ×ˢ {j}) ∪ E' ×ˢ {j'}, m p.2 ≤
+      D.card * m i + E.card * m j + E'.card * m j' := by
+  refine (sum_places_union_le _ _ _ _).trans (Nat.add_le_add_right ?_ _)
+  refine (sum_places_union_le _ _ _ _).trans (Nat.add_le_add_right (le_of_eq ?_) _)
+  rw [Finset.sum_product]; simp
+
 /-- **One trade, two joins.** -/
 theorem Can.join [Finite A] (h : Can G s n R) (hs : Apart s) (hij : i ≠ j) (L : AddSubgroup A)
     (hi : ∀ Z ∈ R i, ∀ x, ∀ l ∈ L, Z (x + l) = Z x) (hj : ∀ Z ∈ R j, ∀ x, ∀ l ∈ L, Z (x + l) = Z x)
-    (room : 3 * n < Nat.card L) {x : A} (h1 : ∃ Z ∈ R i, Z x ≠ Z (x + s j))
-    (h2 : ∃ Z ∈ R j, Z x ≠ Z (x + s i)) : Can G s (n + 3) (joined s R i j x) := by
+    (room : 2 * n i L + 2 * n j L < Nat.card L) {x : A} (h1 : ∃ Z ∈ R i, Z x ≠ Z (x + s j))
+    (h2 : ∃ Z ∈ R j, Z x ≠ Z (x + s i)) : 
+    Can G s (fun t M => n t M + 2) (joined s R i j x) := by
   obtain ⟨κ, σ, F, C, c, T⟩ := h
-  obtain ⟨l, hl, far⟩ := exists_place L F {0, s i, s j} x
-    (lt_of_le_of_lt (Nat.mul_le_mul Finset.card_le_three c) room)
-  have f0 : x + l ∉ F := by simpa using far 0 (by simp)
-  have f1 := far (s i) (by simp)
-  have f2 := far (s j) (by simp)
+  obtain ⟨l, hl, far⟩ := exists_place L c
+    ((({0, s j} : Finset A) ×ˢ {i} ∪ ({0, s i} : Finset A) ×ˢ {j}) ∪ (∅ : Finset A) ×ˢ {j}) x
+    (lt_of_le_of_lt ((sum_places_le _ _ _ i j j fun t => n t L).trans (by
+      rw [Finset.card_empty, zero_mul, add_zero]
+      exact add_le_add (Nat.mul_le_mul_right _ Finset.card_le_two)
+        (Nat.mul_le_mul_right _ Finset.card_le_two))) room)
+  have f0 : x + l ∉ F i := by simpa using far (0, i) (by simp)
+  have f0' : x + l ∉ F j := by simpa using far (0, j) (by simp)
+  have f1 : x + l + s i ∉ F j := far (s i, j) (by simp)
+  have f2 : x + l + s j ∉ F i := far (s j, i) (by simp)
   obtain ⟨Z, hZ, z⟩ := h1
   obtain ⟨Z', hZ', z'⟩ := h2
   have mi : ∀ Z ∈ R i, ∀ u, Z (x + l + u) = Z (x + u) := fun Z hZ u => by
@@ -233,8 +309,8 @@ theorem Can.join [Finite A] (h : Can G s n R) (hs : Apart s) (hij : i ≠ j) (L 
   have mj : ∀ Z ∈ R j, ∀ u, Z (x + l + u) = Z (x + u) := fun Z hZ u => by
     rw [add_right_comm, hj Z hZ _ l hl]
   have w := C.whole
-  refine ⟨_, _, _, C.trade hs hij (w i _ f0) (w i _ f2) (w j _ f0) (w j _ f1),
-    (Finset.card_union_le _ _).trans (add_le_add c Finset.card_le_three), fun t => ?_⟩
+  refine ⟨_, _, _, C.trade hs hij (w i _ f0) (w i _ f2) (w j _ f0') (w j _ f1),
+    Few.spoil c, fun t => ?_⟩
   unfold swap joined
   by_cases t1 : t = i
   · subst t1
@@ -247,7 +323,7 @@ theorem Can.join [Finite A] (h : Can G s n R) (hs : Apart s) (hij : i ≠ j) (L 
   by_cases t2 : t = j
   · subst t2
     simp only [t1, ite_false, ite_true]
-    have := (T t).merge (C.join t) (w t _ f0) (w t _ f1) hZ' (by rwa [hj Z' hZ' _ l hl, mj Z' hZ'])
+    have := (T t).merge (C.join t) (w t _ f0') (w t _ f1) hZ' (by rwa [hj Z' hZ' _ l hl, mj Z' hZ'])
     convert this using 1
     ext Y
     simp only [Set.mem_ofPred_eq]
@@ -279,17 +355,22 @@ colour `j` or its opposite. -/
 theorem Web.step (C : Web G s κ σ F) (hs : Apart s) (hij : i ≠ j) {f : A}
     (hf : f = s j ∨ f = -s j) (w1 : Whole (σ i) x) (w2 : Whole (σ i) (x + f))
     (w3 : ∀ y, (f = s j ∧ y = x ∨ f = -s j ∧ y = x + f) → Whole (σ j) y ∧ Whole (σ j) (y + s i)) :
-    ∃ κ' σ' F' y, Web G s κ' σ' F' ∧ F'.card ≤ F.card + 3 ∧ σ' i = exch (σ i) x (x + f) ∧
+    ∃ κ' σ' F' y, Web G s κ' σ' F' ∧
+      (∀ n : ι → AddSubgroup A → ℕ, (∀ t, Few (F t) (n t)) →
+        ∀ t, Few (F' t) fun M => n t M + 2) ∧
+      σ' i = exch (σ i) x (x + f) ∧
       (f = s j ∧ y = x ∨ f = -s j ∧ y = x + f) ∧ σ' j = exch (σ j) y (y + s i) ∧
       ∀ t, t ≠ i → t ≠ j → σ' t = σ t := by
-  have card : ∀ y, (F ∪ {y, y + s i, y + s j}).card ≤ F.card + 3 := fun y =>
-    (Finset.card_union_le _ _).trans (add_le_add le_rfl Finset.card_le_three)
   have key : ∀ y, (f = s j ∧ y = x ∨ f = -s j ∧ y = x + f) → Whole (σ i) y →
       Whole (σ i) (y + s j) → exch (σ i) y (y + s j) = exch (σ i) x (x + f) → _ :=
     fun y hy v1 v2 e =>
-    (⟨_, _, _, y, C.trade hs hij v1 v2 (w3 y hy).1 (w3 y hy).2, card y, by simp [swap, e], hy,
+    (⟨_, _, _, y, C.trade hs hij v1 v2 (w3 y hy).1 (w3 y hy).2, fun _ h => Few.spoil h,
+      by simp [swap, e], hy,
       by simp [swap, hij.symm], fun t h1 h2 => by simp [swap, h1, h2]⟩ :
-      ∃ κ' σ' F' y, Web G s κ' σ' F' ∧ F'.card ≤ F.card + 3 ∧ σ' i = exch (σ i) x (x + f) ∧
+      ∃ κ' σ' F' y, Web G s κ' σ' F' ∧
+      (∀ n : ι → AddSubgroup A → ℕ, (∀ t, Few (F t) (n t)) →
+        ∀ t, Few (F' t) fun M => n t M + 2) ∧
+      σ' i = exch (σ i) x (x + f) ∧
       (f = s j ∧ y = x ∨ f = -s j ∧ y = x + f) ∧ σ' j = exch (σ j) y (y + s i) ∧
       ∀ t, t ≠ i → t ≠ j → σ' t = σ t)
   rcases hf with hf | hf
@@ -321,7 +402,7 @@ theorem tours_step [Finite A] {M : AddSubgroup A} (mj : s j ∈ M)
   exact and_congr_right fun hY => by rw [(e Y hY).1, (e Y hY).2]
 
 /-- **Two trades with the colour `i`**, when it is known to stay one tour. -/
-theorem Web.pair [Finite A] (C : Web G s κ σ F) (hs : Apart s) (c : F.card ≤ n)
+theorem Web.pair [Finite A] (C : Web G s κ σ F) (hs : Apart s) (c : ∀ t, Few (F t) (n t))
     (T : ∀ t, Tours (Equiv.addRight (s t)) (σ t) (R t)) (hij : i ≠ j) {j' : ι} (hij' : i ≠ j')
     {M : AddSubgroup A} (mj : s j ∈ M) (mj' : s j' ∈ M)
     (inv : ∀ Z ∈ R j, ∀ x, ∀ l ∈ M, Z (x + l) = Z x)
@@ -329,25 +410,25 @@ theorem Web.pair [Finite A] (C : Web G s κ σ F) (hs : Apart s) (c : F.card ≤
     {p : ℕ} (p1 : 1 ≤ p) (hp : ∀ q, 1 ≤ q → q ≤ p → q • s i ∉ M)
     (hp' : j = j' → (p + 1) • s i ∉ M) {f h : A} (hf : f = s j ∨ f = -s j)
     (hh : h = s j' ∨ h = -s j') (hfh : f ≠ h)
-    (far : ∀ u ∈ ({0, f, h} : Finset A), ∀ q ≤ p + 1, x + u + q • s i ∉ F)
+    (far : ∀ u ∈ ({0, f, h} : Finset A), ∀ q ≤ p + 1, x + u + q • s i ∉ F i)
+    (gj : ∀ y, (f = s j ∧ y = x ∨ f = -s j ∧ y = x + f) → y ∉ F j ∧ y + s i ∉ F j)
+    (gj' : ∀ y, (h = s j' ∧ y = x + p • s i ∨ h = -s j' ∧ y = x + p • s i + h) →
+      y ∉ F j' ∧ y + s i ∉ F j')
     (o : Strands.One (Equiv.addRight (s i))
       (exch (exch (σ i) x (x + f)) (x + p • s i) (x + h + p • s i)))
     (sep : ∃ Z ∈ R j, Z x ≠ Z (x + s i))
     (sep' : ∃ Z ∈ closed s R i j x j', Z (x + p • s i) ≠ Z (x + p • s i + s i)) :
-    Can G s (n + 6) (closed s (closed s R i j x) i j' (x + p • s i)) := by
+    Can G s (fun t M => n t M + 4) (closed s (closed s R i j x) i j' (x + p • s i)) := by
   have mf : f ∈ M := by rcases hf with rfl | rfl; exacts [mj, M.neg_mem mj]
   have mh : h ∈ M := by rcases hh with rfl | rfl; exacts [mj', M.neg_mem mj']
-  have w : ∀ t, ∀ u ∈ ({0, f, h} : Finset A), ∀ q ≤ p + 1, Whole (σ t) (x + u + q • s i) :=
-    fun t u hu q hq => C.whole t _ (far u hu q hq)
-  have wx : ∀ t, Whole (σ t) x := fun t => by simpa using w t 0 (by simp) 0 (by omega)
-  have wxa : ∀ t, Whole (σ t) (x + s i) := fun t => by simpa using w t 0 (by simp) 1 (by omega)
-  have wf : ∀ t, Whole (σ t) (x + f) := fun t => by simpa using w t f (by simp) 0 (by omega)
-  have wfa : ∀ t, Whole (σ t) (x + f + s i) := fun t => by simpa using w t f (by simp) 1 (by omega)
+  have w : ∀ u ∈ ({0, f, h} : Finset A), ∀ q ≤ p + 1, Whole (σ i) (x + u + q • s i) :=
+    fun u hu q hq => C.whole i _ (far u hu q hq)
+  have wx : Whole (σ i) x := by simpa using w 0 (by simp) 0 (by omega)
+  have wf : Whole (σ i) (x + f) := by simpa using w f (by simp) 0 (by omega)
   have w3 : ∀ y, (f = s j ∧ y = x ∨ f = -s j ∧ y = x + f) →
-      Whole (σ j) y ∧ Whole (σ j) (y + s i) := by
-    rintro y (⟨-, rfl⟩ | ⟨-, rfl⟩)
-    exacts [⟨wx j, wxa j⟩, ⟨wf j, wfa j⟩]
-  obtain ⟨κ₁, σ₁, F₁, y, C₁, c₁, e1, hy, e2, e3⟩ := C.step hs hij hf (wx i) (wf i) w3
+      Whole (σ j) y ∧ Whole (σ j) (y + s i) := fun y hy =>
+    ⟨C.whole j _ (gj y hy).1, C.whole j _ (gj y hy).2⟩
+  obtain ⟨κ₁, σ₁, F₁, y, C₁, c₁, e1, hy, e2, e3⟩ := C.step hs hij hf wx wf w3
   have T1 := tours_step (i := i) mj inv hy (C.join j) (T j) (w3 y hy).1 (w3 y hy).2 sep
   have up : ∀ z, z + p • s i + s i = z + (p + 1) • s i := fun z => by
     rw [add_smul, one_smul, add_assoc]
@@ -364,12 +445,12 @@ theorem Web.pair [Finite A] (C : Web G s κ σ F) (hs : Apart s) (c : F.card ≤
     exacts [⟨0, M.zero_mem, by simp⟩, ⟨f, mf, rfl⟩]
   have v1 : Whole (σ₁ i) (x + p • s i) := by
     rw [e1]
-    refine Whole.exch (by simpa using w i 0 (by simp) p (by omega)) ?_ ?_
+    refine Whole.exch (by simpa using w 0 (by simp) p (by omega)) ?_ ?_
     · simpa using no M.zero_mem M.zero_mem p p1 le_rfl
     · simpa using no M.zero_mem mf p p1 le_rfl
   have v2 : Whole (σ₁ i) (x + p • s i + h) := by
     rw [e1, add_right_comm]
-    refine Whole.exch (w i h (by simp) p (by omega)) ?_ (no mh mf p p1 le_rfl)
+    refine Whole.exch (w h (by simp) p (by omega)) ?_ (no mh mf p p1 le_rfl)
     simpa using no mh M.zero_mem p p1 le_rfl
   have v3 : ∀ y', (h = s j' ∧ y' = x + p • s i ∨ h = -s j' ∧ y' = x + p • s i + h) →
       Whole (σ₁ j') y' ∧ Whole (σ₁ j') (y' + s i) := by
@@ -377,9 +458,9 @@ theorem Web.pair [Finite A] (C : Web G s κ σ F) (hs : Apart s) (c : F.card ≤
     obtain ⟨u, hu, uM, rfl⟩ : ∃ u ∈ ({0, f, h} : Finset A), u ∈ M ∧ y' = x + u + p • s i := by
       rcases hy' with ⟨-, rfl⟩ | ⟨-, rfl⟩
       exacts [⟨0, by simp, M.zero_mem, by simp⟩, ⟨h, by simp, mh, by abel⟩]
-    have g1 := w j' u hu p (by omega)
-    have g2 := w j' u hu (p + 1) le_rfl
-    rw [up]
+    have g1 := C.whole j' _ (gj' _ hy').1
+    have g2 := C.whole j' _ (gj' _ hy').2
+    rw [up] at g2 ⊢
     by_cases jj : j' = j
     · subst jj
       rw [e2]
@@ -393,6 +474,7 @@ theorem Web.pair [Finite A] (C : Web G s κ σ F) (hs : Apart s) (c : F.card ≤
           · exact hfh (hf.trans hh.symm)
           all_goals
             have := hs.zero j'
+            clear gj gj' g1 g2
             simp_all
         · obtain ⟨p', rfl⟩ : ∃ p', p = p' + 1 := ⟨p - 1, by omega⟩
           refine no uM hv p' (by omega) (by omega) ?_
@@ -421,7 +503,7 @@ theorem Web.pair [Finite A] (C : Web G s κ σ F) (hs : Apart s) (c : F.card ≤
       simpa [jj] using T j'
   have T3 := tours_step (i := i) (R := closed s R i j x) mj'
     (fun Z hZ => inv' Z (closed_subset _ hZ)) hy' (C₁.join j') T2 (v3 y' hy').1 (v3 y' hy').2 sep'
-  refine ⟨κ₂, σ₂, F₂, C₂, by omega, fun t => ?_⟩
+  refine ⟨κ₂, σ₂, F₂, C₂, c₂ _ (c₁ n c), fun t => ?_⟩
   by_cases t1 : t = i
   · subst t1
     have r : closed s (closed s R t j x) t j' (x + p • s t) t = R t := by
@@ -443,29 +525,72 @@ theorem Web.pair [Finite A] (C : Web G s κ σ F) (hs : Apart s) (c : F.card ≤
   rw [e3 t t1 t3]
   simpa [closed, t2, t3] using T t
 
+omit [DecidableEq A] in
+/-- A place for two trades with the colour `i`, along `a`. -/
+theorem exists_free_place [Finite A] (M : AddSubgroup A) (few : ∀ t, Few (F t) (n t)) {j' : ι}
+    {p : ℕ} (a f h : A) (room : 3 * (p + 2) * n i M + 4 * n j M + 4 * n j' M < Nat.card M) :
+    ∃ l ∈ M, (∀ u, (u = 0 ∨ u = f ∨ u = h) → ∀ q ≤ p + 1, x + l + u + q • a ∉ F i) ∧
+      ∀ q, (q = 0 ∨ q = 1 ∨ q = p ∨ q = p + 1) → x + l + q • a ∉ F j ∧ x + l + q • a ∉ F j' ∧
+        (j = j' → x + l + f + q • a ∉ F j) := by
+  classical
+  let D : Finset A := (({0, f, h} : Finset A) ×ˢ Finset.range (p + 2)).image
+    fun v => v.1 + v.2 • a
+  let E : A → Finset A := fun u => ({0, 1, p, p + 1} : Finset ℕ).image fun q => u + q • a
+  have cD : D.card ≤ 3 * (p + 2) := by
+    refine Finset.card_image_le.trans ?_
+    rw [Finset.card_product, Finset.card_range]
+    exact Nat.mul_le_mul_right _ Finset.card_le_three
+  have cE : ∀ u, (E u).card ≤ 4 := fun u => Finset.card_image_le.trans Finset.card_le_four
+  have inE : ∀ u q, (q = 0 ∨ q = 1 ∨ q = p ∨ q = p + 1) → u + q • a ∈ E u := fun u q hq =>
+    Finset.mem_image.2 ⟨q, by simpa using hq, rfl⟩
+  obtain ⟨l, hl, all⟩ := exists_place M few
+    ((D ×ˢ {i} ∪ E 0 ×ˢ {j}) ∪ E (if j = j' then f else 0) ×ˢ {j'}) x (by
+      refine lt_of_le_of_lt (sum_places_le _ _ _ _ _ _ fun t => n t M) (lt_of_le_of_lt ?_ room)
+      exact add_le_add (add_le_add (Nat.mul_le_mul_right _ cD) (Nat.mul_le_mul_right _ (cE _)))
+        (Nat.mul_le_mul_right _ (cE _)))
+  refine ⟨l, hl, fun u hu q hq => ?_, fun q hq => ?_⟩
+  · rw [add_assoc]
+    exact all (u + q • a, i) (Finset.mem_union_left _ (Finset.mem_union_left _
+      (Finset.mem_product.2 ⟨Finset.mem_image.2 ⟨(u, q), Finset.mem_product.2
+        ⟨by simpa using hu, Finset.mem_range.2 (by omega)⟩, rfl⟩, Finset.mem_singleton_self _⟩)))
+  · have k1 : x + l + (0 + q • a) ∉ F j := all (0 + q • a, j) (Finset.mem_union_left _
+      (Finset.mem_union_right _ (Finset.mem_product.2 ⟨inE 0 q hq, Finset.mem_singleton_self _⟩)))
+    have k2 := all ((if j = j' then f else 0) + q • a, j') (Finset.mem_union_right _
+      (Finset.mem_product.2 ⟨inE _ q hq, Finset.mem_singleton_self _⟩))
+    rw [zero_add] at k1
+    by_cases jj : j = j'
+    · subst jj
+      rw [ite_eq_left rfl] at k2
+      exact ⟨k1, k1, fun _ => by rw [add_assoc (x + l)]; exact k2⟩
+    · rw [ite_eq_right jj, zero_add] at k2
+      exact ⟨k1, k2, fun h => absurd h jj⟩
+
 /-- **Two trades with a colour that is one tour, in one of the two orders.** -/
 theorem Can.pair [Finite A] (H : Can G s n R) (hs : Apart s) (hij : i ≠ j) {j' : ι} (hij' : i ≠ j')
     {M : AddSubgroup A} (mj : s j ∈ M) (mj' : s j' ∈ M)
     (inv : ∀ Z ∈ R j, ∀ x, ∀ l ∈ M, Z (x + l) = Z x)
     (inv' : ∀ Z ∈ R j', ∀ x, ∀ l ∈ M, Z (x + l) = Z x) (one : ∀ Z ∈ R i, ∀ x y, Z x = Z y)
     {p : ℕ} (p1 : 1 ≤ p) (hp : ∀ q, 1 ≤ q → q ≤ p → q • s i ∉ M)
-    (hp' : j = j' → (p + 1) • s i ∉ M) (room : 3 * (p + 2) * n < Nat.card M)
+    (hp' : j = j' → (p + 1) • s i ∉ M) 
+    (room : 3 * (p + 2) * n i M + 4 * n j M + 4 * n j' M < Nat.card M)
     (sep : ∃ Z ∈ R j, Z x ≠ Z (x + s i))
     (sep' : ∃ Z ∈ closed s R i j x j', Z (x + p • s i) ≠ Z (x + p • s i + s i))
     (sep₂ : ∃ Z ∈ R j', Z x ≠ Z (x + s i))
     (sep₂' : ∃ Z ∈ closed s R i j' x j, Z (x + p • s i) ≠ Z (x + p • s i + s i)) :
-    Can G s (n + 6) (closed s (closed s R i j x) i j' (x + p • s i)) ∨
-      Can G s (n + 6) (closed s (closed s R i j' x) i j (x + p • s i)) := by
+    Can G s (fun t M => n t M + 4) (closed s (closed s R i j x) i j' (x + p • s i)) ∨
+      Can G s (fun t M => n t M + 4) (closed s (closed s R i j' x) i j (x + p • s i)) := by
   obtain ⟨κ, σ, F, C, c, T⟩ := H
   -- the two steps next to the middle strand
-  obtain ⟨f, h, hf, hh, hfh, mf, mh⟩ : ∃ f h, (f = s j ∨ f = -s j) ∧ (h = s j' ∨ h = -s j') ∧
-      f ≠ h ∧ f ∈ M ∧ h ∈ M := by
+  obtain ⟨f, h, hf, hh, hfh, mf, mh, hf', hh'⟩ : ∃ f h, (f = s j ∨ f = -s j) ∧
+      (h = s j' ∨ h = -s j') ∧ f ≠ h ∧ f ∈ M ∧ h ∈ M ∧ (f = s j ∨ j = j' ∧ f = -s j) ∧
+      h = s j' := by
     by_cases jj : j = j'
     · subst jj
-      refine ⟨-s j, s j, Or.inr rfl, Or.inl rfl, fun h => hs.two j ?_, M.neg_mem mj, mj⟩
+      refine ⟨-s j, s j, Or.inr rfl, Or.inl rfl, fun h => hs.two j ?_, M.neg_mem mj, mj,
+        Or.inr ⟨rfl, rfl⟩, rfl⟩
       nth_rw 1 [← h]
       simp
-    · exact ⟨s j, s j', Or.inl rfl, Or.inl rfl, hs.ne _ _ jj, mj, mj'⟩
+    · exact ⟨s j, s j', Or.inl rfl, Or.inl rfl, hs.ne _ _ jj, mj, mj', Or.inl rfl, rfl⟩
   have f0 : f ≠ 0 := by rcases hf with rfl | rfl <;> simpa using hs.zero j
   have h0 : h ≠ 0 := by rcases hh with rfl | rfl <;> simpa using hs.zero j'
   have a1 : s i ∉ M := by simpa using hp 1 le_rfl p1
@@ -475,18 +600,35 @@ theorem Can.pair [Finite A] (H : Can G s n R) (hs : Apart s) (hij : i ≠ j) {j'
       exact h ▸ M.neg_mem hu)⟩
   have zM : ∀ u ∈ ({0, f, h} : Finset A), u ∈ M := by simp [mf, mh]
   -- a free place
-  obtain ⟨l, hl, far⟩ := exists_place M F
-    ((({0, f, h} : Finset A) ×ˢ Finset.range (p + 2)).image fun v => v.1 + v.2 • s i) x (by
-      refine lt_of_le_of_lt (Nat.mul_le_mul (Finset.card_image_le.trans ?_) c) room
-      rw [Finset.card_product, Finset.card_range]
-      exact Nat.mul_le_mul_right _ Finset.card_le_three)
-  have far : ∀ u ∈ ({0, f, h} : Finset A), ∀ q ≤ p + 1, x + l + u + q • s i ∉ F :=
-    fun u hu q hq => by
-      rw [add_assoc]
-      exact far _ (Finset.mem_image.2 ⟨(u, q), Finset.mem_product.2
-        ⟨hu, Finset.mem_range.2 (by omega)⟩, rfl⟩)
-  have far2 : ∀ u ∈ ({0, h, f} : Finset A), ∀ q ≤ p + 1, x + l + u + q • s i ∉ F :=
-    fun u hu => far u (by simp only [Finset.mem_insert, Finset.mem_singleton] at hu ⊢; tauto)
+  obtain ⟨l, hl, far, free⟩ := exists_free_place M c (x := x) (i := i) (j := j) (j' := j')
+    (s i) f h room
+  have far2 : ∀ u ∈ ({0, h, f} : Finset A), ∀ q ≤ p + 1, x + l + u + q • s i ∉ F i :=
+    fun u hu => far u (by simp only [Finset.mem_insert, Finset.mem_singleton] at hu; tauto)
+  have far : ∀ u ∈ ({0, f, h} : Finset A), ∀ q ≤ p + 1, x + l + u + q • s i ∉ F i :=
+    fun u hu => far u (by simpa using hu)
+  have two : ∀ {t}, s t ≠ -s t := fun {t} h => hs.two t (by nth_rw 1 [h]; simp)
+  -- the four places for the colours `j` and `j'`, in each of the two orders
+  have low : ∀ q, (q = 0 ∨ q = p) → (∀ y, (f = s j ∧ y = x + l + q • s i ∨
+      f = -s j ∧ y = x + l + q • s i + f) → y ∉ F j ∧ y + s i ∉ F j) ∧
+      ∀ y, (h = s j' ∧ y = x + l + q • s i ∨ h = -s j' ∧ y = x + l + q • s i + h) →
+        y ∉ F j' ∧ y + s i ∉ F j' := by
+    intro q hq
+    have q1 := free q (by tauto)
+    have q2 := free (q + 1) (by rcases hq with rfl | rfl <;> simp)
+    simp only [add_smul, one_smul, ← add_assoc] at q2
+    refine ⟨?_, ?_⟩
+    · rintro y (⟨-, rfl⟩ | ⟨h1, rfl⟩)
+      · exact ⟨q1.1, q2.1⟩
+      · rcases hf' with h2 | ⟨jj, -⟩
+        · exact absurd (h2.symm.trans h1) two
+        · rw [add_right_comm (x + l)]
+          exact ⟨q1.2.2 jj, q2.2.2 jj⟩
+    · rintro y (⟨-, rfl⟩ | ⟨h1, -⟩)
+      · exact ⟨q1.2.1, q2.2.1⟩
+      · exact absurd (hh'.symm.trans h1) two
+  have l0 := low 0 (Or.inl rfl)
+  simp only [zero_smul, add_zero] at l0
+  have lp := low p (Or.inr rfl)
   -- the functions do not see the change of place
   have ins : ∀ {u}, u ∈ insert 0 ({f, h} : Finset A) ↔ u ∈ ({0, f, h} : Finset A) := Iff.rfl
   have apart : ∀ u ∈ insert 0 ({f, h} : Finset A), ∀ v ∈ insert 0 ({f, h} : Finset A), ∀ q, 1 ≤ q →
@@ -570,10 +712,12 @@ theorem Can.pair [Finite A] (H : Can G s n R) (hs : Apart s) (hij : i ≠ j) {j'
   · left
     rw [← back' j j' inv inv']
     exact C.pair hs c T hij hij' mj mj' inv inv' one p1 hp hp' hf hh hfh far
+      l0.1 lp.2
       (slide (by simp) (by simp) o).1 (sepl j inv sep) (sepl' j j' inv inv' sep')
   · right
     rw [← back' j' j inv' inv]
-    exact C.pair hs c T hij' hij mj' mj inv' inv one p1 hp (fun h => hp' h.symm) hh hf hfh.symm far2
+    exact C.pair hs c T hij' hij mj' mj inv' inv one p1 hp (fun h => hp' h.symm) hh hf hfh.symm
+      far2 l0.2 lp.1
       (slide (by simp) (by simp) o).1 (sepl j' inv' sep₂) (sepl' j' j inv' inv sep₂')
 
 end HostLayers

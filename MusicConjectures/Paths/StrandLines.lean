@@ -29,7 +29,8 @@ namespace HostLayers
 open SimpleGraph EdgeColours Strands
 
 variable {A : Type*} [AddCommGroup A] [DecidableEq A] {G : SimpleGraph A} {s : Fin 4 → A}
-  {M : AddSubgroup A} {N : ℕ} {R : Fin 4 → Set (A → Bool)} {i j : Fin 4} {x y : A}
+  {M : AddSubgroup A} {N : Fin 4 → AddSubgroup A → ℕ}
+  {R : Fin 4 → Set (A → Bool)} {i j : Fin 4} {x y : A}
 
 omit [AddCommGroup A] [DecidableEq A] in
 /-- **A join halves the number of functions.** -/
@@ -58,17 +59,20 @@ theorem two_mul_ncard [Finite A] {S : Set (A → Bool)}
   omega
 
 /-- `Can` with a bound that the joins of the colours 2 and 3 do not change. -/
-def Within (G : SimpleGraph A) (s : Fin 4 → A) (N : ℕ) (R : Fin 4 → Set (A → Bool)) : Prop :=
-  ∃ n d d', Can G s n R ∧ (R 2).ncard ≤ 2 ^ d ∧ (R 3).ncard ≤ 2 ^ d' ∧ n + 3 * d + 3 * d' ≤ N
+def Within (G : SimpleGraph A) (s : Fin 4 → A) (N : Fin 4 → AddSubgroup A → ℕ)
+    (R : Fin 4 → Set (A → Bool)) : Prop :=
+  ∃ n d d', Can G s n R ∧ (R 2).ncard ≤ 2 ^ d ∧ (R 3).ncard ≤ 2 ^ d' ∧
+    ∀ t M, n t M + 2 * d + 2 * d' ≤ N t M
 
 omit [DecidableEq A] in
-theorem Can.xor {n : ℕ} (h : Can G s n R) {Z Z' : A → Bool} (hZ : Z ∈ R j) (hZ' : Z' ∈ R j) :
-    (fun x => Z x ^^ Z' x) ∈ R j := by
+theorem Can.xor {n : Fin 4 → AddSubgroup A → ℕ} (h : Can G s n R) {Z Z' : A → Bool}
+    (hZ : Z ∈ R j) (hZ' : Z' ∈ R j) : (fun x => Z x ^^ Z' x) ∈ R j := by
   obtain ⟨κ, σ, F, -, -, T⟩ := h
   exact (T j).xor hZ hZ'
 
 omit [DecidableEq A] in
-theorem Can.const {n : ℕ} (h : Can G s n R) (b : Bool) : (fun _ => b) ∈ R j := by
+theorem Can.const {n : Fin 4 → AddSubgroup A → ℕ} (h : Can G s n R) (b : Bool) :
+    (fun _ => b) ∈ R j := by
   obtain ⟨κ, σ, F, -, -, T⟩ := h
   obtain ⟨Z, hZ, e⟩ := (T j).2 (fun _ => b) ⟨fun _ => rfl, fun _ => rfl⟩
   have : Z = fun _ => b := funext fun x => (e (x, false)).symm
@@ -89,15 +93,16 @@ theorem exists_half [Finite A] {S : Set (A → Bool)}
   · exact ⟨e, rfl, by rw [pow_succ] at hd; omega⟩
 
 /-- What the trades need: the steps, the subgroup, and room in it. -/
-structure Ground (s : Fin 4 → A) (M : AddSubgroup A) (N : ℕ) : Prop where
+structure Ground (s : Fin 4 → A) (M : AddSubgroup A) (N : Fin 4 → AddSubgroup A → ℕ) : Prop where
   apart : Apart s
   mem : ∀ j, j = 2 ∨ j = 3 → s j ∈ M
   out : ∀ i, i = 0 ∨ i = 1 → s i ∉ M
-  room : ∀ i, i = 0 ∨ i = 1 → 3 * (addOrderOf (s i : A ⧸ M) + 1) * N < Nat.card M
+  room : ∀ i, i = 0 ∨ i = 1 → ∀ j j', (j = 2 ∨ j = 3) → (j' = 2 ∨ j' = 3) →
+    3 * (addOrderOf (s i : A ⧸ M) + 1) * N i M + 4 * N j M + 4 * N j' M < Nat.card M
 
 /-- The colours 0 and 1 are one tour each, and 2 and 3 join whole classes of `M`. -/
-structure State (G : SimpleGraph A) (s : Fin 4 → A) (M : AddSubgroup A) (N : ℕ)
-    (R : Fin 4 → Set (A → Bool)) : Prop where
+structure State (G : SimpleGraph A) (s : Fin 4 → A) (M : AddSubgroup A)
+    (N : Fin 4 → AddSubgroup A → ℕ) (R : Fin 4 → Set (A → Bool)) : Prop where
   can : Within G s N R
   one : ∀ i, i = 0 ∨ i = 1 → ∀ Z ∈ R i, ∀ x y, Z x = Z y
   flat : ∀ j, j = 2 ∨ j = 3 → ∀ Z ∈ R j, ∀ x, ∀ l ∈ M, Z (x + l) = Z x
@@ -117,6 +122,16 @@ theorem nsmul_notMem {a : A} {q : ℕ} (h1 : 1 ≤ q) (h2 : q < addOrderOf (a : 
     q • a ∉ M := fun h =>
   absurd (Nat.le_of_dvd h1 (nsmul_mem_iff.1 h)) (by omega)
 
+omit [DecidableEq A] in
+/-- The room that two trades ask for. -/
+theorem Ground.enough (B : Ground s M N) (hi : i = 0 ∨ i = 1) (hj : j = 2 ∨ j = 3) {j' : Fin 4}
+    (hj' : j' = 2 ∨ j' = 3) {p : ℕ} (hp : p < addOrderOf (s i : A ⧸ M))
+    {n : Fin 4 → AddSubgroup A → ℕ} (hn : ∀ t, n t M ≤ N t M) :
+    3 * (p + 2) * n i M + 4 * n j M + 4 * n j' M < Nat.card M := by
+  refine lt_of_le_of_lt ?_ (B.room i hi j j' hj hj')
+  exact add_le_add (add_le_add (Nat.mul_le_mul (by omega) (hn i)) (Nat.mul_le_mul_left _ (hn j)))
+    (Nat.mul_le_mul_left _ (hn j'))
+
 /-- **Two joins of the same colour**, with a host `i`. -/
 theorem State.same [Finite A] (S : State G s M N R) (B : Ground s M N) (hi : i = 0 ∨ i = 1)
     (hj : j = 2 ∨ j = 3) {p : ℕ} (p1 : 1 ≤ p) (hp : p + 1 < addOrderOf (s i : A ⧸ M))
@@ -125,14 +140,13 @@ theorem State.same [Finite A] (S : State G s M N R) (B : Ground s M N) (hi : i =
     State G s M N (closed s (closed s R i j x) i j (x + p • s i)) := by
   have hij : i ≠ j := by rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;> decide
   obtain ⟨n, d, d', C, h2, h3, hn⟩ := S.can
-  have room := B.room i hi
   have sep'' : ∃ Z ∈ closed s R i j x j, Z (x + p • s i) ≠ Z (x + p • s i + s i) := by
     obtain ⟨Z, hZ, e, z⟩ := sep'
     exact ⟨Z, by rw [closed_self]; exact ⟨hZ, e⟩, z⟩
   have C' := C.pair B.apart hij hij (B.mem j hj) (B.mem j hj) (S.flat j hj) (S.flat j hj)
     (S.one i hi) p1 (fun q h1 h2 => nsmul_notMem h1 (by omega))
-    (fun _ => nsmul_notMem (by omega) hp) (lt_of_le_of_lt (Nat.mul_le_mul
-      (Nat.mul_le_mul_left 3 (by omega)) (by omega : n ≤ N)) room) sep sep'' sep sep''
+    (fun _ => nsmul_notMem (by omega) hp)
+    (B.enough hi hj hj (by omega) fun t => by have := hn t M; omega) sep sep'' sep sep''
   rw [or_self] at C'
   have x1 : ∀ Z ∈ closed s R i j x j, ∀ Z' ∈ closed s R i j x j,
       (fun x => Z x ^^ Z' x) ∈ closed s R i j x j := by
@@ -149,9 +163,11 @@ theorem State.same [Finite A] (S : State G s M N R) (B : Ground s M N) (hi : i =
     fun j' hj' Z hZ => S.flat j' hj' Z (closed_subset _ (closed_subset _ hZ))⟩
   rcases hj with rfl | rfl
   · obtain ⟨e, rfl, h⟩ := halves d h2
-    exact ⟨n + 6, e, d', C', h, by rwa [closed_ne (by decide), closed_ne (by decide)], by omega⟩
+    exact ⟨_, e, d', C', h, by rwa [closed_ne (by decide), closed_ne (by decide)],
+      fun t M => by have := hn t M; omega⟩
   · obtain ⟨e, rfl, h⟩ := halves d' h3
-    exact ⟨n + 6, d, e, C', by rwa [closed_ne (by decide), closed_ne (by decide)], h, by omega⟩
+    exact ⟨_, d, e, C', by rwa [closed_ne (by decide), closed_ne (by decide)], h,
+      fun t M => by have := hn t M; omega⟩
 
 /-- **One join for each colour**, at two places, in one of the two ways. -/
 theorem State.both [Finite A] (S : State G s M N R) (B : Ground s M N) (hi : i = 0 ∨ i = 1)
@@ -168,19 +184,19 @@ theorem State.both [Finite A] (S : State G s M N R) (B : Ground s M N) (hi : i =
   have n1 : (3 : Fin 4) ≠ 2 := by decide
   have n2 : (2 : Fin 4) ≠ 3 := by decide
   obtain ⟨n, d, d', C, h2, h3, hn⟩ := S.can
-  have room := B.room i hi
   have C' := C.pair (x := x) (p := p) B.apart (hij 2 t2) (hij 3 t3) (B.mem 2 t2) (B.mem 3 t3)
     (S.flat 2 t2) (S.flat 3 t3)
     (S.one i hi) p1 (fun q h1 h2 => nsmul_notMem h1 (by omega))
-    (fun h => absurd h n2) (lt_of_le_of_lt (Nat.mul_le_mul
-      (Nat.mul_le_mul_left 3 (by omega)) (by omega : n ≤ N)) room) (sep 2 t2).1
+    (fun h => absurd h n2)
+      (B.enough hi t2 t3 hp fun t => by have := hn t M; omega) (sep 2 t2).1
       (by rw [closed_ne n1]; exact (sep 3 t3).2) (sep 3 t3).1
       (by rw [closed_ne n2]; exact (sep 2 t2).2)
   have halves : ∀ j e, (R j).ncard ≤ 2 ^ e → ∀ y, (∃ Z ∈ R j, Z y ≠ Z (y + s i)) →
       ∃ e', e = e' + 1 ∧ {Z ∈ R j | Z y = Z (y + s i)}.ncard ≤ 2 ^ e' :=
     fun j e he y sep => exists_half (fun _ h _ h' => C.xor h h') sep he (C.const true)
-  have key : ∀ R', Can G s (n + 6) R' → (∀ t, R' t ⊆ R t) → (∀ t, t ≠ 2 → t ≠ 3 → R' t = R t) →
-      ∀ u v, ((u = x ∧ v = x + p • s i) ∨ (u = x + p • s i ∧ v = x)) →
+  have key : ∀ R', Can G s (fun t M => n t M + 4) R' → (∀ t, R' t ⊆ R t) →
+      (∀ t, t ≠ 2 → t ≠ 3 → R' t = R t) → ∀ u v,
+      ((u = x ∧ v = x + p • s i) ∨ (u = x + p • s i ∧ v = x)) →
       R' 2 = {Z ∈ R 2 | Z u = Z (u + s i)} → R' 3 = {Z ∈ R 3 | Z v = Z (v + s i)} →
       ∃ R', State G s M N R' ∧ (∀ t, t ≠ 2 → t ≠ 3 → R' t = R t) ∧ ∃ u v,
       ((u = x ∧ v = x + p • s i) ∨ (u = x + p • s i ∧ v = x)) ∧
@@ -192,7 +208,7 @@ theorem State.both [Finite A] (S : State G s M N R) (B : Ground s M N) (hi : i =
     obtain ⟨e', rfl, k'⟩ := halves 3 d' h3 v (by
       rcases huv with ⟨-, rfl⟩ | ⟨-, rfl⟩
       exacts [(sep 3 t3).2, (sep 3 t3).1])
-    exact ⟨R', ⟨⟨n + 6, e, e', C', e2 ▸ k, e3 ▸ k', by omega⟩,
+    exact ⟨R', ⟨⟨_, e, e', C', e2 ▸ k, e3 ▸ k', fun t M => by have := hn t M; omega⟩,
       fun i' hi' Z hZ => S.one i' hi' Z (sub _ hZ), fun j' hj' Z hZ => S.flat j' hj' Z (sub _ hZ)⟩,
       off, u, v, huv, e2, e3⟩
   rcases C' with C' | C'

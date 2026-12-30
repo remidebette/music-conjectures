@@ -21,7 +21,8 @@ namespace HostLayers
 
 open SimpleGraph EdgeColours Strands
 
-variable {A : Type*} [AddCommGroup A] {G : SimpleGraph A} {s : Fin 4 → A} {N : ℕ}
+variable {A : Type*} [AddCommGroup A] {G : SimpleGraph A} {s : Fin 4 → A}
+  {N : Fin 4 → AddSubgroup A → ℕ}
   {H K : AddSubgroup A}
 
 /-- The functions told by the edges of a list, as functions on the classes. -/
@@ -43,7 +44,8 @@ variable [DecidableEq A]
 /-- **Any list of trades** where the classes are joined to lower ones, each at most once for each
 colour, and where the colours 0 and 1 join all classes of `H`. -/
 theorem round [Finite A] (hs : Apart s) (top : H ⊔ K = ⊤)
-    (room : 3 * N < Nat.card (H ⊓ K : AddSubgroup A))
+    (room : ∀ i j, (i = 0 ∨ i = 1) → (j = 2 ∨ j = 3) →
+      2 * N i (H ⊓ K) + 2 * N j (H ⊓ K) < Nat.card (H ⊓ K : AddSubgroup A))
     (R₀ : Within G s N fun t => if t = 0 ∨ t = 1 then told H ∅ else told K ∅)
     {nU : A ⧸ H → ℕ} (iU : Function.Injective nU) {nT : A ⧸ K → ℕ}
     {Λ : Type*} [Finite Λ] {p q : Λ → Fin 4} (hp : ∀ k, p k = 0 ∨ p k = 1)
@@ -135,7 +137,8 @@ theorem high_inj {β β' : Bool} (h : high β = high β') : β = β' := by rever
 1, and each class of the lists `g` by the colours 2 and 3. If `e` holds, there are two more trades,
 with the classes `w` and `w'`. -/
 theorem round_of_lists [Finite A] (hs : Apart s) (top : H ⊔ K = ⊤)
-    (room : 3 * N < Nat.card (H ⊓ K : AddSubgroup A))
+    (room : ∀ i j, (i = 0 ∨ i = 1) → (j = 2 ∨ j = 3) →
+      2 * N i (H ⊓ K) + 2 * N j (H ⊓ K) < Nat.card (H ⊓ K : AddSubgroup A))
     (R₀ : Within G s N fun t => if t = 0 ∨ t = 1 then told H ∅ else told K ∅)
     {nU : A ⧸ H → ℕ} (iU : Function.Injective nU) {nT : A ⧸ K → ℕ} {n : ℕ}
     {f : Fin n ⊕ Fin n → A ⧸ H} {g : Fin n ⊕ Fin n → A ⧸ K} (hf : Function.Injective f)
@@ -331,7 +334,8 @@ end Lists
 /-- **The first round.** The colours 0 and 1 become one tour each, and the colours 2 and 3 have the
 same tours. -/
 theorem exists_state [Finite A] (hs : Apart s) (top : H ⊔ K = ⊤)
-    (room : 3 * N < Nat.card (H ⊓ K : AddSubgroup A))
+    (room : ∀ i j, (i = 0 ∨ i = 1) → (j = 2 ∨ j = 3) →
+      2 * N i (H ⊓ K) + 2 * N j (H ⊓ K) < Nat.card (H ⊓ K : AddSubgroup A))
     (R₀ : Within G s N fun t => if t = 0 ∨ t = 1 then told H ∅ else told K ∅) (B : Ground s K N)
     {nU : A ⧸ H → ℕ} {PU PU' : Finset (A ⧸ H)} {w : A ⧸ H}
     (OU : Order (s 2 : A ⧸ H) (s 3 : A ⧸ H) nU PU PU' w)

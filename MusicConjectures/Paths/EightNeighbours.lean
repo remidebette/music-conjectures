@@ -101,7 +101,8 @@ number of tours for the others in `EightNeighboursStacks.lean`. Two steps
 that generate the group, with enough room for the two others, are in `EightNeighboursHost.lean`.
 Two pairs of steps, none in the subgroup of the other pair, in a large group, are in
 `EightNeighboursCrossed.lean`. Every choice of steps on a note clock that is large for their numbers
-of tours is in `EightNeighboursLargeClocks.lean`.
+of tours is in `EightNeighboursLargeClocks.lean`, and so are steps that make more and more tours, if
+each is long enough for the numbers of classes.
 Two pairs of steps that each generate a subgroup with two classes are in `PairedSteps.lean`. Two
 steps that generate the group and make two tours each, with two others that generate a subgroup with
 two classes, are in `PairedGenerators.lean`. The same with four tours or more, as many for each of

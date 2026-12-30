@@ -19,7 +19,8 @@ These theorems are parts of the case of eight neighbours of a question of B. Als
 problem 59, *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4).
 
 * `spread`: the same switched squares in each class.
-* `exists_start`: the start.
+* `bill`: a bound on the spoiled places of each colour in one class of a subgroup.
+* `exists_start_can`: the start.
 * **`isHamiltonDecomposableInto_of_crossed`**: if the classes are large enough for the numbers of
   tours, the graph of the four steps splits into four Hamilton cycles.
 -/
@@ -30,7 +31,7 @@ namespace HostLayers
 
 open SimpleGraph EdgeColours Strands ColourSwitch
 
-variable {A : Type*} [AddCommGroup A] {a b c d : A} {H K : AddSubgroup A} {N : ℕ}
+variable {A : Type*} [AddCommGroup A] {a b c d : A} {H K : AddSubgroup A}
 
 /-! ### The same squares in each class -/
 
@@ -59,13 +60,38 @@ theorem spread_valid {c d : K} {R : Set K} (h : Valid c d R) :
   rw [add_assoc, add_assoc, ← AddSubgroup.coe_add, ← AddSubgroup.coe_add, mem_spread, mem_spread]
   exact h'
 
-theorem ncard_spread [Finite A] (R : Set K) : (spread R).ncard ≤ R.ncard * K.index := by
-  have : spread R ⊆ (fun p : K × (A ⧸ K) => p.2.out + (p.1 : A)) '' (R ×ˢ Set.univ) := by
-    rintro x ⟨k, h, e⟩
-    exact ⟨(k, x), ⟨h, Set.mem_univ _⟩, e.symm⟩
-  refine (Set.ncard_le_ncard this (Set.toFinite _)).trans
-    ((Set.ncard_image_le (Set.toFinite _)).trans ?_)
-  rw [Set.ncard_prod, Set.ncard_univ, AddSubgroup.index]
+/-- In a class of `M`, the copies of `R` have at most `R.ncard` points for each class of `K` that
+it meets. -/
+theorem few_spread [Finite A] (R : Set K) (u : A) (F : Finset A)
+    (hF : ∀ y ∈ F, y - u ∈ spread R) : Few F fun M => R.ncard * K.relIndex M := by
+  classical
+  have := Fintype.ofFinite A
+  intro M x
+  refine (Finset.card_le_mul_card_image (f := fun y => ((y - u : A) : A ⧸ K)) _ R.ncard
+    fun q _ => ?_).trans (Nat.mul_le_mul_left _ ?_)
+  · rw [Set.ncard_eq_toFinset_card']
+    refine Finset.card_le_card_of_surjOn (fun k : K => q.out + k + u) ?_
+    intro y hy
+    simp only [Finset.coe_filter, Finset.mem_filter, Set.mem_ofPred_eq] at hy
+    obtain ⟨k, hk, e⟩ := hF y hy.1.1
+    rw [hy.2] at e
+    exact ⟨k, by simpa using hk, by simp only []; rw [← e]; abel⟩
+  · rw [AddSubgroup.relIndex, AddSubgroup.index, Nat.card_eq_fintype_card, ← Finset.card_univ]
+    refine Finset.card_le_card_of_surjOn
+      (fun q : M ⧸ K.addSubgroupOf M => ((x + (q.out : M) - u : A) : A ⧸ K)) ?_
+    intro q hq
+    simp only [Finset.coe_image, Set.mem_image, Finset.mem_coe, Finset.mem_filter] at hq
+    obtain ⟨y, ⟨-, hy⟩, rfl⟩ := hq
+    refine ⟨((⟨y - x, hy⟩ : M) : M ⧸ K.addSubgroupOf M), by simp, ?_⟩
+    simp only []
+    rw [QuotientAddGroup.eq]
+    have h : -(((⟨y - x, hy⟩ : M) : M ⧸ K.addSubgroupOf M).out) + (⟨y - x, hy⟩ : M) ∈
+        K.addSubgroupOf M := by
+      rw [← QuotientAddGroup.eq, QuotientAddGroup.out_eq']
+    rw [AddSubgroup.mem_addSubgroupOf] at h
+    convert h using 1
+    simp only [AddSubgroup.coe_add, AddSubgroup.coe_neg]
+    abel
 
 theorem Steps.of_coe {c d : K} (h : Steps (c : A) d) : Steps c d :=
   ⟨fun h' => h.left (congrArg Subtype.val h'), fun h' => h.right (congrArg Subtype.val h'),
@@ -141,16 +167,41 @@ theorem ncard_told [Finite A] : (told K ∅).ncard ≤ 2 ^ K.index := by
 
 /-! ### The start -/
 
+/-- A bound on the spoiled places. In each class of `H` the colours 0 and 1 have `2 p` of them at
+the start, in each class of `K` the colours 2 and 3 have `2 r`, and there are `e` more. -/
+noncomputable def bill (H K : AddSubgroup A) (p r e : ℕ) (t : Fin 4) (M : AddSubgroup A) : ℕ :=
+  (if t = 0 ∨ t = 1 then 2 * p * H.relIndex M else 2 * r * K.relIndex M) + e
+
+theorem bill_low (top : H ⊔ K = ⊤) {p r e : ℕ} {i : Fin 4} (hi : i = 0 ∨ i = 1) :
+    bill H K p r e i (H ⊓ K) = 2 * p + e ∧ bill H K p r e i H = 2 * p + e ∧
+      bill H K p r e i K = 2 * p * H.index + e := by
+  have h : H.relIndex K = H.index := by
+    rw [← AddSubgroup.relIndex_sup_right, sup_comm, top, AddSubgroup.relIndex_top_right]
+  simp [bill, hi, AddSubgroup.relIndex_eq_one.2 (inf_le_left : H ⊓ K ≤ H), h]
+
+theorem bill_high (top : H ⊔ K = ⊤) {p r e : ℕ} {j : Fin 4} (hj : j = 2 ∨ j = 3) :
+    bill H K p r e j (H ⊓ K) = 2 * r + e ∧ bill H K p r e j H = 2 * r * K.index + e ∧
+      bill H K p r e j K = 2 * r + e := by
+  have h : K.relIndex H = K.index := by
+    rw [← AddSubgroup.relIndex_sup_right, top, AddSubgroup.relIndex_top_right]
+  have h' : ¬ (j = 0 ∨ j = 1) := by rcases hj with rfl | rfl <;> decide
+  simp [bill, h', AddSubgroup.relIndex_eq_one.2 (inf_le_right : H ⊓ K ≤ K), h]
+
+theorem bill_mono {p r p' r' e : ℕ} (hp : p ≤ p') (hr : r ≤ r') (t : Fin 4) (M : AddSubgroup A) :
+    bill H K p r 0 t M + e ≤ bill H K p' r' e t M := by
+  unfold bill
+  split_ifs <;> simp only [add_zero] <;> gcongr
+
 variable [DecidableEq A]
 
-/-- **The start**, without the count of the functions. -/
+/-- **The start.** -/
 theorem exists_start_can [Finite A] {a b : H} {c d : K} (ab : Steps (a : A) b)
     (cd : Steps (c : A) d) (ac : Steps (a : A) c) (ad : Steps (a : A) d) (bc : Steps (b : A) c)
     (bd : Steps (b : A) d) {S : Set H} (hS : Valid a b S) (s1 : (switched a b S).Connected)
     (s2 : (switched b a S).Connected) {R : Set K} (hR : Valid c d R)
     (r1 : (switched c d R).Connected) (r2 : (switched d c R).Connected) :
     Can (circulantGraph {(a : A), (b : A), (c : A), (d : A)}) ![(a : A), b, c, d]
-      (3 * (S.ncard * H.index + R.ncard * K.index))
+      (bill H K S.ncard R.ncard 0)
       fun t => if t = 0 ∨ t = 1 then told H ∅ else told K ∅ := by
   classical
   have := Fintype.ofFinite A
@@ -163,27 +214,8 @@ theorem exists_start_can [Finite A] {a b : H} {c d : K} (ab : Steps (a : A) b)
     strands (d : A) (spread R), strands (c : A) (spread R)]
   let X : Finset A := (spread S).toFinset
   let Y : Finset A := (spread R).toFinset
-  let F : Finset A := (X ∪ X.image (· + (a : A)) ∪ X.image (· + (b : A))) ∪
-    (Y ∪ Y.image (· + (c : A)) ∪ Y.image (· + (d : A)))
-  have three : ∀ (X : Finset A) (u v : A),
-      (X ∪ X.image (· + u) ∪ X.image (· + v)).card ≤ 3 * X.card := fun X u v => by
-    have h1 := Finset.card_union_le (X ∪ X.image (· + u)) (X.image (· + v))
-    have h2 := Finset.card_union_le X (X.image (· + u))
-    have h3 := Finset.card_image_le (s := X) (f := (· + u))
-    have h4 := Finset.card_image_le (s := X) (f := (· + v))
-    omega
-  have cF : F.card ≤ 3 * (S.ncard * H.index + R.ncard * K.index) := by
-    have h1 := Finset.card_union_le (X ∪ X.image (· + (a : A)) ∪ X.image (· + (b : A)))
-      (Y ∪ Y.image (· + (c : A)) ∪ Y.image (· + (d : A)))
-    have h2 := three X a b
-    have h3 := three Y c d
-    have h4 := ncard_spread S
-    have h5 := ncard_spread R
-    rw [Set.ncard_eq_toFinset_card'] at h4 h5
-    change F.card ≤ _ at h1
-    change X.card ≤ _ at h4
-    change Y.card ≤ _ at h5
-    omega
+  let F : Fin 4 → Finset A := ![X ∪ X.image (· + (b : A)), X ∪ X.image (· + (a : A)),
+    Y ∪ Y.image (· + (d : A)), Y ∪ Y.image (· + (c : A))]
   have wh : ∀ (T : Set A) (u v : A), v ∉ T → v - u ∉ T → Whole (strands u T) v :=
     fun T u v h h' β => by simp [strands, h, h']
   have W : Web (circulantGraph {(a : A), (b : A), (c : A), (d : A)}) ![(a : A), b, c, d] κ σ F := by
@@ -211,29 +243,24 @@ theorem exists_start_can [Finite A] {a b : H} {c d : K} (ab : Steps (a : A) b)
         rw [k3]; exact strands_link cd.symm e
     · fin_cases i
       exacts [strands_shape ab, strands_shape ab.symm, strands_shape cd, strands_shape cd.symm]
-    · simp only [F, X, Y, Finset.mem_union, Set.mem_toFinset, Finset.mem_image, not_or, not_exists,
-        not_and] at hv
-      obtain ⟨⟨⟨h1, h2⟩, h3⟩, ⟨h4, h5⟩, h6⟩ := hv
-      fin_cases i
-      exacts [wh _ _ _ h1 fun h => h3 _ h (sub_add_cancel _ _),
-        wh _ _ _ h1 fun h => h2 _ h (sub_add_cancel _ _),
-        wh _ _ _ h4 fun h => h6 _ h (sub_add_cancel _ _),
-        wh _ _ _ h4 fun h => h5 _ h (sub_add_cancel _ _)]
-  refine ⟨κ, σ, F, W, cF, fun i => ?_⟩
+    · fin_cases i
+      all_goals
+        simp only [F, X, Y, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val,
+          Finset.mem_union, Set.mem_toFinset, Finset.mem_image, not_or, not_exists, not_and] at hv
+        exact wh _ _ _ hv.1 fun h => hv.2 _ h (sub_add_cancel _ _)
+  have two : ∀ {M : AddSubgroup A} (R : Set M) (u : A) (Y : Finset A), (∀ y ∈ Y, y ∈ spread R) →
+      Few (Y ∪ Y.image (· + u)) fun L => 2 * R.ncard * M.relIndex L := fun R u Y hY =>
+    ((few_spread R 0 Y fun y hy => by simpa using hY y hy).add
+      (few_spread R u (Y.image (· + u)) fun y hy => by
+        obtain ⟨z, hz, rfl⟩ := Finset.mem_image.1 hy
+        simpa using hY z hz)).mono fun M => by ring_nf; rfl
+  have hX : ∀ y ∈ X, y ∈ spread S := fun y hy => by simpa [X] using hy
+  have hY : ∀ y ∈ Y, y ∈ spread R := fun y hy => by simpa [Y] using hy
+  refine ⟨κ, σ, F, W, fun i => ?_, fun i => ?_⟩
+  · fin_cases i
+    exacts [two S _ X hX, two S _ X hX, two R _ Y hY, two R _ Y hY]
   fin_cases i
   exacts [tours_spread ab s1, tours_spread ab.symm s2, tours_spread cd r1, tours_spread cd.symm r2]
-
-/-- **The start.** -/
-theorem exists_start [Finite A] {a b : H} {c d : K} (ab : Steps (a : A) b) (cd : Steps (c : A) d)
-    (ac : Steps (a : A) c) (ad : Steps (a : A) d) (bc : Steps (b : A) c) (bd : Steps (b : A) d)
-    {S : Set H} (hS : Valid a b S) (s1 : (switched a b S).Connected)
-    (s2 : (switched b a S).Connected) {R : Set K} (hR : Valid c d R)
-    (r1 : (switched c d R).Connected) (r2 : (switched d c R).Connected) :
-    Within (circulantGraph {(a : A), (b : A), (c : A), (d : A)}) ![(a : A), b, c, d]
-      (3 * (S.ncard * H.index + R.ncard * K.index) + 6 * K.index)
-      fun t => if t = 0 ∨ t = 1 then told H ∅ else told K ∅ :=
-  ⟨_, K.index, K.index, exists_start_can ab cd ac ad bc bd hS s1 s2 hR r1 r2,
-    by simpa using ncard_told, by simpa using ncard_told, by omega⟩
 
 /-! ### The direction of a step -/
 
@@ -361,10 +388,12 @@ theorem isHamiltonDecomposableInto_of_crossed [Finite A] (ab : Steps a b) (cd : 
     (ac : Steps a c) (ad : Steps a d) (bc : Steps b c) (bd : Steps b d)
     (hH : H = AddSubgroup.closure {a, b}) (hK : K = AddSubgroup.closure {c, d}) (top : H ⊔ K = ⊤)
     (aK : a ∉ K) (bK : b ∉ K) (cH : c ∉ H) (dH : d ∉ H) (le : H.index ≤ K.index)
-    (hN : 3 * (max (AddSubgroup.zmultiples a).index (AddSubgroup.zmultiples b).index +
-      max (AddSubgroup.zmultiples c).index (AddSubgroup.zmultiples d).index) + 6 * K.index ≤ N)
-    (room : 3 * N < Nat.card (H ⊓ K : AddSubgroup A))
-    (room' : ∀ u, u = a ∨ u = b → 3 * (addOrderOf (u : A ⧸ K) + 1) * N < Nat.card K) :
+    {p r : ℕ}
+    (hp : max (AddSubgroup.zmultiples a).index (AddSubgroup.zmultiples b).index ≤ p * H.index)
+    (hr : max (AddSubgroup.zmultiples c).index (AddSubgroup.zmultiples d).index ≤ r * K.index)
+    (room : 4 * p + 4 * r + 16 * K.index < Nat.card (H ⊓ K : AddSubgroup A))
+    (room' : ∀ u, u = a ∨ u = b → 3 * (addOrderOf (u : A ⧸ K) + 1) * (2 * p * H.index +
+      4 * K.index) + 16 * r + 32 * K.index < Nat.card K) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {a, b, c, d}) 4 := by
   obtain ⟨a', b', ha, hb, ⟨S, s0, s1, s2, s3⟩, gT, nT, PT, PT', w', OT⟩ :=
     exists_pair_start ab hH top aK bK
@@ -377,10 +406,18 @@ theorem isHamiltonDecomposableInto_of_crossed [Finite A] (ab : Steps a b) (cd : 
   have ad' := steps_signs ha hd ad
   have bc' := steps_signs hb hc bc
   have bd' := steps_signs hb hd bd
-  obtain ⟨n, e, e', C, h2, h3, hn⟩ := exists_start ab' cd' ac' ad' bc' bd' s0 s1 s2 r0 r1 r2
+  have cS : S.ncard ≤ p := Nat.le_of_mul_le_mul_right (s3.trans hp)
+    (Nat.pos_of_ne_zero AddSubgroup.index_ne_zero_of_finite)
+  have cR : R.ncard ≤ r := Nat.le_of_mul_le_mul_right (r3.trans hr)
+    (Nat.pos_of_ne_zero AddSubgroup.index_ne_zero_of_finite)
   have W : Within (circulantGraph {(a' : A), (b' : A), (c' : A), (d' : A)})
-      ![(a' : A), b', c', d'] N
-      fun t => if t = 0 ∨ t = 1 then told H ∅ else told K ∅ := ⟨n, e, e', C, h2, h3, by omega⟩
+      ![(a' : A), b', c', d'] (bill H K p r (4 * K.index))
+      fun t => if t = 0 ∨ t = 1 then told H ∅ else told K ∅ := by
+    refine ⟨_, K.index, K.index, exists_start_can ab' cd' ac' ad' bc' bd' s0 s1 s2 r0 r1 r2,
+      by simpa using ncard_told, by simpa using ncard_told, fun t M => ?_⟩
+    have := bill_mono (H := H) (K := K) (e := 4 * K.index) cS cR t M
+    refine le_trans (le_of_eq ?_) this
+    ring
   have hs := apart_of_steps ab' cd' ac' ad' bc' bd'
   have out : ∀ {u v : A}, v ∉ K → u = v ∨ u = -v → u ∉ K := by
     rintro u v h (rfl | rfl)
@@ -388,18 +425,23 @@ theorem isHamiltonDecomposableInto_of_crossed [Finite A] (ab : Steps a b) (cd : 
   have ord : ∀ {u v : A}, u = v ∨ u = -v → addOrderOf (u : A ⧸ K) = addOrderOf (v : A ⧸ K) := by
     rintro u v (rfl | rfl)
     exacts [rfl, by rw [QuotientAddGroup.mk_neg, addOrderOf_neg]]
-  have B : Ground ![(a' : A), b', c', d'] K N := by
+  have B : Ground ![(a' : A), b', c', d'] K (bill H K p r (4 * K.index)) := by
     refine ⟨hs, ?_, ?_, ?_⟩
     · rintro j (rfl | rfl)
       exacts [c'.2, d'.2]
     · rintro i (rfl | rfl)
       exacts [out aK ha, out bK hb]
-    · rintro i (rfl | rfl)
-      · change 3 * (addOrderOf ((a' : A) : A ⧸ K) + 1) * N < _
-        rw [ord ha]; exact room' a (Or.inl rfl)
-      · change 3 * (addOrderOf ((b' : A) : A ⧸ K) + 1) * N < _
-        rw [ord hb]; exact room' b (Or.inr rfl)
-  obtain ⟨R', S', e⟩ := exists_state hs top room W B OU OT gT le
+    · intro i hi j j' hj hj'
+      rw [(bill_low top hi).2.2, (bill_high top hj).2.2, (bill_high top hj').2.2]
+      obtain ⟨u, hu, e⟩ : ∃ u, (u = a ∨ u = b) ∧
+          addOrderOf ((![(a' : A), b', c', d'] i : A) : A ⧸ K) = addOrderOf (u : A ⧸ K) := by
+        rcases hi with rfl | rfl
+        exacts [⟨a, Or.inl rfl, ord ha⟩, ⟨b, Or.inr rfl, ord hb⟩]
+      have := room' u hu
+      rw [e]
+      omega
+  obtain ⟨R', S', e⟩ := exists_state hs top (fun i j hi hj => by
+    rw [(bill_low top hi).1, (bill_high top hj).1]; omega) W B OU OT gT le
   obtain ⟨κ, f, o⟩ := S'.all B e fun L hL h0 h1 => by
     refine top_le_iff.1 (top ▸ sup_le ?_ hL)
     rw [hH, ← closure_signs ha hb, AddSubgroup.closure_le]

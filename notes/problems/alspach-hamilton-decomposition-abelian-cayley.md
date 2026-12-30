@@ -369,9 +369,10 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
 - **Eight neighbours, two crossed pairs in a large group** (`EightNeighboursCrossed.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_crossed_large`): `a` and `b` generate a subgroup `H`, `c` and `d` a subgroup `K`,
   `a` and `b` are not in `K`, `c` and `d` are not in `H`, and the four generate the group. Each step makes at most `t` tours, and
-  the group has more than `36 t² (t + 1)` elements. So no two steps need to generate the group. Nothing is asked of the numbers of
-  classes, even or odd. `EightSteps.isHamiltonDecomposableInto_of_crossed` has finer bounds. Example: steps 10, 12, 15 and 45 on
-  every multiple of 180 from 70 560 notes on.
+  `H` and `K` have at most `m` classes each. The group has more than `4 m (3 m t + 4 t + 6 m² + 8 m)` elements. So no two steps
+  need to generate the group. Nothing is asked of the numbers of classes, even or odd.
+  `EightSteps.isHamiltonDecomposableInto_of_crossed` has finer bounds. Example: steps 10, 12, 15 and 45 on every multiple of 180
+  from 30 780 notes on.
   - *Start*: `a` and `b` give two cycles in each class of `H`, `c` and `d` two in each class of `K` (four neighbours, known), so no
     colour is one tour yet.
   - *First round* (`StrandTrees.lean`, `ClassOrder.lean`, `StrandRound.lean`): a trade on a square of steps `a` and `c` joins two
@@ -384,7 +385,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     them agree first.
   - *Tours told by functions* (`StrandTours.lean`): the tours of a colour are kept as the set of functions with values yes or no
     that do not change along a tour. A trade between two tours halves it.
-  - *Reach*: nothing on less than about 20 000 notes, where the other theorems leave little. Of 40 000 choices of four steps drawn
+  - *Reach* (counted with coarser bounds; the finer ones are below, "Short steps"): of 40 000 choices of four steps drawn
     at random, none of which goes all round, the other theorems leave 0.57 % on 30 030 notes, 0.65 % on 55 440 and 0.62 % on
     180 180; with this one 0.48 %, 0.55 % and 0.40 %. On 720 720 notes (30 000 choices), 0.60 % and 0.31 %.
   - *Not covered*: in every way to make two pairs, a step of one pair in the subgroup of the other (steps with 6, 10, 15 and 30
@@ -392,12 +393,12 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
 - **Eight neighbours on a large note clock, whatever the steps** (`EightNeighboursLargeClocks.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_large_note_clock`; for any finite cyclic group,
   `EightSteps.isHamiltonDecomposableInto_of_large_cyclic`): each step makes at most `t` tours, the steps reach all notes, and the note
-  clock has more than `54 t² (t + 3)` notes. Nothing else is asked. So for a given `t`, only finitely many note clocks are left. What
-  stays out for every size is a step so short that it makes more tours as the note clock grows.
+  clock has more than `54 t² (t + 3)` notes. Nothing else is asked. So for a given `t`, only finitely many note clocks are left. Steps
+  that make more tours as the note clock grows are in the next item.
   - *Three cases*: two steps generate the group (above); two crossed pairs (above); or the next theorem.
   - *An odd number of classes* (`EightSteps.isHamiltonDecomposableInto_of_odd_large`, in any finite commutative group): `c` and `d`
     generate a subgroup `K` with an odd number of classes, neither `a` nor `b` is in `K`, and `d` goes through the classes of the
-    subgroup `H` of `a` and `b`. The step `c` may be in `H`. Example: steps 6, 10, 15 and 30, on every multiple of 30 from 30 000
+    subgroup `H` of `a` and `b`. The step `c` may be in `H`. Example: steps 6, 10, 15 and 30, on every multiple of 30 from 20 550
     notes on.
   - *Two joins at a time* (`PairJoins.lean`, `OddClasses.lean`): an odd number of classes takes an even number of joins. The colour of
     `d` joins its classes two at a time, along `a` or along `b`. The partner is the colour of `a` or of `b`: as long as it has two
@@ -408,6 +409,19 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     three pairs among `a`, `b`, `d` are coprime two by two. So of the subgroups that could serve as `K`, one has an odd number.
   - *Reach*: of the random choices of the previous theorem, 0.44 % are left on 30 030 notes, 0.31 % on 180 180 and 0.18 % on 720 720.
     On 3 603 600 notes (20 000 choices), 0.54 % without this theorem and the previous one, and 0.045 % with them.
+- **Eight neighbours, short steps** (`EightNeighboursLargeClocks.lean`, `EightSteps.isHamiltonDecomposableInto_of_orders`): the note
+  clock (or finite cyclic group) has more than `336 m³` notes, any two of the steps reach at least one note in `m`, and each step
+  comes back after at least `92 m²` times. The steps may make as many tours as they like. With a bound `t` on the numbers of tours,
+  `EightSteps.isHamiltonDecomposableInto_of_cyclic` asks for more than `2 m (6 m t + 17 t + 16 m² + 68 m)` notes.
+  - *How*: the two previous theorems, with a finer count of the *spoiled places*, where a trade cannot go because an earlier
+    exchange was too near (`Few` and `Can` in `StrandWeb.lean`). They are counted for each colour on its own: a switched square of
+    `a` and `b` spoils nothing for the colours of `c` and `d`. And they are counted in one class of `H ∩ K`, of `H` or of `K`, since
+    a trade looks for its place in one class (`bill` in `CrossedPairs.lean`).
+  - *Reach*: of 40 000 choices of four steps drawn at random, none of which goes all round, the theorems left 161 on 30 030 notes,
+    192 on 55 440, 113 on 180 180 and 65 on 720 720. With the finer count 91, 126, 56 and 25 are left. On 5 040 notes it settles
+    one choice of 398.
+  - *Not covered*: steps that come back after few times compared with the numbers of classes, such as many steps of order 16, 36,
+    1 260 and 1 260 on 5 040 notes.
 - **Eight neighbours, two pairs with two classes each** (`PairedSteps.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_index_two`): `a` and `b` generate a subgroup `H` with two classes, `c` and `d` a
   subgroup `L` with two classes, and the four steps generate the group. Nothing is asked of the size. The smallest example has

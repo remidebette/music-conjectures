@@ -29,12 +29,14 @@ namespace HostLayers
 
 open SimpleGraph EdgeColours Strands
 
-variable {A : Type*} [AddCommGroup A] {G : SimpleGraph A} {s : Fin 4 → A} {N : ℕ}
-  {R : Fin 4 → Set (A → Bool)} {i j : Fin 4} {H K M : AddSubgroup A}
+variable {A : Type*} [AddCommGroup A] {G : SimpleGraph A} {s : Fin 4 → A}
+  {N : Fin 4 → AddSubgroup A → ℕ} {R : Fin 4 → Set (A → Bool)} {i j : Fin 4} {H K M : AddSubgroup A}
 
 /-- `Can` with a bound that the trades do not change. -/
-def Tame (G : SimpleGraph A) (s : Fin 4 → A) (N : ℕ) (R : Fin 4 → Set (A → Bool)) : Prop :=
-  ∃ (n : ℕ) (d : Fin 4 → ℕ), Can G s n R ∧ (∀ t, (R t).ncard ≤ 2 ^ d t) ∧ n + 3 * ∑ t, d t ≤ N
+def Tame (G : SimpleGraph A) (s : Fin 4 → A) (N : Fin 4 → AddSubgroup A → ℕ)
+    (R : Fin 4 → Set (A → Bool)) : Prop :=
+  ∃ n, ∃ d : Fin 4 → ℕ, Can G s n R ∧ (∀ t, (R t).ncard ≤ 2 ^ d t) ∧
+    ∀ t M, n t M + 2 * ∑ t, d t ≤ N t M
 
 /-- One value on all classes. -/
 theorem said_const {D : Set (A ⧸ M → Bool)} (h : ∀ Y ∈ D, ∀ x x', Y x = Y x') {Z : A → Bool}
@@ -53,9 +55,10 @@ variable [DecidableEq A]
 /-- **A trade that joins two classes for each of two colours.** The places are chosen on their
 own. -/
 theorem Tame.cross [Finite A] (T : Tame G s N R) (hs : Apart s) (top : H ⊔ K = ⊤)
-    (room : 3 * N < Nat.card (H ⊓ K : AddSubgroup A)) (hij : i ≠ j) {D : Set (A ⧸ H → Bool)}
-    {D' : Set (A ⧸ K → Bool)} (ei : R i = said (· ∈ D)) (ej : R j = said (· ∈ D')) {u : A ⧸ H}
-    {v : A ⧸ K} (h1 : ∃ Y ∈ D, Y u ≠ Y (u + (s j : A))) (h2 : ∃ Y ∈ D', Y v ≠ Y (v + (s i : A))) :
+    (room : 2 * N i (H ⊓ K) + 2 * N j (H ⊓ K) < Nat.card (H ⊓ K : AddSubgroup A)) (hij : i ≠ j)
+    {D : Set (A ⧸ H → Bool)} {D' : Set (A ⧸ K → Bool)} (ei : R i = said (· ∈ D))
+    (ej : R j = said (· ∈ D')) {u : A ⧸ H} {v : A ⧸ K} (h1 : ∃ Y ∈ D, Y u ≠ Y (u + (s j : A)))
+    (h2 : ∃ Y ∈ D', Y v ≠ Y (v + (s i : A))) :
     ∃ R', Tame G s N R' ∧ R' i = said (· ∈ {Y ∈ D | Y u = Y (u + (s j : A))}) ∧
       R' j = said (· ∈ {Y ∈ D' | Y v = Y (v + (s i : A))}) ∧ ∀ t, t ≠ i → t ≠ j → R' t = R t := by
   obtain ⟨x, rfl, rfl⟩ : ∃ x : A, (x : A ⧸ H) = u ∧ (x : A ⧸ K) = v := by
@@ -74,14 +77,17 @@ theorem Tame.cross [Finite A] (T : Tame G s N R) (hs : Apart s) (top : H ⊔ K =
     obtain ⟨Y, hY, h⟩ := h2
     exact ⟨fun z => Y z, by rw [ej]; exact ⟨Y, hY, fun _ => rfl⟩, h⟩
   have C' := C.join hs hij (H ⊓ K) (fun Z hZ x l hl => said_flat (ei ▸ hZ) x hl.1)
-    (fun Z hZ x l hl => said_flat (ej ▸ hZ) x hl.2) (by omega) s1 s2
+    (fun Z hZ x l hl => said_flat (ej ▸ hZ) x hl.2) (by
+      have h1 := hn i (H ⊓ K)
+      have h2 := hn j (H ⊓ K)
+      omega) s1 s2
   have ri : joined s R i j x i = {Z ∈ R i | Z x = Z (x + s j)} := by simp [joined]
   have rj : joined s R i j x j = {Z ∈ R j | Z x = Z (x + s i)} := by simp [joined, hij.symm]
   have rt : ∀ t, t ≠ i → t ≠ j → joined s R i j x t = R t := fun t h h' => by simp [joined, h, h']
   obtain ⟨ei', hi, ci⟩ := exists_half (fun _ h _ h' => C.xor h h') s1 (cd i) (C.const true)
   obtain ⟨ej', hj, cj⟩ := exists_half (fun _ h _ h' => C.xor h h') s2 (cd j) (C.const true)
-  refine ⟨_, ⟨n + 3, Function.update (Function.update d i ei') j ej', C', fun t => ?_, ?_⟩, ?_, ?_,
-    rt⟩
+  refine ⟨_, ⟨_, Function.update (Function.update d i ei') j ej', C', fun t => ?_,
+    fun t M => ?_⟩, ?_, ?_, rt⟩
   · by_cases h : t = j
     · subst h; rw [Function.update_self, rj]; exact cj
     rw [Function.update_of_ne h]
@@ -95,14 +101,16 @@ theorem Tame.cross [Finite A] (T : Tame G s N R) (hs : Apart s) (top : H ⊔ K =
     have e4 := Finset.add_sum_erase Finset.univ d (Finset.mem_univ i)
     rw [Finset.sdiff_singleton_eq_erase] at e1 e3
     rw [Function.update_of_ne hij.symm] at e2
+    have := hn t M
     omega
   · rw [ri, ei, said_and]; rfl
   · rw [rj, ej, said_and]; rfl
 
 /-- **Two trades with a colour that is one tour**, along its step. -/
 theorem Tame.twice [Finite A] (T : Tame G s N R) (hs : Apart s) (hij : i ≠ j) (mj : s j ∈ M)
-    (room : 9 * N < Nat.card M) (one : ∀ Z ∈ R i, ∀ x y, Z x = Z y) {D : Set (A ⧸ M → Bool)}
-    (ej : R j = said (· ∈ D)) {x : A ⧸ M} (h1 : ∃ Y ∈ D, Y x ≠ Y (x + (s i : A)))
+    (room : 9 * N i M + 8 * N j M < Nat.card M) (one : ∀ Z ∈ R i, ∀ x y, Z x = Z y)
+    {D : Set (A ⧸ M → Bool)} (ej : R j = said (· ∈ D)) {x : A ⧸ M}
+    (h1 : ∃ Y ∈ D, Y x ≠ Y (x + (s i : A)))
     (h2 : ∃ Y ∈ D, Y x = Y (x + (s i : A)) ∧ Y (x + (s i : A)) ≠ Y (x + (s i : A) + (s i : A))) :
     ∃ R', Tame G s N R' ∧ R' j = said (· ∈ {Y ∈ D | Y x = Y (x + (s i : A)) ∧
       Y (x + (s i : A)) = Y (x + (s i : A) + (s i : A))}) ∧ ∀ t, t ≠ j → R' t = R t := by
@@ -130,7 +138,10 @@ theorem Tame.twice [Finite A] (T : Tame G s N R) (hs : Apart s) (hij : i ≠ j) 
     said_flat (ej ▸ hZ) x hl
   have C' := C.pair hs hij hij mj mj flat flat one le_rfl
     (fun q h1 h2 => by obtain rfl : q = 1 := by omega
-                       rwa [one_smul]) (fun _ => o2) (by omega) s1 s2 s1 s2
+                       rwa [one_smul]) (fun _ => o2) (by
+      have h1 := hn i M
+      have h2 := hn j M
+      omega) s1 s2 s1 s2
   rw [or_self] at C'
   have x1 : ∀ Z ∈ closed s R i j x j, ∀ Z' ∈ closed s R i j x j,
       (fun x => Z x ^^ Z' x) ∈ closed s R i j x j := by
@@ -141,13 +152,14 @@ theorem Tame.twice [Finite A] (T : Tame G s N R) (hs : Apart s) (hij : i ≠ j) 
   obtain ⟨e2, rfl, c2⟩ := exists_half x1 s2 c1 (by rw [closed_self]; exact ⟨C.const true, rfl⟩)
   have rt : ∀ t, t ≠ j → closed s (closed s R i j x) i j (x + 1 • s i) t = R t := fun t h => by
     rw [closed_ne h, closed_ne h]
-  refine ⟨_, ⟨n + 6, Function.update d j e2, C', fun t => ?_, ?_⟩, ?_, rt⟩
+  refine ⟨_, ⟨_, Function.update d j e2, C', fun t => ?_, fun t M => ?_⟩, ?_, rt⟩
   · by_cases h : t = j
     · subst h; rw [Function.update_self, closed_self]; exact c2
     · rw [Function.update_of_ne h, rt t h]; exact cd t
   · have e3 := Finset.sum_update_of_mem (Finset.mem_univ j) d e2
     have e4 := Finset.add_sum_erase Finset.univ d (Finset.mem_univ j)
     rw [Finset.sdiff_singleton_eq_erase] at e3
+    have := hn t M
     omega
   · rw [closed_self, closed_self, ej, said_and, said_and, one_smul]
     exact said_congr fun Y => and_assoc
@@ -211,8 +223,10 @@ theorem exists_one_of_odd [Finite A] (hs : Apart s) (top : H ⊔ K = ⊤)
     (m0 : s 0 ∈ H) (m1 : s 1 ∈ H) (m2 : s 2 ∈ K) (m3 : s 3 ∈ K) (o0 : s 0 ∉ K) (o1 : s 1 ∉ K)
     (genU : ∀ x : A ⧸ H, x ∈ AddSubgroup.zmultiples (s 3 : A ⧸ H))
     (genT : AddSubgroup.closure {(s 0 : A ⧸ K), (s 1 : A ⧸ K)} = ⊤) (odd : Odd K.index)
-    (room : 3 * N < Nat.card (H ⊓ K : AddSubgroup A)) (rH : 9 * N < Nat.card H)
-    (rK : 9 * N < Nat.card K) :
+    (room : ∀ i, i = 0 ∨ i = 1 →
+      2 * N i (H ⊓ K) + 2 * N 3 (H ⊓ K) < Nat.card (H ⊓ K : AddSubgroup A))
+    (rH : ∀ i, i = 0 ∨ i = 1 → 9 * N 3 H + 8 * N i H < Nat.card H)
+    (rK : ∀ i j, (i = 0 ∨ i = 1) → (j = 2 ∨ j = 3) → 9 * N i K + 8 * N j K < Nat.card K) :
     ∃ κ : Sym2 A → Fin 4, Fair G κ ∧ ∀ i, EdgeColours.One G κ i := by
   classical
   set δ : A ⧸ H := (s 3 : A ⧸ H) with hδ
@@ -231,17 +245,17 @@ theorem exists_one_of_odd [Finite A] (hs : Apart s) (top : H ⊔ K = ⊤)
     obtain ⟨r, he, ev⟩ := h01 i hi
     obtain ⟨n1, n2⟩ := n3 hi
     by_cases full : e i + 1 = h
-    · obtain ⟨R', T', r3, rt⟩ := T.twice hs n1 m3 rK
+    · obtain ⟨R', T', r3, rt⟩ := T.twice hs n1 m3 (rK i 3 hi (Or.inr rfl))
         (fun Z hZ => said_const (fun Y hY => path_const genU full hY) (r ▸ hZ)) h3 s1 s2
       exact ⟨R', e, T', fun i' hi' => by rw [rt _ (n3 hi').1]; exact h01 i' hi',
         (rt 2 (by decide)).trans h2, r3⟩
     · have he2 : e i + 2 < h := by
         obtain ⟨c, hc⟩ := ev
         omega
-      obtain ⟨R₁, T₁, r1, r3, rt⟩ := T.cross hs top room n1 r h3
+      obtain ⟨R₁, T₁, r1, r3, rt⟩ := T.cross hs top (room i hi) n1 r h3
         (path_sep (δ := δ) (e := e i) (by omega)) s1
       rw [← path_succ] at r1
-      obtain ⟨R₂, T₂, q1, q3, qt⟩ := T₁.cross hs top room n1 r1 r3
+      obtain ⟨R₂, T₂, q1, q3, qt⟩ := T₁.cross hs top (room i hi) n1 r1 r3
         (path_sep (δ := δ) (e := e i + 1) (by omega)) (by
           obtain ⟨Y, hY, k1, k2⟩ := s2
           exact ⟨Y, ⟨hY, k1⟩, k2⟩)
@@ -269,13 +283,14 @@ theorem exists_one_of_odd [Finite A] (hs : Apart s) (top : H ⊔ K = ⊤)
         (moves 1 (Or.inr rfl))
       refine go ?_
       have h1 : 0 + 1 < h := by obtain ⟨c, hc⟩ := ev; omega
-      obtain ⟨R₁, T₁, r0, r3, rt⟩ := T.cross hs top room (i := 0) (j := 3) (by decide)
-        (D := path δ 0) (D' := Set.univ) (by simp only [true_or, ite_true, told0, p0])
+      obtain ⟨R₁, T₁, r0, r3, rt⟩ := T.cross hs top (room 0 (Or.inl rfl)) (i := 0) (j := 3)
+        (by decide) (D := path δ 0) (D' := Set.univ) (by simp only [true_or, ite_true, told0, p0])
         (by simp [told0]) (path_sep h1) (v := 0) (by
           refine ⟨fun w => decide (w = 0), trivial, ?_⟩
           simp [a0])
-      obtain ⟨R₂, T₂, q0, q3, qt⟩ := T₁.cross hs top room (i := 1) (j := 3) (by decide)
-        (D := path δ 0) (D' := _) (by rw [rt 1 (by decide) (by decide), p0]; simp [told0])
+      obtain ⟨R₂, T₂, q0, q3, qt⟩ := T₁.cross hs top (room 1 (Or.inr rfl)) (i := 1) (j := 3)
+        (by decide) (D := path δ 0) (D' := _)
+        (by rw [rt 1 (by decide) (by decide), p0]; simp [told0])
         r3 (path_sep h1) (v := y) (by
           refine ⟨fun w => decide (w = y), ⟨trivial, ?_⟩, ?_⟩
           · simp [y0.symm, y1.symm]
@@ -314,7 +329,7 @@ theorem exists_one_of_odd [Finite A] (hs : Apart s) (top : H ⊔ K = ⊤)
       have next := path_sep (δ := δ) (e := e + 1) (by omega)
       rw [path_succ] at next
       have e1 : (e + 1) • δ = e • δ + δ := by rw [add_smul, one_smul]
-      obtain ⟨R₁, T₁, r1, rt⟩ := T.twice hs (n3 hi).1.symm (mH hi) rH one r
+      obtain ⟨R₁, T₁, r1, rt⟩ := T.twice hs (n3 hi).1.symm (mH hi) (rH i hi) one r
         (path_sep (δ := δ) (e := e) (by omega)) (by
           obtain ⟨Y, ⟨hY, k1⟩, k2⟩ := next
           exact ⟨Y, hY, k1, by rwa [e1] at k2⟩)
@@ -333,7 +348,8 @@ theorem exists_one_of_odd [Finite A] (hs : Apart s) (top : H ⊔ K = ⊤)
     Tame G s N R ∧ (∀ i, i ≠ 2 → ∀ Z ∈ R i, ∀ x y, Z x = Z y) ∧ R 2 = said (· ∈ D)
   have moves' : ∀ i, i = 0 ∨ i = 1 → Moves C' (s i : A ⧸ K) := by
     rintro i hi D ⟨R, T, one, r2⟩ x s1 s2
-    obtain ⟨R', T', r2', rt⟩ := T.twice hs (n3 hi).2 m2 rK (one i (n3 hi).2) r2 s1 s2
+    obtain ⟨R', T', r2', rt⟩ := T.twice hs (n3 hi).2 m2 (rK i 2 hi (Or.inl rfl)) 
+      (one i (n3 hi).2) r2 s1 s2
     exact ⟨R', T', fun i' hi' => by rw [rt i' hi']; exact one i' hi', r2'⟩
   obtain ⟨R₃, ⟨n, d, C₃, -⟩, one, r2⟩ := join_all (C := C') genT odd a0 b0 (moves' 0 (Or.inl rfl))
     (moves' 1 (Or.inr rfl)) ⟨R₂, T₂, by

@@ -16,15 +16,25 @@ most `t` tours, and the group has more than `54 t² (t + 3)` elements, the graph
 Hamilton cycles. Nothing else is asked. `isHamiltonDecomposableInto_of_large_note_clock` says it for
 a note clock.
 
-So for a given number `t`, only finitely many note clocks are left. What this does not reach: steps
-so short that they make more tours as the note clock grows.
+So for a given number `t`, only finitely many note clocks are left.
+
+Short steps make more tours as the note clock grows. For them the numbers of classes count more:
+
+* `isHamiltonDecomposableInto_of_cyclic`: each step makes at most `t` tours, and any two of the
+  steps reach at least one element in `m`. The group has more than `2 m (6 m t + 17 t + 16 m² + 68
+  m)`
+  elements.
+* **`isHamiltonDecomposableInto_of_orders`**: any two of the steps reach at least one element
+  in `m`, each step comes back after at least `92 m²` times, and the group has more than `336 m³`
+  elements.
+  The numbers of tours are free. What this does not reach: steps that are short for `m`.
 
 Three theorems share the work. If two steps generate the group, `EightNeighboursHost.lean` does it.
 If not, `StepShapes.lean` finds two pairs. Either no step is in the subgroup of the other pair
 (`EightNeighboursCrossed.lean`), or one subgroup has an odd number of classes and holds none of the
 two other steps (**`EightSteps.isHamiltonDecomposableInto_of_odd_large`**, in any finite commutative
 group). The steps 6, 10, 15 and 30 are of the second kind, on every multiple of 30 from
-30 000 notes on (`isHamiltonDecomposableInto_of_odd`).
+20 550 notes on (`isHamiltonDecomposableInto_of_odd`).
 
 This is part of the case of eight neighbours of a question of B. Alspach (Research problem 59,
 *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4); `EightNeighbours.lean` says
@@ -45,57 +55,80 @@ theorem isHamiltonDecomposableInto_of_odd [Finite A] [DecidableEq A] {S : Finset
     (hc : c ∈ S) (hd : d ∈ S) (ab : Steps a b) (cd : Steps c d) (ac : Steps a c) (ad : Steps a d)
     (bc : Steps b c) (bd : Steps b d) {H K : AddSubgroup A} (hH : H = AddSubgroup.closure {a, b})
     (hK : K = AddSubgroup.closure {c, d}) (aK : a ∉ K) (bK : b ∉ K)
-    (top : H ⊔ AddSubgroup.zmultiples d = ⊤) (odd : Odd K.index) {N : ℕ}
-    (hN : 3 * (max (AddSubgroup.zmultiples a).index (AddSubgroup.zmultiples b).index +
-      max (AddSubgroup.zmultiples c).index (AddSubgroup.zmultiples d).index) + 6 * H.index +
-        6 * K.index ≤ N)
-    (room : 3 * N < Nat.card (H ⊓ K : AddSubgroup A)) (rH : 9 * N < Nat.card H)
-    (rK : 9 * N < Nat.card K) :
+    (top : H ⊔ AddSubgroup.zmultiples d = ⊤) (odd : Odd K.index) {p r : ℕ}
+    (hp : max (AddSubgroup.zmultiples a).index (AddSubgroup.zmultiples b).index ≤ p * H.index)
+    (hr : max (AddSubgroup.zmultiples c).index (AddSubgroup.zmultiples d).index ≤ r * K.index)
+    (room : 4 * p + 4 * r + 16 * (H.index + K.index) < Nat.card (H ⊓ K : AddSubgroup A))
+    (rH : 16 * p + 18 * r * K.index + 68 * (H.index + K.index) < Nat.card H)
+    (rK : 18 * p * H.index + 16 * r + 68 * (H.index + K.index) < Nat.card K) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
   rw [EdgeColours.circulantGraph_eq eight neg ha hb hc hd ab cd ac ad bc bd]
-  exact HostLayers.isHamiltonDecomposableInto_of_odd ab cd ac ad bc bd hH hK aK bK top odd hN room
-    rH rK
+  exact HostLayers.isHamiltonDecomposableInto_of_odd ab cd ac ad bc bd hH hK aK bK top odd hp
+    hr room rH rK
 
-/-- **Large groups for the numbers of tours**, with an odd number of classes. -/
+/-- **Large groups for the numbers of tours and of classes**, with an odd number of classes.
+Each of the four steps makes at most `t` tours, and each pair reaches at least one element in `m`.
+The
+group has more than `2 m (17 t + 16 m² + 68 m)` elements. -/
 theorem isHamiltonDecomposableInto_of_odd_large [Finite A] [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) {a b c d : A} (ha : a ∈ S) (hb : b ∈ S)
     (hc : c ∈ S) (hd : d ∈ S) (ab : Steps a b) (cd : Steps c d) (ac : Steps a c) (ad : Steps a d)
     (bc : Steps b c) (bd : Steps b d) (aK : a ∉ AddSubgroup.closure {c, d})
     (bK : b ∉ AddSubgroup.closure {c, d})
     (top : AddSubgroup.closure {a, b} ⊔ AddSubgroup.zmultiples d = ⊤)
-    (odd : Odd (AddSubgroup.closure {c, d}).index) {t : ℕ}
+    (odd : Odd (AddSubgroup.closure {c, d}).index) {t m : ℕ}
     (tours : ∀ u ∈ ({a, b, c, d} : Finset A), (AddSubgroup.zmultiples u).index ≤ t)
-    (large : 54 * t ^ 2 * (t + 3) < Nat.card A) :
+    (hm : (AddSubgroup.closure {a, b}).index ≤ m) (km : (AddSubgroup.closure {c, d}).index ≤ m)
+    (large : 2 * m * (17 * t + 16 * m ^ 2 + 68 * m) < Nat.card A) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
-  have ta := tours a (by simp)
-  have tb := tours b (by simp)
-  have tc := tours c (by simp)
-  have td := tours d (by simp)
-  have few : ∀ {u v : A}, (AddSubgroup.zmultiples u).index ≤ t →
-      (AddSubgroup.closure {u, v}).index ≤ t := fun h =>
-    (Nat.le_of_dvd (Nat.pos_of_ne_zero AddSubgroup.index_ne_zero_of_finite)
-      (AddSubgroup.index_dvd_of_le
-        (AddSubgroup.zmultiples_le.2 (AddSubgroup.subset_closure (by simp))))).trans h
-  have ht := few (v := b) ta
-  have kt := few (v := d) tc
-  have e : 54 * t ^ 2 * (t + 3) = 54 * t * (t * t) + 162 * t * t := by ring
-  have size : ∀ {M : AddSubgroup A}, M.index ≤ t → 9 * (18 * t) < Nat.card M := fun {M} hM => by
-    by_contra h
-    have h1 := M.card_mul_index
-    have h3 := Nat.mul_le_mul (not_lt.1 h) hM
-    rw [h1] at h3
-    have : 9 * (18 * t) * t = 162 * t * t := by ring
-    omega
+  obtain ⟨p, hp⟩ := index_le_mul (a := a) (b := b)
+  obtain ⟨r, hr⟩ := index_le_mul (a := c) (b := d)
+  have pt : p * (AddSubgroup.closure {a, b}).index ≤ t :=
+    hp ▸ max_le (tours a (by simp)) (tours b (by simp))
+  have rt : r * (AddSubgroup.closure {c, d}).index ≤ t :=
+    hr ▸ max_le (tours c (by simp)) (tours d (by simp))
   refine isHamiltonDecomposableInto_of_odd eight neg ha hb hc hd ab cd ac ad bc bd rfl rfl aK bK
-    top odd (N := 18 * t) (by omega) ?_ (size ht) (size kt)
-  by_contra h
-  have h1 := (AddSubgroup.closure {a, b} ⊓ AddSubgroup.closure {c, d}).card_mul_index
-  have h2 : (AddSubgroup.closure {a, b} ⊓ AddSubgroup.closure {c, d}).index ≤ t * t :=
-    AddSubgroup.index_inf_le.trans (Nat.mul_le_mul ht kt)
-  have h3 := Nat.mul_le_mul (not_lt.1 h) h2
-  rw [h1] at h3
-  have : 3 * (18 * t) * (t * t) = 54 * t * (t * t) := by ring
-  omega
+    top odd hp.le hr.le ?_ ?_ ?_
+  all_goals
+    set H := AddSubgroup.closure {a, b} with hH
+    set K := AddSubgroup.closure {c, d} with hK
+    have k0 : 0 < K.index := Nat.pos_of_ne_zero AddSubgroup.index_ne_zero_of_finite
+    have e : 2 * m * (17 * t + 16 * m ^ 2 + 68 * m) =
+      34 * (m * t) + 32 * (m * m * m) + 136 * (m * m) := by ring
+    have mt : t ≤ m * t := Nat.le_mul_of_pos_left _ (k0.trans_le km)
+    by_contra h
+  · have h1 := (H ⊓ K).card_mul_index
+    have h2 : (H ⊓ K).index ≤ H.index * K.index := AddSubgroup.index_inf_le
+    have h3 := Nat.mul_le_mul (not_lt.1 h) h2
+    rw [h1] at h3
+    have e1 : (4 * p + 4 * r + 16 * (H.index + K.index)) * (H.index * K.index) =
+      4 * (K.index * (p * H.index)) + 4 * (H.index * (r * K.index)) +
+        16 * (H.index * K.index * K.index) + 16 * (H.index * K.index * H.index) := by ring
+    have i1 := Nat.mul_le_mul km pt
+    have i2 := Nat.mul_le_mul hm rt
+    have i3 := Nat.mul_le_mul (Nat.mul_le_mul hm km) km
+    have i4 := Nat.mul_le_mul (Nat.mul_le_mul hm km) hm
+    omega
+  · have h1 := H.card_mul_index
+    have h3 := Nat.mul_le_mul_right H.index (not_lt.1 h)
+    rw [h1] at h3
+    have e1 : (16 * p + 18 * r * K.index + 68 * (H.index + K.index)) * H.index =
+      16 * (p * H.index) + 18 * (H.index * (r * K.index)) + 68 * (H.index * H.index) +
+        68 * (H.index * K.index) := by ring
+    have i1 := Nat.mul_le_mul hm rt
+    have i2 := Nat.mul_le_mul hm km
+    have i3 := Nat.mul_le_mul hm hm
+    omega
+  · have h1 := K.card_mul_index
+    have h3 := Nat.mul_le_mul_right K.index (not_lt.1 h)
+    rw [h1] at h3
+    have e1 : (18 * p * H.index + 16 * r + 68 * (H.index + K.index)) * K.index =
+      18 * (K.index * (p * H.index)) + 16 * (r * K.index) + 68 * (H.index * K.index) +
+        68 * (K.index * K.index) := by ring
+    have i1 := Nat.mul_le_mul km pt
+    have i2 := Nat.mul_le_mul hm km
+    have i3 := Nat.mul_le_mul km km
+    omega
 
 /-- Eight steps, none its own opposite, are four steps and their opposites. -/
 theorem exists_four_of_eight {S : Finset A} (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S)
@@ -147,26 +180,21 @@ theorem index_sup_eq_gcd [IsAddCyclic A] (H K : AddSubgroup A) :
     (Nat.gcd_dvd_right _ _).trans (Nat.gcd_dvd_left _ _),
     (Nat.gcd_dvd_left _ _).trans (Nat.gcd_dvd_right _ _)]
 
-/-- **Eight neighbours in a cyclic group that is large for the numbers of tours.** -/
-theorem isHamiltonDecomposableInto_of_large_cyclic [Finite A] [IsAddCyclic A] {S : Finset A}
+/-- **Eight neighbours in a cyclic group, by the numbers of tours and of classes.** Each step makes
+at most `t` tours, and any two of them, neither equal nor opposite, reach at least one element
+in `m`. -/
+theorem isHamiltonDecomposableInto_of_cyclic [Finite A] [IsAddCyclic A] {S : Finset A}
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (gen : AddSubgroup.closure (S : Set A) = ⊤)
-    {t : ℕ} (tours : ∀ u ∈ S, (AddSubgroup.zmultiples u).index ≤ t)
-    (large : 54 * t ^ 2 * (t + 3) < Nat.card A) :
+    (own : ∀ x ∈ S, x + x ≠ 0) {t m : ℕ} (tours : ∀ u ∈ S, (AddSubgroup.zmultiples u).index ≤ t)
+    (classes : ∀ u ∈ S, ∀ v ∈ S, u ≠ v → u + v ≠ 0 → (AddSubgroup.closure {u, v}).index ≤ m)
+    (large : 2 * m * (6 * m * t + 17 * t + 16 * m ^ 2 + 68 * m) < Nat.card A) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
   classical
-  have t0 : 1 ≤ t := by
-    obtain ⟨s, hs⟩ : S.Nonempty := Finset.card_pos.1 (by omega)
-    exact (Nat.pos_of_ne_zero AddSubgroup.index_ne_zero_of_finite).trans_le (tours s hs)
-  have sq : t ≤ t ^ 2 := by nlinarith
-  have own : ∀ x ∈ S, x + x ≠ 0 := by
-    intro x hx h
-    have h1 := (AddSubgroup.zmultiples x).card_mul_index
-    have h2 : addOrderOf x ≤ 2 := addOrderOf_le_of_nsmul_eq_zero (by omega) (by rwa [two_nsmul])
-    rw [Nat.card_zmultiples] at h1
-    have h3 := Nat.mul_le_mul h2 (tours x hx)
-    rw [h1] at h3
-    nlinarith
   obtain ⟨v, vS, st⟩ := exists_four_of_eight eight neg own
+  have few : ∀ i j, i ≠ j → (AddSubgroup.closure {v i, v j}).index ≤ m := fun i j h =>
+    classes _ (vS i) _ (vS j) (st i j h).ne (st i j h).ne_neg
+  have e : 2 * m * (6 * m * t + 17 * t + 16 * m ^ 2 + 68 * m) =
+    12 * (m * m * t) + 34 * (m * t) + 32 * (m * m * m) + 136 * (m * m) := by ring
   have pair : ∀ a b : A, AddSubgroup.closure {a, b} =
       AddSubgroup.zmultiples a ⊔ AddSubgroup.zmultiples b := fun a b => by
     rw [← Set.singleton_union, AddSubgroup.closure_union, AddSubgroup.zmultiples_eq_closure,
@@ -196,12 +224,18 @@ theorem isHamiltonDecomposableInto_of_large_cyclic [Finite A] [IsAddCyclic A] {S
     · refine isHamiltonDecomposableInto_of_crossed_large eight neg gen (vS (σ 0)) (vS (σ 1))
         (vS (σ 2)) (vS (σ 3)) (st' 0 1 (by decide)) (st' 2 3 (by decide)) (st' 0 2 (by decide))
         (st' 0 3 (by decide)) (st' 1 2 (by decide)) (st' 1 3 (by decide)) (by rwa [memb])
-        (by rwa [memb]) (by rwa [memb]) (by rwa [memb]) (small _ _ _ _) (lt_of_le_of_lt ?_ large)
-      nlinarith [Nat.zero_le (t ^ 2 * t)]
+        (by rwa [memb]) (by rwa [memb]) (by rwa [memb]) (small _ _ _ _)
+        (few _ _ (inj.ne (by decide))) (few _ _ (inj.ne (by decide))) (lt_of_le_of_lt ?_ large)
+      have e1 : 4 * m * (3 * m * t + 4 * t + 6 * m ^ 2 + 8 * m) =
+        12 * (m * m * t) + 16 * (m * t) + 24 * (m * m * m) + 32 * (m * m) := by ring
+      rw [e, e1]
+      omega
     · refine isHamiltonDecomposableInto_of_odd_large eight neg (vS (σ 0)) (vS (σ 1))
         (vS (σ 2)) (vS (σ 3)) (st' 0 1 (by decide)) (st' 2 3 (by decide)) (st' 0 2 (by decide))
         (st' 0 3 (by decide)) (st' 1 2 (by decide)) (st' 1 3 (by decide)) (by rwa [memb])
-        (by rwa [memb]) ?_ (by rwa [ix]) (small _ _ _ _) large
+        (by rwa [memb]) ?_ (by rwa [ix]) (small _ _ _ _)
+        (few _ _ (inj.ne (by decide))) (few _ _ (inj.ne (by decide)))
+        (lt_of_le_of_lt (Nat.mul_le_mul_left _ (by omega)) large)
       rw [← AddSubgroup.index_eq_one, index_sup_eq_gcd, ix]
       exact h4
   · push Not at two
@@ -210,11 +244,81 @@ theorem isHamiltonDecomposableInto_of_large_cyclic [Finite A] [IsAddCyclic A] {S
       clear one; revert hij; revert i j; decide
     simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
       not_false_eq_true, List.nodup_nil, and_true] at h
-    refine isHamiltonDecomposableInto_of_large eight neg (vS i) (vS j) (vS k) (vS l) (st _ _ hij)
+    refine isHamiltonDecomposableInto_of_size eight neg (vS i) (vS j) (vS k) (vS l) (st _ _ hij)
       (st _ _ h.2.2) (st _ _ h.1.2.1) (st _ _ h.1.2.2) (st _ _ h.2.1.1) (st _ _ h.2.1.2) ?_
-      (small _ _ _ _) (lt_of_le_of_lt ?_ large)
+      (small _ _ _ _) ?_
     · rw [← AddSubgroup.index_eq_one, ix, one]
-    · nlinarith [Nat.zero_le (t ^ 2 * t)]
+    · by_contra hs
+      have h1 := (AddSubgroup.closure {v k, v l}).card_mul_index
+      have h2 := Nat.mul_le_mul (not_lt.1 hs) (few k l h.2.2)
+      rw [h1] at h2
+      have m0 : 0 < m := (Nat.pos_of_ne_zero AddSubgroup.index_ne_zero_of_finite).trans_le
+        (few k l h.2.2)
+      have m1 : m ≤ m * m := Nat.le_mul_of_pos_left _ m0
+      have e1 : (12 * t + 52) * m = 12 * (m * t) + 52 * m := by ring
+      omega
+
+/-- **Eight neighbours in a cyclic group that is large for the numbers of tours.** -/
+theorem isHamiltonDecomposableInto_of_large_cyclic [Finite A] [IsAddCyclic A] {S : Finset A}
+    (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (gen : AddSubgroup.closure (S : Set A) = ⊤)
+    {t : ℕ} (tours : ∀ u ∈ S, (AddSubgroup.zmultiples u).index ≤ t)
+    (large : 54 * t ^ 2 * (t + 3) < Nat.card A) :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  have t0 : 1 ≤ t := by
+    obtain ⟨s, hs⟩ : S.Nonempty := Finset.card_pos.1 (by omega)
+    exact (Nat.pos_of_ne_zero AddSubgroup.index_ne_zero_of_finite).trans_le (tours s hs)
+  refine isHamiltonDecomposableInto_of_cyclic eight neg gen (fun x hx h => ?_) tours (m := t)
+    (fun u hu v _ _ _ => ?_) (lt_of_le_of_lt ?_ large)
+  · have h1 := (AddSubgroup.zmultiples x).card_mul_index
+    have h2 : addOrderOf x ≤ 2 := addOrderOf_le_of_nsmul_eq_zero (by omega) (by rwa [two_nsmul])
+    rw [Nat.card_zmultiples] at h1
+    have h3 := Nat.mul_le_mul h2 (tours x hx)
+    rw [h1] at h3
+    nlinarith
+  · exact (Nat.le_of_dvd (Nat.pos_of_ne_zero AddSubgroup.index_ne_zero_of_finite)
+      (AddSubgroup.index_dvd_of_le (AddSubgroup.zmultiples_le.2
+        (AddSubgroup.subset_closure (by simp))))).trans (tours u hu)
+  · nlinarith [Nat.mul_le_mul_left (t ^ 2) t0]
+
+/-- **Eight neighbours in a cyclic group, by the lengths of the steps.** Any two of the steps,
+neither equal nor opposite, reach at least one element in `m`, and each step comes back after at
+least `92 m²` times. The steps may make as many tours as they like. -/
+theorem isHamiltonDecomposableInto_of_orders [Finite A] [IsAddCyclic A] {S : Finset A}
+    (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (gen : AddSubgroup.closure (S : Set A) = ⊤)
+    {m : ℕ} (orders : ∀ u ∈ S, 92 * m ^ 2 ≤ addOrderOf u)
+    (classes : ∀ u ∈ S, ∀ v ∈ S, u ≠ v → u + v ≠ 0 → (AddSubgroup.closure {u, v}).index ≤ m)
+    (large : 336 * m ^ 3 < Nat.card A) :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  rcases Nat.eq_zero_or_pos m with rfl | m0
+  · -- there are two different steps, so this does not happen
+    classical
+    obtain ⟨u, hu⟩ : S.Nonempty := Finset.card_pos.1 (by omega)
+    obtain ⟨v, hv, h⟩ : ∃ v ∈ S, v ∉ ({u, -u} : Finset A) := by
+      by_contra h
+      push Not at h
+      have := (Finset.card_le_card fun x hx => h x hx).trans
+        (Finset.card_le_two (a := u) (b := -u))
+      omega
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at h
+    exact absurd (classes u hu v hv (Ne.symm h.1) fun e => h.2 (neg_eq_of_add_eq_zero_right e).symm)
+      (not_le.2 (Nat.pos_of_ne_zero AddSubgroup.index_ne_zero_of_finite))
+  have sq : m ≤ m ^ 2 := by nlinarith
+  refine isHamiltonDecomposableInto_of_cyclic eight neg gen (fun x hx h => ?_)
+    (t := Nat.card A / (92 * m ^ 2)) (fun u hu => ?_) classes ?_
+  · have := orders x hx
+    have : addOrderOf x ≤ 2 := addOrderOf_le_of_nsmul_eq_zero (by omega) (by rwa [two_nsmul])
+    omega
+  · rw [Nat.le_div_iff_mul_le (by positivity), ← (AddSubgroup.zmultiples u).index_mul_card,
+      Nat.card_zmultiples]
+    exact Nat.mul_le_mul_left _ (orders u hu)
+  · have h := Nat.div_mul_le_self (Nat.card A) (92 * m ^ 2)
+    generalize Nat.card A / (92 * m ^ 2) = t at h ⊢
+    have h1 := Nat.mul_le_mul_right t sq
+    have h2 : m ^ 2 ≤ m ^ 3 := Nat.pow_le_pow_right m0 (by omega)
+    have e : 2 * m * (6 * m * t + 17 * t + 16 * m ^ 2 + 68 * m) =
+      12 * (m ^ 2 * t) + 34 * (m * t) + 32 * m ^ 3 + 136 * m ^ 2 := by ring
+    have e' : t * (92 * m ^ 2) = 92 * (m ^ 2 * t) := by ring
+    omega
 
 /-- **Eight neighbours on a large note clock.** -/
 theorem isHamiltonDecomposableInto_of_large_note_clock {n : ℕ} [NeZero n] {S : Finset (ZMod n)}
