@@ -189,6 +189,7 @@ public import MusicConjectures.Paths.BackbiteLayersThree
 public import MusicConjectures.Paths.BackbiteThirdOfOctave
 public import MusicConjectures.Paths.BackbiteNest
 public import MusicConjectures.Paths.BackbiteFewestRungs
+public import MusicConjectures.Paths.BackbiteTight
 public import MusicConjectures.Paths.BackbiteStuck
 public import MusicConjectures.Paths.BackbiteTriads
 public import MusicConjectures.Paths.BackbiteKeys
