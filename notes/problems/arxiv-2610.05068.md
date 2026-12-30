@@ -15,7 +15,9 @@ neighbours, the paper's conjecture (proved, after an outside proof). Whether a c
 enough is open; it is proved for paths and cycles that differ by few steps, for at most 8 vertices, and
 for graphs of any size under either of two added hypotheses, for wheels of any size and for eight families of
 graphs of any size. On any number of notes they link all rows of
-steps 1 and 3, of steps 1 and 4, and of steps 2 and 3 (proved).
+steps 1 and 3, 1 and 4, 2 and 3, and 3 and 4 (proved), on any even number of notes those of two steps that add up to half the octave (proved), on any
+multiple of three those of any step with a third of the octave (proved), and
+on at most 33 notes those of any two steps (proved).
 
 ## The question
 
@@ -157,6 +159,13 @@ three neighbours each.
   paths. Together: 26 × 26 = 676 paths, out of which backbites never lead (`scripts/backbite_stuck.py`).
 - The Lean proof is an invariant: every reached path splits into two halves from two lists of 26, each
   closed under backbites at its free end. About 40 s and 7.6 GB.
+- **Extended to every m ≥ 20** (`BackbiteStuckFamily.lean`, `not_backbiteLinked_Gm`, `connected_Gm`,
+  `vertexTransitive_Gm`): reusing the 10-layer halves `BackbiteStuckData.halvesY` and adding 26 closed
+  11-layer halves (`BackbiteStuck11Data.halves11`, printed by `scripts/backbite_stuck_family.py`), each
+  forced top-layer swap edge stretches by any multiple of 3 layers via a straight U-turn tube (since
+  `gB ^ 3 = 1` in `S₃`), keeping free ends in layers 1–6 and 676 reachable paths. Pairing (10, 10),
+  (10, 11) and (11, 11) via the mirror automorphism `(g, h) ↦ (gB⁻¹ * gA * g * gA, -1 - h)` covers all
+  `m ≥ 20` (zero warnings, standard axioms only).
 - Our music graphs are not touched. G₂₀ is the generalized Petersen graph GP(60, 19) (Wu and Peng, p. 2), and
   no cubic Cayley graph of the dihedral group of order 120 by three reflections is isomorphic to it (their
   short cycles are counted differently, by computer).
@@ -279,6 +288,124 @@ ladders (n odd) is known: Hladnik, Marušič and Pisanski, *Cyclic Haar graphs*,
 The proof uses the ladder all along: with two steps in general a note has four neighbours and misses two, and much
 less is forced.
 
+### Two steps that add up to half the octave (`BackbitePairs.lean`)
+
+**On n = 2m notes, m ≥ 3, let the steps be a and b with a + b = m or a − b = m: backbites link all rows**
+(`backbiteLinked_zmod_add_half`). No list of cases is used, and n has no upper bound.
+
+- **The graph is a necklace of pairs** (`IsNecklace`). The notes v and v + m, half an octave apart, make a pair. They are
+  not joined and have the same four neighbours, the two pairs next to theirs. When there is a row, a is
+  prime to m, and the m pairs form one ring. The Lean theorem is about such necklaces in general
+  (`IsNecklace.backbiteLinked`).
+- **Which steps.** One of a and b is then prime to n, so up to a unit there is exactly one such pair of steps for each even n: 1 and m − 1.
+  On 6, 8, 10 and 14 notes it is a multiple of steps 1 and 2, 1 and 3, 1 and 4, and 3 and 4. On 12 notes and
+  on every even number from 16 on, it is none of the families proved above (computed to 400 notes). To 33 notes
+  that is 10 pairs, which had their proof one by one; from 34 on the result is new here. It is not the case of the ladders, where one step *is* half the octave.
+- **From any row to a climb.** Number the pairs round the ring. A climb is a stretch of the row that goes up by one pair at each step.
+  Among all rows linked to the given one, take one with a longest climb, and among these one with as few notes as possible after
+  it. If the climb is at an end of the row, a backbite from that end makes it longer, unless it is the whole
+  row. If it is inside, the row turns back on both sides of it, at notes whose pairs are then complete.
+  The first note of the row is joined to nothing after the climb (such a backbite would leave fewer notes after it). From this the climb has
+  exactly four notes, and the notes after it either stop where a pair above would be left with a missing neighbour, or
+  climb by four again with fewer notes after them. Both are impossible.
+- **From climb to climb.** A climb that is a whole row goes twice round. A stretch at the front of a row whose first and last notes are such a pair can be
+  turned round with one backbite, in any graph (`linked_twin_front`). Three such turns, and two turns of closed rows, exchange the two passes
+  from any pair on (`linked_swap`). These exchanges give every climb.
+
+A first proof by hand counted the edges of a row between neighbouring pairs, and removed the places with three such edges one
+at a time. The Lean proof takes the longest climb instead, which needs less counting.
+
+### One step a third of the octave (`BackbiteThirdOfOctave.lean`)
+
+**On n = 3m notes, let one step be m, a third of the octave, and the other any step a: backbites link all rows**
+(`backbiteLinked_zmod_third`). So semitones and major thirds on 12 notes, and the same shape on any multiple of three.
+
+- **The graph is a ring of layers** (`Layered`). The three notes v, v + m, v + 2m make a layer. They are joined two by two
+  (**rungs**), and each is joined by the step a to one note of the layer before and one of the layer after (**rails**). When there is a row, a is
+  prime to m, and the m layers form one ring; going once round it leads t = a lines further, modulo 3.
+- **Which steps.** Up to a unit, 1 and m, and also 3 and m when m is no multiple of 3. To 33 notes the pairs of steps had their proof
+  one by one, and the general argument starts at m = 9.
+- **Blocks.** The place between two neighbouring layers is a **gap**; it is **full** in a row when its three rails are in the row. A
+  **block** is a stretch of full gaps, and it is near the first note when this note is in the last layer of the block or in the next one.
+- **Two lists of cases, for every m.** A case is a partial row: strands of named notes, with gaps between them. It is closed by a few backbites, or by a
+  case treated before, seen from another note, upside down or with its lines turned; else a question splits it (where is this note? what comes after it, or
+  before it?). A question may have no possible answer; then no row has the shape. From any row, the first list (114 cases, at most 5 backbites) gives a row with fewer
+  rungs, or whose ends are a rail apart (then a rung can be taken away), or with a full gap near its first note. The second list (1 079 cases, at
+  most 7 backbites) makes a block longer, or takes rungs away and leaves the block; it takes away no rail deep in the block, so it holds as long as five gaps are free.
+- **The last gaps: folding.** With s gaps free, fold the long block: its first and last layers stay, and a single edge that no
+  backbite may take away stands for each of its three lines (`BackbiteFold.lean`, for any graph with such forced stretches). What is left is a ring of s + 1 layers, whatever
+  the size of the block. Lists for s = 4 and s = 3, for t = 0 and t = 1 (t = 2 is the mirror image), bring the block to m − 2 gaps, and with s = 2
+  all rows with the same block are linked.
+- **Going round.** One of these last rows goes up a line, down the next and up the third: it has one more full gap. So it also belongs to the block one layer further, and
+  the rows of two neighbouring places are linked. Going round the ring links all.
+
+`scripts/backbite_layers.py` finds the lists, 5 508 cases in all; the kernel checks them in less than a minute. The rules
+(`BackbiteLayersRules.lean`, `BackbiteLayersLast.lean`) and the folding hold for layers of any number k of notes in a ring; only the lists are for k = 3.
+
+### The rows with the fewest rungs (`BackbiteFewestRungs.lean`)
+
+**On any number of notes, take any two steps a and b, a of order at least 3. The steps a alone split the notes into d cycles. A row
+uses the step b at least d − 1 times (`index_le_joints`), and the rows that use it exactly d − 1 times are all linked**
+(`linked_of_fewest_steps`, for any finite commutative group; `linked_of_fewest_steps_zmod` on the note clock, where d = gcd(n, a)). For
+a ring of layers the steps b are the rungs (`Layers.Layered.linked_of_fewest_rungs`).
+
+- **One run on each cycle.** Such a row goes once round each cycle of rails, then takes a rung to the next cycle (`Rails.exists_rowOf`).
+- **Folding.** One backbite for each cycle glues it to the loop made of those before. The row becomes a **loop**: a row whose two ends
+  are neighbours, which can be opened anywhere. Two neighbouring cycles are glued at one place, by two rungs side by side.
+- **Sliding.** Two backbites move a gluing place by one. Two cycles hung on the same one may not use the same place; the inner
+  one is moved out of the way first. So all the loops with the same open pair of cycles are linked.
+- **The open pair.** The d cycles close up in a ring, and in a loop one neighbouring pair is not glued. Two backbites take the first cycle
+  from one side and hang it on the other.
+
+So one thing is left for all the rows of two steps: that a row with more than d − 1 steps b is linked to a row with fewer.
+On the way the number may have to go up. By computation, on every row (`scripts/backbite_rungs.cpp`), one more is enough for layers of
+4 notes (6 to 10 layers, but for one ring of 10 layers up to a mirror) and of 5 notes (5 to 8 layers); for 6 layers of 6 notes with turn 0, 16 rows need two.
+
+### Lowering closed rows on rail-and-rung graphs (`BackbiteTight.lean`)
+
+These are steps toward lowering closed rows above the fewest rungs and linking all rows of a graph
+with `d ≥ 2` rail cycles of `N ≥ 3` notes (`Backbite.Rails`); they do **not** link all rows yet.
+The level of a path is `rungs + lineDist`, where `lineDist` is the cyclic distance between the
+lines of its two ends modulo `d`. Adding a rail in a backbite never raises the level (`level_backbite_rail_le`),
+and `BoundedLinked` records sequences of moves that stay at or below a bound `L`.
+
+For a closed row with `L` rungs opened at a rung (`L - 1` rungs, ends one line apart, level `L`),
+all staying at level at most `L`. Each lemma takes its local pattern as a hypothesis; "tight" and
+"box" are not defined in Lean, and it is not proved that every closed row has one of the patterns.
+
+- **Non-tight closed rows:** a parallel rail gap reaches `L - 2` rungs in 1 backbite
+  (`parallel_gap_lowers`); a crossing at a rung reaches `L - 2` rungs in 2 backbites
+  (`crossing_rung_lowers`), both with ends at most 2 lines apart.
+- **Boxes and interlaced boxes:** a box slides one step in 3 backbites (`slide_step`), drops to
+  `L - 2` rungs with ends at most 2 lines apart in 1 backbite when either run beyond it has length
+  1 (`box_end_q`, `box_end_q'`), and two interlaced boxes at a single-note run close to a closed row
+  with `L - 4` rungs in 3 backbites (`box_pair_closes`).
+- **Tight closed rows without a box and smooth-for-smooth prefixes:** three local escape lemmas
+  (`three_move_tight_no_box`, `four_move_rail_then_gap`, `rail_flip_step`), together with
+  `RailWalk` lemmas allowing any finite sequence of rail-for-rail backbites and reversals before
+  the final step (`railWalk_preserves`, `railWalk_then_rm_rung`, `railWalk_then_rung_close_line`,
+  `railWalk_then_flip`, `railWalk_then_rung_and_gap`, `railWalk_then_rung_rail_gap`).
+- **Level-preserving `ZipWalk` prefixes:** extends `RailWalk` with end-distance-preserving
+  rung-for-rung steps and two-move bounces (`J → R` onto the opposite end's line, temporarily raising
+  `rungs` by 1 and dropping `lineDist` to 0, followed by `R → J` at either end, restoring `rungs`
+  and `lineDist = 1`), preserving `rungs`, `level`, and end-line distance (`railWalk_to_zipWalk`,
+  `zipWalk_preserves`). The five endings of `RailWalk` hold after a `ZipWalk` too
+  (`zipWalk_then_rm_rung`, `zipWalk_then_rung_close_line`, `zipWalk_then_flip`,
+  `zipWalk_then_rung_and_gap`, `zipWalk_then_rung_rail_gap`), all through
+  `zipWalk_then_of_railWalk`.
+
+Why the bounces, by computation only (not in Lean, and no script for it is kept here): a `RailWalk`,
+even together with rung-for-rung steps at `lineDist = 1`, does not lead out of every tight closed
+row without a box. On `d = 3`, `N = 21`, `L = 12`, such a row (nine runs of 5 notes and three of 6)
+reaches only 48 paths with `L - 1` rungs and ends one line apart, and none of them has an ending;
+the way out passes through paths with `L` rungs and both ends on one line. On `d = 3`, `N = 12j`,
+`L = 12`, the rows that wind forward with every run of `3j` notes need 2, 4 and 5 bounces for
+`j = 2, 3, 4`.
+
+Still open: showing that every tight closed row without a box above the fewest rungs admits a
+`ZipWalk` prefix and ending, returning to a closed row at level at most `L`, and reaching some closed
+row from an arbitrary open row.
+
 ### Steps 1 and 3, 1 and 4 (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`)
 
 **On any number n of notes, backbites link all rows of steps 1 and 3** (`backbiteLinked_one_three`), **and all rows of steps 1 and
@@ -396,28 +523,78 @@ moves of the triads up to that and transposition.
   theorems on crossings, and those on degrees, say nothing for more notes: four neighbours are too few.
 - **Closed rows are near.** From any row at most 8 backbites lead to one with joined ends when
   there are four neighbours (184 kinds). With three (one step is half the octave, 21 kinds) the number grows with n, to 14.
-  These 21 kinds are now proved for all n (`BackbiteLadder.lean`, above), those of steps a and 3a, a and 4a, 2a and 3a too (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`, `BackbiteTwoThree.lean`), and so are 27 of the 136 kinds of triples,
+  These 21 kinds are now proved for all n (`BackbiteLadder.lean`, above), those of steps a and 3a, a and 4a, 2a and 3a, 3a and 4a too (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`, `BackbiteTwoThree.lean`, `BackbiteThirdsAll.lean`), and so are 27 of the 136 kinds of triples,
   one for each n from 5 to 31.
 - **No stuck half found** (`scripts/backbite_band.cpp`). The vertex-transitive counterexample above is made of two halves whose
   free end never leaves its half. The same was looked for on bands of consecutive notes: all paths of every band of
   the triads with moves 0, a, b (a at most 6, b at most 13) and up to 30 notes, and for two steps on bands of up to
   50 notes, with all paths where there are few enough and by random walks elsewhere. None, while the program finds those of the counterexample, of 26 paths, from 10 layers on. A band
   of another shape, or a longer one, is not excluded.
+  - A follow-up check on **shifted triad bands** (`maj ∈ [0..L-1]`, `min ∈ [a..L-1+a]`, minimum internal
+    degree 2) up to 48–64 vertices (`(0,1,2)`, `(0,1,3)`, `(0,1,4)`, `(0,1,5)`, `(0,2,3)`, `(0,2,5)`,
+    `(0,2,7)`, `(0,3,4)`, `(0,3,5)`, `(0,3,7)`, `(0,4,7)`), `GP(*, k)` (`k = 2, 3, 4`, up to `L = 22..26`)
+    and `Cay(D₄ × ℤ, {(s,0), (r,1), (r⁻¹,−1)})` (`L = 4..10`, 0 rooted paths) also found no closed half.
+    For `rt = (a, 1)` on `(0,1,3)`, `(0,1,4)`, `(0,2,5)` at `L = 24..30`, every component avoids the low
+    border and hits only 1 or 2 high-border vertices (`(0,2,5)`, `L = 30`, `rt = (2,1)`: 182 of 381
+    components hit a single vertex in `{(27,0), (28,0), (29,0)}`).
 
 ### Thirds (3 and 4), and the other pairs of steps
 
-**What is proved** (`scripts/backbite_cover.py`). Of the 184 pairs of steps with four neighbours on 5 to 33 notes, up to a multiplier, 105 have a proof: steps
-1 and 2 (29, the paper), 1 and 3 (26), 1 and 4 (22), 2 and 3 (21), and seven pairs one by one, thirds on 12 notes among them. 79 are left; the first are 3 and 5 on 15 notes and 1 and 5 on 18.
+**What is proved** (`scripts/backbite_cover.py`). Of the 184 pairs of steps with four neighbours on 5 to 33 notes, up to a multiplier, all have a proof: steps
+1 and 2 (29, the paper), 1 and 3 (26), 1 and 4 (22), 2 and 3 (21), thirds (16 more), and 70 pairs one by one.
+
+**Any two steps on at most 33 notes: proved** (`backbiteLinked_two_steps`, `Paths/BackbiteAnySteps.lean`). Whatever the two steps are, backbites link all rows.
+
+- **One book for each pair** (`Paths/BackbiteRing.lean`, `Paths/BackbiteRings/`). This is what was done for thirds on 5 to 24 notes, for any two steps: a tree of cases read modulo n leads from any row to one with fewer
+  jumps, or to the plain row, and two short lists of backbites link all plain rows. The search closed for every pair on at most 33 notes, with 167 to 47 808 cases each once made shorter; the kernel checks the books.
+- **A few pairs stand for all** (`Paths/BackbiteKinds.lean`). Multiplying the notes by a unit modulo n, or turning a step round, changes nothing; and when the steps and n have a common divisor there is no row. With the
+  families above and the half octave (`BackbiteLadder.lean`), 65 books are enough, and 29 short ones for steps 1 and 2.
+- **What made the lists short.** The search asks first about notes near the end of the row. Near means few notes away for a small step like 1 and 5, but few *steps* away (of either kind) when both steps are far apart round the
+  ring: for steps 5 and 7 on 24 notes the tree went from 97 413 cases to 440 (`NEAR=1` in `scripts/backbite_thirds.cpp`).
+- **Finished lists made shorter** (`trim` in `scripts/backbite_thirds.cpp`). When every case is closed, those that were split by a question are tried again, now with nearly all the others to lead to, and small parts of the tree
+  are searched again with a little chance in the choice of questions; a shorter part replaces the old one. The long lists came down to about a quarter: steps 3 and 5 on 32 notes from 193 239 cases to 47 808, all 65 lists
+  together to about 389 000.
+- **What it does not give.** The lists still grow with n, for steps 1 and 5 from 3 481 cases on 28 notes to 5 397 on 33, so this is not a way to all n.
+
+**For every n at once: not found from a step of 5 on.** The method for thirds (below) was tried on other pairs. For steps 1 and 4 it closes (1 426 cases for the start, 314 for the sweep). For 1 and 6, 2 and 5, 4 and 5 the trees passed
+75 000 cases, or came to a case without a question left, and stayed open. With two odd steps on an even number of notes the sweep cannot work as it is: the end near the block only reaches notes of its own colour,
+odd or even, and the next note of the block may have the other. For the start, an induction on what is left of the row after a given note makes the tree for steps 1 and 3 close with 57 cases (computed, not in Lean).
 
 Below, the steps of 3 are the *rails* and those of 4 the *jumps*; a *ring* is a ring of rails.
+
+**Thirds: proved for every number of notes** (`backbiteLinked_three_four`, `Paths/BackbiteThirdsAll.lean`; the kernel checks the cases).
+
+**On 44 notes or more** (`backbiteLinked_thirds_of_le`, `Paths/BackbiteThirdsLinked.lean`). The idea is to stop asking that every few backbites take a jump away.
+A row may keep its jumps for a while, as long as it gets tidier in one place.
+
+1. **The start.** A *block* is a run of consecutive notes in which every rail is in the row. From any row, backbites take a jump away or make a block of 12 notes with an end of the row near its top.
+   Jumps cannot go down for ever, so a block always comes. (12 462 cases on paper, 2 332 entries in Lean, cut finer than this proof needs: see 25 to 43 notes below.)
+2. **The sweep.** Backbites make the block longer, note by note, and an end of the row is again near its top. Jumps are not counted here. The rails taken away are only those just above the block, so the block may be
+   as long as one likes: the same 6 128 cases serve for every n.
+3. **The last notes.** When 21 notes or fewer are left free, the notes above them belong to the other end of the block, and their rails must stay. For each number of free notes, from 21 to 1, a few hundred more cases never touch them; most
+   point back to the sweep.
+4. **Nothing left free.** The row now has all its rails but the three that cross one place, the seam. If 3 does not divide n, the rails make one ring and the row has at most 2 jumps: `loopsLinked_two` finishes.
+   If 3 divides n, there is one such row for each seam, up to its direction, and at most 5 backbites bring it to the next seam.
+
+A case may be closed by another one, closed before, seen from another note or in the other direction (`Paths/BackbiteShare.lean`). This is what keeps the trees small: 43 000 operations in all. The trees come from
+`scripts/backbite_thirds.cpp`; `scripts/backbite_thirds_cert.py` turns them into certificates.
+
+**On 5 to 24 notes** (`backbiteLinked_thirds_of_le_24`, `Paths/BackbiteThirdsFew.lean`). Below 44 notes some cases of the start meet themselves round the ring, so each number of notes has its own tree
+(`backbite_thirds ring n`), read modulo n: from any row to one with fewer jumps, or to the plain row, by rails from its first note, ring after ring. Two short lists of backbites then link all plain rows
+(`Paths/BackbiteThirdsRing.lean`). 83 000 operations in all.
+
+**On 25 to 43 notes** (`Paths/BackbiteThirdsWrap.lean`, `Paths/BackbiteThirdsFew25.lean` and the files after it). One tree for each number, as above, would take about a million operations.
+But a case speaks only of a stretch of notes. It holds on n notes when its stretch, and those of the cases it needs, fit in the ring; each entry of the two books says from which n on (`least`). Only the
+others are done again, modulo n, with the general tree as a guide (`backbite_thirds restart` and `resweep`), and they may refer to the general cases that hold. That leaves 3 cases on 43 notes and 819 on 25, 108 000 operations in all.
+
+What was found on the way, before this proof:
 
 - **Which rows never lose a jump** (`scripts/backbite_resist.cpp`). Every row was tried, for 11 pairs of steps, either step as the rail, on 18 to 26 notes (as far as each run went).
   Only the rows that have one jump fewer than there are rings: they have as few as a row can. For thirds the others need at most 4 backbites, up to 26 notes.
 - **Rows that start with a jump: closed.** The tree of cases closes for every n large enough (3 as the rail, first step 4): 2 332 cases, 42 of them by induction, at most 5 backbites. Such
   a row loses a jump, or reaches one with no more jumps that starts with a rail. The second program accepts the tree.
   The same half closes for steps 1 and 5, 1 and 6, 1 and 7, 2 and 5, 2 and 7, with the smaller step as the rail; not for 3 and 5 (5 cases open at depth 40).
-- **Rows that start with a rail: open.** This is all that is missing for thirds with n prime to 3, and for steps 1 and 5, when n is large. (When 3 divides n, the rows with two jumps, which cannot lose one, must also be linked to each other.)
-  For thirds, with ten measures tried, at best 2 427 cases stay open at depth 20 and 5 791 at depth 26: going deeper does not close it.
+- **Rows that start with a rail: not closed by a tree that takes a jump away each time.** Open for steps 1 and 5. For thirds, with ten measures tried, at best 2 427 cases stay open at depth 20 and 5 791 at depth 26: going deeper does not close it.
 - **Closed rows** (`scripts/backbite_cuts.cpp`). A row whose ends are a jump apart is a cycle, and can be cut at any jump. For thirds on 21 to 26 notes, only two cycles lose no jump by 5 backbites near any
   cut: one with 3 jumps on 21 notes, and one with 4 on 24, made of *squares*: rails s − 3 to s and s + 1 to s + 4 out, jumps s to s + 4 and s − 3 to s + 1 in. The turn-back of steps 2 and 3 is such a square. A square that can be undone and
   leave one cycle takes jumps away, and moving a square by one rail changes three edges: both steps are in Lean (`loopsLinked_two`, `BackbiteNear.lean`).
@@ -426,7 +603,38 @@ Below, the steps of 3 are the *rails* and those of 4 the *jumps*; a *ring* is a 
   the strand that passes the other end. In the rows tried on 40 to 62 notes (few jumps, a sample), at most 5 backbites that use both ends were enough.
 - **A search near both ends** (`FAR=1` in `scripts/backbite_induction.cpp`). The last note is put far away, and the induction may use moves of either end. For steps 2 and 3 it closes for rows that start with a jump (2 324 cases, up to rows that start
   with a rail), against 106 cases for the search near one end; for rows that start with a rail 142 cases stay open at best. For thirds it did not end in 10 minutes.
-  The two views multiply the cases, so the next idea has to use what the example shows: treat the turned strand as one move offered by the far end, and look near one end only.
+  The two views multiply the cases. The proof above goes round this: it does not ask that a bounded number of backbites take a jump away.
+
+### One end fixed, for every pair of steps (`scripts/backbite_one_end.cpp`)
+
+A question that looks stronger, and that no case found so far answers with no: **hold the last note of a row and let only the first one make backbites.
+Are all rows with that last note still linked?** The moving end keeps its colour, odd or even, when n is even and both steps are odd; then it can only stand on half of the notes.
+
+| What | Range | Result |
+|---|---|---|
+| every pair of steps with four neighbours, all rows | 5 to 19 notes, 51 kinds | one group each; the end meets every note it can |
+| the same, chosen pairs | 20 to 24 notes, 10 kinds, up to 208 240 rows | the same |
+| random rows, a random walk of the end | 30 to 200 notes, 12 pairs of steps, and 7 graphs with steps up to 35; 20 100 rows | the end met every note it can, each time |
+
+The kinds of 7 to 17 notes and eight of the chosen pairs were done by two programs that share no code; the 20 100 random rows are from one of them, and the other agrees on 600 rows of its own.
+
+- **A strip instead of a ring.** Hold the end 0 and suppose the row begins 0, 1, 2, ..., i, by steps of 1. What is left is, once i ≥ k − 1, a strip of notes in a line with
+  the steps 1 and k: n is gone, only the length of the strip counts. If the moving end can come to i + 1, one backbite makes i + 1 the next note.
+- **k even** (2, 4, 6, 8): all rows of the strip that begin at its first note are one group in every strip tried with 2k + 1 further notes or more; with 2k further notes and k ≥ 4 there are several.
+- **k odd** (3, 5, 7): the colours decide. With an odd number of further notes every group has a row that begins with a step of 1; with an even number some have none, because the end is
+  never on the right colour. There the fixed end has to move too.
+- **How far a proof is.** Not proved, for any k. An edge between two notes on which the end never stands is never made nor taken away. So if the end cannot stand on u, and u
+  has two row neighbours v and w for good that both touch a note u', the end cannot stand on u' either: it would have to meet v before u and w before u. This carries the
+  property from u to u' only in that case; the other cases are open. No bounded list of backbites is known to be enough: from random rows the end needs 1 to 9 backbites to come to u' in
+  most cases, more in about 1 of 100.
+- **An induction along the row does not work.** It would need: all rows of the strip with a given beginning stay linked by backbites that keep that beginning. For k = 2 this held in
+  every strip tried; for k = 4 (17 and 21 further notes) and k = 6 (21) it fails for most beginnings (k = 4, 21 further notes, 14 of them left: 114 of 210 beginnings). Only the whole
+  strip is linked, so the backbites have to undo the beginning on the way. Computed by one program.
+- **What to expect.** For k large and n near k² the graph is a square grid on a torus. Whether backbites reach every path of such lattices is the question the paper starts from (p. 1), so a proof
+  for all k at once would be a new result there, not an exercise.
+
+**Closed rows and exchanges.** Two closed rows that differ by at most three steps are linked (`BackbiteNear.lean`). Such exchanges alone do not join all closed rows: of 20 graphs tried (10 to 24 notes) they fail on 5
+(for instance steps 1 and 4 on 17 notes, two groups of 528). Exchanges of four steps join them in the four of these tried again; steps 1 and 4 on 20 notes was not.
 
 ### The two stronger statements, to 10 vertices (`scripts/backbite_strong.cpp`)
 
@@ -700,6 +908,11 @@ repository's history (commit `eca7a25`).
   that is Ore's condition again (our argument, on paper). With crossings of Hamiltonian paths only, its cases
   can be replaced by ours (`BackbiteOre.lean`); what is lost is the crossing property of the larger graph.
 
+- **One step a third of the octave: ways left aside.** A longest climb, which settles the pairs of `BackbitePairs.lean`, leaves a case open
+  with three notes in a layer: the turn at the end of the climb does not decide enough of the row. One list of cases for the whole ring of the last
+  layers needs more than 12 000 questions; starting near a block needs a tenth of that. Folding the block one layer at a time works
+  too, but asks for an induction where folding it at once needs none.
+
 ## Open
 
 1. **The crossing statement.** One way: what is left is one step: with the crossing property, a path with J ≥ 7 joints is
@@ -713,12 +926,13 @@ repository's history (commit `eca7a25`).
 3. **Symmetric graphs of small degree.** Are all Hamiltonian paths linked for every connected two-step note graph
    (a circulant), and for every connected triad graph (a cubic Cayley graph of a dihedral group by three
    reflections)? Computed for every pair of steps to 33 notes and every triple of moves to 31; proved
-   for all n when one step is half the octave (`BackbiteLadder.lean`); the paper has steps a and 2a (Corollary 1.2).
+   for any two steps to 33 notes (`BackbiteAnySteps.lean`), and
+   for all n when one step is half the octave (`BackbiteLadder.lean`) or the two add up to it (`BackbitePairs.lean`), or when one step is a third of the octave (`BackbiteThirdOfOctave.lean`); the paper has steps a and 2a (Corollary 1.2).
    Proved for the triads when the three moves are equally spaced (`BackbiteLadderTriads.lean`). Proved
    for all n for steps a and 3a, a and 4a, 2a and 3a (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`,
-   `BackbiteTwoThree.lean`), a coprime to n, and for a few pairs on 12 to 18 notes (`BackbiteFew.lean`). For thirds one
-   half of the proof is found by computer, rows that start with a 4, and the other half is open ("Thirds" above). No plan
-   yet for the other pairs in general, nor for the other triples of moves.
+   `BackbiteTwoThree.lean`), a coprime to n, and for a few pairs on 12 to 18 notes (`BackbiteFew.lean`). Proved for thirds, steps
+   3a and 4a, a coprime to n, for all n (`BackbiteThirdsAll.lean`; "Thirds" above). For the
+   other pairs: "One end fixed" above. No plan yet for the other triples of moves.
 4. **For the site**: a corrected Lean statement of the conjecture, by GitHub issue, on the maintainer's go-ahead
    only.
 

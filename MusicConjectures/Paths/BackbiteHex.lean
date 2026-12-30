@@ -8,9 +8,9 @@ public import MusicConjectures.Paths.HexTours
 /-!
 # The 12 notes on hexagonal pads: backbites link all Hamiltonian paths
 
-The graph: `HexTours.hexNotes`, the 12-note clock with steps 3, 4 and 5 (the
-folded graph of the hexagonal pads; each note has six neighbours, half the note clock, the exact
-boundary of Kazazi's Conjecture 7.8).
+The graph: `HexTours.hexNotes`, the 12-note clock with steps 3, 4 and 5 (equivalently 3, 4 and 7
+mod 12, the folded graph of the hexagonal pads; each note has six neighbours, half the note clock,
+the exact boundary of Kazazi's Conjecture 7.8).
 
 **`backbiteLinked_hex`**: backbites (Kazazi, arXiv:2610.05068, p. 1 and Observation 2.1 p. 3;
 `Backbite`) link all Hamiltonian paths of this graph: every
@@ -22,7 +22,7 @@ Proof: the keyed certificate of `BackbiteHexData` (printed by
 `scripts/backbite_keys.py`), checked through `BackbiteKeys.linked_of_keys`. The
 enumeration of the paths ending at 0 is split by their last three notes into 30 chunks, each
 checked by the kernel (`decide +kernel`, no `native_decide`) in
-`MusicConjectures.BackbiteHexChecks0` to `BackbiteHexChecks2`. The symmetries are the 12
+`MusicConjectures.Paths.BackbiteHex.Checks0` to `Checks2`. The symmetries are the 12
 transpositions and the 12 inversions; the witnesses have depth at most 9. Measured on the
 Windows PC: each check module (ten chunks) about 3½ min and at most 7 GB; the three
 side by side, 3.9 min of wall time and 21 GB together. So this module is its own target, out of

@@ -15,8 +15,9 @@ left: the step that the conjecture needs is proved for solvable groups (`stepIn_
 full cycles of `G` when each of them is conjugate in `G` to one in `F`; `G` is *minimal* when no
 proper subgroup does. The statement is that minimal groups are solvable: M. Muzychuk, *On the
 isomorphism problem for cyclic combinatorial objects*, Discrete Math. 197/198 (1999), 589–606,
-Theorem 1.8, p. 593. Its proof uses the classification of finite simple groups, and it is not in
-Lean. It gives `SolvableConj N` (`MinimalSolvable.solvableConj`) and the conjecture
+Theorem 1.8, p. 593. Its proof uses the classification of finite simple groups. For the numbers of
+the conjecture, `BCIMinimalSolvable.lean` proves it from the list of the primitive groups with a
+full cycle. It gives `SolvableConj N` (`MinimalSolvable.solvableConj`) and the conjecture
 (`bciNoteClockConjecture_of_minimalSolvable`). It is taken as a hypothesis, never as an axiom.
 
 The order on groups is defined on the same page of that paper, among groups that contain a regular

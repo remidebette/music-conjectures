@@ -11,6 +11,8 @@ the steps up from layer to layer, that come back to the first layer moved by `s`
 (`Layers.lean`). To make three Hamilton cycles, each of the two has to be exchanged once with the
 steep colour in each of the `m` gaps. Here the exchanges are made one after the other.
 
+* `State`: the exchanges made so far, for any number of cycles (`ManyTours.lean` uses it for three).
+  `State.pair_at` fills two gaps in a row for one cycle. What follows is for two cycles.
 * `Stage k l c δ`: the first cycle is exchanged in the gaps below `k`, the second in the gaps from
   `l` on. Two places are on the same steep tour when `c` gives them the same label, and `δ` tells
   in which direction the tour passes them. `Stage.merge` joins two tours, `Stage.neutral` makes an
@@ -71,7 +73,7 @@ theorem up_last (s t : T) : up m s (pt m m t) = pt m 0 (t + s) := by
 /-- The exchanges made so far: `e r g` is the edge of the cycle `r` exchanged in the gap `g`. The
 gap `m` leads from the last layer back to the first. In the gap 0, no edge has both ends in `B`:
 it holds the ends of an edge of the first layer already exchanged in the gap `m`. -/
-structure State (C : Bool → SimpleGraph T) (m : ℕ) (B : Finset T) (e : Bool → ℕ → Option (T × T))
+structure State {ι : Type*} (C : ι → SimpleGraph T) (m : ℕ) (B : Finset T) (e : ι → ℕ → Option (T × T))
     (σ : (Fin (m + 1) × T) × Bool → (Fin (m + 1) × T) × Bool) : Prop where
   joining : Joining σ
   small : ∀ {r g p q}, e r g = some (p, q) → g ≤ m
@@ -79,23 +81,24 @@ structure State (C : Bool → SimpleGraph T) (m : ℕ) (B : Finset T) (e : Bool 
     σ (pt m g q, β) = (pt m g p, β)
   whole : ∀ {g t}, g ≤ m → (∀ r p q, e r g = some (p, q) → t ≠ p ∧ t ≠ q) → Whole σ (pt m g t)
   adj : ∀ {r g p q}, e r g = some (p, q) → (C r).Adj p q
-  apart : ∀ {r g p q p' q'}, e r g = some (p, q) → e (!r) g = some (p', q') →
+  apart : ∀ {r r' g p q p' q'}, r ≠ r' → e r g = some (p, q) → e r' g = some (p', q') →
     p ≠ p' ∧ p ≠ q' ∧ q ≠ p' ∧ q ≠ q'
   turn : ∀ {r g p q p' q'}, e r g = some (p, q) → e r (g + 1) = some (p', q') →
     s(p, q) ≠ s(p', q')
   first : ∀ {r p q}, e r 0 = some (p, q) → p ∈ B → q ∉ B
 
 /-- One more edge. -/
-def put (e : Bool → ℕ → Option (T × T)) (r : Bool) (g : ℕ) (p q : T) :
-    Bool → ℕ → Option (T × T) :=
+def put {ι : Type*} [DecidableEq ι] (e : ι → ℕ → Option (T × T)) (r : ι) (g : ℕ) (p q : T) :
+    ι → ℕ → Option (T × T) :=
   fun r' g' => if r' = r ∧ g' = g then some (p, q) else e r' g'
 
-variable {C : Bool → SimpleGraph T} {B : Finset T} {W : Option (T × T)}
-  {e : Bool → ℕ → Option (T × T)}
+section any
+
+variable {ι : Type*} {C : ι → SimpleGraph T} {B : Finset T} {e : ι → ℕ → Option (T × T)}
   {σ : (Fin (m + 1) × T) × Bool → (Fin (m + 1) × T) × Bool} {s : T}
 
 omit [AddCommGroup T] in
-theorem put_eq {r r' : Bool} {g g' : ℕ} {p q p' q' : T} (h : put e r g p q r' g' = some (p', q')) :
+theorem put_eq [DecidableEq ι] {r r' : ι} {g g' : ℕ} {p q p' q' : T} (h : put e r g p q r' g' = some (p', q')) :
     (r' = r ∧ g' = g ∧ p' = p ∧ q' = q) ∨ (¬ (r' = r ∧ g' = g) ∧ e r' g' = some (p', q')) := by
   unfold put at h
   split_ifs at h with h1
@@ -111,7 +114,7 @@ theorem State.start : State C m B (fun _ _ => none) fun a => (a.1, !a.2) where
   done h := by simp at h
   whole _ _ := fun _ => rfl
   adj h := by simp at h
-  apart h := by simp at h
+  apart _ h := by simp at h
   turn h := by simp at h
   first h := by simp at h
 
@@ -122,25 +125,25 @@ theorem State.change (S : State C m B e σ) {B' : Finset T} (h : ∀ r, e r 0 = 
 
 section put
 
-variable (S : State C m B e σ) {r : Bool} {g : ℕ} {p q : T} (hg : g ≤ m) (h0 : e r g = none)
-  (ha : ∀ p' q', e (!r) g = some (p', q') → p ≠ p' ∧ p ≠ q' ∧ q ≠ p' ∧ q ≠ q')
+variable (S : State C m B e σ) {r : ι} {g : ℕ} {p q : T} (h0 : e r g = none)
+  (ha : ∀ r', r' ≠ r → ∀ p' q', e r' g = some (p', q') → p ≠ p' ∧ p ≠ q' ∧ q ≠ p' ∧ q ≠ q')
 include S h0 ha
 
 omit [AddCommGroup T] in
 /-- The two strands to be exchanged are still whole. -/
-theorem State.whole_pair (hg : g ≤ m) : Whole σ (pt m g p) ∧ Whole σ (pt m g q) := by
+theorem State.whole_pair_of (hg : g ≤ m) : Whole σ (pt m g p) ∧ Whole σ (pt m g q) := by
   constructor <;> refine S.whole hg fun r' p' q' h => ?_
   all_goals
-    obtain rfl | rfl : r' = r ∨ r' = !r := by cases r <;> cases r' <;> simp
-    · rw [h0] at h; cases h
-    · have := ha p' q' h; tauto
+    by_cases k : r' = r
+    · rw [k, h0] at h; cases h
+    · have := ha r' k p' q' h; tauto
 
 omit [AddCommGroup T] in
-theorem State.put [DecidableEq T] (hg : g ≤ m) (hC : (C r).Adj p q)
+theorem State.put_of [DecidableEq ι] [DecidableEq T] (hg : g ≤ m) (hC : (C r).Adj p q)
     (hB : g = 0 → p ∈ B → q ∉ B)
     (ht : ∀ g' p' q', g' = g + 1 ∨ g = g' + 1 → e r g' = some (p', q') → s(p, q) ≠ s(p', q')) :
     State C m B (put e r g p q) (exch σ (pt m g p) (pt m g q)) := by
-  obtain ⟨w1, w2⟩ := S.whole_pair h0 ha hg
+  obtain ⟨w1, w2⟩ := S.whole_pair_of h0 ha hg
   have ne : pt m g p ≠ pt m g q := fun h => hC.ne ((pt_inj hg hg).1 h).2
   constructor
   · exact S.joining.exch ne w1 w2
@@ -159,8 +162,7 @@ theorem State.put [DecidableEq T] (hg : g ≤ m) (hC : (C r).Adj p q)
         simp only [ne_eq, pt_inj hg' hg, not_and]
         by_cases h2 : g' = g
         · subst h2
-          obtain rfl : r' = !r := by cases r <;> cases r' <;> simp at h1 ⊢
-          have := ha p' q' h
+          have := ha r' (fun k => h1 ⟨k, rfl⟩) p' q' h
           grind
         · tauto
       rw [exch_of_ne out.1 out.2.1, exch_of_ne out.2.2.1 out.2.2.2]
@@ -176,16 +178,15 @@ theorem State.put [DecidableEq T] (hg : g ≤ m) (hC : (C r).Adj p q)
   · intro r' g' p' q' h
     rcases put_eq h with ⟨rfl, rfl, rfl, rfl⟩ | ⟨-, h⟩
     exacts [hC, S.adj h]
-  · intro r' g' p₁ q₁ p₂ q₂ h h'
+  · intro r₁ r₂ g' p₁ q₁ p₂ q₂ hr h h'
     rcases put_eq h with ⟨rfl, rfl, rfl, rfl⟩ | ⟨-, k⟩ <;>
       rcases put_eq h' with ⟨h1, h2, rfl, rfl⟩ | ⟨-, k'⟩
-    · simp at h1
-    · exact ha _ _ k'
-    · subst h2
-      obtain rfl : r' = !r := by cases r <;> cases r' <;> simp at h1 ⊢
-      have := ha _ _ k
+    · exact absurd h1.symm hr
+    · exact ha _ hr.symm _ _ k'
+    · subst h1 h2
+      have := ha _ hr _ _ k
       grind
-    · exact S.apart k k'
+    · exact S.apart hr k k'
   · intro r' g' p₁ q₁ p₂ q₂ h h'
     rcases put_eq h with ⟨rfl, rfl, rfl, rfl⟩ | ⟨-, k⟩ <;>
       rcases put_eq h' with ⟨h1, h2, rfl, rfl⟩ | ⟨-, k'⟩
@@ -291,6 +292,177 @@ theorem State.const (S : State C m B e σ) (h1 : One (up m s) σ) {α : Type*} (
   simpa using this
 
 omit [AddCommGroup T] in
+/-- The edges exchanged, as functions of the gap; after the last gap, the last two in turn. -/
+theorem State.exists_edges_of_two_le (S : State C m B e σ) (hm : 2 ≤ m)
+    (full : ∀ r, ∀ g < m, e r g ≠ none) :
+    ∃ p q : ι → ℕ → T, (∀ r, ∀ g < m, e r g = some (p r g, q r g)) ∧
+      (∀ r g, (C r).Adj (p r g) (q r g)) ∧
+      (∀ r g, s(p r g, q r g) ≠ s(p r (g + 1), q r (g + 1))) ∧
+      ∀ r r', r ≠ r' → ∀ g, p r g ≠ p r' g ∧ p r g ≠ q r' g ∧ q r g ≠ p r' g ∧ q r g ≠ q r' g := by
+  have ex : ∀ r g, ∃ p q, e r (fold m g) = some (p, q) := fun r g => by
+    obtain ⟨⟨p, q⟩, h⟩ := Option.ne_none_iff_exists'.1 (full r _ (fold_lt hm g))
+    exact ⟨p, q, h⟩
+  choose p q hpq using ex
+  refine ⟨p, q, fun r g h => ?_, fun r g => S.adj (hpq r g), fun r g => ?_,
+    fun r r' hr g => S.apart hr (hpq r g) (hpq r' g)⟩
+  · have := hpq r g; rwa [fold, ite_eq_left h] at this
+  · have h := hpq r g
+    have h' := hpq r (g + 1)
+    rcases fold_succ hm g with k | k
+    · rw [k] at h'; exact S.turn h h'
+    · rw [k] at h; exact (S.turn h' h).symm
+
+/-! ### Filling two gaps at a time -/
+
+/-- The ends of an edge that may be missing. -/
+def ends [DecidableEq T] : Option (T × T) → Finset T
+  | none => ∅
+  | some a => {a.1, a.2}
+
+omit [AddCommGroup T] in
+theorem card_ends [DecidableEq T] (o : Option (T × T)) : (ends o).card ≤ 2 := by
+  rcases o with _ | a
+  · simp [ends]
+  · exact Finset.card_le_two
+
+omit [AddCommGroup T] in
+/-- Three places in a row on a cycle, away from the places `F`, the middle one away from `E` too:
+each place of `F` rules out three middles at most. -/
+theorem exists_three [Fintype T] [DecidableEq T] {D : SimpleGraph T}
+    (hD : ∀ v, (D.neighborSet v).encard = 2) (F E : Finset T)
+    (hT : 3 * F.card + E.card < Fintype.card T) :
+    ∃ a b c, D.Adj a b ∧ D.Adj b c ∧ a ≠ c ∧ a ∉ F ∧ b ∉ F ∧ c ∉ F ∧ b ∉ E ∧
+      ∀ w, D.Adj b w → w = a ∨ w = c := by
+  have h : ∀ v, ∃ x y, x ≠ y ∧ D.neighborSet v = {x, y} := fun v => Set.encard_eq_two.1 (hD v)
+  choose x y hxy hv using h
+  have ax : ∀ v, D.Adj v (x v) := fun v => by rw [← mem_neighborSet, hv]; simp
+  have ay : ∀ v, D.Adj v (y v) := fun v => by rw [← mem_neighborSet, hv]; simp
+  have back : ∀ {v w}, D.Adj v w → v = x w ∨ v = y w := fun {v w} h => by
+    have : v ∈ D.neighborSet w := h.symm
+    rw [hv] at this; simpa using this
+  obtain ⟨b, -, hb⟩ : ∃ b ∈ Finset.univ, b ∉ F ∪ F.image x ∪ F.image y ∪ E := by
+    refine Finset.exists_mem_notMem_of_card_lt_card ?_
+    have h1 := Finset.card_union_le (F ∪ F.image x ∪ F.image y) E
+    have h2 := Finset.card_union_le (F ∪ F.image x) (F.image y)
+    have h3 := Finset.card_union_le F (F.image x)
+    have h4 := Finset.card_image_le (s := F) (f := x)
+    have h5 := Finset.card_image_le (s := F) (f := y)
+    rw [Finset.card_univ]
+    omega
+  simp only [Finset.mem_union, Finset.mem_image, not_or, not_exists, not_and] at hb
+  obtain ⟨⟨⟨b1, b2⟩, b3⟩, b4⟩ := hb
+  have out : ∀ w, D.Adj b w → w ∉ F := fun w h h' => by
+    rcases back h with k | k
+    · exact b2 w h' k.symm
+    · exact b3 w h' k.symm
+  exact ⟨x b, b, y b, (ax b).symm, ay b, hxy b, out _ (ax b), b1, out _ (ay b), b4, fun w hw => by
+    rw [← mem_neighborSet, hv] at hw; simpa using hw⟩
+
+/-- **Two gaps filled**, at two edges `a b` and `b c` of the cycle `r` that keep away from what is
+there already: one of the two orders leaves one tour. -/
+theorem State.pair_at [DecidableEq ι] [Finite T] [DecidableEq T] (S : State C m B e σ) (h1 : One (up m s) σ)
+    {r : ι} {g : ℕ} (hg : g + 1 < m) (h0 : e r g = none) (h0' : e r (g + 1) = none) {a b c : T}
+    (hab : (C r).Adj a b) (hbc : (C r).Adj b c) (hac : a ≠ c)
+    (off : ∀ x ∈ [a, b, c], ∀ g', g' = g ∨ g' = g + 1 → ∀ r', r' ≠ r → ∀ p q,
+      e r' g' = some (p, q) → x ≠ p ∧ x ≠ q)
+    (turn : ∀ g' p q, g' = g + 2 ∨ g = g' + 1 → e r g' = some (p, q) →
+      s(a, b) ≠ s(p, q) ∧ s(b, c) ≠ s(p, q)) (hB : g = 0 → b ∉ B) :
+    ∃ u w, ((u = a ∧ w = c) ∨ (u = c ∧ w = a)) ∧ ∃ σ',
+      State C m B (LayerStages.put (LayerStages.put e r g u b) r (g + 1) b w) σ' ∧
+        One (up m s) σ' := by
+  have fa := off a (by simp)
+  have fb := off b (by simp)
+  have fc := off c (by simp)
+  have wh : ∀ {x}, (∀ g', g' = g ∨ g' = g + 1 → ∀ r', r' ≠ r → ∀ p q, e r' g' = some (p, q) →
+      x ≠ p ∧ x ≠ q) →
+      Whole σ (pt m g x) ∧ Whole σ (up m s (pt m g x)) := by
+    intro x hx
+    rw [up_pt (by omega)]
+    constructor
+    · refine S.whole (by omega) fun r' p q h => ?_
+      by_cases k : r' = r
+      · rw [k, h0] at h; cases h
+      · exact hx g (Or.inl rfl) r' k p q h
+    · refine S.whole (by omega) fun r' p q h => ?_
+      by_cases k : r' = r
+      · rw [k, h0'] at h; cases h
+      · exact hx (g + 1) (Or.inr rfl) r' k p q h
+  have ne : ∀ {x y : T}, x ≠ y → pt m g x ≠ pt m g y := fun h h' =>
+    h ((pt_inj (by omega) (by omega)).1 h').2
+  -- either order of the two exchanges is allowed
+  have go : ∀ {u w : T}, (C r).Adj u b → (C r).Adj b w → u ≠ w →
+      (∀ r', r' ≠ r → ∀ p q, e r' g = some (p, q) → u ≠ p ∧ u ≠ q) →
+      (∀ r', r' ≠ r → ∀ p q, e r' (g + 1) = some (p, q) → w ≠ p ∧ w ≠ q) →
+      (∀ g' p q, g' = g + 2 ∨ g = g' + 1 → e r g' = some (p, q) →
+        s(u, b) ≠ s(p, q) ∧ s(b, w) ≠ s(p, q)) →
+      State C m B (LayerStages.put (LayerStages.put e r g u b) r (g + 1) b w)
+        (exch (exch σ (pt m g u) (pt m g b)) (pt m (g + 1) b) (pt m (g + 1) w)) := by
+    intro u w hu hw huw f1 f2 ht
+    have S1 := S.put_of (g := g) h0 (fun r' k p q h => ⟨(f1 r' k p q h).1, (f1 r' k p q h).2,
+      (fb g (Or.inl rfl) r' k p q h).1, (fb g (Or.inl rfl) r' k p q h).2⟩) (by omega) hu
+      (fun h _ => hB h) (by
+        rintro g' p q (rfl | h2) h
+        · rw [h0'] at h; cases h
+        · exact (ht g' p q (Or.inr h2) h).1)
+    refine S1.put_of (g := g + 1) (by simp [LayerStages.put, h0']) (fun r' k p q h => ?_) (by omega) hw
+      (by omega) ?_
+    · have h : e r' (g + 1) = some (p, q) := by simpa [LayerStages.put, k] using h
+      exact ⟨(fb _ (Or.inr rfl) r' k p q h).1, (fb _ (Or.inr rfl) r' k p q h).2,
+        (f2 r' k p q h).1, (f2 r' k p q h).2⟩
+    · rintro g' p q (rfl | h2) h
+      · have h : e r (g + 2) = some (p, q) := by
+          simpa [LayerStages.put, show g + 1 + 1 ≠ g by omega] using h
+        exact (ht _ p q (Or.inl rfl) h).2
+      · obtain rfl : g' = g := by omega
+        have h : u = p ∧ b = q := by simpa [LayerStages.put] using h
+        rw [← h.1, ← h.2, Sym2.eq_swap]
+        intro h'
+        exact huw (Sym2.congr_left.1 h').symm
+  have key := one_or_one S.joining h1 (ne hab.ne) (ne hac) (ne hbc.ne) (wh fa) (wh fb) (wh fc) (by
+      have : ∀ x y : T, up m s (pt m g x) ≠ pt m g y := fun x y h => by
+        rw [up_pt (by omega), pt_inj (by omega) (by omega)] at h; omega
+      simp [this])
+  simp only [up_pt (show g < m by omega)] at key
+  rcases key with k | k
+  · exact ⟨a, c, Or.inl ⟨rfl, rfl⟩, _, go hab hbc hac (fa g (Or.inl rfl)) (fc _ (Or.inr rfl)) turn,
+      k⟩
+  · refine ⟨c, a, Or.inr ⟨rfl, rfl⟩, _, go hbc.symm hab.symm hac.symm (fc g (Or.inl rfl))
+      (fa _ (Or.inr rfl)) (fun g' p q h h' => ?_), k⟩
+    rw [Sym2.eq_swap (a := c), Sym2.eq_swap (a := b) (b := a)]
+    exact (turn g' p q h h').symm
+
+end any
+
+/-! ### Two tours -/
+
+variable {C : Bool → SimpleGraph T} {B : Finset T} {W : Option (T × T)}
+  {e : Bool → ℕ → Option (T × T)}
+  {σ : (Fin (m + 1) × T) × Bool → (Fin (m + 1) × T) × Bool} {s : T}
+
+/-- What holds for the other of two holds for all but one. -/
+theorem forall_ne_bool {r : Bool} {P : Bool → Prop} (h : P !r) (r' : Bool) (h' : r' ≠ r) : P r' :=
+  Bool.eq_not.2 h' ▸ h
+
+section put
+
+variable (S : State C m B e σ) {r : Bool} {g : ℕ} {p q : T} (h0 : e r g = none)
+  (ha : ∀ p' q', e (!r) g = some (p', q') → p ≠ p' ∧ p ≠ q' ∧ q ≠ p' ∧ q ≠ q')
+include S h0 ha
+
+omit [AddCommGroup T] in
+theorem State.whole_pair (hg : g ≤ m) : Whole σ (pt m g p) ∧ Whole σ (pt m g q) :=
+  S.whole_pair_of h0 (forall_ne_bool ha) hg
+
+omit [AddCommGroup T] in
+theorem State.put [DecidableEq T] (hg : g ≤ m) (hC : (C r).Adj p q)
+    (hB : g = 0 → p ∈ B → q ∉ B)
+    (ht : ∀ g' p' q', g' = g + 1 ∨ g = g' + 1 → e r g' = some (p', q') → s(p, q) ≠ s(p', q')) :
+    State C m B (put e r g p q) (exch σ (pt m g p) (pt m g q)) :=
+  S.put_of h0 (forall_ne_bool ha) hg hC hB ht
+
+end put
+
+omit [AddCommGroup T] in
 /-- With 8 notes or more, two other edges with four different ends. -/
 theorem exists_spare [Finite T] (hD : ∀ r v, ((C r).neighborSet v).encard = 2) (hT : 8 ≤ Nat.card T)
     (p q : Bool → T) : ∃ p' q' : Bool → T, (∀ r, (C r).Adj (p' r) (q' r)) ∧
@@ -366,19 +538,9 @@ theorem State.exists_edges [Finite T] (S : State C m B e σ) (hm : Room m s)
       · simpa [h, Nat.add_mod] using (h2 r).symm
     · dsimp only
       split_ifs
-      exacts [S.apart (hpq false) (hpq true), h3]
-  have ex : ∀ r g, ∃ p q, e r (fold m g) = some (p, q) := fun r g => by
-    obtain ⟨⟨p, q⟩, h⟩ := Option.ne_none_iff_exists'.1 (full r _ (fold_lt hm g))
-    exact ⟨p, q, h⟩
-  choose p q hpq using ex
-  refine ⟨p, q, fun r g h => ?_, fun r g => S.adj (hpq r g), fun r g => ?_,
-    fun g => S.apart (hpq false g) (hpq true g)⟩
-  · have := hpq r g; rwa [fold, ite_eq_left h] at this
-  · have h := hpq r g
-    have h' := hpq r (g + 1)
-    rcases fold_succ hm g with k | k
-    · rw [k] at h'; exact S.turn h h'
-    · rw [k] at h; exact (S.turn h' h).symm
+      exacts [S.apart (by decide) (hpq false) (hpq true), h3]
+  obtain ⟨p, q, h1, h2, h3, h4⟩ := S.exists_edges_of_two_le hm full
+  exact ⟨p, q, h1, h2, h3, h4 _ _ (by decide)⟩
 
 /-- **All exchanges made, one steep tour**: three Hamilton cycles. -/
 theorem State.isHamiltonDecomposableInto [Finite T] {G : SimpleGraph T} (S : State C m B e σ)
@@ -406,119 +568,7 @@ theorem State.isHamiltonDecomposableInto [Finite T] {G : SimpleGraph T} (S : Sta
     cases r
     exacts [⟨J.one g (by omega), J.one' g (by omega)⟩, ⟨J.two g (by omega), J.two' g (by omega)⟩]
 
-/-! ### Filling two gaps at a time -/
-
-/-- The ends of an edge that may be missing. -/
-def ends [DecidableEq T] : Option (T × T) → Finset T
-  | none => ∅
-  | some a => {a.1, a.2}
-
-omit [AddCommGroup T] in
-theorem card_ends [DecidableEq T] (o : Option (T × T)) : (ends o).card ≤ 2 := by
-  rcases o with _ | a
-  · simp [ends]
-  · exact Finset.card_le_two
-
-omit [AddCommGroup T] in
-/-- Three places in a row on a cycle, away from four places, the middle one away from four more. -/
-theorem exists_three [Fintype T] [DecidableEq T] {D : SimpleGraph T}
-    (hD : ∀ v, (D.neighborSet v).encard = 2) (hT : 17 ≤ Fintype.card T) (F E : Finset T)
-    (hF : F.card ≤ 4) (hE : E.card ≤ 4) :
-    ∃ a b c, D.Adj a b ∧ D.Adj b c ∧ a ≠ c ∧ a ∉ F ∧ b ∉ F ∧ c ∉ F ∧ b ∉ E := by
-  have h : ∀ v, ∃ x y, x ≠ y ∧ D.neighborSet v = {x, y} := fun v => Set.encard_eq_two.1 (hD v)
-  choose x y hxy hv using h
-  have ax : ∀ v, D.Adj v (x v) := fun v => by rw [← mem_neighborSet, hv]; simp
-  have ay : ∀ v, D.Adj v (y v) := fun v => by rw [← mem_neighborSet, hv]; simp
-  have back : ∀ {v w}, D.Adj v w → v = x w ∨ v = y w := fun {v w} h => by
-    have : v ∈ D.neighborSet w := h.symm
-    rw [hv] at this; simpa using this
-  obtain ⟨b, -, hb⟩ : ∃ b ∈ Finset.univ, b ∉ F ∪ F.image x ∪ F.image y ∪ E := by
-    refine Finset.exists_mem_notMem_of_card_lt_card ?_
-    have h1 := Finset.card_union_le (F ∪ F.image x ∪ F.image y) E
-    have h2 := Finset.card_union_le (F ∪ F.image x) (F.image y)
-    have h3 := Finset.card_union_le F (F.image x)
-    have h4 := Finset.card_image_le (s := F) (f := x)
-    have h5 := Finset.card_image_le (s := F) (f := y)
-    rw [Finset.card_univ]
-    omega
-  simp only [Finset.mem_union, Finset.mem_image, not_or, not_exists, not_and] at hb
-  obtain ⟨⟨⟨b1, b2⟩, b3⟩, b4⟩ := hb
-  have out : ∀ w, D.Adj b w → w ∉ F := fun w h h' => by
-    rcases back h with k | k
-    · exact b2 w h' k.symm
-    · exact b3 w h' k.symm
-  exact ⟨x b, b, y b, (ax b).symm, ay b, hxy b, out _ (ax b), b1, out _ (ay b), b4⟩
-
-/-- **Two gaps filled**, at two edges `a b` and `b c` of the cycle `r` that keep away from what is
-there already: one of the two orders leaves one tour. -/
-theorem State.pair_at [Finite T] [DecidableEq T] (S : State C m B e σ) (h1 : One (up m s) σ)
-    {r : Bool} {g : ℕ} (hg : g + 1 < m) (h0 : e r g = none) (h0' : e r (g + 1) = none) {a b c : T}
-    (hab : (C r).Adj a b) (hbc : (C r).Adj b c) (hac : a ≠ c)
-    (off : ∀ x ∈ [a, b, c], ∀ g', g' = g ∨ g' = g + 1 → ∀ p q, e (!r) g' = some (p, q) →
-      x ≠ p ∧ x ≠ q)
-    (turn : ∀ g' p q, g' = g + 2 ∨ g = g' + 1 → e r g' = some (p, q) →
-      s(a, b) ≠ s(p, q) ∧ s(b, c) ≠ s(p, q)) (hB : g = 0 → b ∉ B) :
-    ∃ u w, ((u = a ∧ w = c) ∨ (u = c ∧ w = a)) ∧ ∃ σ',
-      State C m B (LayerStages.put (LayerStages.put e r g u b) r (g + 1) b w) σ' ∧
-        One (up m s) σ' := by
-  have fa := off a (by simp)
-  have fb := off b (by simp)
-  have fc := off c (by simp)
-  have wh : ∀ {x}, (∀ g', g' = g ∨ g' = g + 1 → ∀ p q, e (!r) g' = some (p, q) → x ≠ p ∧ x ≠ q) →
-      Whole σ (pt m g x) ∧ Whole σ (up m s (pt m g x)) := by
-    intro x hx
-    rw [up_pt (by omega)]
-    constructor
-    · refine S.whole (by omega) fun r' p q h => ?_
-      obtain rfl | rfl : r' = r ∨ r' = !r := by cases r <;> cases r' <;> simp
-      · rw [h0] at h; cases h
-      · exact hx g (Or.inl rfl) p q h
-    · refine S.whole (by omega) fun r' p q h => ?_
-      obtain rfl | rfl : r' = r ∨ r' = !r := by cases r <;> cases r' <;> simp
-      · rw [h0'] at h; cases h
-      · exact hx (g + 1) (Or.inr rfl) p q h
-  have ne : ∀ {x y : T}, x ≠ y → pt m g x ≠ pt m g y := fun h h' =>
-    h ((pt_inj (by omega) (by omega)).1 h').2
-  -- either order of the two exchanges is allowed
-  have go : ∀ {u w : T}, (C r).Adj u b → (C r).Adj b w → u ≠ w →
-      (∀ p q, e (!r) g = some (p, q) → u ≠ p ∧ u ≠ q) →
-      (∀ p q, e (!r) (g + 1) = some (p, q) → w ≠ p ∧ w ≠ q) →
-      (∀ g' p q, g' = g + 2 ∨ g = g' + 1 → e r g' = some (p, q) →
-        s(u, b) ≠ s(p, q) ∧ s(b, w) ≠ s(p, q)) →
-      State C m B (LayerStages.put (LayerStages.put e r g u b) r (g + 1) b w)
-        (exch (exch σ (pt m g u) (pt m g b)) (pt m (g + 1) b) (pt m (g + 1) w)) := by
-    intro u w hu hw huw f1 f2 ht
-    have S1 := S.put (g := g) h0 (fun p q h => ⟨(f1 p q h).1, (f1 p q h).2,
-      (fb g (Or.inl rfl) p q h).1, (fb g (Or.inl rfl) p q h).2⟩) (by omega) hu
-      (fun h _ => hB h) (by
-        rintro g' p q (rfl | h2) h
-        · rw [h0'] at h; cases h
-        · exact (ht g' p q (Or.inr h2) h).1)
-    refine S1.put (g := g + 1) (by simp [LayerStages.put, h0']) (fun p q h => ?_) (by omega) hw
-      (by omega) ?_
-    · have h : e (!r) (g + 1) = some (p, q) := by simpa [LayerStages.put] using h
-      exact ⟨(fb _ (Or.inr rfl) p q h).1, (fb _ (Or.inr rfl) p q h).2, (f2 p q h).1, (f2 p q h).2⟩
-    · rintro g' p q (rfl | h2) h
-      · have h : e r (g + 2) = some (p, q) := by
-          simpa [LayerStages.put, show g + 1 + 1 ≠ g by omega] using h
-        exact (ht _ p q (Or.inl rfl) h).2
-      · obtain rfl : g' = g := by omega
-        have h : u = p ∧ b = q := by simpa [LayerStages.put] using h
-        rw [← h.1, ← h.2, Sym2.eq_swap]
-        intro h'
-        exact huw (Sym2.congr_left.1 h').symm
-  have key := one_or_one S.joining h1 (ne hab.ne) (ne hac) (ne hbc.ne) (wh fa) (wh fb) (wh fc) (by
-      have : ∀ x y : T, up m s (pt m g x) ≠ pt m g y := fun x y h => by
-        rw [up_pt (by omega), pt_inj (by omega) (by omega)] at h; omega
-      simp [this])
-  simp only [up_pt (show g < m by omega)] at key
-  rcases key with k | k
-  · exact ⟨a, c, Or.inl ⟨rfl, rfl⟩, _, go hab hbc hac (fa g (Or.inl rfl)) (fc _ (Or.inr rfl)) turn,
-      k⟩
-  · refine ⟨c, a, Or.inr ⟨rfl, rfl⟩, _, go hbc.symm hab.symm hac.symm (fc g (Or.inl rfl))
-      (fa _ (Or.inr rfl)) (fun g' p q h h' => ?_), k⟩
-    rw [Sym2.eq_swap (a := c), Sym2.eq_swap (a := b) (b := a)]
-    exact (turn g' p q h h').symm
+/-! ### Filling the gaps -/
 
 /-- **Two gaps in a row** are filled for one of the two cycles, and one steep tour stays one. -/
 theorem State.pair [Fintype T] [DecidableEq T] (S : State C m B e σ) (h1 : One (up m s) σ)
@@ -526,15 +576,17 @@ theorem State.pair [Fintype T] [DecidableEq T] (S : State C m B e σ) (h1 : One 
     (hB : B.card ≤ 2) {g : ℕ} (hg : g + 1 < m) (h0 : e r g = none) (h0' : e r (g + 1) = none) :
     ∃ p q p' q' σ', State C m B (LayerStages.put (LayerStages.put e r g p q) r (g + 1) p' q') σ' ∧
       One (up m s) σ' := by
-  obtain ⟨a, b, c, hab, hbc, hac, fa, fb, fc, eb⟩ := exists_three hD hT
+  obtain ⟨a, b, c, hab, hbc, hac, fa, fb, fc, eb, -⟩ := exists_three hD
     (ends (e (!r) g) ∪ ends (e (!r) (g + 1)))
     ((if g = 0 then B else ends (e r (g - 1))) ∪ ends (e r (g + 2)))
-    ((Finset.card_union_le _ _).trans (by
-      have := card_ends (e (!r) g); have := card_ends (e (!r) (g + 1)); omega))
-    ((Finset.card_union_le _ _).trans (by
+    (by
+      have := Finset.card_union_le (ends (e (!r) g)) (ends (e (!r) (g + 1)))
+      have := Finset.card_union_le (if g = 0 then B else ends (e r (g - 1))) (ends (e r (g + 2)))
+      have := card_ends (e (!r) g)
+      have := card_ends (e (!r) (g + 1))
       have := card_ends (e r (g + 2))
       have := card_ends (e r (g - 1))
-      split_ifs <;> omega))
+      split_ifs at * <;> omega)
   simp only [Finset.mem_union, not_or] at fa fb fc eb
   have mem : ∀ {x : T} {o : Option (T × T)}, x ∉ ends o → ∀ p q, o = some (p, q) →
       x ≠ p ∧ x ≠ q := by
@@ -546,7 +598,8 @@ theorem State.pair [Fintype T] [DecidableEq T] (S : State C m B e σ) (h1 : One 
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with rfl | rfl | rfl <;> rcases hg' with rfl | rfl
     exacts [mem fa.1, mem fa.2, mem fb.1, mem fb.2, mem fc.1, mem fc.2]
-  obtain ⟨u, w, -, σ', S', h1'⟩ := S.pair_at h1 hg h0 h0' hab hbc hac off (fun g' p q hg' h => by
+  obtain ⟨u, w, -, σ', S', h1'⟩ := S.pair_at h1 hg h0 h0' hab hbc hac
+    (fun x hx g' hg' => forall_ne_bool (off x hx g' hg')) (fun g' p q hg' h => by
     have hb : b ≠ p ∧ b ≠ q := by
       rcases hg' with rfl | rfl
       · exact mem eb.2 p q h

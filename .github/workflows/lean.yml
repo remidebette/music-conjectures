@@ -21,6 +21,7 @@ on:
       - "KnownResultsCslib.lean"
       - ".github/heavy-checks.txt"
       - "CFSG/**"
+      - "Maroti/**"
       - "PaperLibDropped/**"
       - "notes/drafts/**.lean"
       - "scripts/**.lean"
@@ -47,7 +48,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" != pull_request ]; then echo lean=true >> "$GITHUB_OUTPUT"; exit 0; fi
           base=${{ github.event.pull_request.base.sha }}
-          if git diff --name-only "$base" HEAD -- 'MusicConjectures/' 'MusicConjectures.lean' 'KnownResults/' 'KnownResults.lean' 'KnownResultsPaperLib/' 'KnownResultsPaperLib.lean' 'KnownResultsCslib/' 'KnownResultsCslib.lean' 'CFSG/' 'PaperLibDropped/' 'notes/drafts/*.lean' 'scripts/*.lean' 'lakefile.toml' 'lake-manifest.json' 'lean-toolchain' '.github/workflows/lean.yml' '.github/heavy-checks.txt' | grep -q .; then
+          if git diff --name-only "$base" HEAD -- 'MusicConjectures/' 'MusicConjectures.lean' 'KnownResults/' 'KnownResults.lean' 'KnownResultsPaperLib/' 'KnownResultsPaperLib.lean' 'KnownResultsCslib/' 'KnownResultsCslib.lean' 'CFSG/' 'Maroti/' 'PaperLibDropped/' 'notes/drafts/*.lean' 'scripts/*.lean' 'lakefile.toml' 'lake-manifest.json' 'lean-toolchain' '.github/workflows/lean.yml' '.github/heavy-checks.txt' | grep -q .; then
             echo lean=true >> "$GITHUB_OUTPUT"
           else
             echo lean=false >> "$GITHUB_OUTPUT"; echo "No Lean file or pin changed: nothing to build."
@@ -93,7 +94,7 @@ jobs:
       - name: PaperLibDropped imports none of our libraries
         if: steps.changes.outputs.lean == 'true'
         run: |
-          if grep -rnE '^(public )?import (all )?(KnownResults|KnownResultsPaperLib|KnownResultsCslib|MusicConjectures|CFSG)' PaperLibDropped; then exit 1; fi
+          if grep -rnE '^(public )?import (all )?(KnownResults|KnownResultsPaperLib|KnownResultsCslib|MusicConjectures|CFSG|Maroti)' PaperLibDropped; then exit 1; fi
 
       # Rules learnt while speeding up the build (CLAUDE.md, "Builds fast"): no import of the whole
       # of Mathlib (about 5 s and several GB per file that reaches it), and no heartbeat limit

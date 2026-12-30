@@ -2,6 +2,7 @@ module
 
 public import KnownResults.Combinatorics.Additive.CovenMeyerowitzT2
 public import KnownResults.Combinatorics.Additive.CyclicTilingSlices
+public import KnownResults.Combinatorics.Additive.CyclicTilingSpectrum
 public import KnownResults.Combinatorics.Additive.DifferenceBasis
 public import KnownResults.Combinatorics.Additive.BabaiSosSidon
 public import KnownResults.Combinatorics.Additive.SidonGreedy
@@ -37,8 +38,11 @@ public import KnownResults.Analysis.Matrix.EqualProjections
 public import KnownResults.Analysis.Matrix.ThreeProjections
 public import KnownResults.Analysis.Matrix.TraceCongruence
 public import KnownResults.FieldTheory.Finite.FewSlopes
+public import KnownResults.FieldTheory.Finite.ReciprocalOrder
 public import KnownResults.RingTheory.ZMod.DifferencesUpToMultipliers
 public import KnownResults.RingTheory.Regular.LinkageTwo
+public import KnownResults.Analysis.Fourier.FiniteSpectrumCyclic
+public import KnownResults.Analysis.Fourier.FiniteSpectrumRational
 public import KnownResults.Analysis.Fourier.ZModCirculant
 public import KnownResults.Combinatorics.Enumerative.ChordNecklaces
 public import KnownResults.Combinatorics.Graph.LeafExchange
@@ -143,6 +147,23 @@ public import KnownResults.Combinatorics.Enumerative.TransferMatrix
 public import KnownResults.NumberTheory.OrbitSum
 public import KnownResults.NumberTheory.ShortCyclotomicSum
 public import KnownResults.GroupTheory.SpecificGroups.ZModCayleyPrime
+public import KnownResults.GroupTheory.SpecificGroups.ChevalleyIwasawa
+public import KnownResults.GroupTheory.TitsSystemFixedPoints
+public import KnownResults.GroupTheory.TitsSystemFixedLength
+public import KnownResults.GroupTheory.SpecificGroups.ChevalleyGeneration
+public import KnownResults.GroupTheory.SpecificGroups.ChevalleyFixedPoints
+public import KnownResults.GroupTheory.SpecificGroups.ChevalleyTypeBC
+public import KnownResults.GroupTheory.SpecificGroups.ChevalleyTypeBCRoots
+public import KnownResults.GroupTheory.SpecificGroups.ChevalleyTypeBCSimple
+public import KnownResults.GroupTheory.SpecificGroups.SpinChevalleyDatum
+public import KnownResults.GroupTheory.SpecificGroups.PSLActions
+public import KnownResults.GroupTheory.SpecificGroups.PSLAutomorphisms
+public import KnownResults.GroupTheory.SpecificGroups.PSLTransvectionGroups
+public import KnownResults.GroupTheory.SpecificGroups.PSLTwoAutomorphisms
+public import KnownResults.GroupTheory.SpecificGroups.SLTransvectionGroups
+public import KnownResults.LinearAlgebra.Matrix.ProjectiveOrderTwo
+public import KnownResults.Combinatorics.Hypergraph.SparseIndepBounds
+public import KnownResults.Combinatorics.Hypergraph.SparseIndepOdds
 public import KnownResults.Probability.HiddenMarkovModel.Backward
 public import KnownResults.Probability.HiddenMarkovModel.Viterbi
 public import KnownResults.Probability.HiddenMarkovModel.Posterior

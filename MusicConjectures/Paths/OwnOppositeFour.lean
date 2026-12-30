@@ -11,7 +11,7 @@ commutative group, with `2 a = 0`, `2 b = 0` and `r`, `-r`, `a`, `b` different. 
 `±r`, `a`, `b` splits into two Hamilton cycles.
 
 This is part of the theorem on four neighbours of J.-C. Bermond, O. Favaron and M. Maheo; the
-case of steps equal to their own opposite is in G. Fan, D. R. Lick and J. Liu, Discrete Math.
+case of steps equal to their own opposite is in C. Fan, D. R. Lick and J. Liu, Discrete Math.
 158 (1996) 49–62, Theorem 3.6 p. 56. The proof here is our own: layers `0`, `a`, `b`, `a + b`,
 and a block of two layers (`TurnBlocks.lean`).
 -/

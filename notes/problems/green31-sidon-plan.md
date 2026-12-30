@@ -1,7 +1,12 @@
 # Plan toward a general proof of Green's Problem 31 (abelian version)
 
 Companion to [`green31-sidon-open-region.md`](green31-sidon-open-region.md).
-Lean bridge: `MusicConjectures/Chords/GreenSidon.lean` (currently 15 cases).
+Also see [`green31-exotic-directions.md`](green31-exotic-directions.md) for the Hermitian
+norm-section theorem (`MusicConjectures/Chords/SidonHermitian.lean`, exponent `13 / 32 = 0.40625`
+on `(ℤ / 4) ^ a × (ℤ / 2) ^ b` for `1.75 a < b < 2.25 a`, `a = 4 t`), the two-orbit `2 · 2 ^ d - 1`
+theorems (`MusicConjectures/Chords/SidonTwoOrbits.lean` for `(ℤ / 8) ^ d` and
+`(ℤ / 4) ^ d × (ℤ / 2) ^ d`), the 3-point SDP check, and the coding/literature survey.
+Lean bridge: `MusicConjectures/Chords/GreenSidon.lean` (currently 17 cases).
 
 ## Goal
 
@@ -19,7 +24,12 @@ obstructions, the routes that stall, and the concrete next testbeds.
 By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proof must overcome both:
 
 1. **Missing local building blocks** (single prime `p`):
-   - `(ℤ / p²) ^ k` for fixed prime `p ≥ 5` and `k → ∞` (e.g. `(ℤ / 25) ^ k`);
+   - `(ℤ / p²) ^ k` for fixed prime `p ≥ 7` and `k → ∞` (e.g. `(ℤ / 49) ^ k`). Note: `(ℤ / 25) ^ k`
+     (`p = 5`) is now closed for every `k ≥ 1` with `|S| ≥ 0.12 √n` (asymptotically
+     `(0.125 - o(1)) √n`) via 4-sum-free hyperplane slicing on `WittFive`
+     (`SidonClocksOfTwentyFiveCone.lean`, PR #305, improving `0.08 √n` from
+     `SidonClocksOfTwentyFive.lean`, PR #299), and propagated to index-`≤ 144` subquotients in
+     `SidonReduction.lean` (covering `(ℤ / 25) ^ k × (ℤ / 5) ^ b` for `b ≤ 3`);
    - `(ℤ / 8) ^ k` for `k → ∞`;
    - `(ℤ / p) ^ k` for odd `k ≥ 13` and `p → ∞`.
 2. **Mixing arbitrary factors** (the harder one):

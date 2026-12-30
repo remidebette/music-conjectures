@@ -245,6 +245,23 @@ theorem exists_common_dvd [Nonempty X] {c' : Equiv.Perm X} (h : IsFullCycle N c)
   have e := q1.card_eq.symm.trans q2.card_eq
   exact ⟨M, hM, h1, e ▸ h2⟩
 
+/-- Two full cycles that keep the orbits of the `M`-th power of the first one: the `M`-th power of
+the second one has the same orbits. -/
+theorem IsFullCycle.sameCycle_pow_iff {c' : Equiv.Perm X} {M : ℕ}
+    (h : IsFullCycle N c) (h' : IsFullCycle N c') (hM : M ∣ N) (hc : c' ∈ orbKeep (c ^ M))
+    (x y : X) : (c ^ M).SameCycle x y ↔ (c' ^ M).SameCycle x y := by
+  have : Nonempty X := ⟨x⟩
+  obtain ⟨M', hM', h1, h2⟩ := exists_common_dvd h h' (Equiv.Perm.SameCycle.setoid (c ^ M))
+    (mem_orbKeep_pow c M) hc
+  have h3 : ∀ k : ℕ, M ∣ k ↔ M' ∣ k := fun k => by
+    have h4 := sameCycle_pow_zpow_apply h.free hM x k
+    have h5 := sameCycle_pow_zpow_apply h.free hM' x k
+    rw [Int.natCast_dvd_natCast] at h4 h5
+    rw [← h4, ← h5]
+    exact h1 _ _
+  obtain rfl : M = M' := Nat.dvd_antisymm ((h3 _).2 dvd_rfl) ((h3 _).1 dvd_rfl)
+  exact h2 x y
+
 end Cycle
 
 /-! ### The step -/

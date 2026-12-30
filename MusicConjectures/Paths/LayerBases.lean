@@ -32,18 +32,18 @@ open SimpleGraph Strands Layers TourDirection
 
 universe u
 
-variable {T : Type u} [DecidableEq T] {m : ℕ} {C : Bool → SimpleGraph T} {B : Finset T}
-  {W : Option (T × T)} {e : Bool → ℕ → Option (T × T)}
+variable {T : Type u} [DecidableEq T] {m : ℕ} {ι : Type*} {C : ι → SimpleGraph T} {B : Finset T}
+  {e : ι → ℕ → Option (T × T)}
 
 /-! ### From the exchanged edges to the state -/
 
 omit [DecidableEq T] in
 /-- What the edges exchanged must satisfy, without the strands (`State`). -/
-structure Fit (C : Bool → SimpleGraph T) (m : ℕ) (B : Finset T) (e : Bool → ℕ → Option (T × T)) :
-    Prop where
+structure Fit {ι : Type*} (C : ι → SimpleGraph T) (m : ℕ) (B : Finset T)
+    (e : ι → ℕ → Option (T × T)) : Prop where
   small : ∀ {r g p q}, e r g = some (p, q) → g ≤ m
   adj : ∀ {r g p q}, e r g = some (p, q) → (C r).Adj p q
-  apart : ∀ {r g p q p' q'}, e r g = some (p, q) → e (!r) g = some (p', q') →
+  apart : ∀ {r r' g p q p' q'}, r ≠ r' → e r g = some (p, q) → e r' g = some (p', q') →
     p ≠ p' ∧ p ≠ q' ∧ q ≠ p' ∧ q ≠ q'
   turn : ∀ {r g p q p' q'}, e r g = some (p, q) → e r (g + 1) = some (p', q') →
     s(p, q) ≠ s(p', q')
@@ -51,7 +51,8 @@ structure Fit (C : Bool → SimpleGraph T) (m : ℕ) (B : Finset T) (e : Bool �
 
 omit [DecidableEq T] in
 theorem State.fit {σ : (Fin (m + 1) × T) × Bool → (Fin (m + 1) × T) × Bool}
-    (S : State C m B e σ) : Fit C m B e := ⟨S.small, S.adj, S.apart, S.turn, S.first⟩
+    (S : State C m B e σ) : Fit C m B e :=
+  ⟨S.small, S.adj, S.apart, S.turn, S.first⟩
 
 /-- The other end of an exchanged edge. -/
 def mate (o : Option (T × T)) (t : T) : Option T :=
@@ -68,27 +69,31 @@ theorem mate_none {o : Option (T × T)} {t : T} (h : ∀ p q, o = some (p, q) �
   · rfl
   · simp [mate, h p q rfl]
 
+open Classical in
 /-- The place joined to `t` in the gap `g`, if there is one. -/
-def mates (e : Bool → ℕ → Option (T × T)) (g : ℕ) (t : T) : Option T :=
-  (mate (e false g) t).or (mate (e true g) t)
+noncomputable def mates (e : ι → ℕ → Option (T × T)) (g : ℕ) (t : T) : Option T :=
+  if h : ∃ r, mate (e r g) t ≠ none then mate (e h.choose g) t else none
 
-theorem Fit.mates_eq (H : Fit C m B e) {r : Bool} {g : ℕ} {p q : T} (h : e r g = some (p, q)) :
+theorem Fit.mates_eq (H : Fit C m B e) {r : ι} {g : ℕ} {p q : T} (h : e r g = some (p, q)) :
     mates e g p = some q ∧ mates e g q = some p := by
-  cases r
-  · simp [mates, h, mate_left, mate_right]
-  · have h1 : ∀ t, (t = p ∨ t = q) → mate (e false g) t = none := fun t ht =>
-      mate_none fun p' q' h' => by
-        have := H.apart h h'
-        rcases ht with rfl | rfl <;> tauto
-    simp [mates, h, h1, mate_left, mate_right]
+  have key : ∀ t t', (t = p ∨ t = q) → mate (e r g) t = some t' → mates e g t = some t' := by
+    intro t t' ht h1
+    have ex : ∃ r, mate (e r g) t ≠ none := ⟨r, by simp [h1]⟩
+    rw [mates, dite_eq_left ex]
+    by_cases h2 : r = ex.choose
+    · rw [← h2, h1]
+    · exact absurd (mate_none fun p' q' h' => by
+        have := H.apart h2 h h'
+        rcases ht with rfl | rfl <;> tauto) ex.choose_spec
+  exact ⟨key _ _ (Or.inl rfl) (by rw [h, mate_left]), key _ _ (Or.inr rfl) (by rw [h, mate_right])⟩
 
 omit [DecidableEq T] in
 theorem mates_none [DecidableEq T] {g : ℕ} {t : T}
-    (h : ∀ r p q, e r g = some (p, q) → t ≠ p ∧ t ≠ q) : mates e g t = none := by
-  simp [mates, mate_none (h false), mate_none (h true)]
+    (h : ∀ r p q, e r g = some (p, q) → t ≠ p ∧ t ≠ q) : mates e g t = none :=
+  dite_eq_right fun ⟨r, hr⟩ => hr (mate_none (h r))
 
 /-- The strands after the exchanges at the edges `e`. -/
-def ofEdges (m : ℕ) (e : Bool → ℕ → Option (T × T)) (a : (Fin (m + 1) × T) × Bool) :
+noncomputable def ofEdges (m : ℕ) (e : ι → ℕ → Option (T × T)) (a : (Fin (m + 1) × T) × Bool) :
     (Fin (m + 1) × T) × Bool :=
   (mates e a.1.1.val a.1.2).elim (a.1, !a.2) fun t => ((a.1.1, t), a.2)
 
@@ -117,7 +122,8 @@ theorem Fit.state (H : Fit C m B e) : State C m B e (ofEdges m e) := by
       by_cases h3 : t = p
       · subst h3; exact Or.inr ⟨q, (H.adj h1).ne, done h1⟩
       · obtain rfl := h2 h3; exact Or.inr ⟨p, h3, fun β => (done h1 β).symm⟩
-  refine ⟨⟨?_, ?_⟩, H.small, done, whole, H.adj, H.apart, H.turn, H.first⟩
+  refine ⟨⟨?_, ?_⟩, H.small, done, whole, H.adj,
+    H.apart, H.turn, H.first⟩
   · rintro ⟨a, β⟩
     obtain ⟨g, hg, t, rfl⟩ := exists_pt a
     rcases or' (t := t) hg with h | ⟨t', -, h⟩
@@ -137,7 +143,7 @@ variable [AddCommGroup T] {s : T}
 
 omit [DecidableEq T] in
 /-- `F` does not change along the steep tours. -/
-structure Links (m : ℕ) (s : T) (e : Bool → ℕ → Option (T × T)) (F : ℕ → T → Bool) : Prop where
+structure Links (m : ℕ) (s : T) (e : ι → ℕ → Option (T × T)) (F : ℕ → T → Bool) : Prop where
   vert : ∀ g < m, ∀ t, (∀ r p q, e r g = some (p, q) → t ≠ p ∧ t ≠ q) → F g t = F (g + 1) t
   pair : ∀ r, ∀ g < m, ∀ p q, e r g = some (p, q) → F g p = F g q ∧ F (g + 1) p = F (g + 1) q
   wrap : ∀ t, (∀ r p q, e r m = some (p, q) → t ≠ p ∧ t ≠ q) → F m t = F 0 (t + s)
@@ -145,7 +151,7 @@ structure Links (m : ℕ) (s : T) (e : Bool → ℕ → Option (T × T)) (F : �
 
 omit [DecidableEq T] in
 /-- There is one steep tour. -/
-def Tied (m : ℕ) (s : T) (e : Bool → ℕ → Option (T × T)) : Prop :=
+def Tied (m : ℕ) (s : T) (e : ι → ℕ → Option (T × T)) : Prop :=
   ∀ F, Links m s e F → ∀ i ≤ m, ∀ t, F i t = F 0 0
 
 variable {σ : (Fin (m + 1) × T) × Bool → (Fin (m + 1) × T) × Bool}
@@ -180,6 +186,8 @@ theorem State.one (S : State C m B e σ) (ht : Tied m s e) : One (up m s) σ := 
   exact fun a b => (k' a).trans (k' b).symm
 
 /-! ### Three tours -/
+
+variable {C : Bool → SimpleGraph T} {W : Option (T × T)} {e : Bool → ℕ → Option (T × T)}
 
 omit [DecidableEq T] in
 /-- Exchanges in all the gaps, and at `W` in the last one, that leave one steep tour. -/
@@ -976,7 +984,8 @@ theorem OkIn.fit [DecidableEq T] (h : K.OkIn add) (hc : Coding T K.N add c) (j :
       · exact h.adj_of_onRun hc (r := true) (ok g hg).1.1.1.1.2
     · simp only [wrapOk, h2, Bool.and_eq_true] at hw
       exact (h.isRun hc false).adj_of_dir (dir_of_runs (r := false) hw.1.1.1.1.2)
-  · intro r g p q p' q' h1 h2
+  · intro r r' g p q p' q' hr h1 h2
+    obtain rfl := Bool.eq_not.2 hr.symm
     rcases table_some h1 with ⟨hg, e⟩ | ⟨rfl, rfl, -⟩
     · rcases table_some h2 with ⟨hg', e'⟩ | ⟨rfl, -⟩
       · obtain ⟨rfl, rfl⟩ := Prod.mk.inj e

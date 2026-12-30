@@ -1,6 +1,18 @@
 module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.CovenMeyerowitzConjecture
+public import KnownResultsPaperLib.Combinatorics.Additive.FugledeUpToThreeHundred
+public import KnownResultsPaperLib.Combinatorics.Hypergraph.RandomSubset
+public import KnownResultsPaperLib.Combinatorics.Hypergraph.UniformSparseUpper
+public import KnownResultsPaperLib.Combinatorics.Hypergraph.UniformSparseWeights
+public import KnownResultsPaperLib.Combinatorics.Hypergraph.UniformSparseLower
+public import KnownResultsPaperLib.Combinatorics.Hypergraph.UniformSparseIndep
+public import KnownResultsPaperLib.Combinatorics.Hypergraph.LinearIndep
+public import KnownResultsPaperLib.Combinatorics.Hypergraph.LocallySparseFibre
+public import KnownResultsPaperLib.Combinatorics.Hypergraph.LocallySparseIndep
+public import KnownResultsPaperLib.Combinatorics.Hypergraph.LocallySparseLower
+public import KnownResultsPaperLib.Combinatorics.Hypergraph.LocallySparseUpper
+public import KnownResultsPaperLib.Combinatorics.Hypergraph.LocallySparseWeights
 public import KnownResultsPaperLib.Combinatorics.MaximallyEven.ChristoffelScales
 public import KnownResultsPaperLib.Combinatorics.MaximallyEven.LyndonStepWord
 public import KnownResultsPaperLib.Combinatorics.Words.RotationSturmian
@@ -76,8 +88,13 @@ public import KnownResultsPaperLib.Combinatorics.ArcTransitiveCirculant
 public import KnownResultsPaperLib.Combinatorics.NormalCirculant
 public import KnownResultsPaperLib.Combinatorics.CirculantList
 public import KnownResultsPaperLib.Combinatorics.Graph.SwitchedTorus
+public import KnownResultsPaperLib.Combinatorics.Graph.TurnBlocks
 public import KnownResultsPaperLib.Combinatorics.Graph.ColourSwitch
 public import KnownResultsPaperLib.Combinatorics.Graph.FourNeighbours
+public import KnownResultsPaperLib.Combinatorics.Graph.FourNeighboursAll
+public import KnownResultsPaperLib.Combinatorics.Graph.HamiltonUnion
+public import KnownResultsPaperLib.Combinatorics.Graph.MoebiusLadder
+public import KnownResultsPaperLib.Combinatorics.Graph.SymmetricSteps
 public import KnownResultsPaperLib.Combinatorics.Graph.SixNeighbours
 public import KnownResultsPaperLib.Combinatorics.Graph.Layers
 public import KnownResultsPaperLib.Combinatorics.Graph.WPath
@@ -90,6 +107,7 @@ public import KnownResultsPaperLib.Combinatorics.Additive.DifferenceSet
 public import KnownResultsPaperLib.Combinatorics.Additive.ParabolaSidon
 public import KnownResultsPaperLib.Combinatorics.Additive.SidonElementary
 public import KnownResultsPaperLib.Combinatorics.Additive.CyclicDifferenceSets
+public import KnownResultsPaperLib.Combinatorics.Additive.CyclicDifferenceSetsTwo
 public import KnownResultsPaperLib.Combinatorics.Coding.VarshamovTenengoltsPerfect
 public import KnownResultsPaperLib.Probability.SignalDetection.RocArea
 public import KnownResultsPaperLib.Probability.SignalDetection.GaussianRocArea

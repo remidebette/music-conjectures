@@ -5,13 +5,18 @@ neighbours and all notes connected. A count of what is proved elsewhere, not a p
 
     python scripts/backbite_cover.py
 """
+import glob
+import re
 from collections import Counter, defaultdict
 from math import gcd
+from pathlib import Path
 
 # proved for every number of notes; (1, 2) is Kazazi's Corollary 1.2
-FAMILIES = {(1, 2): "1,2", (1, 3): "1,3", (1, 4): "1,4", (2, 3): "2,3"}
-# proved one by one: thirds on 12 notes, and Paths/BackbiteFew.lean
-SINGLE = [(12, 3, 4), (12, 1, 5), (14, 1, 6), (15, 1, 5), (16, 1, 7), (18, 1, 6), (18, 1, 8)]
+FAMILIES = {(1, 2): "1,2", (1, 3): "1,3", (1, 4): "1,4", (2, 3): "2,3", (3, 4): "3,4"}
+# proved one by one: Paths/BackbiteFew.lean, and the theorems of Paths/BackbiteRings, read there
+FEW = [(12, 1, 5), (14, 1, 6), (15, 1, 5), (16, 1, 7), (18, 1, 6), (18, 1, 8)]
+RINGS = [tuple(map(int, m)) for f in sorted(glob.glob(str(Path(__file__).parent.parent / "MusicConjectures/Paths/BackbiteRings/*.lean")))
+         for m in re.findall(r"^theorem linked(\d+)S(\d+)S(\d+)", Path(f).read_text(encoding="utf-8"), re.M)]
 
 
 def kind(n, a, b):
@@ -22,7 +27,8 @@ def kind(n, a, b):
 
 def main():
     total, proved, left = 0, Counter(), defaultdict(list)
-    single = {(n, kind(n, a, b)) for n, a, b in SINGLE}
+    single = {(n, kind(n, a, b)) for n, a, b in FEW}
+    rings = {(n, kind(n, a, b)) for n, a, b in RINGS}
     for n in range(5, 34):
         half = range(1, (n + 1) // 2)
         kinds = {kind(n, a, b) for a in half for b in half if a < b and gcd(gcd(a, b), n) == 1}
@@ -36,6 +42,8 @@ def main():
                 proved[known[k]] += 1
             elif (n, k) in single:
                 proved["one by one"] += 1
+            elif (n, k) in rings:
+                proved["books"] += 1
             else:
                 left[n].append(k)
     print(total, "pairs; proved", sum(proved.values()), dict(proved), "; left", total - sum(proved.values()))
