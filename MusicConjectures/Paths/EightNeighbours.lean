@@ -94,11 +94,12 @@ the heights of the exchanges are chosen one after the other along a tree (`Bundl
 multiples have index 13 or more (`OrderFourStep.lean`). With pairs `(i, j)`, `i` modulo 13 and `j`
 modulo 4, the steps (0, 1), (1, 0), (2, 0) and (3, 0) are such a set, with (0, 1) as `y`.
 
-With fewer classes, the orders 4, 5 and 6 are in `EightNeighboursFew.lean`.
+With fewer classes, the orders 4, 5 and 6 are in `EightNeighboursFew.lean`. A step with two tours,
+when the others generate the whole group, is in `EightNeighboursTwoTours.lean`.
 
 These are parts of the case of eight neighbours of a question of B. Alspach (Research problem
 59, *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4). Many sets of steps are
-in none of the eight: on 20 notes, the steps 2, 4, 5 and 6, since only 5 leaves the even notes,
+in none of these: on 20 notes, the steps 2, 4, 5 and 6, since only 5 leaves the even notes,
 there are two layers, and the multiples of 5 make five tours. Two preprints of December 2026 claim
 more, and we know of no confirmation of either; neither is refereed. Q. Peng and P. Wu, *Hamilton
 decompositions of eight-regular abelian Cayley graphs* (zenodo.25152780), Theorem A p. 1, claims

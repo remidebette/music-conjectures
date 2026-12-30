@@ -277,6 +277,11 @@ public import MusicConjectures.Paths.OrderFiveSheets
 public import MusicConjectures.Paths.OrderSixSheets
 public import MusicConjectures.Paths.OrderSixSheetsTwelve
 public import MusicConjectures.Paths.EightNeighboursFew
+public import MusicConjectures.Paths.FreeSquares
+public import MusicConjectures.Paths.TwoCircles
+public import MusicConjectures.Paths.TwoTourTree
+public import MusicConjectures.Paths.TwoTourStep
+public import MusicConjectures.Paths.EightNeighboursTwoTours
 public import MusicConjectures.Paths.BundleLabels
 public import MusicConjectures.Paths.BundleFill
 public import MusicConjectures.Paths.OrderFourStep
