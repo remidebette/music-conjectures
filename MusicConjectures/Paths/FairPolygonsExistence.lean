@@ -392,7 +392,7 @@ variable {p q : ℕ} [hp : Fact p.Prime] [hq : Fact q.Prime]
 theorem exists_short_polyLattice {s : ZMod p} (hs1 : s ≠ 1) (hs : s ^ q = 1)
     {R : ℝ} (hRpos : 0 < R) (hR : (p : ℝ) ^ (q - 2) < R ^ (q - 1)) :
     ∃ v : ZMod q → ℤ, InPolyLattice p q s v ∧ v ≠ 0 ∧
-      ∀ m : ZMod q, |(v m : ℝ)| ≤ (q - 1 : ℝ) * R := by
+      ∀ m : ZMod q, |(v m : ℝ)| ≤ if m.val < q - 1 then R else (q - 1 : ℝ) * R := by
   have : NeZero q := ⟨hq.1.ne_zero⟩
   have : NeZero p := ⟨hp.1.ne_zero⟩
   have hq2 : 2 ≤ q := hq.1.two_le
@@ -578,12 +578,10 @@ theorem exists_short_polyLattice {s : ZMod p} (hs1 : s ≠ 1) (hs : s ^ q = 1)
       exact abs_lt.2 (hwS i (Set.mem_univ i))
     intro m
     by_cases hm : m.val < q - 1
-    · have h1 : |(v m : ℝ)| < R := by simpa [v, hm] using hlt_bd ⟨m.val, hm⟩
-      have hq1 : (1 : ℝ) ≤ (q - 1 : ℝ) := by
-        have : (2 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq2
-        linarith
-      nlinarith
-    · simp only [v, dite_eq_right hm, Int.cast_neg, abs_neg, Int.cast_sum]
+    · rw [ite_eq_left hm]
+      exact (by simpa [v, hm] using hlt_bd ⟨m.val, hm⟩ : |(v m : ℝ)| < R).le
+    · rw [ite_eq_right hm]
+      simp only [v, dite_eq_right hm, Int.cast_neg, abs_neg, Int.cast_sum]
       calc |∑ i : Fin (q - 1), (v0 i : ℝ)|
           ≤ ∑ i : Fin (q - 1), |(v0 i : ℝ)| := Finset.abs_sum_le_sum_abs _ _
         _ ≤ ∑ _i : Fin (q - 1), R := Finset.sum_le_sum fun i _ => (hlt_bd i).le
@@ -595,7 +593,7 @@ theorem exists_near_polyLattice {s : ZMod p} (hs1 : s ≠ 1) (hs : s ^ q = 1)
     {R : ℝ} (hRpos : 0 < R) (hR : (p : ℝ) ^ (q - 2) < R ^ (q - 1))
     (y : ZMod q → ℝ) (hy : ∑ m, y m = 0) :
     ∃ u : ZMod q → ℤ, InPolyLattice p q s u ∧
-      ∀ m : ZMod q, |y m - (u m : ℝ)| ≤ ((q - 1 : ℝ) ^ 2 / 2) * R := by
+      ∀ m : ZMod q, |y m - (u m : ℝ)| ≤ ((2 * q - 3 : ℝ) / 2) * R := by
   have : NeZero q := ⟨hq.1.ne_zero⟩
   have hqpos : 0 < q := hq.1.pos
   have : Nonempty (Fin (q - 1)) := ⟨⟨0, by have := hq.1.two_le; omega⟩⟩
@@ -652,14 +650,71 @@ theorem exists_near_polyLattice {s : ZMod p} (hs1 : s ≠ 1) (hs : s ^ q = 1)
           |c j - (n j : ℝ)| * |((cycShift^[j.val] v m : ℤ) : ℝ)| := by
           refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => ?_)
           rw [← sub_mul, abs_mul]
-    _ ≤ ∑ _j : Fin (q - 1), (1 / 2 : ℝ) * ((q - 1 : ℝ) * R) := by
+    _ ≤ ∑ j : Fin (q - 1), (1 / 2 : ℝ) * |((cycShift^[j.val] v m : ℤ) : ℝ)| := by
           refine Finset.sum_le_sum fun j _ => ?_
-          refine mul_le_mul (abs_sub_round (c j)) ?_ (abs_nonneg _) (by norm_num)
+          exact mul_le_mul_of_nonneg_right (abs_sub_round (c j)) (abs_nonneg _)
+    _ = (1 / 2 : ℝ) * ∑ j : Fin (q - 1), |((v (m - (j.val : ZMod q)) : ℤ) : ℝ)| := by
+          rw [← Finset.mul_sum]
+          congr 1; refine Finset.sum_congr rfl fun j _ => ?_
           rw [cycShift_iter_apply]
-          exact hvbd _
-    _ = ((q - 1 : ℝ) ^ 2 / 2) * R := by
-          rw [Finset.sum_const, card_fin, nsmul_eq_mul, Nat.cast_sub (by omega), Nat.cast_one]
-          ring
+    _ ≤ (1 / 2 : ℝ) * ((2 * q - 3 : ℝ) * R) := by
+          refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+          have hq2 : 2 ≤ q := hq.1.two_le
+          let f : Fin (q - 1) → ℝ := fun j =>
+            if (m - (j.val : ZMod q)).val < q - 1 then R else (q - 1 : ℝ) * R
+          have hsum_le : ∑ j : Fin (q - 1), |((v (m - (j.val : ZMod q)) : ℤ) : ℝ)| ≤
+              ∑ j : Fin (q - 1), f j :=
+            Finset.sum_le_sum fun j _ => hvbd (m - (j.val : ZMod q))
+          refine hsum_le.trans ?_
+          let last : ZMod q := ((q - 1 : ℕ) : ZMod q)
+          have hlast_val : last.val = q - 1 := ZMod.val_natCast_of_lt (by omega)
+          have hq1_ge : (1 : ℝ) ≤ (q - 1 : ℝ) := by
+            have : (2 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq2
+            linarith
+          have hq2_nonneg : (0 : ℝ) ≤ (q - 2 : ℝ) := by
+            have : (2 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq2
+            linarith
+          have hf_sum : ∑ j : Fin (q - 1), f j ≤ (2 * q - 3 : ℝ) * R := by
+            by_cases hex : ∃ j₀ : Fin (q - 1), m - (j₀.val : ZMod q) = last
+            · obtain ⟨j₀, hj₀⟩ := hex
+              rw [← Finset.add_sum_erase univ f (mem_univ j₀)]
+              have hval0 : f j₀ = (q - 1 : ℝ) * R := by
+                simp only [f, hj₀, hlast_val, lt_self_iff_false, ↓reduceIte]
+              have hrest : ∑ j ∈ univ.erase j₀, f j = (q - 2 : ℝ) * R := by
+                have hcongr : ∀ j ∈ univ.erase j₀, f j = R := fun j hj => by
+                  have hjne : j ≠ j₀ := (mem_erase.1 hj).1
+                  have hne_last : m - (j.val : ZMod q) ≠ last := by
+                    intro heq
+                    apply hjne
+                    have h1 : (j.val : ZMod q) = (j₀.val : ZMod q) := by
+                      linear_combination -heq + hj₀
+                    have h2 := (ZMod.natCast_eq_natCast_iff' j.val j₀.val q).1 h1
+                    rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at h2
+                    exact Fin.ext h2
+                  have hlt : (m - (j.val : ZMod q)).val < q - 1 := by
+                    have hltq := ZMod.val_lt (m - (j.val : ZMod q))
+                    have hne_val : (m - (j.val : ZMod q)).val ≠ q - 1 := fun h =>
+                      hne_last (ZMod.val_injective q (h.trans hlast_val.symm))
+                    omega
+                  simp only [f, ite_eq_left hlt]
+                rw [Finset.sum_congr rfl hcongr, Finset.sum_const,
+                    card_erase_of_mem (mem_univ j₀), card_fin, nsmul_eq_mul,
+                    Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
+                push_cast; ring
+              rw [hval0, hrest]; linarith
+            · have hcongr : ∀ j ∈ univ, f j = R := fun j _ => by
+                have hne_last : m - (j.val : ZMod q) ≠ last := fun h => hex ⟨j, h⟩
+                have hlt : (m - (j.val : ZMod q)).val < q - 1 := by
+                  have hltq := ZMod.val_lt (m - (j.val : ZMod q))
+                  have hne_val : (m - (j.val : ZMod q)).val ≠ q - 1 := fun h =>
+                    hne_last (ZMod.val_injective q (h.trans hlast_val.symm))
+                  omega
+                simp only [f, ite_eq_left hlt]
+              rw [Finset.sum_congr rfl hcongr, Finset.sum_const, card_fin, nsmul_eq_mul,
+                  Nat.cast_sub (by omega), Nat.cast_one]
+              nlinarith
+          exact hf_sum
+    _ = ((2 * q - 3 : ℝ) / 2) * R := by ring
 
 end Minkowski
 
@@ -678,7 +733,7 @@ theorem exists_polygonChoice_of_large {q : ℕ} [NeZero q] (hq : q.Prime) (hq3 :
     by_contra h
     have : q = 4 := by omega
     subst this; exact (by decide : ¬ Nat.Prime 4) hq
-  let δ : ℝ := 1 / (8 * (q + 1 : ℝ) * (q - 2 : ℝ))
+  let δ : ℝ := 1 / (3 * (q + 1 : ℝ) * (q - 2 : ℝ))
   let α : ℝ := 1 / (q + 1 : ℝ) - 3 * δ
   let β : ℝ := 1 / (q + 1 : ℝ) - δ
   let B : ℝ := (1 - α - β) / (q - 2 : ℝ)
@@ -722,10 +777,10 @@ theorem exists_polygonChoice_of_large {q : ℕ} [NeZero q] (hq : q.Prime) (hq3 :
     have hq2g1 : (1 : ℝ) < (q : ℝ) - 2 := by
       have : (5 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq5
       linarith
-    have hlt : 3 / (8 * (q + 1 : ℝ) * (q - 2 : ℝ)) < 1 / (q + 1 : ℝ) := by
+    have hlt : 3 / (3 * (q + 1 : ℝ) * (q - 2 : ℝ)) < 1 / (q + 1 : ℝ) := by
       rw [div_lt_div_iff₀ (by positivity) hq1p]; nlinarith
-    have h3 : 3 * (1 / (8 * (q + 1 : ℝ) * (q - 2 : ℝ))) =
-        3 / (8 * (q + 1 : ℝ) * (q - 2 : ℝ)) := by ring
+    have h3 : 3 * (1 / (3 * (q + 1 : ℝ) * (q - 2 : ℝ))) =
+        3 / (3 * (q + 1 : ℝ) * (q - 2 : ℝ)) := by ring
     linarith
   have hslack1 : 0 < β - α := by simp only [α, β]; linarith
   have hslack2 : 0 < 2 / (q + 1 : ℝ) - (α + β) := by
@@ -736,45 +791,40 @@ theorem exists_polygonChoice_of_large {q : ℕ} [NeZero q] (hq : q.Prime) (hq3 :
   have hq5r : (5 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq5
   have hslack3 : 0 < 2 / (q + 1 : ℝ) - (B + (β - α)) := by
     rw [hB_eq, show β - α = 2 * δ by simp [α, β]; ring]
-    have hgap : 2 / (q + 1 : ℝ) - (q - 1 : ℝ) / ((q + 1 : ℝ) * (q - 2 : ℝ)) =
-        (q - 3 : ℝ) / ((q + 1 : ℝ) * (q - 2 : ℝ)) := by field_simp; ring
-    have h1 : 4 * δ / (q - 2 : ℝ) + 2 * δ ≤ 6 * δ := by
-      linarith [div_le_self (show 0 ≤ 4 * δ by positivity) (show (1 : ℝ) ≤ (q : ℝ) - 2 by linarith)]
-    have h2 : 6 * δ < (q - 3 : ℝ) / ((q + 1 : ℝ) * (q - 2 : ℝ)) := by
-      rw [show 6 * δ = (3 / 4 : ℝ) / ((q + 1 : ℝ) * (q - 2 : ℝ)) by
-        simp only [δ]; field_simp; norm_num]
-      exact div_lt_div_of_pos_right (by linarith) (by positivity)
-    linarith
+    have hval : 2 / (q + 1 : ℝ) -
+        ((q - 1 : ℝ) / ((q + 1 : ℝ) * (q - 2 : ℝ)) + 4 * δ / (q - 2 : ℝ) + 2 * δ) =
+        (3 * (q : ℝ) ^ 2 - 17 * (q : ℝ) + 18) / (3 * (q + 1 : ℝ) * (q - 2 : ℝ) ^ 2) := by
+      simp only [δ]; field_simp; ring
+    rw [hval]
+    have hnum : (0 : ℝ) < 3 * (q : ℝ) ^ 2 - 17 * (q : ℝ) + 18 := by nlinarith
+    positivity
   have hslack4 : 0 < (α + B) - 2 / (q + 1 : ℝ) := by
     rw [hB_eq]; simp only [α]
-    have hgap : 1 / (q + 1 : ℝ) + (q - 1 : ℝ) / ((q + 1 : ℝ) * (q - 2 : ℝ)) - 2 / (q + 1 : ℝ) =
-        1 / ((q + 1 : ℝ) * (q - 2 : ℝ)) := by field_simp; ring
-    have h1 : 0 ≤ 4 * δ / (q - 2 : ℝ) := by positivity
-    have h2 : 3 * δ < 1 / ((q + 1 : ℝ) * (q - 2 : ℝ)) := by
-      rw [show 3 * δ = (3 / 8 : ℝ) / ((q + 1 : ℝ) * (q - 2 : ℝ)) by
-        simp only [δ]; field_simp]
-      exact div_lt_div_of_pos_right (by norm_num) (by positivity)
-    linarith
+    have hval : 1 / (q + 1 : ℝ) - 3 * δ +
+        ((q - 1 : ℝ) / ((q + 1 : ℝ) * (q - 2 : ℝ)) + 4 * δ / (q - 2 : ℝ)) - 2 / (q + 1 : ℝ) =
+        4 / (3 * (q + 1 : ℝ) * (q - 2 : ℝ) ^ 2) := by
+      simp only [δ]; field_simp; ring
+    rw [hval]; positivity
   let M_slack : ℝ := min (min (β - α) (2 / (q + 1 : ℝ) - (α + β)))
     (min (2 / (q + 1 : ℝ) - (B + (β - α))) ((α + B) - 2 / (q + 1 : ℝ)))
-  let ε : ℝ := min M_slack α / 10
+  let ε : ℝ := min M_slack α / 4
   have hε_pos : 0 < ε := by
     have : 0 < M_slack := lt_min (lt_min hslack1 hslack2) (lt_min hslack3 hslack4)
     have := lt_min this hα_pos
     simp only [ε]; linarith
-  have h10ε : 10 * ε ≤ M_slack := by
+  have h4ε : 4 * ε ≤ M_slack := by
     have := min_le_left M_slack α; simp only [ε]; linarith
-  have hε1 : 10 * ε ≤ β - α := h10ε.trans ((min_le_left _ _).trans (min_le_left _ _))
-  have hε2 : 10 * ε ≤ 2 / (q + 1 : ℝ) - (α + β) :=
-    h10ε.trans ((min_le_left _ _).trans (min_le_right _ _))
-  have hε3 : 10 * ε ≤ 2 / (q + 1 : ℝ) - (B + (β - α)) :=
-    h10ε.trans ((min_le_right _ _).trans (min_le_left _ _))
-  have hε4 : 10 * ε ≤ (α + B) - 2 / (q + 1 : ℝ) :=
-    h10ε.trans ((min_le_right _ _).trans (min_le_right _ _))
-  have hεα : 10 * ε ≤ α := by have := min_le_right M_slack α; simp only [ε]; linarith
+  have hε1 : 4 * ε ≤ β - α := h4ε.trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hε2 : 4 * ε ≤ 2 / (q + 1 : ℝ) - (α + β) :=
+    h4ε.trans ((min_le_left _ _).trans (min_le_right _ _))
+  have hε3 : 4 * ε ≤ 2 / (q + 1 : ℝ) - (B + (β - α)) :=
+    h4ε.trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hε4 : 4 * ε ≤ (α + B) - 2 / (q + 1 : ℝ) :=
+    h4ε.trans ((min_le_right _ _).trans (min_le_right _ _))
+  have hεα : 4 * ε ≤ α := by have := min_le_right M_slack α; simp only [ε]; linarith
   have hq1_pos : (0 : ℝ) < (q : ℝ) - 1 := by linarith
-  let Cq : ℝ := (q - 1 : ℝ) ^ 2
-  have hCq_pos : 0 < Cq := sq_pos_of_pos hq1_pos
+  let Cq : ℝ := 2 * (q : ℝ) - 3
+  have hCq_pos : 0 < Cq := by simp only [Cq]; linarith
   refine ⟨Nat.ceil ((Cq / ε) ^ (q - 1) + 2 / ε + (q + 1 : ℝ)), ?_⟩
   intro p hp hP s hs1 hs
   have : NeZero p := ⟨hp.1.ne_zero⟩
@@ -809,8 +859,8 @@ theorem exists_polygonChoice_of_large {q : ℕ} [NeZero q] (hq : q.Prime) (hq3 :
     have hq_ne : (q : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hq.ne_zero
     field_simp; ring
   obtain ⟨u, huL, hu_near⟩ := exists_near_polyLattice hs1 hs hR_pos hR_gt y hy_sum
-  have hρ_eq : ((q - 1 : ℝ) ^ 2 / 2) * R = (ε / 2) * (p : ℝ) := by
-    have hq1_ne : (q : ℝ) - 1 ≠ 0 := ne_of_gt hq1_pos
+  have hρ_eq : ((2 * q - 3 : ℝ) / 2) * R = (ε / 2) * (p : ℝ) := by
+    have hCq_ne : (2 * (q : ℝ) - 3) ≠ 0 := ne_of_gt hCq_pos
     simp only [R, Cq]; field_simp
   have hnear : ∀ m : ZMod q, |y m - (u m : ℝ)| ≤ (ε / 2) * (p : ℝ) := fun m => by
     rw [← hρ_eq]; exact hu_near m
