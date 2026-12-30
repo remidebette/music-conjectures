@@ -23,7 +23,8 @@ namespace HostLayers
 
 open SimpleGraph EdgeColours Strands
 
-variable {A : Type*} [AddCommGroup A] {G : SimpleGraph A} {s : Fin 4 → A} {N : ℕ}
+variable {A : Type*} [AddCommGroup A] {G : SimpleGraph A} {s : Fin 4 → A}
+  {N : Fin 4 → AddSubgroup A → ℕ}
   {R : Fin 4 → Set (A → Bool)} {i j : Fin 4} {M H K : AddSubgroup A} {E : Set (A × A)}
 
 /-- The functions that are constant on the classes of `M` and at the two ends of each edge of
@@ -55,8 +56,10 @@ variable [DecidableEq A]
 /-- **One trade, one more edge for each of the two colours.** The places `u` and `v` of the two
 edges are chosen on their own. -/
 theorem Within.trade [Finite A] (hs : Apart s) (W : Within G s N R) (top : H ⊔ K = ⊤)
-    (room : 3 * N < Nat.card (H ⊓ K : AddSubgroup A)) (hi : i = 0 ∨ i = 1) (hj : j = 2 ∨ j = 3)
-    {E E' : Set (A × A)} (ei : R i = told H E) (ej : R j = told K E') {u v : A}
+    (room : ∀ i j, (i = 0 ∨ i = 1) → (j = 2 ∨ j = 3) →
+      2 * N i (H ⊓ K) + 2 * N j (H ⊓ K) < Nat.card (H ⊓ K : AddSubgroup A))
+    (hi : i = 0 ∨ i = 1) (hj : j = 2 ∨ j = 3) {E E' : Set (A × A)} (ei : R i = told H E)
+    (ej : R j = told K E') {u v : A}
     (h1 : ∃ Z ∈ told H E, Z u ≠ Z (u + s j)) (h2 : ∃ Z ∈ told K E', Z v ≠ Z (v + s i)) :
     ∃ R', Within G s N R' ∧ R' i = told H (insert (u + s j, u) E) ∧
       R' j = told K (insert (v + s i, v) E') ∧ ∀ t, t ≠ i → t ≠ j → R' t = R t := by
@@ -81,7 +84,11 @@ theorem Within.trade [Finite A] (hs : Apart s) (W : Within G s N R) (top : H ⊔
   rw [← ei] at s1
   rw [← ej] at s2
   have C' := C.join hs hij (H ⊓ K) (fun Z hZ x l hl => by rw [ei] at hZ; exact hZ.1 x l hl.1)
-    (fun Z hZ x l hl => by rw [ej] at hZ; exact hZ.1 x l hl.2) (by omega) s1 s2
+    (fun Z hZ x l hl => by rw [ej] at hZ; exact hZ.1 x l hl.2) (by
+      have := room i j hi hj
+      have h1 := hn i (H ⊓ K)
+      have h2 := hn j (H ⊓ K)
+      omega) s1 s2
   have ri : joined s R i j x i = told H (insert (u + s j, u) E) := by
     rw [← told_insert xu, ← ei]; simp [joined]
   have rj : joined s R i j x j = told K (insert (v + s i, v) E') := by
@@ -97,9 +104,11 @@ theorem Within.trade [Finite A] (hs : Apart s) (W : Within G s N R) (top : H ⊔
     rcases hi with rfl | rfl <;> rcases ht with rfl | rfl <;> decide
   rcases hj with rfl | rfl
   · obtain ⟨e, rfl, h⟩ := half d c2
-    exact ⟨n + 3, e, d', C', h, by rwa [rt 3 (ni 3 (Or.inr rfl)) (by decide)], by omega⟩
+    exact ⟨_, e, d', C', h, by rwa [rt 3 (ni 3 (Or.inr rfl)) (by decide)],
+      fun t M => by have := hn t M; omega⟩
   · obtain ⟨e, rfl, h⟩ := half d' c3
-    exact ⟨n + 3, d, e, C', by rwa [rt 2 (ni 2 (Or.inl rfl)) (by decide)], h, by omega⟩
+    exact ⟨_, d, e, C', by rwa [rt 2 (ni 2 (Or.inl rfl)) (by decide)], h,
+      fun t M => by have := hn t M; omega⟩
 
 /-- The edges of the colour `t` in a list of trades: the trade `k` is between the colours `p k` and
 `q k`, at the places `u k` and `v k`. -/
@@ -110,8 +119,10 @@ def edges {Λ : Type*} (s : Fin 4 → A) (p q : Λ → Fin 4) (u v : Λ → A) (
 /-- **Many trades.** For each trade and each of its two colours, some function tells the two ends of
 its edge apart, but not those of the other edges of this colour. -/
 theorem Within.many [Finite A] (hs : Apart s) (top : H ⊔ K = ⊤)
-    (room : 3 * N < Nat.card (H ⊓ K : AddSubgroup A)) {Λ : Type*} [DecidableEq Λ]
-    {p q : Λ → Fin 4} {u v : Λ → A} (hp : ∀ k, p k = 0 ∨ p k = 1) (hq : ∀ k, q k = 2 ∨ q k = 3)
+    (room : ∀ i j, (i = 0 ∨ i = 1) → (j = 2 ∨ j = 3) →
+      2 * N i (H ⊓ K) + 2 * N j (H ⊓ K) < Nat.card (H ⊓ K : AddSubgroup A))
+    {Λ : Type*} [DecidableEq Λ] {p q : Λ → Fin 4} {u v : Λ → A} (hp : ∀ k, p k = 0 ∨ p k = 1)
+    (hq : ∀ k, q k = 2 ∨ q k = 3)
     (R₀ : Within G s N fun t => if t = 0 ∨ t = 1 then told H ∅ else told K ∅) (S : Finset Λ)
     (cut : ∀ k ∈ S, ∃ Z : A → Bool, (∀ x, ∀ l ∈ H, Z (x + l) = Z x) ∧ Z (u k) ≠ Z (u k + s (q k)) ∧
       ∀ k' ∈ S, k' ≠ k → p k' = p k → Z (u k' + s (q k')) = Z (u k'))

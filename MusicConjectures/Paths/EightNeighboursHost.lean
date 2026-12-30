@@ -28,8 +28,9 @@ there is one row, and `s` if there are more.
   `±d`.
 
 The steps 2, 4, 5 and 8 are such a set on every multiple of 20 from 140 notes on, with 5 as `a` and
-4 as `b`: one row of two classes. Here twice 5 is the sum of 2 and 8. The steps 4, 9, 6 and 30 on 900 notes, with 4 as `a` and 9 as `b`, have two rows of three
-classes. There only 4 and 9 generate together, and neither of them alone meets all the classes of
+4 as `b`: one row of two classes. Here twice 5 is the sum of 2 and 8. The steps 4, 9, 6 and
+30 on 900 notes, with 4 as `a` and 9 as `b`, have two rows of three classes. There only 4 and 9
+generate together, and neither of them alone meets all the classes of
 the two others.
 
 This is part of the case of eight neighbours of a question of B. Alspach (Research problem 59,
@@ -58,33 +59,21 @@ theorem isHamiltonDecomposableInto_of_room [DecidableEq A] {S : Finset A} (eight
   rw [EdgeColours.circulantGraph_eq eight neg ha hb hc hd ab cd ac ad bc bd]
   exact isHamiltonDecomposableInto_of_pair ab cd ac ad bc bd gen room
 
-/-- **Large groups for the numbers of tours.** Each of the four steps makes at most `t` tours, and
-two of them generate the group. If the group has more than `t (12 t + 52)` elements, nothing else is
-asked. -/
-theorem isHamiltonDecomposableInto_of_large [DecidableEq A] {S : Finset A} (eight : S.card = 8)
+/-- **Large classes for the numbers of tours.** Each of the four steps makes at most `t` tours, and
+two of them generate the group. The two others generate a subgroup of more than `12 t + 52`
+elements. -/
+theorem isHamiltonDecomposableInto_of_size [DecidableEq A] {S : Finset A} (eight : S.card = 8)
     (neg : ∀ x ∈ S, -x ∈ S) {a b c d : A} (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S) (hd : d ∈ S)
     (ab : Steps a b) (cd : Steps c d) (ac : Steps a c) (ad : Steps a d) (bc : Steps b c)
     (bd : Steps b d) (gen : AddSubgroup.closure {a, b} = ⊤) {t : ℕ}
     (tours : ∀ u ∈ ({a, b, c, d} : Finset A), (AddSubgroup.zmultiples u).index ≤ t)
-    (large : t * (12 * t + 52) < Nat.card A) :
+    (size : 12 * t + 52 < Nat.card (AddSubgroup.closure {c, d})) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
   refine isHamiltonDecomposableInto_of_room eight neg ha hb hc hd ab cd ac ad bc bd gen ?_
   set K := AddSubgroup.closure {c, d} with hK
-  have cK : AddSubgroup.zmultiples c ≤ K := by
-    rw [AddSubgroup.zmultiples_le]
-    exact AddSubgroup.subset_closure (by simp)
   have rel : ∀ u ∈ ({a, b, c, d} : Finset A), (AddSubgroup.zmultiples u).relIndex K ≤ t :=
     fun u hu => (Nat.le_of_dvd (Nat.pos_of_ne_zero AddSubgroup.index_ne_zero_of_finite)
       (AddSubgroup.relIndex_dvd_index_of_normal _ _)).trans (tours u hu)
-  -- the size of the classes
-  have size : 12 * t + 52 < Nat.card K := by
-    by_contra h
-    have h1 := K.card_mul_index
-    have h2 := Nat.le_of_dvd (Nat.pos_of_ne_zero AddSubgroup.index_ne_zero_of_finite)
-      (AddSubgroup.index_dvd_of_le cK)
-    have h3 := Nat.mul_le_mul (not_lt.1 h) (h2.trans (tours c (by simp)))
-    rw [h1, mul_comm] at h3
-    omega
   refine Room.mono (s' := t) (t' := t) ?_ (max_le (tours a (by simp)) (tours b (by simp)))
     (max_le (rel c (by simp)) (rel d (by simp)))
   have m1 : 0 < addOrderOf (a : A ⧸ K) := addOrderOf_pos _
@@ -102,5 +91,28 @@ theorem isHamiltonDecomposableInto_of_large [DecidableEq A] {S : Finset A} (eigh
   · split_ifs <;> omega
   · omega
   · rw [e']; omega
+
+/-- **Large groups for the numbers of tours.** Each of the four steps makes at most `t` tours, and
+two of them generate the group. If the group has more than `t (12 t + 52)` elements, nothing else is
+asked. -/
+theorem isHamiltonDecomposableInto_of_large [DecidableEq A] {S : Finset A} (eight : S.card = 8)
+    (neg : ∀ x ∈ S, -x ∈ S) {a b c d : A} (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S) (hd : d ∈ S)
+    (ab : Steps a b) (cd : Steps c d) (ac : Steps a c) (ad : Steps a d) (bc : Steps b c)
+    (bd : Steps b d) (gen : AddSubgroup.closure {a, b} = ⊤) {t : ℕ}
+    (tours : ∀ u ∈ ({a, b, c, d} : Finset A), (AddSubgroup.zmultiples u).index ≤ t)
+    (large : t * (12 * t + 52) < Nat.card A) :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  refine isHamiltonDecomposableInto_of_size eight neg ha hb hc hd ab cd ac ad bc bd gen tours ?_
+  set K := AddSubgroup.closure {c, d} with hK
+  have cK : AddSubgroup.zmultiples c ≤ K := by
+    rw [AddSubgroup.zmultiples_le]
+    exact AddSubgroup.subset_closure (by simp)
+  by_contra h
+  have h1 := K.card_mul_index
+  have h2 := Nat.le_of_dvd (Nat.pos_of_ne_zero AddSubgroup.index_ne_zero_of_finite)
+    (AddSubgroup.index_dvd_of_le cK)
+  have h3 := Nat.mul_le_mul (not_lt.1 h) (h2.trans (tours c (by simp)))
+  rw [h1, mul_comm] at h3
+  omega
 
 end EightSteps

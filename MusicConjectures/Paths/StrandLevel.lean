@@ -22,7 +22,8 @@ namespace HostLayers
 
 open SimpleGraph EdgeColours Strands
 
-variable {A : Type*} [AddCommGroup A] {G : SimpleGraph A} {s : Fin 4 → A} {N : ℕ}
+variable {A : Type*} [AddCommGroup A] {G : SimpleGraph A} {s : Fin 4 → A}
+  {N : Fin 4 → AddSubgroup A → ℕ}
   {R : Fin 4 → Set (A → Bool)} {i j : Fin 4} {K : AddSubgroup A}
   {D D' : (A ⧸ K → Bool) → Prop}
 
