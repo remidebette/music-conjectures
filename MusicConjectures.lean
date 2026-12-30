@@ -122,6 +122,7 @@ public import MusicConjectures.Paths.FairPolygonsExistence
 public import MusicConjectures.Paths.BalancedRatioOrder
 public import MusicConjectures.Paths.BrickOrder
 public import MusicConjectures.Paths.BoardPacking
+public import MusicConjectures.Paths.ManyStepsDual
 public import MusicConjectures.Paths.ChangeDrills
 public import MusicConjectures.VoiceLeading.VoiceTours
 public import MusicConjectures.VoiceLeading.Data.VoiceToursData
