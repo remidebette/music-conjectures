@@ -190,6 +190,7 @@ public import MusicConjectures.Paths.BackbiteThirdOfOctave
 public import MusicConjectures.Paths.BackbiteNest
 public import MusicConjectures.Paths.BackbiteFewestRungs
 public import MusicConjectures.Paths.BackbiteStuck
+public import MusicConjectures.Paths.BackbiteStuckFamily
 public import MusicConjectures.Paths.BackbiteTriads
 public import MusicConjectures.Paths.BackbiteKeys
 public import MusicConjectures.Paths.HamCycles
