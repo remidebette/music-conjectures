@@ -335,6 +335,25 @@ at a time. The Lean proof takes the longest climb instead, which needs less coun
 `scripts/backbite_layers.py` finds the lists, 5 508 cases in all; the kernel checks them in less than a minute. The rules
 (`BackbiteLayersRules.lean`, `BackbiteLayersLast.lean`) and the folding hold for layers of any number k of notes in a ring; only the lists are for k = 3.
 
+### The rows with the fewest rungs (`BackbiteFewestRungs.lean`)
+
+**On any number of notes, take any two steps a and b, a of order at least 3. The steps a alone split the notes into d cycles. A row
+uses the step b at least d − 1 times (`index_le_joints`), and the rows that use it exactly d − 1 times are all linked**
+(`linked_of_fewest_steps`, for any finite commutative group; `linked_of_fewest_steps_zmod` on the note clock, where d = gcd(n, a)). For
+a ring of layers the steps b are the rungs (`Layers.Layered.linked_of_fewest_rungs`).
+
+- **One run on each cycle.** Such a row goes once round each cycle of rails, then takes a rung to the next cycle (`Rails.exists_rowOf`).
+- **Folding.** One backbite for each cycle glues it to the loop made of those before. The row becomes a **loop**: a row whose two ends
+  are neighbours, which can be opened anywhere. Two neighbouring cycles are glued at one place, by two rungs side by side.
+- **Sliding.** Two backbites move a gluing place by one. Two cycles hung on the same one may not use the same place; the inner
+  one is moved out of the way first. So all the loops with the same open pair of cycles are linked.
+- **The open pair.** The d cycles close up in a ring, and in a loop one neighbouring pair is not glued. Two backbites take the first cycle
+  from one side and hang it on the other.
+
+So one thing is left for all the rows of two steps: that a row with more than d − 1 steps b is linked to a row with fewer.
+On the way the number may have to go up. By computation, on every row (`scripts/backbite_rungs.cpp`), one more is enough for layers of
+4 notes (6 to 10 layers, but for one ring of 10 layers up to a mirror) and of 5 notes (5 to 8 layers); for 6 layers of 6 notes with turn 0, 16 rows need two.
+
 ### Steps 1 and 3, 1 and 4 (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`)
 
 **On any number n of notes, backbites link all rows of steps 1 and 3** (`backbiteLinked_one_three`), **and all rows of steps 1 and
