@@ -266,6 +266,11 @@ public import MusicConjectures.Paths.BundlePick
 public import MusicConjectures.Paths.BundleHeights
 public import MusicConjectures.Paths.BundleTree
 public import MusicConjectures.Paths.OddOrderStep
+public import MusicConjectures.Paths.BundleSquares
+public import MusicConjectures.Paths.BundleMatching
+public import MusicConjectures.Paths.BundleLabels
+public import MusicConjectures.Paths.BundleFill
+public import MusicConjectures.Paths.OrderFourStep
 public import MusicConjectures.Paths.EightNeighbours
 public import MusicConjectures.Paths.SixNeighboursAll
 public import MusicConjectures.Paths.Strands
