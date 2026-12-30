@@ -838,3 +838,85 @@ with `(a, b) = (127, 186)`. Independent Python checks:
 - PR #306 (`notes/problems/green31-above-cube-root.md`: `218` in `(ℤ / 8)^6`, `395` in `(ℤ / 8)^7`).
 - PR #307 (`notes/problems/green31-above-cube-root.md`: `936` in `(ℤ / 8)^8`, `28` in `(ℤ / 2)^4 × (ℤ / 3)^4`).
 - `MusicConjectures/Chords/SidonThreeOrbitsAll.lean` (PR #285).
+
+## 21. Langlands program assessment, the `2 g`-rank bound, and geometric follow-up checks
+
+1. **Why global Langlands / RH / Ramanujan bounds are mostly orthogonal:**
+   - The open families in `GreenSidon.lean` (now 17 cases after PR #314) are mostly **bounded
+     exponent, growing rank** (`(ℤ / p²) ^ k` for `p ≥ 7`, `(ℤ / 8) ^ k`,
+     `(ℤ / 4) ^ a × (ℤ / 2) ^ b`, `(ℤ / 9) ^ a × (ℤ / 3) ^ b`,
+     `(ℤ / 25) ^ m × (ℤ / 5) ^ b` for `b ≥ 4`, `(ℤ / 2) ^ a × (ℤ / 3) ^ b`), plus
+     `(ℤ / p) ^ k` for odd `k ≥ 13`, `p → ∞`.
+   - **Prime distribution (RH / GRH):** even RH only replaces Bertrand's postulate
+     (`√N ≤ q ≤ 2 √N`) with a short-interval prime gap — which PNT already gives asymptotically
+     without RH or Langlands. In `notes/problems/green31-sidon-open-region.md`, this only turns
+     `4 → 1 + ε` and `8 → 2 + ε` (moving the cutoffs from 11 cyclic factors / `1250 · e` to
+     ~13 / `5000 · e`); the factor-of-`2` loss per cyclic factor remains.
+   - **Spectral / Ramanujan cancellation:** square-root cancellation (`|1̂_A(χ)| ≤ K n^(1/4)` for
+     `χ ≠ 1`, or optimal `2 √(d - 1)` eigenvalues for Ramanujan Cayley graphs via
+     Jacquet–Langlands) leaves additive energy `E(A) = Θ(n) = Θ(|A|²)` when `|A| ≈ √n`. Random
+     alteration drops back to `n^(1/3)`. Spectral purity bounds collisions and builds expanders,
+     but cannot by itself eliminate all collisions at size `c √n`.
+
+2. **What parts of the Langlands ecosystem *could* help (and their exact scope):**
+   - **Function-field geometry (`Sym²(X) ⤏ A`, Honda–Tate, Katz–Sarnak):** every non-elementary
+     `√n` construction we have embeds a half-dimensional variety `X` into an algebraic group `A`
+     so `(x, y) ↦ x + y` is generically 2-to-1 (genus 0: `F × F`, tori; genus 1: `W.Point × F`,
+     `GenJacTwo W`; genus 2: `ClassGroup(y² = f)` / `y² + h y = f`). Honda–Tate theory classifies
+     the abelian group structures `A(𝔽_q)` of abelian varieties over `𝔽_q`, and Katz–Sarnak /
+     Sato–Tate controls their Frobenius distributions in families.
+   - **`ℓ`-adic sheaves and Deligne / Katz exponential-sum bounds:** generalizes the Hasse-bound
+     curve counts used in `SidonThreeOrbitsAll.lean` (Kloosterman and cubic Artin–Schreier
+     curves) to higher-genus / higher-dimensional families, and gives upper bounds on candidate
+     ansätze (still subject to the Fourier-flatness barrier for forcing zero collisions).
+   - **Theta lifts / orthogonal & symplectic groups:** useful for lattices, sphere packings, and
+     `B₂`-code/metric reformulations, though no known construction converts them into a `0.01 √n`
+     Sidon set in a fixed-exponent abelian group.
+
+3. **Key structural constraint (`2 g`-cyclic-factor bound):**
+   - For any abelian variety `A` of dimension `g` over `𝔽_q`, `A[ℓ](𝔽̄_q) ≅ (ℤ / ℓ) ^ (2 g)` for
+     every prime `ℓ ≠ p`, and the `p`-rank is at most `g`. Hence `A(𝔽_q)` is a product of **at
+     most `2 g` cyclic groups**.
+   - For **`g ≤ 5`**, `2 g ≤ 10 ≤ 11`, so **every** `A(𝔽_q)` is already covered by Case 3
+     (`k ≤ 11`) of `GreenSidon.lean` (though genus-2 Jacobians remain useful for their `c ≈ 1/2`
+     constant without Bertrand loss).
+   - To escape Case 3 geometrically, a construction must use **either** an additive/unipotent
+     factor `𝔾_a` (generalized Jacobians with cusps / higher-order moduli, as in `GenJacTwo W`
+     and `W.Point × F`) **or** an abelian variety of dimension **`g ≥ 6`** (requiring a
+     `≥ 3`-dimensional subvariety `X ⊆ A` with `Sym²(X) ⤏ A`).
+
+4. **Concrete follow-up checks:**
+   - **Abel–Prym on a bielliptic genus-3 curve `C → E` (`dim Prym = 2`):**
+     - If `C` is hyperelliptic (`y² = f(x²)`, `τ(x, y) = (-x, y)`), `Prym(C / E)` is isogenous to
+       the genus-2 Jacobian of `u² = t f(t)` (already known).
+     - If `C` is a smooth plane quartic with involution `τ` (`[x : y : z] ↦ [-x : y : z]`), any
+       line `L` meeting `C` in four points `{P₁, P₂, P₃, P₄}` gives
+       `P₁ + P₂ + P₃ + P₄ ~ K_C ~ τ(P₁) + τ(P₂) + τ(P₃) + τ(P₄)`, forcing
+       `[P₁ - τ(P₁)] + [P₂ - τ(P₂)] = [τ(P₃) - P₃] + [τ(P₄) - P₄]` in `Prym(C / E)`. Thus the
+       Abel–Prym map `P ↦ [P - τ(P)]` is generically 2-to-1 on pairs rather than Sidon.
+   - **Nodal generalized Jacobians `J_{[P₁]+[P₂]}(E)` (`0 → 𝔽_qˣ → J_m(E) → E(𝔽_q) → 0`):**
+     order `(q - 1) · |E(𝔽_q)| ≈ q²`, and `E(𝔽_q) \ {P₁, P₂}` embeds as a Sidon set of size
+     `≈ q`, but `J_m(E)` has at most `3` cyclic factors (already covered by Case 3). Only
+     cuspidal/higher-order moduli (`𝔾_a`) escape `k ≤ 11`.
+   - **Surface maps `S = {((x, g(x, y)), y, h(x, y))}` in `W₂(F) × F × F` (`(ℤ/4)^m × (ℤ/2)^(2m)`, `|S| = q² = √n`):**
+     - `(y³, x y)`: `bad = 224` on `GF(8)` (`56` allowed Babai–Sós doubles `2(x, y) = 2(x, 0)` +
+       `168` genuine `diff_x` collisions, e.g. `(1, 0) + (2, 4) = (0, 5) + (3, 1)`), and
+       `bad = 1920` (`240 + 1680`) on `GF(16)`.
+     - `(x y, y³)`, `(y³, x y + y³)`, `(y³, x² y)`, `(y³, x y²)`, `(y⁵, x y)`, `(x y², y³)`,
+       `(x² y, y³)` all have `bad = 344..1008` on `GF(8)` and `6512..16320` on `GF(16)`.
+     - Parameter sweeps `(y³ + c x² y, x y + d y³)`, `(y³ + c x³, x y + d x³)` (`0` zero-bad hits
+       on `GF(8)`), and `(y³ + c x y, x y² + e y³)` (`min_bad = 320` at `(0, 1)`).
+   - **`p = 7, 11, 13` Witt carry & `GF(7⁴)` greedy scaling:**
+     - `carry(x, 1 - x)` equals `-u (1 - u)` (`p = 5`) and `-u (1 - u)²` (`p = 7`), but `p = 11`
+       and `p = 13` do not follow `-u (1 - u) ^ ((p - 3) / 2)`.
+     - Greedy Sidon subset of `half(𝔽_{7^4})` in `WittSeven`: `298 / 2401 = 0.1241 q` (down from
+       `0.3878 q` at `m = 2`, `0.2391 q` at `m = 3`), tracking `1.66 · n^(1/3)` (vs.
+       `1.67 · n^(1/3)` at `m = 3`).
+5. **Status:** PR #314 is squash-merged into `main`; `GreenSidon.abelianStatement_of` now has **17 cases** (adding `(ℤ / 25) ^ m` with index `≤ 144` and `(ℤ / 25) ^ m × (ℤ / 5) ^ 3` with index `≤ 4`).
+
+## Sources (for §21)
+
+- N. M. Katz, *Gauss Sums, Kloosterman Sums, and Monodromy Groups*, Ann. of Math. Stud. 116 (1988).
+- J. Tate, *Endomorphisms of abelian varieties over finite fields* (1966); T. Honda (1968).
+- J.-P. Serre, *Algebraic Groups and Class Fields*, Ch. V (generalized Jacobians).
+- PR #314 (`MusicConjectures/Chords/GreenSidon.lean`, 17 cases).
