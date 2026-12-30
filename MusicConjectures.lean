@@ -297,6 +297,11 @@ public import MusicConjectures.Paths.GrowSquares
 public import MusicConjectures.Paths.PairOfSquares
 public import MusicConjectures.Paths.FewTours
 public import MusicConjectures.Paths.EightNeighboursLongTours
+public import MusicConjectures.Paths.EdgeColours
+public import MusicConjectures.Paths.HostLayers
+public import MusicConjectures.Paths.HostTurn
+public import MusicConjectures.Paths.HostSwitches
+public import MusicConjectures.Paths.EightNeighboursHost
 public import MusicConjectures.Paths.BundleLabels
 public import MusicConjectures.Paths.BundleFill
 public import MusicConjectures.Paths.OrderFourStep
