@@ -47,50 +47,7 @@ theorem isHamiltonDecomposableInto_of_room [DecidableEq A] {S : Finset A} (eight
     (bd : Steps b d) (gen : AddSubgroup.closure {a, b} = ⊤)
     (room : Room a b c d (max (AddSubgroup.zmultiples a).index (AddSubgroup.zmultiples b).index)) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
-  -- the four steps and their opposites are all of `S`
-  let f : Fin 4 → A := ![a, b, c, d]
-  have own : ∀ i, f i ≠ -f i := by
-    have : ∀ {x : A}, x + x ≠ 0 → x ≠ -x := fun h h' => h (eq_neg_iff_add_eq_zero.1 h')
-    intro i
-    fin_cases i
-    exacts [this ab.left, this ab.right, this cd.left, this cd.right]
-  have two : ∀ i j, i ≠ j → f i ≠ f j ∧ f i ≠ -f j := by
-    have : ∀ {x y : A}, Steps x y → (x ≠ y ∧ x ≠ -y) ∧ y ≠ x ∧ y ≠ -x := fun h =>
-      ⟨⟨h.ne, fun h' => h.ne_neg (eq_neg_iff_add_eq_zero.1 h')⟩,
-        h.ne.symm, fun h' => h.symm.ne_neg (eq_neg_iff_add_eq_zero.1 h')⟩
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> first
-      | exact absurd rfl hij
-      | exact (this ‹_›).1
-      | exact (this ‹_›).2
-  have inj : Function.Injective f := fun i j h => by_contra fun hij => (two i j hij).1 h
-  have inj' : Function.Injective fun i => -f i := fun i j h => inj (neg_injective h)
-  have all : Finset.univ.image f ∪ Finset.univ.image (fun i => -f i) = S := by
-    refine Finset.eq_of_subset_of_card_le ?_ ?_
-    · have fS : ∀ i, f i ∈ S := by intro i; fin_cases i <;> assumption
-      intro x hx
-      simp only [Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and] at hx
-      rcases hx with ⟨i, rfl⟩ | ⟨i, rfl⟩
-      exacts [fS i, neg _ (fS i)]
-    · rw [Finset.card_union_of_disjoint, Finset.card_image_of_injective _ inj,
-        Finset.card_image_of_injective _ inj', eight]
-      · simp
-      · simp only [Finset.disjoint_left, Finset.mem_image, Finset.mem_univ, true_and]
-        rintro x ⟨i, rfl⟩ ⟨j, h⟩
-        by_cases hij : i = j
-        · subst hij; exact own i h.symm
-        · exact (two i j hij).2 h.symm
-  have e : circulantGraph (S : Set A) = circulantGraph {a, b, c, d} := by
-    have m : ∀ x, x ∈ (S : Set A) ↔ (x = a ∨ x = b ∨ x = c ∨ x = d) ∨
-        (-x = a ∨ -x = b ∨ -x = c ∨ -x = d) := fun x => by
-      rw [← all]
-      simp only [f, Finset.coe_union, Set.mem_union, Finset.mem_coe, Finset.mem_image,
-        Finset.mem_univ, true_and, Fin.exists_fin_succ, Fin.exists_fin_zero, or_false,
-        Matrix.cons_val_zero, Matrix.cons_val_succ, neg_eq_iff_eq_neg, eq_comm (a := x)]
-    ext x y
-    simp only [circulantGraph_adj, m, neg_sub, Set.mem_insert_iff, Set.mem_singleton_iff]
-    tauto
-  rw [e]
+  rw [EdgeColours.circulantGraph_eq eight neg ha hb hc hd ab cd ac ad bc bd]
   exact isHamiltonDecomposableInto_of_pair ab cd ac ad bc bd gen room
 
 end EightSteps

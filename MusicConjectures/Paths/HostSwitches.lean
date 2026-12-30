@@ -238,15 +238,8 @@ theorem isHamiltonDecomposableInto_of_host [Finite A] (ab : Steps a b) (cd : Ste
   -- the two cycles of the subgroup
   let c' : K := ⟨c, cK⟩
   let d' : K := ⟨d, dK⟩
-  have cd' : Steps c' d' := ⟨fun h => cd.left (congrArg Subtype.val h),
-    fun h => cd.right (congrArg Subtype.val h), fun h => cd.ne (congrArg Subtype.val h),
-    fun h => cd.ne_neg (congrArg Subtype.val h)⟩
-  have top : AddSubgroup.closure {c', d'} = ⊤ := by
-    have h := AddSubgroup.closure_closure_coe_preimage (k := ({c, d} : Set A))
-    rw [← h]
-    congr 1
-    ext k
-    simp [c', d', Subtype.ext_iff]
+  have cd' : Steps c' d' := cd.restrict cK dK
+  have top : AddSubgroup.closure {c', d'} = ⊤ := closure_pair_eq_top c d
   obtain ⟨R, hR, r1, r2⟩ := cd'.good top
   -- the same in every layer
   let T : Set A := {x | (⟨x - e x, mem x⟩ : K) ∈ R}
@@ -320,55 +313,15 @@ theorem isHamiltonDecomposableInto_of_host [Finite A] (ab : Steps a b) (cd : Ste
     rw [← g1, ← g2]
     exact all _ _
   -- the four colours
-  let H : Fin 4 → SimpleGraph A :=
-    ![switched a b S, switched b a S, switched c d T, switched d c T]
   have hab := sup_switched (S := S) ab
   have hcd := sup_switched (S := T) cd
   have ha := ab.left_ne
-  have far : ∀ {x y}, (circulantGraph {a, b}).Adj x y → ¬ (circulantGraph {c, d}).Adj x y := by
-    intro x y h1 h2
-    have e1 : ∀ {u v : A}, Steps u v → x - y = u → x - y = v → False :=
-      fun s h1 h2 => s.ne (h1.symm.trans h2)
-    have e2 : ∀ {u v : A}, Steps u v → x - y = u → y - x = v → False :=
-      fun s h1 h2 => s.ne_neg (by rw [← h1, ← h2]; abel)
-    have e3 : ∀ {u v : A}, Steps u v → y - x = u → x - y = v → False :=
-      fun s h1 h2 => s.ne_neg (by rw [← h1, ← h2]; abel)
-    have e4 : ∀ {u v : A}, Steps u v → y - x = u → y - x = v → False :=
-      fun s h1 h2 => s.ne (h1.symm.trans h2)
-    simp only [circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff] at h1 h2
-    rcases h1.2 with (h | h) | (h | h) <;> rcases h2.2 with (h' | h') | (h' | h')
-    exacts [e1 ac h h', e1 ad h h', e2 ac h h', e2 ad h h', e1 bc h h', e1 bd h h', e2 bc h h',
-      e2 bd h h', e3 ac h h', e3 ad h h', e4 ac h h', e4 ad h h', e3 bc h h', e3 bd h h',
-      e4 bc h h', e4 bd h h']
   have l0' : switched a b S ≤ circulantGraph {a, b} := hab ▸ le_sup_left
   have l1' : switched b a S ≤ circulantGraph {a, b} := hab ▸ le_sup_right
   have l2' : switched c d T ≤ circulantGraph {c, d} := hcd ▸ le_sup_left
   have l3' : switched d c T ≤ circulantGraph {c, d} := hcd ▸ le_sup_right
-  have cross : ∀ {X Y : SimpleGraph A}, X ≤ circulantGraph {a, b} → Y ≤ circulantGraph {c, d} →
-      Disjoint X Y := fun h1 h2 => disjoint_left.2 fun x y h h' => far (h1 h) (h2 h')
-  have disj : Pairwise fun i j => Disjoint (H i) (H j) := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> first
-      | exact absurd rfl hij
-      | exact disjoint_switched ab
-      | exact (disjoint_switched ab).symm
-      | exact disjoint_switched cd
-      | exact (disjoint_switched cd).symm
-      | exact cross ‹_› ‹_›
-      | exact (cross ‹_› ‹_›).symm
-  have sup : ⨆ i, H i = circulantGraph {a, b, c, d} := by
-    have e : circulantGraph {a, b, c, d} = circulantGraph {a, b} ⊔ circulantGraph {c, d} := by
-      ext x y
-      simp only [circulantGraph_adj, sup_adj, Set.mem_insert_iff, Set.mem_singleton_iff]
-      tauto
-    rw [e, ← hab, ← hcd]
-    ext x y
-    simp [H, iSup_adj, Fin.exists_fin_succ, or_assoc]
-  obtain ⟨κ₀, hκ⟩ := exists_colour (0 : Fin 4) disj sup
-  have k0' : part (circulantGraph {a, b, c, d}) κ₀ 0 = switched a b S := hκ 0
-  have k1' : part (circulantGraph {a, b, c, d}) κ₀ 1 = switched b a S := hκ 1
-  have k2' : part (circulantGraph {a, b, c, d}) κ₀ 2 = switched c d T := hκ 2
-  have k3' : part (circulantGraph {a, b, c, d}) κ₀ 3 = switched d c T := hκ 3
+  obtain ⟨κ₀, k0', k1', k2', k3'⟩ := exists_colour_of_pairs ac ad bc bd (disjoint_switched ab) hab
+    (disjoint_switched cd) hcd
   let U : Finset A := {c, -c, d, -d}
   have UK : ∀ u ∈ U, u ∈ K := by simp [U, cK, dK]
   have near : ∀ {c d : A}, Steps c d → c ∈ U → -c ∈ U → d ∈ U → -d ∈ U → Valid c d T → ∀ x,

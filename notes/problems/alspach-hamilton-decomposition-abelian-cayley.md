@@ -345,7 +345,22 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     them. With pairs `(i, j)`, `i` modulo 2 and `j` modulo 300, it settles 80 of the 148 left of 600.
   - *Not covered*: a small `K`; no two steps that generate the group, as always when three are needed; an even number of classes or
     rows with one of these differences.
-- **The small groups**, by computer: the theorems above except the last five leave 19 choices in 5 groups up to 16 elements, 7 up to
+- **Eight neighbours, two pairs with two classes each** (`PairedSteps.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_index_two`): `a` and `b` generate a subgroup `H` with two classes, `c` and `d` a
+  subgroup `L` with two classes, and the four steps generate the group. Nothing is asked of the size. The smallest example has
+  16 elements: triples modulo 4, 2 and 2, steps (1, 0, 0), (1, 0, 1), (1, 1, 0), (1, 1, 1).
+  - *One trade for both pairs* (`PairedLayers.lean`): `a` and `b` give two cycles in each class of `H`, `c` and `d` two in each class
+    of `L`. A trade on a square of one edge of each pair joins two classes of `H` for one colour, and two classes of `L` for the
+    other. With as many classes on both sides, two trades for each new class are enough. No long cycle is needed at the start.
+  - *Crossing* (`SwitchedCrossing.lean`): with two classes, either some step has both colours on its way out of `H ∩ L`, or each
+    colour has all the edges of one step. If two colours of each pair share the same step, one of the two ways to match the colours
+    gives both trades. If not, going along `b` or along `-b` does.
+  - *Reach*: 24 543 more choices in the other groups of 9 to 72 elements, 53 641 left. No two steps generate the group in 24 829 of
+    those left before, and this settles 14 047 of them. None on note clocks, which have only one subgroup with two classes.
+  - *More classes*: the same steps work for any equal number of classes when both colours cross between enough classes. By
+    computer, such cycles were found in all but 9 of the 318 pieces needed up to 72 elements, which would settle 6 842 more.
+    There is no proof for every size.
+- **The small groups**, by computer: the theorems above except the last six leave 19 choices in 5 groups up to 16 elements, 7 up to
   symmetry of the group; 450 in 14 groups up to 24 elements, 97 up to symmetry; 3 356 in 26 groups up to 32 elements, 223 up to
   symmetry. Steps equal to their own opposite are not counted. A list of small groups alone would not finish the
   problem: sets where any three steps generate are left too, and steps that make many tours of few layers, in groups of any size.
