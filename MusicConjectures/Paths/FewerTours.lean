@@ -37,15 +37,68 @@ open SimpleGraph Strands Layers
 
 universe u
 
-variable {T : Type u} [AddCommGroup T] {m : ℕ} {s : T} {C : Fin 3 → SimpleGraph T}
+variable {T : Type u} [AddCommGroup T] {m : ℕ} {s : T}
+
+section cycles
+
+variable {ι : Type*} {C : ι → SimpleGraph T}
 
 /-! ### Filling two gaps at a time -/
 
+/-- **Two gaps in a row filled**, for one of at most three cycles. The other cycles may be anywhere.
+The place between the two edges is not in `E`, which holds the ends of the edges of the same cycle
+in the gaps next to the two. -/
+theorem State.fill_next [Fintype ι] [DecidableEq ι] [Fintype T] [DecidableEq T]
+    (size : 29 ≤ Fintype.card T) (three : Fintype.card ι ≤ 3) {r : ι}
+    (deg : ∀ v, ((C r).neighborSet v).encard = 2) {g : ℕ} {e : ι → ℕ → Option (T × T)}
+    {σ : (Fin (m + 1) × T) × Bool → (Fin (m + 1) × T) × Bool} (S : State C m ∅ e σ)
+    (h1 : One (up m s) σ) (hg : g + 1 < m) (h0 : e r g = none) (h0' : e r (g + 1) = none)
+    {E : Finset T} (cE : E.card ≤ 4)
+    (hE : ∀ j, j = g + 2 ∨ g = j + 1 → ends (e r j) ⊆ E) :
+    ∃ e' σ', State C m ∅ e' σ' ∧ One (up m s) σ' ∧ (∀ i, i ≠ r → e' i = e i) ∧
+      (∀ j, e' r j ≠ none ↔ e r j ≠ none ∨ j = g ∨ j = g + 1) ∧
+      ∀ p q, e' r g = some (p, q) → q ∉ E := by
+  -- the edges of the other cycles in the two gaps
+  let F := (Finset.univ.erase r).biUnion fun i => ends (e i g) ∪ ends (e i (g + 1))
+  have cF : F.card ≤ 8 := by
+    have h := Finset.card_biUnion_le_card_mul (Finset.univ.erase r)
+      (fun i => ends (e i g) ∪ ends (e i (g + 1))) 4 fun i _ =>
+        (Finset.card_union_le _ _).trans (Nat.add_le_add (card_ends _) (card_ends _))
+    rw [Finset.card_erase_of_mem (Finset.mem_univ r), Finset.card_univ] at h
+    exact h.trans (by omega)
+  obtain ⟨a, b, c, hab, hbc, hac, ha, hb, hc, bE, -⟩ := exists_three deg F E (by omega)
+  have mem : ∀ {i j p q}, i ≠ r → j = g ∨ j = g + 1 → e i j = some (p, q) → p ∈ F ∧ q ∈ F := by
+    intro i j p q hi hj h
+    constructor <;> refine Finset.mem_biUnion.2 ⟨i, Finset.mem_erase.2 ⟨hi, Finset.mem_univ i⟩, ?_⟩
+    all_goals rcases hj with rfl | rfl <;> simp [ends, h]
+  obtain ⟨u, w, huw, σ', S', h1'⟩ := S.pair_at h1 hg h0 h0' hab hbc hac
+    (fun x hx j hj i hi p q h => by
+      have := mem hi hj h
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+      constructor <;> rintro rfl <;> rcases hx with rfl | rfl | rfl <;> tauto)
+    (fun j p q hj h => by
+      have hb : b ≠ p ∧ b ≠ q := by
+        have : b ∉ ends (e r j) := fun k => bE (hE j hj k)
+        simpa [ends, h] using this
+      constructor <;> intro k <;> rcases Sym2.eq_iff.1 k with ⟨k, k'⟩ | ⟨k, k'⟩ <;> tauto)
+    (by simp)
+  refine ⟨_, σ', S', h1', fun i hi => ?_, fun j => ?_, fun p q h => ?_⟩
+  · funext j
+    simp [LayerStages.put, hi]
+  · by_cases k : j = g + 1
+    · simp [LayerStages.put, k]
+    · by_cases k' : j = g
+      · simp [LayerStages.put, k']
+      · simp [LayerStages.put, k, k']
+  · have h : u = p ∧ b = q := by simpa [LayerStages.put] using h
+    exact h.2 ▸ bE
+
 /-- **Gaps filled two at a time**: the cycle `r` is free in the `2 * n` gaps from `g` on. The other
 cycles may be anywhere. -/
-theorem State.fill_run [Fintype T] [DecidableEq T] (size : 29 ≤ Fintype.card T) {r : Fin 3}
+theorem State.fill_run [Fintype ι] [DecidableEq ι] [Fintype T] [DecidableEq T]
+    (size : 29 ≤ Fintype.card T) (three : Fintype.card ι ≤ 3) {r : ι}
     (deg : ∀ v, ((C r).neighborSet v).encard = 2) (n : ℕ) :
-    ∀ {g : ℕ} {e : Fin 3 → ℕ → Option (T × T)}
+    ∀ {g : ℕ} {e : ι → ℕ → Option (T × T)}
       {σ : (Fin (m + 1) × T) × Bool → (Fin (m + 1) × T) × Bool}, State C m ∅ e σ →
       One (up m s) σ → g + 2 * n ≤ m → (∀ j, g ≤ j → j < g + 2 * n → e r j = none) →
       ∃ e' σ', State C m ∅ e' σ' ∧ One (up m s) σ' ∧ (∀ i, i ≠ r → e' i = e i) ∧
@@ -55,72 +108,38 @@ theorem State.fill_run [Fintype T] [DecidableEq T] (size : 29 ≤ Fintype.card T
       fun j => ⟨Or.inl, fun h => h.resolve_right (by omega)⟩⟩
   | succ n ih =>
     intro g e σ S h1 hg h0
-    -- the edges of the other cycles in the two gaps, and those of this one next to them
-    obtain ⟨r', r'', r1, r2, all⟩ := (by decide : ∀ r : Fin 3, ∃ r' r'' : Fin 3, r' ≠ r ∧
-      r'' ≠ r ∧ ∀ i, i = r ∨ i = r' ∨ i = r'') r
-    let F := (ends (e r' g) ∪ ends (e r' (g + 1))) ∪ (ends (e r'' g) ∪ ends (e r'' (g + 1)))
     let E := (if g = 0 then ∅ else ends (e r (g - 1))) ∪ ends (e r (g + 2))
-    have cF : F.card ≤ 8 := (Finset.card_union_le _ _).trans (Nat.add_le_add
-      ((Finset.card_union_le _ _).trans (Nat.add_le_add (card_ends _) (card_ends _)))
-      ((Finset.card_union_le _ _).trans (Nat.add_le_add (card_ends _) (card_ends _))))
-    have cE : E.card ≤ 4 := (Finset.card_union_le _ _).trans (Nat.add_le_add (by
-      by_cases k : g = 0
-      · simp [k]
-      · simpa [k] using card_ends _) (card_ends _))
-    obtain ⟨a, b, c, hab, hbc, hac, ha, hb, hc, bE, -⟩ := exists_three deg F E (by omega)
-    have mem : ∀ {i j p q}, i ≠ r → j = g ∨ j = g + 1 → e i j = some (p, q) → p ∈ F ∧ q ∈ F := by
-      intro i j p q hi hj h
-      rcases all i with rfl | rfl | rfl
-      · exact absurd rfl hi
-      all_goals rcases hj with rfl | rfl <;> simp [F, ends, h]
-    have edge : ∀ {j p q}, j = g + 2 ∨ g = j + 1 → e r j = some (p, q) → b ≠ p ∧ b ≠ q := by
-      rintro j p q (rfl | rfl) h
-      · have : b ∉ ends (e r (g + 2)) := fun k => bE (Finset.mem_union_right _ k)
-        simpa [ends, h] using this
-      · have : b ∉ ends (e r j) := fun k => bE (Finset.mem_union_left _ (by simpa using k))
-        simpa [ends, h] using this
-    obtain ⟨u, w, huw, σ', S', h1'⟩ := S.pair_at h1 (g := g) (by omega) (h0 _ le_rfl (by omega))
-      (h0 _ (by omega) (by omega)) hab hbc hac
-      (fun x hx j hj i hi p q h => by
-        have := mem hi hj h
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-        constructor <;> rintro rfl <;> rcases hx with rfl | rfl | rfl <;> tauto)
-      (fun j p q hj h => by
-        have hb := edge hj h
-        constructor <;> intro k <;> rcases Sym2.eq_iff.1 k with ⟨k, k'⟩ | ⟨k, k'⟩ <;> tauto)
-      (by simp)
-    have new : ∀ j, LayerStages.put (LayerStages.put e r g u b) r (g + 1) b w r j ≠ none ↔
-        e r j ≠ none ∨ j = g ∨ j = g + 1 := fun j => by
-      by_cases k : j = g + 1
-      · simp [LayerStages.put, k]
-      · by_cases k' : j = g
-        · simp [LayerStages.put, k']
-        · simp [LayerStages.put, k, k']
-    obtain ⟨e₂, σ₂, S₂, o₂, z₂, f₂⟩ := ih (g := g + 2) S' h1' (by omega) (fun j j1 j2 => by
+    obtain ⟨e₁, σ₁, S₁, o₁, z₁, f₁, -⟩ := S.fill_next size three deg h1 (g := g) (by omega)
+      (h0 _ le_rfl (by omega)) (h0 _ (by omega) (by omega)) (E := E)
+      ((Finset.card_union_le _ _).trans (Nat.add_le_add (by
+        by_cases k : g = 0
+        · simp [k]
+        · simpa [k] using card_ends _) (card_ends _))) (by
+        rintro j (rfl | rfl)
+        · exact Finset.subset_union_right
+        · exact fun x hx => Finset.mem_union_left _ (by simpa using hx))
+    obtain ⟨e₂, σ₂, S₂, o₂, z₂, f₂⟩ := ih (g := g + 2) S₁ o₁ (by omega) (fun j j1 j2 => by
       by_contra k
-      rcases (new j).1 k with k | k | k
+      rcases (f₁ j).1 k with k | k | k
       · exact k (h0 j (by omega) (by omega))
       all_goals omega)
-    refine ⟨e₂, σ₂, S₂, o₂, fun i hi => ?_, fun j => ?_⟩
-    · rw [z₂ i hi]
-      funext j
-      simp [LayerStages.put, hi]
-    · rw [f₂, new]
-      constructor
-      · rintro ((k | k | k) | k)
-        · exact Or.inl k
-        all_goals exact Or.inr (by omega)
-      · rintro (k | k)
-        · exact Or.inl (Or.inl k)
-        · by_cases j = g ∨ j = g + 1
-          · tauto
-          · exact Or.inr (by omega)
+    refine ⟨e₂, σ₂, S₂, o₂, fun i hi => by rw [z₂ i hi, z₁ i hi], fun j => ?_⟩
+    rw [f₂, f₁]
+    constructor
+    · rintro ((k | k | k) | k)
+      · exact Or.inl k
+      all_goals exact Or.inr (by omega)
+    · rintro (k | k)
+      · exact Or.inl (Or.inl k)
+      · by_cases j = g ∨ j = g + 1
+        · tauto
+        · exact Or.inr (by omega)
 
 /-! ### Joins, with the directions of the tours -/
 
 section joins
 
-variable [Fintype T] [DecidableEq T] {r : Fin 3} {g : ℕ} {e : Fin 3 → ℕ → Option (T × T)}
+variable [DecidableEq ι] [Fintype T] [DecidableEq T] {r : ι} {g : ℕ} {e : ι → ℕ → Option (T × T)}
   {σ : (Fin (m + 1) × T) × Bool → (Fin (m + 1) × T) × Bool} {c : T → T} {δ : T → Bool}
 
 /-- **One join**, at an edge between two tours, in a gap that is empty. -/
@@ -139,7 +158,7 @@ theorem Level.join (S : State C m ∅ e σ) (L : Level m ∅ s e σ c δ) (hg : 
 /-- **One cycle joins `n` times**, in the gaps from `g` on, which are empty. What was exchanged
 before stays. -/
 theorem Level.joins (conn : (C r).Connected) (n : ℕ) :
-    ∀ {g : ℕ} {e : Fin 3 → ℕ → Option (T × T)}
+    ∀ {g : ℕ} {e : ι → ℕ → Option (T × T)}
       {σ : (Fin (m + 1) × T) × Bool → (Fin (m + 1) × T) × Bool} {c : T → T} {δ : T → Bool},
       State C m ∅ e σ → Level m ∅ s e σ c δ → g + n ≤ m → (∀ i j, g ≤ j → e i j = none) →
       n < count c →
@@ -172,7 +191,8 @@ theorem Level.joins (conn : (C r).Connected) (n : ℕ) :
       by_cases k : i = r ∧ j = g
       · simp [LayerStages.put, k]
       · simp only [LayerStages.put, k, ite_false]
-        refine or_congr_right ?_
+        refine or_congr_right (and_congr_right fun h => ?_)
+        have : j ≠ g := fun h' => k ⟨h, h'⟩
         omega
     · rw [z₂ i j (by omega)]
       simp [LayerStages.put, hj.ne]
@@ -191,15 +211,23 @@ theorem Level.still (S : State C m ∅ e σ) (L : Level m ∅ s e σ c δ) (hg :
     rcases Sym2.eq_iff.1 k with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     exacts [this hd, this hd.symm]), L.neutral S hg w1 w2 hpq.ne hd (count_le_one.1 one)⟩
 
+omit [DecidableEq ι] in
+/-- With one label there is one tour. -/
+theorem Level.one (L : Level m ∅ s e σ c δ) (one : count c ≤ 1) : One (up m s) σ := by
+  rintro P hP ⟨a, β⟩ ⟨a', β'⟩
+  obtain ⟨g₁, h1, t, rfl⟩ := exists_pt a
+  obtain ⟨g₂, h2, t', rfl⟩ := exists_pt a'
+  exact L.same hP _ _ h1 h2 (count_le_one.1 one _ _)
+
 end joins
 
 /-! ### The first edge -/
 
-/-- **The first edge.** Three connected graphs have no common proper colouring with two colours that
-depends on the class only. Then there are two of them, and an edge between two classes in the first:
+/-- **The first edge.** Two connected graphs or more have no common proper colouring with two colours
+that depends on the class only. Then there are two of them, and an edge between two classes in the first:
 if a colouring of the classes tells the ends of this edge apart, it does not tell those of some edge
 of the second apart. -/
-theorem exists_first_edge {l : T → T} (conn : ∀ r, (C r).Connected) {v w : T}
+theorem exists_first_edge [Nontrivial ι] {l : T → T} (conn : ∀ r, (C r).Connected) {v w : T}
     (two : l v ≠ l w)
     (cls : ∀ ε : T → Bool, (∀ t, ε (t + s) = ε t) → ∀ t t', l t = l t' → ε t = ε t')
     (free : ∀ ε : T → Bool, (∀ t, ε (t + s) = ε t) → ∃ r a b, (C r).Adj a b ∧ ε a = ε b) :
@@ -212,15 +240,16 @@ theorem exists_first_edge {l : T → T} (conn : ∀ r, (C r).Connected) {v w : T
       ((conn r').preconnected v w) rfl two.symm
     exact ⟨r, r', h', p, q, pq, fun k => hq (k.symm.trans hp), fun ε h _ => hr ε h⟩
   · push Not at h
-    obtain ⟨κ, hκ, k0⟩ := h 0
+    obtain ⟨r₀, -⟩ := exists_pair_ne ι
+    obtain ⟨κ, hκ, k0⟩ := h r₀
     obtain ⟨r', p, q, pq, k⟩ := free κ hκ
     obtain ⟨κ', hκ', k'⟩ := h r'
-    refine ⟨0, r', ?_, p, q, pq, fun e => k' p q pq (cls κ' hκ' _ _ e), fun ε hε ne => ?_⟩
+    refine ⟨r₀, r', ?_, p, q, pq, fun e => k' p q pq (cls κ' hκ' _ _ e), fun ε hε ne => ?_⟩
     · rintro rfl
       exact k0 p q pq k
     · by_contra no
       push Not at no
-      have key : ∀ {x y}, (C 0).Reachable x y → (ε x ^^ κ x) = (ε y ^^ κ y) := by
+      have key : ∀ {x y}, (C r₀).Reachable x y → (ε x ^^ κ x) = (ε y ^^ κ y) := by
         rintro x y ⟨W⟩
         induction W with
         | nil => rfl
@@ -232,14 +261,20 @@ theorem exists_first_edge {l : T → T} (conn : ∀ r, (C r).Connected) {v w : T
           generalize ε _ = x₁, κ _ = x₂, ε _ = x₃, κ _ = x₄
           revert x₁ x₂ x₃ x₄
           decide
-      have := key ((conn 0).preconnected p q)
+      have := key ((conn r₀).preconnected p q)
       rw [k] at this
       revert this ne
       generalize ε p = x, ε q = y, κ q = z
       revert x y z
       decide
 
+end cycles
+
 /-! ### The first gaps -/
+
+section three
+
+variable {C : Fin 3 → SimpleGraph T}
 
 /-- **The first gaps filled when there are fewer tours than layers**: `n` tours and `k` gaps. See
 the head of the file. -/
@@ -337,7 +372,7 @@ theorem exists_state_of_fewer_tours [Finite T] [DecidableEq T] {n k : ℕ}
     by_contra h'
     exact h ((f₄ i j).1 h')
   -- the gaps that are left, two at a time
-  obtain ⟨e₅, σ₅, S₅, o₅, z₅, f₅⟩ := S₄.fill_run size (deg r) g (g := 0) o₄ (by omega)
+  obtain ⟨e₅, σ₅, S₅, o₅, z₅, f₅⟩ := S₄.fill_run size (by simp) (deg r) g (g := 0) o₄ (by omega)
     (fun j _ hj => none₄ _ _ (by
       rintro (⟨h, -⟩ | ⟨h, -⟩ | ⟨-, h, -⟩)
       · exact rr' h.symm
@@ -345,19 +380,20 @@ theorem exists_state_of_fewer_tours [Finite T] [DecidableEq T] {n k : ℕ}
         exacts [r1 h.symm, rr' h.symm]
       · omega))
   rcases hx with ⟨odd, rfl, rfl⟩ | ⟨even, rfl, rfl⟩
-  · obtain ⟨e₆, σ₆, S₆, o₆, z₆, f₆⟩ := S₅.fill_run size (deg r') (h + 1) (g := 1) o₅ (by omega)
+  · obtain ⟨e₆, σ₆, S₆, o₆, z₆, f₆⟩ := S₅.fill_run size (by simp) (deg r') (h + 1) (g := 1) o₅
+      (by omega)
       (fun j j1 j2 => by
         rw [z₅ _ rr']
         refine none₄ _ _ ?_
         rintro (⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩)
         exacts [by omega, r2 h.symm, rr' h])
-    obtain ⟨e₇, σ₇, S₇, o₇, z₇, f₇⟩ := S₆.fill_run size (deg x) 1 (g := 0) o₆ (by omega)
+    obtain ⟨e₇, σ₇, S₇, o₇, z₇, f₇⟩ := S₆.fill_run size (by simp) (deg x) 1 (g := 0) o₆ (by omega)
       (fun j j1 j2 => by
         rw [z₆ _ r2, z₅ _ r1]
         refine none₄ _ _ ?_
         rintro (⟨h, -⟩ | ⟨-, h⟩ | ⟨h, -⟩)
         exacts [r2 h, by omega, r1 h])
-    obtain ⟨e₈, σ₈, S₈, o₈, z₈, f₈⟩ := S₇.fill_run size (deg x) h (g := 3) o₇ (by omega)
+    obtain ⟨e₈, σ₈, S₈, o₈, z₈, f₈⟩ := S₇.fill_run size (by simp) (deg x) h (g := 3) o₇ (by omega)
       (fun j j1 j2 => by
         by_contra k
         rcases (f₇ j).1 k with k | k
@@ -376,13 +412,14 @@ theorem exists_state_of_fewer_tours [Finite T] [DecidableEq T] {n k : ℕ}
     · rw [f₈, f₇, z₆ _ r2, z₅ _ r1, f₄]
       simp only [r1, r2, false_and, true_and, false_or, or_false]
       omega
-  · obtain ⟨e₆, σ₆, S₆, o₆, z₆, f₆⟩ := S₅.fill_run size (deg x) (h - 1) (g := 2) o₅ (by omega)
+  · obtain ⟨e₆, σ₆, S₆, o₆, z₆, f₆⟩ := S₅.fill_run size (by simp) (deg x) (h - 1) (g := 2) o₅
+      (by omega)
       (fun j j1 j2 => by
         rw [z₅ _ rr']
         refine none₄ _ _ ?_
         rintro (⟨-, h⟩ | ⟨-, h⟩ | ⟨h, -⟩)
         exacts [by omega, by omega, rr' h])
-    obtain ⟨e₇, σ₇, S₇, o₇, z₇, f₇⟩ := S₆.fill_run size (deg r'') h (g := 0) o₆ (by omega)
+    obtain ⟨e₇, σ₇, S₇, o₇, z₇, f₇⟩ := S₆.fill_run size (by simp) (deg r'') h (g := 0) o₆ (by omega)
       (fun j j1 j2 => by
         rw [z₆ _ r2, z₅ _ r1]
         refine none₄ _ _ ?_
@@ -400,40 +437,17 @@ theorem exists_state_of_fewer_tours [Finite T] [DecidableEq T] {n k : ℕ}
       simp only [r1, r2, false_and, or_false, false_or]
       omega
 
+end three
+
 /-! ### Groups -/
 
-/-- **Fewer tours than layers**: a step `a` with `n` tours, and six steps `L` that generate a
-subgroup with `M` classes; `n` and `M` have different parities. See the head of the file. -/
-theorem isHamiltonDecomposableInto_of_fewer_tours {A : Type u} [AddCommGroup A] [Finite A]
-    {a : A} {L : Set A} {H : AddSubgroup A} (h0 : 0 ∉ L) (hH : AddSubgroup.closure L = H)
-    (hg : AddSubgroup.closure (insert a L) = ⊤) (size : 29 ≤ Nat.card H)
-    (gaps : Odd (AddSubgroup.zmultiples a).index ∧ 3 ≤ (AddSubgroup.zmultiples a).index ∧
-        Even H.index ∧ (AddSubgroup.zmultiples a).index + 3 ≤ H.index ∨
-      Even (AddSubgroup.zmultiples a).index ∧ 4 ≤ (AddSubgroup.zmultiples a).index ∧
-        Odd H.index ∧ (AddSubgroup.zmultiples a).index < H.index ∧ ∃ x, x + x ∈ L)
-    (three : PaperLib.SimpleGraph.IsHamiltonDecomposableInto
-      (circulantGraph {t : H | (t : A) ∈ L}) 3) :
-    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (insert a L)) 4 := by
-  classical
-  obtain ⟨k, k2, hk, even, gaps'⟩ : ∃ k, 2 ≤ k ∧ k + 1 ≤ H.index ∧ Even (H.index - (k + 1)) ∧
-      (Odd (AddSubgroup.zmultiples a).index ∧ 3 ≤ (AddSubgroup.zmultiples a).index ∧
-        k = (AddSubgroup.zmultiples a).index + 2 ∨
-      Even (AddSubgroup.zmultiples a).index ∧ 4 ≤ (AddSubgroup.zmultiples a).index ∧
-        k = (AddSubgroup.zmultiples a).index) := by
-    rcases gaps with ⟨odd, n3, ⟨x, hx⟩, le⟩ | ⟨even, n4, ⟨x, hx⟩, lt, -⟩
-    · obtain ⟨y, hy⟩ := id odd
-      exact ⟨_, by omega, by omega, ⟨x - y - 2, by omega⟩, Or.inl ⟨odd, n3, rfl⟩⟩
-    · obtain ⟨y, hy⟩ := id even
-      exact ⟨_, by omega, by omega, ⟨x - y, by omega⟩, Or.inr ⟨even, n4, rfl⟩⟩
-  refine isHamiltonDecomposableInto_of_layers_tours_gaps h0 hH hg (Or.inr k2) (by omega) hk even
-    (Or.inr (by omega)) (fun s hs index C deg conn _ edge m hm =>
-      exists_state_of_fewer_tours index size deg conn (fun ε hε => ?_) gaps' hm) three
-  -- a colouring that is proper for all three cycles: each step of `L` changes the colour
-  by_contra no
-  push Not at no
-  have flip : ∀ d : H, (d : A) ∈ L → ∀ t, ε (t + d) = !ε t := fun d hd t => by
-    obtain ⟨r, h⟩ := edge d hd t
-    exact Bool.eq_not.2 (no r _ _ h).symm
+/-- **No common colouring**: if each step of `L` leads from one colour to the other, then the steps
+`s` do not all keep the colours. Here `s` is the first multiple of `a` in the subgroup `H`; and
+`a` has an odd number of classes, or `H` has and some step of `L` is twice an element. -/
+theorem not_forall_flip {A : Type u} [AddCommGroup A] [Finite A] {L : Set A} {H : AddSubgroup A}
+    (hH : AddSubgroup.closure L = H) (ne : H ≠ ⊥) {s : H}
+    (odd : Odd (AddSubgroup.zmultiples s).index ∨ Odd H.index ∧ ∃ x, x + x ∈ L) {ε : H → Bool}
+    (hε : ∀ t, ε (t + s) = ε t) (flip : ∀ d : H, (d : A) ∈ L → ∀ t, ε (t + d) = !ε t) : False := by
   have odds : ∀ d : H, (d : A) ∈ L → ∀ j t, ε (t + (2 * j + 1) • d) = !ε t := fun d hd j => by
     induction j with
     | zero => simpa using flip d hd
@@ -442,17 +456,16 @@ theorem isHamiltonDecomposableInto_of_fewer_tours {A : Type u} [AddCommGroup A] 
       rw [show (2 * (j + 1) + 1) • d = (2 * j + 1) • d + d + d by
         rw [show 2 * (j + 1) + 1 = 2 * j + 1 + 1 + 1 by ring, succ_nsmul, succ_nsmul],
         ← add_assoc, ← add_assoc, flip d hd, flip d hd, ih, Bool.not_not]
-  rcases gaps with ⟨⟨j, hj⟩, -⟩ | ⟨-, -, ⟨j, hj⟩, -, x, hx⟩
+  rcases odd with ⟨j, hj⟩ | ⟨⟨j, hj⟩, x, hx⟩
   · -- an odd number of steps of one kind lead back to the class
     obtain ⟨d, hd⟩ : ∃ d, d ∈ L := by
       by_contra e
       push Not at e
       rw [Set.eq_empty_of_forall_notMem e, AddSubgroup.closure_empty] at hH
-      rw [← hH, AddSubgroup.card_bot] at size
-      omega
+      exact ne hH.symm
     have hdH : d ∈ H := hH ▸ AddSubgroup.subset_closure hd
     have back := (AddSubgroup.zmultiples s).nsmul_index_mem ⟨d, hdH⟩
-    rw [index, hj, ← mem_multiples_iff_mem_zmultiples, AddSubmonoid.mem_multiples_iff] at back
+    rw [hj, ← mem_multiples_iff_mem_zmultiples, AddSubmonoid.mem_multiples_iff] at back
     obtain ⟨i, hi⟩ := back
     have const : ∀ i : ℕ, ε (0 + i • s) = ε 0 := fun i => by
       induction i with
@@ -491,5 +504,41 @@ theorem isHamiltonDecomposableInto_of_fewer_tours {A : Type u} [AddCommGroup A] 
       rw [hj, nsmul_add]
     rw [h2, ← add_assoc] at h1
     rcases sum y with h | h <;> rw [h, h] at h1 <;> cases ε 0 <;> simp at h1
+
+/-- **Fewer tours than layers**: a step `a` with `n` tours, and six steps `L` that generate a
+subgroup with `M` classes; `n` and `M` have different parities. See the head of the file. -/
+theorem isHamiltonDecomposableInto_of_fewer_tours {A : Type u} [AddCommGroup A] [Finite A]
+    {a : A} {L : Set A} {H : AddSubgroup A} (h0 : 0 ∉ L) (hH : AddSubgroup.closure L = H)
+    (hg : AddSubgroup.closure (insert a L) = ⊤) (size : 29 ≤ Nat.card H)
+    (gaps : Odd (AddSubgroup.zmultiples a).index ∧ 3 ≤ (AddSubgroup.zmultiples a).index ∧
+        Even H.index ∧ (AddSubgroup.zmultiples a).index + 3 ≤ H.index ∨
+      Even (AddSubgroup.zmultiples a).index ∧ 4 ≤ (AddSubgroup.zmultiples a).index ∧
+        Odd H.index ∧ (AddSubgroup.zmultiples a).index < H.index ∧ ∃ x, x + x ∈ L)
+    (three : PaperLib.SimpleGraph.IsHamiltonDecomposableInto
+      (circulantGraph {t : H | (t : A) ∈ L}) 3) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (insert a L)) 4 := by
+  classical
+  obtain ⟨k, k2, hk, even, gaps'⟩ : ∃ k, 2 ≤ k ∧ k + 1 ≤ H.index ∧ Even (H.index - (k + 1)) ∧
+      (Odd (AddSubgroup.zmultiples a).index ∧ 3 ≤ (AddSubgroup.zmultiples a).index ∧
+        k = (AddSubgroup.zmultiples a).index + 2 ∨
+      Even (AddSubgroup.zmultiples a).index ∧ 4 ≤ (AddSubgroup.zmultiples a).index ∧
+        k = (AddSubgroup.zmultiples a).index) := by
+    rcases gaps with ⟨odd, n3, ⟨x, hx⟩, le⟩ | ⟨even, n4, ⟨x, hx⟩, lt, -⟩
+    · obtain ⟨y, hy⟩ := id odd
+      exact ⟨_, by omega, by omega, ⟨x - y - 2, by omega⟩, Or.inl ⟨odd, n3, rfl⟩⟩
+    · obtain ⟨y, hy⟩ := id even
+      exact ⟨_, by omega, by omega, ⟨x - y, by omega⟩, Or.inr ⟨even, n4, rfl⟩⟩
+  refine isHamiltonDecomposableInto_of_layers_tours_gaps h0 hH hg (Or.inr k2) (by omega) hk even
+    (Or.inr (by omega)) (fun s hs index C deg conn _ edge m hm =>
+      exists_state_of_fewer_tours index size deg conn (fun ε hε => ?_) gaps' hm) three
+  -- a colouring that is proper for all three cycles: each step of `L` changes the colour
+  by_contra no
+  push Not at no
+  refine not_forall_flip hH (fun h => ?_) (gaps.imp (fun h => index ▸ h.1) fun h =>
+    ⟨h.2.2.1, h.2.2.2.2⟩) hε fun d hd t => ?_
+  · rw [h, AddSubgroup.card_bot] at size
+    omega
+  · obtain ⟨r, h⟩ := edge d hd t
+    exact Bool.eq_not.2 (no r _ _ h).symm
 
 end LayerStages

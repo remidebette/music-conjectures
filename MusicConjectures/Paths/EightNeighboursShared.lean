@@ -3,6 +3,7 @@ module
 public import MusicConjectures.Paths.EightNeighboursLargeClocks
 public import MusicConjectures.Paths.EightNeighbours
 public import MusicConjectures.Paths.FewerTours
+public import MusicConjectures.Paths.TwoStepsUp
 
 /-!
 # Eight neighbours on a large note clock: what is left
@@ -20,12 +21,18 @@ more. If `n` is at least 2 and at most `M - 3`, or `M - 1` when `M` is odd, the 
 `FewerTours.lean`, and on `OneJoins.lean` when `n` and `M` are odd. Example: the steps 4, 5, 10 and
 15 on 180 notes. The multiples of 4 have 4 classes, and the subgroup of the others has 5.
 
+**`EightSteps.isHamiltonDecomposableInto_of_goUpTogether`** is for two steps `x` and `x'` whose
+difference is in the subgroup `K` of the four others. If they have `n` and `n'` classes, 2 or more
+each, and `K` has `n + n' + 7` or more and 29 elements or more, the graph splits, unless `n` or `n'`
+is even and none of the four is twice a note (`EightSteps.GoUpTogether`). This is `TwoStepsUp.lean`.
+
 So one kind of case is left:
 
 **`EightSteps.isHamiltonDecomposableInto_or_forall_sharesClass`**: on a note clock of more than
-36 785 340 notes, eight steps that generate it give four Hamilton cycles, or no step has room, some
-step has 88 classes or more, and each such step *shares a class* (`EightSteps.SharesClass`): another
-step is a multiple of it, or twice another step is, or the difference of two others.
+36 785 340 notes, eight steps that generate it give four Hamilton cycles, or no step has room, no
+two steps go up together, some step has 88 classes or more, and each such step *shares a class*
+(`EightSteps.SharesClass`): another step is a multiple of it, or twice another step is, or the
+difference of two others.
 
 `EightSteps.SharedClassStatement` is that case as a statement, for a given number of notes, and
 `EightSteps.isHamiltonDecomposableInto_of_sharedClassStatement` gives all eight-neighbour graphs of
@@ -172,31 +179,165 @@ theorem isHamiltonDecomposableInto_of_hasRoom [Finite A] [IsAddCyclic A] [Decida
     · exact isHamiltonDecomposableInto_of_index_le eight zero neg gen hy one odd (by omega)
         (Or.inl oddn) (Or.inl (by omega))
 
+/-- One more step for two sets of steps that give the same graph. -/
+theorem circulantGraph_insert_congr {T T' : Set A}
+    (h : circulantGraph T = circulantGraph T') (x : A) :
+    circulantGraph (insert x T) = circulantGraph (insert x T') := by
+  ext v w
+  have h : (circulantGraph T).Adj v w ↔ (circulantGraph T').Adj v w := by rw [h]
+  rw [circulantGraph_adj, circulantGraph_adj] at h ⊢
+  simp only [Set.mem_insert_iff]
+  constructor
+  · rintro ⟨h1, (h2 | h2) | h2 | h2⟩
+    · exact ⟨h1, Or.inl (Or.inl h2)⟩
+    · exact ⟨h1, (h.1 ⟨h1, Or.inl h2⟩).2.imp Or.inr Or.inr⟩
+    · exact ⟨h1, Or.inr (Or.inl h2)⟩
+    · exact ⟨h1, (h.1 ⟨h1, Or.inr h2⟩).2.imp Or.inr Or.inr⟩
+  · rintro ⟨h1, (h2 | h2) | h2 | h2⟩
+    · exact ⟨h1, Or.inl (Or.inl h2)⟩
+    · exact ⟨h1, (h.2 ⟨h1, Or.inl h2⟩).2.imp Or.inr Or.inr⟩
+    · exact ⟨h1, Or.inr (Or.inl h2)⟩
+    · exact ⟨h1, (h.2 ⟨h1, Or.inr h2⟩).2.imp Or.inr Or.inr⟩
+
+/-- The steps other than `x`, `x'` and their opposites: there are four, without 0, with the opposite
+of each; `x` and `x'` with them give the same graph. -/
+theorem rest_two [Finite A] [DecidableEq A] {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S)
+    (neg : ∀ x ∈ S, -x ∈ S) (own : ∀ x ∈ S, x + x ≠ 0) {x x' : A} (hx : x ∈ S) (hx' : x' ∈ S)
+    (ne : x' ≠ x) (ne' : x' ≠ -x) :
+    ((S \ {x, -x}) \ {x', -x'}).card = 2 * 2 ∧ 0 ∉ (S \ {x, -x}) \ {x', -x'} ∧
+      (∀ t ∈ (S \ {x, -x}) \ {x', -x'}, -t ∈ (S \ {x, -x}) \ {x', -x'}) ∧
+      circulantGraph (S : Set A) = circulantGraph
+        (insert x (insert x' (((S \ {x, -x}) \ {x', -x'} : Finset A) : Set A))) := by
+  obtain ⟨card₁, zero₁, neg₁, -⟩ := rest eight zero neg hx fun h =>
+    own x hx (eq_neg_iff_add_eq_zero.1 h)
+  have mem₁ : x' ∈ S \ {x, -x} := by simp [hx', ne, ne']
+  have graph := circulantGraph_sdiff_pair zero₁ mem₁ (neg₁ _ mem₁)
+  have card₂ : ((S \ {x, -x}) \ {x', -x'}).card = 2 * 2 := by
+    rw [Finset.card_sdiff_of_subset (by simp [Finset.insert_subset_iff, mem₁, neg₁ _ mem₁]), card₁,
+      Finset.card_pair fun h => own x' hx' (eq_neg_iff_add_eq_zero.1 h)]
+  set L := (S \ {x, -x}) \ {x', -x'} with hL
+  have zeroL : 0 ∉ L := fun h => zero₁ (Finset.mem_sdiff.1 h).1
+  have negL : ∀ t ∈ L, -t ∈ L := fun t ht => by
+    obtain ⟨h1, h2⟩ := Finset.mem_sdiff.1 ht
+    refine Finset.mem_sdiff.2 ⟨neg₁ t h1, fun h => h2 ?_⟩
+    simp only [Finset.mem_insert, Finset.mem_singleton, neg_inj] at h ⊢
+    exact h.symm.imp id fun h => by rw [← h, neg_neg]
+  refine ⟨card₂, zeroL, negL, ?_⟩
+  rw [circulantGraph_sdiff_pair zero hx (neg x hx)]
+  exact circulantGraph_insert_congr graph x
+
+/-- `x` and the steps other than `x`, `x'` and their opposites generate the group, if `x' - x` is in
+the subgroup of these other steps. -/
+theorem closure_insert_rest_two [DecidableEq A] {S : Finset A}
+    (gen : AddSubgroup.closure (S : Set A) = ⊤) {x x' : A}
+    (diff : x' - x ∈ AddSubgroup.closure (((S \ {x, -x}) \ {x', -x'} : Finset A) : Set A)) :
+    AddSubgroup.closure (insert x (((S \ {x, -x}) \ {x', -x'} : Finset A) : Set A)) = ⊤ ∧
+      AddSubgroup.closure (insert x' (((S \ {x, -x}) \ {x', -x'} : Finset A) : Set A)) = ⊤ := by
+  set L := (S \ {x, -x}) \ {x', -x'} with hL
+  have hx₀ := AddSubgroup.subset_closure (Set.mem_insert x (L : Set A))
+  have hx₁ : x' ∈ AddSubgroup.closure (insert x (L : Set A)) := by
+    have := add_mem (AddSubgroup.closure_mono (Set.subset_insert x (L : Set A)) diff) hx₀
+    rwa [sub_add_cancel] at this
+  have genL : AddSubgroup.closure (insert x (L : Set A)) = ⊤ := by
+    rw [eq_top_iff, ← gen, AddSubgroup.closure_le]
+    intro t ht
+    by_cases h : t = x ∨ t = -x ∨ t = x' ∨ t = -x'
+    · rcases h with rfl | rfl | rfl | rfl
+      exacts [hx₀, neg_mem hx₀, hx₁, neg_mem hx₁]
+    · exact AddSubgroup.subset_closure (Or.inr (by simpa [hL, and_assoc, ht] using h))
+  refine ⟨genL, ?_⟩
+  rw [eq_top_iff, ← genL, AddSubgroup.closure_le, Set.insert_subset_iff]
+  refine ⟨?_, fun t ht => AddSubgroup.subset_closure (Or.inr ht)⟩
+  have := sub_mem (AddSubgroup.subset_closure (Set.mem_insert x' (L : Set A)))
+    (AddSubgroup.closure_mono (Set.subset_insert x' (L : Set A)) diff)
+  rwa [sub_sub_cancel] at this
+
+/-- `x` and `x'` **go up together**: they are two steps, neither equal nor opposite, and their
+difference is in the subgroup `K` that the four other steps generate. `x` has `n ≥ 2` classes and
+`x'` has `n' ≥ 2`, and `K` has `n + n' + 7` classes or more, and 29 elements or more; and `n` and
+`n'` are odd, or one of the four is twice an element. -/
+def GoUpTogether [DecidableEq A] (S : Finset A) (x x' : A) : Prop :=
+  x' ≠ x ∧ x' ≠ -x ∧
+    x' - x ∈ AddSubgroup.closure (((S \ {x, -x}) \ {x', -x'} : Finset A) : Set A) ∧
+    (AddSubgroup.zmultiples x).index ≠ 1 ∧ (AddSubgroup.zmultiples x').index ≠ 1 ∧
+    (AddSubgroup.zmultiples x).index + (AddSubgroup.zmultiples x').index + 7 ≤
+      (AddSubgroup.closure (((S \ {x, -x}) \ {x', -x'} : Finset A) : Set A)).index ∧
+    29 ≤ Nat.card (AddSubgroup.closure (((S \ {x, -x}) \ {x', -x'} : Finset A) : Set A)) ∧
+      (Odd (AddSubgroup.zmultiples x).index ∧ Odd (AddSubgroup.zmultiples x').index ∨
+        ∃ z, z + z ∈ (S \ {x, -x}) \ {x', -x'})
+
+/-- **Eight neighbours on a note clock, two steps that go up together** give the four cycles. -/
+theorem isHamiltonDecomposableInto_of_goUpTogether [Finite A] [IsAddCyclic A] [DecidableEq A]
+    {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
+    (gen : AddSubgroup.closure (S : Set A) = ⊤) {x x' : A} (hx : x ∈ S) (hx' : x' ∈ S)
+    (up : GoUpTogether S x x') : IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  obtain ⟨ne, ne', diff, one, one', room, size, two⟩ := up
+  have own := add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg
+  obtain ⟨card, zeroL, negL, graph⟩ := rest_two eight zero neg own hx hx' ne ne'
+  obtain ⟨genL, genL'⟩ := closure_insert_rest_two gen diff
+  rw [graph]
+  set L := (S \ {x, -x}) \ {x', -x'} with hL
+  -- the numbers of classes have no common divisor with the number of layers
+  have par : ∀ u, AddSubgroup.closure (insert u (L : Set A)) = ⊤ →
+      Even (AddSubgroup.closure (L : Set A)).index → Odd (AddSubgroup.zmultiples u).index := by
+    intro u hu even
+    have cop := index_sup_eq_gcd (AddSubgroup.zmultiples u) (AddSubgroup.closure (L : Set A))
+    rw [AddSubgroup.zmultiples_eq_closure, ← AddSubgroup.closure_union, Set.singleton_union, hu,
+      AddSubgroup.index_top, ← AddSubgroup.zmultiples_eq_closure] at cop
+    by_contra h
+    have := Nat.dvd_gcd (Nat.not_odd_iff_even.1 h).two_dvd even.two_dvd
+    omega
+  have p0 : ∀ u : A, (AddSubgroup.zmultiples u).index ≠ 0 := fun u =>
+    AddSubgroup.index_ne_zero_of_finite
+  have := p0 x
+  have := p0 x'
+  obtain ⟨k, k', fit, fit', sum⟩ := LayerStages.exists_fits (by omega) (by omega) room fun h =>
+    ⟨par x genL h, par x' genL' h⟩
+  have free : ∀ u, AddSubgroup.closure (insert u (L : Set A)) = ⊤ → (u = x ∨ u = x') →
+      Odd (AddSubgroup.zmultiples u).index ∨
+        Odd (AddSubgroup.closure (L : Set A)).index ∧ ∃ z, z + z ∈ (L : Set A) := by
+    intro u hu e
+    refine or_iff_not_imp_left.2 fun h => ⟨?_, ?_⟩
+    · by_contra h'
+      exact h (par u hu (Nat.not_odd_iff_even.1 h'))
+    · refine two.resolve_left fun h' => h ?_
+      rcases e with rfl | rfl
+      exacts [h'.1, h'.2]
+  exact LayerStages.isHamiltonDecomposableInto_of_two_up (x := ![x, x']) (μ := ![k, k'])
+    (fun h => zeroL (Finset.mem_coe.1 h)) rfl genL diff ne size
+    (Fin.forall_fin_two.2 ⟨free x genL (Or.inl rfl), free x' genL' (Or.inr rfl)⟩)
+    (Fin.forall_fin_two.2 ⟨fit, fit'⟩) sum
+    (isHamiltonDecomposableInto_closure two_ne_zero (by omega) card zeroL negL)
+
 /-- **What is left on large note clocks.** The group is cyclic, with more than 36 785 340 elements,
 and the eight steps generate it. Then the graph splits into four Hamilton cycles, or no step has
-room, one of the steps has 88 classes or more, and each such step shares a class. -/
+room, no two steps go up together, one of the steps has 88 classes or more, and each such step
+shares a class. -/
 theorem isHamiltonDecomposableInto_or_forall_sharesClass [Finite A] [IsAddCyclic A]
     [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
     (gen : AddSubgroup.closure (S : Set A) = ⊤) (large : 36785340 < Nat.card A) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 ∨
-      (∀ y ∈ S, ¬ HasRoom S y) ∧ (∃ y ∈ S, 88 ≤ (AddSubgroup.zmultiples y).index) ∧
+      (∀ y ∈ S, ¬ HasRoom S y) ∧ (∀ x ∈ S, ∀ x' ∈ S, ¬ GoUpTogether S x x') ∧
+        (∃ y ∈ S, 88 ≤ (AddSubgroup.zmultiples y).index) ∧
         ∀ y ∈ S, 88 ≤ (AddSubgroup.zmultiples y).index → SharesClass S y := by
   have own := add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg
   refine or_iff_not_imp_left.2 fun h => ⟨fun y hy room => h
-    (isHamiltonDecomposableInto_of_hasRoom eight zero neg gen hy room), ?_, fun y hy index =>
+    (isHamiltonDecomposableInto_of_hasRoom eight zero neg gen hy room), fun x hx x' hx' up => h
+    (isHamiltonDecomposableInto_of_goUpTogether eight zero neg gen hx hx' up), ?_, fun y hy index =>
     (isHamiltonDecomposableInto_or_sharesClass eight neg gen own hy index).resolve_left h⟩
   by_contra hh
   push Not at hh
   exact h (isHamiltonDecomposableInto_of_large_cyclic eight neg gen (t := 87)
     (fun u hu => Nat.le_of_lt_succ (hh u hu)) (by omega))
 
-/-- **The statement that is left**, on a note clock of `n` notes: no step has room, some step has 88
-classes or more, and each such step shares a class. -/
+/-- **The statement that is left**, on a note clock of `n` notes: no step has room, no two steps go
+up together, some step has 88 classes or more, and each such step shares a class. -/
 def SharedClassStatement (n : ℕ) : Prop :=
   ∀ S : Finset (ZMod n), S.card = 8 → 0 ∉ S → (∀ x ∈ S, -x ∈ S) →
     AddSubgroup.closure (S : Set (ZMod n)) = ⊤ →
-    (∀ y ∈ S, ¬ HasRoom S y) → (∃ y ∈ S, 88 ≤ (AddSubgroup.zmultiples y).index) →
+    (∀ y ∈ S, ¬ HasRoom S y) → (∀ x ∈ S, ∀ x' ∈ S, ¬ GoUpTogether S x x') →
+    (∃ y ∈ S, 88 ≤ (AddSubgroup.zmultiples y).index) →
     (∀ y ∈ S, 88 ≤ (AddSubgroup.zmultiples y).index → SharesClass S y) →
     IsHamiltonDecomposableInto (circulantGraph (S : Set (ZMod n))) 4
 
@@ -207,7 +348,7 @@ theorem isHamiltonDecomposableInto_of_sharedClassStatement {n : ℕ} (large : 36
     IsHamiltonDecomposableInto (circulantGraph (S : Set (ZMod n))) 4 := by
   have : NeZero n := ⟨by omega⟩
   rcases isHamiltonDecomposableInto_or_forall_sharesClass eight zero neg gen
-    (by rwa [Nat.card_zmod]) with h | ⟨h0, h1, h2⟩
-  exacts [h, H S eight zero neg gen h0 h1 h2]
+    (by rwa [Nat.card_zmod]) with h | ⟨h0, h1, h2, h3⟩
+  exacts [h, H S eight zero neg gen h0 h1 h2 h3]
 
 end EightSteps
