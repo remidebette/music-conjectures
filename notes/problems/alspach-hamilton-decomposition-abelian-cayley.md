@@ -309,6 +309,19 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     `K` joins the two copies of each cycle by an exchange in one of the two classes (`TwoHalves.lean`). In the samples with the greatest
     common divisors drawn first this leaves 6 choices instead of 17 on 720 720 notes, 2 instead of 4 on 1 441 440, 2 instead of 3
     on 3 603 600.
+  - *Fewer tours than layers* (`FewerTours.lean`, `EightSteps.isHamiltonDecomposableInto_of_hasRoom`): `y` has `n ≥ 2` classes, the
+    six others generate a subgroup with `M` classes and 29 elements or more. If `n ≤ M - 3`, or `n ≤ M - 1` with `M` odd, a note clock is
+    settled, unless `n` is even and none of the six is twice a note. Example: steps 4, 5, 10, 15 on 180 notes. The parity is corrected
+    by an exchange at an edge whose two ends are passed in the same direction. The directions colour the places with two colours; the
+    first exchange is chosen so that this is not a proper colouring of one of the cycles.
+  - *Reach*: none of the choices drawn with the greatest common divisors first is left on 720 720, 1 441 440 and 3 603 600 notes
+    (6, 2 and 2 before). Drawn evenly: 1106 instead of 1225 on 720 notes, 166 instead of 175 on 5040, 12 instead of 20 on 30 030,
+    6 as before on 55 440. In those of the last two, each three of the steps generate a subgroup with few classes.
+  - *What is left on large note clocks* (`EightNeighboursShared.lean`,
+    `EightSteps.isHamiltonDecomposableInto_or_forall_sharesClass`): above 36 785 340 notes, a choice of steps that is not settled has no
+    step of the last kind, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
+    or the difference of two others is a multiple of it. `EightSteps.SharedClassStatement` names that case; it is a hypothesis, not a
+    theorem.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
   six others are in six different classes modulo `y`, none of them the class of 0, and there are 13 classes or more. With four
   heights only in each class, the exchanges are chosen in another order.

@@ -259,27 +259,8 @@ theorem exists_state_of_one_joins [Finite T] [DecidableEq T] {n h : ℕ}
   classical
   have := Fintype.ofFinite T
   rw [Nat.card_eq_fintype_card] at size
-  set Z := AddSubgroup.zmultiples s with hZ
-  -- one place in each class
-  let l : T → T := fun t => Quotient.out (t : T ⧸ Z)
-  have cls₀ : ∀ t t', l t = l t' ↔ t' - t ∈ Z := fun t t' => by
-    rw [sub_eq_neg_add, ← QuotientAddGroup.eq]
-    exact Quotient.out_injective.eq_iff
-  have cls : ∀ t t', l t = l t' ↔ ∃ k : ℕ, t' = t + k • s := fun t t' => by
-    rw [cls₀, hZ, ← mem_multiples_iff_mem_zmultiples, AddSubmonoid.mem_multiples_iff]
-    exact exists_congr fun k => ⟨fun h => by rw [h]; abel, fun h => by rw [h]; abel⟩
-  have card : (Finset.univ.image l).card = n := by
-    have : Finset.univ.image l = (Finset.univ : Finset (T ⧸ Z)).image Quotient.out := by
-      ext x
-      simp only [Finset.mem_image, Finset.mem_univ, true_and]
-      constructor
-      · rintro ⟨t, rfl⟩; exact ⟨_, rfl⟩
-      · rintro ⟨a, rfl⟩
-        obtain ⟨t, rfl⟩ := QuotientAddGroup.mk_surjective a
-        exact ⟨t, rfl⟩
-    rw [this, Finset.card_image_of_injective _ Quotient.out_injective, Finset.card_univ,
-      ← Nat.card_eq_fintype_card, ← index]
-    rfl
+  obtain ⟨l, card, cls⟩ := exists_labels s
+  rw [index, count] at card
   have S₀ : State C m ∅ (fun _ _ => none) fun a => (a.1, !a.2) := State.start
   have L₀ := labels_start (m := m) cls
   suffices key : ∃ r e σ, State C m ∅ e σ ∧ One (up m s) σ ∧
@@ -292,7 +273,10 @@ theorem exists_state_of_one_joins [Finite T] [DecidableEq T] {n h : ℕ}
     exact ⟨0, e, σ, S, o, by simpa using he⟩
   · have h0 : n ≠ 0 := by rw [← index]; exact AddSubgroup.index_ne_zero_of_finite
     -- the edge inside a class first
-    have hl : l 0 = l (0 + d) := (cls₀ _ _).2 (by simpa using hd)
+    have hl : l 0 = l (0 + d) := (cls _ _).2 (by
+      rw [← mem_multiples_iff_mem_zmultiples, AddSubmonoid.mem_multiples_iff] at hd
+      obtain ⟨j, rfl⟩ := hd
+      exact ⟨j, rfl⟩)
     have x₁ : ∀ i, i ≠ r → ∀ p q, (none : Option (T × T)) = some (p, q) →
       (0 : T) ≠ p ∧ (0 : T) ≠ q ∧ 0 + d ≠ p ∧ 0 + d ≠ q := by simp
     have S₁ := S₀.put_of (r := r) (g := 0) rfl x₁ (Nat.zero_le _) a (by simp) (by simp)
