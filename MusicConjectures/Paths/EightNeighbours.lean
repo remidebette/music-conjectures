@@ -208,6 +208,22 @@ theorem circulantGraph_sdiff_pair {A : Type*} [AddCommGroup A] [DecidableEq A] {
   have h2 : w - v = -y ↔ v - w = y := by rw [← neg_sub v w, neg_inj]
   tauto
 
+/-- Two, four or six steps split the subgroup that they generate into one, two or three cycles. -/
+theorem isHamiltonDecomposableInto_closure {k : ℕ} (k0 : k ≠ 0) (k3 : k ≤ 3) {L : Finset A}
+    (card : L.card = 2 * k) (zero : 0 ∉ L) (neg : ∀ x ∈ L, -x ∈ L) :
+    IsHamiltonDecomposableInto (circulantGraph
+      {t : AddSubgroup.closure (L : Set A) | (t : A) ∈ (L : Set A)}) k := by
+  classical
+  set H := AddSubgroup.closure (L : Set A) with hH
+  have memH : ∀ x ∈ L, x ∈ H := fun x hx => AddSubgroup.subset_closure hx
+  have coe : {t : H | (t : A) ∈ (L : Set A)} = ((L.subtype (· ∈ H) : Finset H) : Set H) := by
+    ext t; simp
+  rw [coe]
+  exact isHamiltonDecomposableInto_of_le_three (T := L.subtype (· ∈ H)) k0 k3
+    (by rw [Finset.card_subtype, Finset.filter_true_of_mem memH, card])
+    (by simpa using zero) (fun x hx => by simpa using neg _ (Finset.mem_subtype.1 hx))
+    (by rw [← coe]; exact LayerStages.closure_preimage hH.symm)
+
 /-- The steps other than `y` and `-y`: there are six, without 0, with the opposite of each, and they
 split the subgroup that they generate into three cycles. -/
 theorem rest [DecidableEq A] {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S)
@@ -227,18 +243,8 @@ theorem rest [DecidableEq A] {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S
       (Finset.mem_sdiff.1 hx).2 (by simpa using neg₂ _ h)⟩
   have cardL : L.card = 6 := by
     rw [hL, Finset.card_sdiff_of_subset sub, Finset.card_pair ne, eight]
-  refine ⟨cardL, zeroL, negL, ?_⟩
-  classical
-  set H := AddSubgroup.closure (L : Set A) with hH
-  have memH : ∀ x ∈ L, x ∈ H := fun x hx => AddSubgroup.subset_closure hx
-  have six : (L.subtype (· ∈ H)).card = 6 := by
-    rw [Finset.card_subtype, Finset.filter_true_of_mem memH, cardL]
-  have coe : {t : H | (t : A) ∈ (L : Set A)} = ((L.subtype (· ∈ H) : Finset H) : Set H) := by
-    ext t; simp
-  rw [coe]
-  exact AlspachSix.isHamiltonDecomposableInto (S := L.subtype (· ∈ H)) six
-    (by simpa using zeroL) (fun x hx => by simpa using negL _ (Finset.mem_subtype.1 hx))
-    (by rw [← coe]; exact LayerStages.closure_preimage hH.symm)
+  exact ⟨cardL, zeroL, negL,
+    isHamiltonDecomposableInto_closure three_ne_zero le_rfl cardL zeroL negL⟩
 
 omit [Finite A] in
 /-- Without `-y`, the steps still generate. -/

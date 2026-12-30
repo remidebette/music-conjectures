@@ -317,9 +317,17 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Reach*: none of the choices drawn with the greatest common divisors first is left on 720 720, 1 441 440 and 3 603 600 notes
     (6, 2 and 2 before). Drawn evenly: 1106 instead of 1225 on 720 notes, 166 instead of 175 on 5040, 12 instead of 20 on 30 030,
     6 as before on 55 440. In those of the last two, each three of the steps generate a subgroup with few classes.
+  - *Two steps that go up together* (`TwoStepsUp.lean`, `EightSteps.isHamiltonDecomposableInto_of_goUpTogether`): the difference of
+    `x` and `x'` is in the subgroup `K` of the two other steps, so both lead from a layer of `K` to the same next one. If `x` has
+    `n ≥ 2` classes, `x'` has `n' ≥ 2`, and `K` has `n + n' + 7` or more and 29 elements or more, a note clock is settled, unless `n` or
+    `n'` is even and none of the four is twice a note. The gaps between layers are shared: the tours of `x` are joined in the first
+    ones, those of `x'` in the others. Example: steps 3, 14, 28, 87 on 630 notes.
+  - *Reach on large note clocks*: on six note clocks between 38 and 101 million notes, choices of steps that share a class were drawn.
+    Of 443 that no earlier theorem settles, this one settles 279. In 136 of the others there are such steps, but `K` has too few
+    classes; in 28 no two steps have their difference in the subgroup of the two others.
   - *What is left on large note clocks* (`EightNeighboursShared.lean`,
     `EightSteps.isHamiltonDecomposableInto_or_forall_sharesClass`): above 36 785 340 notes, a choice of steps that is not settled has no
-    step of the last kind, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
+    steps of these two kinds, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
     or the difference of two others is a multiple of it. `EightSteps.SharedClassStatement` names that case; it is a hypothesis, not a
     theorem.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
