@@ -631,6 +631,15 @@ joined, in one of 8!·2⁸ = 10,321,920 ways, and
 [`scripts/fair_pq_boards.cpp`](../../scripts/fair_pq_boards.cpp) finds a switching for each.
 Neither p nor q nor r enters.
 
+The lemma is also in Lean (`Paths/BoardLoop.lean`, `exists_switched_loop`), by a shorter walk through
+the cases. Whether a switching leaves one loop depends only on the lines it touches and on the order
+in which the loop meets those. So the 9 lines are put in one at a time, and a partial order is
+dropped as soon as some switching works for it: at most 448 are left at each step and none at the
+end, after 13,562 tests in place of 10,321,920, with 46 of the 94 switchings
+([`scripts/fair_pq_board_tree.py`](../../scripts/fair_pq_board_tree.py)). The kernel makes these
+tests (`Paths/BoardSwitching.lean`). The rest of the proof of the theorem, which finds enough boards
+without a common coset and switches them one after the other, is on paper.
+
 *Proof of the theorem.* Let S have A ≥ 54 classes in N, of steps s_1, …, s_A. If two of them are
 conjugate by c, the snake applies. If not, A < (p − 1)/4, since multiplication by r moves the
 pairs ±x in cycles of length q, and S has at most (q − 1)/2 of each; so p > 217. Take two
