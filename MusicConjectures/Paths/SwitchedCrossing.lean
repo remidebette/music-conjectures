@@ -29,7 +29,7 @@ variable {A : Type*} [AddCommGroup A] {a b : A} {S : Set A} {I : AddSubgroup A}
 /-- From `I`, the step `s` out of `I` is an edge of `C` at one point and of `D` at another. -/
 def Mixed (I : AddSubgroup A) (C D : SimpleGraph A) : Prop :=
   ∃ s ∉ I, (∃ x ∈ I, C.Adj x (x + s)) ∧ (∃ x ∈ I, D.Adj x (x + s)) ∧
-    ∀ x ∈ I, C.Adj x (x + s) ∨ D.Adj x (x + s)
+    ∀ x, C.Adj x (x + s) ∨ D.Adj x (x + s)
 
 /-- `C` has all the edges of one step and `D` all the edges of another. -/
 def Plain (I : AddSubgroup A) (C D : SimpleGraph A) : Prop :=
@@ -37,7 +37,7 @@ def Plain (I : AddSubgroup A) (C D : SimpleGraph A) : Prop :=
     (∀ x, x ∈ AddSubgroup.zmultiples a) ∧ ∀ x, x ∈ AddSubgroup.zmultiples b
 
 theorem Mixed.symm (h : Mixed I C D) : Mixed I D C :=
-  let ⟨s, hs, h1, h2, h3⟩ := h; ⟨s, hs, h2, h1, fun x hx => (h3 x hx).symm⟩
+  let ⟨s, hs, h1, h2, h3⟩ := h; ⟨s, hs, h2, h1, fun x => (h3 x).symm⟩
 
 theorem Plain.symm (h : Plain I C D) : Plain I D C :=
   let ⟨a, ha, b, hb, h1, h2, h3, h4⟩ := h; ⟨b, hb, a, ha, h2, h1, h4, h3⟩
@@ -142,13 +142,13 @@ theorem mixed_or_plain_of_left (st : Steps a b) (hS : Valid a b S)
   -- the same colour from every point of a class, or both
   have class1 : Mixed I (switched a b S) (switched b a S) ∨ (∀ x ∈ I, P x) ∨ ∀ x ∈ I, ¬ P x := by
     by_contra! ⟨h, ⟨x, hx, h1⟩, y, hy, h2⟩
-    exact h ⟨a, ha, ⟨y, hy, pC h2⟩, ⟨x, hx, pD h1⟩, fun z _ => (em (P z)).imp pC pD⟩
+    exact h ⟨a, ha, ⟨y, hy, pC h2⟩, ⟨x, hx, pD h1⟩, fun z => (em (P z)).imp pC pD⟩
   have class2 : Mixed I (switched a b S) (switched b a S) ∨ (∀ x ∉ I, P x) ∨ ∀ x ∉ I, ¬ P x := by
     by_contra! ⟨h, ⟨x, hx, h1⟩, y, hy, h2⟩
     have back : ∀ {E : SimpleGraph A} {z}, E.Adj z (z + a) → E.Adj (z + a) (z + a + -a) :=
       fun h => by rw [add_neg_cancel_right]; exact h.symm
     refine h ⟨-a, by simpa using ha, ⟨y + a, (ma y).2 hy, back (pC h2)⟩,
-      ⟨x + a, (ma x).2 hx, back (pD h1)⟩, fun z _ => ?_⟩
+      ⟨x + a, (ma x).2 hx, back (pD h1)⟩, fun z => ?_⟩
     have := (em (P (z + -a))).imp (fun h => (pC h).symm) fun h => (pD h).symm
     rwa [neg_add_cancel_right] at this
   have step : (∀ x, x + b ∈ I ↔ x ∈ I) ∨ ∀ x, x + b ∈ I ↔ x ∉ I := by

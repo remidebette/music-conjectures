@@ -13,6 +13,8 @@ many rows as columns, two trades for each new row and column make each colour on
 * `Upto`: one colour is one tour in each layer, and the layers up to `k` are joined.
 * `Upto.trade`: a trade joins one more layer.
 * `Corner`: a square that goes from the layers up to `k` to the layers `k + 1`, both ways.
+* `exists_one_of_squares`: two layers for each colour, which may differ from one colour to another,
+  and one square for each colour.
 * **`exists_one_of_corners`**: with two such squares for each `k`, each colour becomes one tour.
 -/
 
@@ -155,5 +157,44 @@ theorem exists_one_of_corners [Finite V] (f : Fair G κ₀)
         exact ⟨κ', h'.symm⟩
   obtain ⟨κ, h⟩ := key M le_rfl
   exact ⟨κ, h.fair, h.rows.1.all hY, h.rows.2.all hY, h.cols.1.all hX, h.cols.2.all hX⟩
+
+/-- **Two layers.** One trade between the layers makes the colour one tour. -/
+theorem Upto.one_trade [Finite V] [DecidableEq V] (h : Upto G κ p L 0) (f : Fair G κ) (hpq : p ≠ q)
+    (S : Square G κ p q x y z w) (le : ∀ v, L v ≤ 1) (ne : L x ≠ L z) :
+    One G (EdgeColours.trade κ p q x y z w) p := by
+  have hx := le x
+  have hz := le z
+  rcases Nat.eq_zero_or_pos (L x) with h0 | h0
+  · exact (h.trade f hpq S h0.le (by omega)).all le
+  · rw [trade_turn]
+    exact (h.trade f hpq S.turn (by omega) (by omega)).all le
+
+/-- **Two layers for each colour.** One trade between `p` and `q`, and one between `p'` and `q'`. -/
+theorem exists_one_of_squares [Finite V] (f : Fair G κ)
+    (ne : p ≠ p' ∧ q ≠ q' ∧ p ≠ q ∧ p ≠ q' ∧ p' ≠ q ∧ p' ≠ q') {Y' X' : V → ℕ}
+    (hp : Upto G κ p Y 0) (hp' : Upto G κ p' Y' 0) (hq : Upto G κ q X 0) (hq' : Upto G κ q' X' 0)
+    (le : ∀ v, (Y v ≤ 1 ∧ Y' v ≤ 1) ∧ X v ≤ 1 ∧ X' v ≤ 1)
+    (s : ∃ x y z w, Square G κ p q x y z w ∧ Y x ≠ Y z ∧ X x ≠ X y)
+    (s' : ∃ x y z w, Square G κ p' q' x y z w ∧ Y' x ≠ Y' z ∧ X' x ≠ X' y) :
+    ∃ κ', Fair G κ' ∧ One G κ' p ∧ One G κ' p' ∧ One G κ' q ∧ One G κ' q' := by
+  classical
+  obtain ⟨n1, n2, n3, n4, n5, n6⟩ := ne
+  obtain ⟨x, y, z, w, S, h1, h2⟩ := s
+  obtain ⟨x', y', z', w', S', h1', h2'⟩ := s'
+  have e1 := part_trade_other n1.symm n5 S
+  have e2 := part_trade_other n4.symm n2.symm S
+  have T : Square G (trade κ p q x y z w) p' q' x' y' z' w' :=
+    ⟨by rw [e1]; exact S'.xy, by rw [e1]; exact S'.zw, by rw [e2]; exact S'.xz,
+      by rw [e2]; exact S'.yw, S'.xw, S'.yz⟩
+  have g := f.trade S n3
+  have o1 := hp.one_trade f n3 S (fun v => (le v).1.1) h1
+  have o2 := hq.one_trade f n3.symm S.symm (fun v => (le v).2.1) h2
+  rw [← S.trade_symm] at o2
+  have o3 := (hp'.congr e1).one_trade g n6 T (fun v => (le v).1.2) h1'
+  have o4 := (hq'.congr e2).one_trade g n6.symm T.symm (fun v => (le v).2.2) h2'
+  rw [← T.trade_symm] at o4
+  refine ⟨_, g.trade T n6, ?_, o3, ?_, o4⟩
+  · unfold One; rw [part_trade_other n1 n4 T]; exact o1
+  · unfold One; rw [part_trade_other n5.symm n2 T]; exact o2
 
 end EdgeColours

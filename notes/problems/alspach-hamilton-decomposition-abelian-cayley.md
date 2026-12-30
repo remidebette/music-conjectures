@@ -360,7 +360,17 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *More classes*: the same steps work for any equal number of classes when both colours cross between enough classes. By
     computer, such cycles were found in all but 9 of the 318 pieces needed up to 72 elements, which would settle 6 842 more.
     There is no proof for every size.
-- **The small groups**, by computer: the theorems above except the last six leave 19 choices in 5 groups up to 16 elements, 7 up to
+- **Eight neighbours, two generating steps with two tours each** (`PairedGenerators.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_tours`): `a` and `b` generate the group, the multiples of each have two classes, `c` and
+  `d` generate a subgroup `L` with two classes, and neither `a` nor `b` is in `L`. Nothing is asked of the size. The smallest example
+  has 12 elements: pairs modulo 6 and 2, steps (1, 0), (1, 1), (2, 0), (2, 1).
+  - *Start*: one colour has all the edges of step `a`, another all those of step `b`, so two tours each; `c` and `d` give two cycles
+    in each class of `L`. Each long colour trades once, with one colour of `L`, and both become one tour
+    (`exists_one_of_squares`). The trades exist by the crossing argument of the previous theorem.
+  - *Reach*: 10 349 more choices in the other groups of 9 to 72 elements, 43 292 left. None on note clocks, for the same reason.
+  - *Not covered*: the same shape when `a` or `b` makes four tours or more. By computer, two trades from cycles of `a` and `b` were
+    enough there in nearly every choice tried, but those cycles are not described for every size.
+- **The small groups**, by computer: the theorems above except the last seven leave 19 choices in 5 groups up to 16 elements, 7 up to
   symmetry of the group; 450 in 14 groups up to 24 elements, 97 up to symmetry; 3 356 in 26 groups up to 32 elements, 223 up to
   symmetry. Steps equal to their own opposite are not counted. A list of small groups alone would not finish the
   problem: sets where any three steps generate are left too, and steps that make many tours of few layers, in groups of any size.
@@ -372,7 +382,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Note clocks*: of 21 360 left, 5 330 fit none of the four. The smallest are on 20 notes: steps 2, 4, 5, 6; 2, 4, 5, 8;
     2, 5, 6, 8; 4, 5, 6, 8.
   - *Other groups*: of 235 473 left, 59 654 fit none. The smallest is in the group of pairs `(i, j)`, `i` modulo 6 and `j`
-    modulo 2: steps (1, 0), (1, 1), (2, 0), (2, 1).
+    modulo 2: steps (1, 0), (1, 1), (2, 0), (2, 1), now settled by `PairedGenerators.lean`.
 - **Six neighbours, one step all round** (`DeanSix.lean`, `isHamiltonDecomposableInto_of_generator`):
   `c` generates the group; nothing is asked of `a` and `b` together. This is Dean 2006, Main Theorem
   p. 331, by his construction: the multiples of `a` and `b` cut the group into layers, each split into
