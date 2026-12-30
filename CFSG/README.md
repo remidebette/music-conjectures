@@ -17,6 +17,13 @@ automorphisms of the alternating group `A_n`, `n ≥ 5`, `n ≠ 6`: it is the sy
 `CFSG/ThirdParty/QiuzhenCFSG/Theory/AutAlternating.lean`), with the seven files of general lemmas that it imports
 (`CFSG/Mathlib/`, `CFSG/Shared/`). They import Mathlib only, and nothing of the classification.
 
+This second result is not Axiom Math's own. It comes from
+[Qiuzhen-CFSG/CFSG](https://github.com/Qiuzhen-CFSG/CFSG) (`Theory/AutAlternating.lean`, commit
+`96b2a02085dc678f3e0a97b334c31ada599c55fd`), by Tianjiao Nie and contributors, also under the
+Apache License 2.0 (`CFSG/ThirdParty/QiuzhenCFSG/LICENSE`). Axiom Math adapted it to a newer Lean
+version, as its `CFSG/ThirdParty/README.md` says. The seven files of general lemmas name no author
+and no source; they are taken as part of Axiom Math's repository, under its licence.
+
 The module names and paths are those of the original, so that this folder can be deleted and
 replaced by a `[[require]]` of the whole repository later (about 12 GB to clone today). Do not edit
 these files; update them by copying again from a newer commit.
