@@ -16,8 +16,8 @@ time. Two trades are enough.
 
 The smallest example that the theorems named in `EightNeighbours.lean` leave has 16 elements:
 triples `(i, j, k)` with `i` modulo 4, `j` and `k` modulo 2, and the steps (1, 0, 0), (1, 0, 1) for
-one pair, (1, 1, 0), (1, 1, 1) for the other. No two of these steps generate the group. On a note clock there
-is only one subgroup with two classes, so there are no such pairs.
+one pair, (1, 1, 0), (1, 1, 1) for the other. No two of these steps generate the group. On a note
+clock there is only one subgroup with two classes, so there are no such pairs.
 
 These theorems are parts of the case of eight neighbours of a question of B. Alspach (Research
 problem 59, *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4).
