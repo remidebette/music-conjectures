@@ -464,6 +464,317 @@ Two trees each, read modulo n, with at most 6 backbites and no induction; the ke
 The same search also closes for every other pair with a step of 1 that was tried on 18 to 24 notes, with longer lists (18 notes, steps 1 and 5:
 5 317 operations; 24 notes, steps 1 and 7: 41 859 cases, not turned into a list), so one more value of n is a matter of size, not of a new idea.
 
+## Two steps: paper proofs towards all rows
+
+What is wanted: for any two steps on any number of notes, backbites link all rows. The rows that use one step the
+fewest times are linked (`BackbiteFewestRungs.lean`), so it is enough to bring every row down to them. This section
+reduces that to three statements, proves on paper what we can of them, and says where the proofs stop. **Nothing in
+this section is proved in Lean**, unless a Lean name is given; the open statements are marked OPEN. We could not
+prove the last step, and we found no counterexample.
+
+### The words
+
+- **Lines.** `d ≥ 2` lines, each a cycle of `N ≥ 3` notes; a note is (line, column). A **rail** joins neighbouring
+  columns of a line. A **rung** joins the notes of one column on the lines `l` and `l + 1`; from the last line back
+  to the first the column is shifted by a fixed `h`. For two steps a and b on a note clock, the rails are the steps
+  a and the rungs the steps b. Every note has four different neighbours (this leaves out a step of half the octave,
+  `BackbiteLadder.lean`). For `d = 2` the two rungs of a note go to the same line, but count as two different sides.
+  In Lean this is `Backbite.Rails`.
+- **Level.** For a row, `R` is its number of rungs and `e` the distance of the lines of its two ends, counted round
+  the `d` lines. Its level is `R + e`. A **closed row** is a cycle through all the notes; `L` is its number of
+  rungs. It can be opened at any of its edges. Opened at a rung its level is `(L − 1) + 1 = L`, at a rail `L + 0 =
+  L`; and a backbite along the closing edge opens it at the next edge. So all the openings of a closed row are
+  linked at level `L`, and "from a closed row" below means from any of them.
+- **Runs and gaps.** Give a closed row a direction. A **run** is a longest piece made of rails; its first note is
+  its **entry**, its last one its **exit** (the same note if the run has one). A **gap** is a rail that the closed
+  row does not use.
+- **Box.** Two rungs of a closed row at neighbouring columns, between the same two lines on the same side, such that
+  the two rails between them are gaps.
+
+### The reduction (paper proof, not in Lean)
+
+Three statements about `d ≥ 2` lines:
+
+- **(A) Open rows. OPEN.** A row of level `G` is linked to a closed row with at most `max(G, 2(d − 1))` rungs, at
+  most `max(G − 1, 2(d − 1))` if its ends are two lines apart or more; or it is linked to a row with `d − 1` rungs.
+- **(B) Tight closed rows without a box. OPEN.** Such a closed row, with `L > 2(d − 1)` rungs, is linked to a row
+  with `L − 2` rungs whose ends are at most two lines apart. ("Tight" is defined in the next part.)
+- **(C) Low closed rows.** A closed row with at most `2(d − 1)` rungs is linked to a row with `d − 1` rungs. Proved
+  below for the closed rows that do not wind round the lines; **OPEN** for the others.
+
+**(A), (B) and (C) together give that all rows are linked.** Proof. By (A) a row is linked to a row with `d − 1`
+rungs, and we stop, or to a closed row. Let this closed row have `L > 2(d − 1)` rungs. By (B), or by "Closed rows
+that are not tight" or "A box is enough" below, it is linked to a row with `L − 2` rungs whose ends are `e ≤ 2`
+lines apart. If `e ≤ 1` its level is at most `L − 1`; if `e = 2` its level minus 1 is `L − 1`. In both cases (A)
+leads to a row with `d − 1` rungs or to a closed row with at most `max(L − 1, 2(d − 1))` rungs. So after finitely
+many rounds we have a row with `d − 1` rungs, or a closed row with at most `2(d − 1)`, and then (C) gives a row with
+`d − 1` rungs. All of those are linked (`linked_of_fewest_rungs`). ∎
+
+### Closed rows that are not tight (paper proof; its two moves are in Lean)
+
+Let a closed row have `L` rungs, in a fixed direction.
+
+- **Parallel gap.** Suppose the two notes `x`, `x'` of a gap are both left by rungs, `x → y` and `x' → y'` (if both
+  are entered, reverse the direction). Open the closed row at the rung `x y`: it reads `y … x' y' … x`. Add `x x'`
+  and remove `x' y'`: the row `y … x' x … y'` has `L − 2` rungs, and its ends are on the lines next to that of `x`,
+  so at most two lines apart (`parallel_gap_lowers`).
+- **Without a parallel gap** no run has one note, since such a note is both an entry and an exit; so each gap joins
+  an exit to an entry.
+- **Crossing at a rung.** Take a rung `x → y`, so `x` is an exit and `y` an entry. Let `n` be the entry across the
+  gap at `x`, and `n₂` the note after `n`; let `q` be the exit across the gap at `y`, and `q → q'` its rung. Suppose
+  that, going on from `y`, `n` comes before `q`: the closed row reads `y … n n₂ … q q' … x`. Open it at `x y`. Add
+  `x n`, remove `n n₂`: `y … n x … q' q … n₂`, with `L − 1` rungs and level at most `L`. Then at `y` add `y q`,
+  remove `q q'`: `q' … x n … y q … n₂`, with `L − 2` rungs. The line of `n₂` is that of `x`, and `q'` is on it or
+  two lines away (`crossing_rung_lowers`).
+
+A closed row is **tight** if it has no parallel gap and at every rung `x → y` the exit `q` comes before the entry
+`n`. So a closed row that is not tight is linked, in at most two backbites and without going above the level `L`, to
+a row with `L − 2` rungs whose ends are at most two lines apart. ∎
+
+### A box is enough (paper proof; its moves are in Lean)
+
+**Slide.** Write a box as two rungs `p → p'` and `q' → q`, with `p`, `q` on one line and the gaps `p q`, `p' q'`.
+(The second rung is read the other way round; if both are read in the same direction, the gaps are parallel and the
+first move above applies.) Suppose the run that begins at `q` and the run that ends at `q'` have two notes or more.
+Then three backbites, at level at most `L`, lead to the closed row where the box has moved by one column, from the
+columns of `p`, `q` to those of `q` and the next note `r`.
+
+Proof. Let `r` be the note after `q` and `r'` the note before `q'`. They are the other neighbours of `q` and `q'` on
+their lines, so `r r'` is a rung. The closed row does not use it, or it would close the cycle `q' q r r'` of four
+notes. Opened at `p p'` the closed row reads `p' … r' q' q r … p`.
+
+1. At `p` add `p q`, remove `q r`: `p' … r' q' q p … r`, `L − 1` rungs, ends on neighbouring lines.
+2. At `r` add `r r'`, remove `r' q'`: `p' … r' r … p q q'`, `L` rungs, ends on one line.
+3. At `p'` add `p' q'`, remove `q' q`: `q' p' … r' r … p q`, `L − 1` rungs, ends joined by a rung.
+
+Closed by `q q'`, this has `L` rungs, among them `q q'` and `r r'`, and the gaps `q r`, `q' r'`. ∎ (`slide_step`; to
+slide to the other side, exchange `p` with `q` and `p'` with `q'`, and reverse the direction.)
+
+**Theorem.** A closed row with `L > 2(d − 1)` rungs that has a box is linked, at level at most `L`, to a row with `L
+− 2` rungs whose ends are at most two lines apart.
+
+Proof. If the two rungs of the box are read in the same direction, its gaps are parallel. Otherwise, let `a` be the
+line of `p`, `q` and `b` that of `p'`, `q'`. They do not both have only one gap: the closed row would use all their
+other rails and the two rungs of the box, which already make a cycle, so it would be all of the row, `d = 2` and `L
+= 2 = 2(d − 1)`. Slide the box while the runs of `q` and `q'` have two notes or more. The number of gaps of each
+line does not change. On a line with two gaps or more, the run ahead of the box loses one note at each slide; on a
+line with one gap it keeps its `N ≥ 3` notes. So the slides end with one of the two runs made of one note. If it is
+`q`, with the rung `q → s` after it, the closed row opened at `p p'` reads `p' … q' q s … p`: add `p q`, remove `q
+s`, which gives `p' … q' q p … s` (`box_end_q`). If it is `q'`, with the rung `u → q'` before it, it reads `p' … u
+q' q … p`: at `p'` add `p' q'`, remove `u q'`, which gives `u … p' q' q … p` (`box_end_q'`). Both have `L − 2` rungs
+and ends at most two lines apart. ∎
+
+So only the tight closed rows without a box are left in (B). `BackbiteTight.lean` has ways down for several shapes
+of them. On a collection of 3 133 such closed rows, these lemmas apply to 2 841, by computation (no script is kept
+for that count).
+
+### The low closed rows that do not wind round the lines (paper proof, not in Lean)
+
+The lines visited by a closed row make a closed walk round the cycle of `d` lines. Suppose it goes round that cycle
+0 times in all, and `L ≤ 2(d − 1)`. **Then the closed row is linked, at level at most `L`, to a row with `d − 1`
+rungs.**
+
+**Its shape.** Every pair of neighbouring lines is crossed an even number of times. If all `d` pairs were crossed
+there would be `2d` rungs or more; so one pair is not crossed. All lines are visited, so the `d − 1` others are
+crossed exactly twice, and `L = 2(d − 1)`. Number the lines from 1 to `d` so that the pair `d`, 1 is not crossed.
+Line 1 is one run of `N` notes, whose two ends are neighbours; so the two rungs from line 1 to line 2 are at
+neighbouring columns. The rail between them on line 2 is a gap, or these two rungs, line 1 and that rail would close
+a cycle of `N + 2 < dN` notes. If `d > 2`, line 2 has one gap more, whose two notes hold the two rungs to line 3,
+and so on. So the closed row is made of `d − 1` boxes, `β₁` between the lines 1 and 2, up to `β_(d−1)` between the
+last two.
+
+**Stacking.** For `l = 2, …, d − 1` in turn, slide `β_l` until a run of one note lies between `β_(l−1)` and `β_l` on
+line `l`. Only `β_(l−1)`, on line `l`, and `β_(l+1)`, on line `l + 1`, can stop the slide. If they are `x` and `y`
+columns away on one side, they are `N − x` and `N − y` away on the other; as `x ≤ y` or `N − x ≤ N − y`, on one of
+the two sides `β_(l−1)` is met first, or at the same time. The boxes before `β_l` do not move.
+
+**Unstacking.** Open the closed row at the rung of `β₁` for which the row runs along line 1, enters line 2 at a note
+`u` and ends at a note `v` of line 2, `u v` being the gap of `β₁`. It has `2(d − 1) − 1` rungs. For `l = 2, …, d −
+1` this holds at the start of the step `l`: the lines before `l` are one run each; the row enters line `l` at `u`
+and ends at `v` on line `l`; `u v` is a gap; one of `u`, `v` is a run of one note; and the other gap of line `l` is
+that of `β_l`.
+
+- If `u` is a run of one note: add `v u`, remove the rung `u u'` to line `l + 1`. The new end is `u'`.
+- If `v` is a run of one note: let `w` be its other neighbour on line `l`; `v w` is the gap of `β_l`. From `v` the
+  row, read backwards, takes the rung to line `l + 1`, and comes back to `w` by the rung `w' w`. Add `v w`, remove
+  `w' w`. The new end is `w'`.
+
+In both cases one rung has gone, line `l` is one run, and the row enters line `l + 1` at one of the notes of the gap
+of `β_l` there and ends at the other. By the stacking one of these two notes is a run of one note if `l + 1 < d`.
+Each step takes one rung away and moves the end by one line, so the level never rises. After the `d − 2` steps there
+are `2(d − 1) − 1 − (d − 2) = d − 1` rungs. ∎
+
+`scripts/backbite_boxes.py nested` follows these moves on random closed rows of this kind.
+
+**When the closed row winds round the lines** it goes round once, since twice needs `2d` rungs. If `L = d`, it has
+`d − 1` rungs when opened at a rung. For `d + 2 ≤ L ≤ 2(d − 1)` we could not prove (C).
+
+### Separate boxes (paper proof with a finite check by computer, not in Lean)
+
+This and the next result are not needed by the reduction, but they go from closed row to closed row.
+
+For a set `S` of boxes (now places: a line `l` with `0 ≤ l < d`, its **type**, and a column), take all the rails,
+remove the two rails of each box and add its two rungs. Suppose all these rails are different, and all these rungs
+too, and that the result is a closed row. It has `L = 2|S|` rungs. Two boxes of one type are then at least two
+columns apart.
+
+**Theorem.** If `L > 2(d − 1)`, such a closed row is linked, at level at most `L`, to a closed row with fewer than
+`L` rungs.
+
+1. **A box read in one direction.** If the closed row reads its rungs as `x → y` and `x' → y'`, with `x`, `x'` on
+   one line, the move of the parallel gap gives `y … x' x … y'`, whose ends are joined by the rail `y y'`: a closed
+   row with `L − 2` rungs.
+2. **Otherwise two boxes have the same type.** Now each box is read `p → p'`, `q' → q`. Let `s` send each note to
+   the next one of the closed row, and let `s₀` be `s` with `p → p'`, `q' → q` replaced by `p → q`, `q' → p'` for
+   every box. Then `s₀` runs along the lines, so it has `d` cycles, and it is `s` composed with `|S|`
+   transpositions. Comparing signs on `dN` notes, `(−1)^(dN − 1) · (−1)^|S| = (−1)^(dN − d)`, so `|S| − (d − 1)` is
+   even. As `|S| > d − 1`, there are at least `d + 1` boxes, for `d` types.
+3. **Bringing two boxes closer.** Let `D ≥ 2` be the least distance, in columns, of two boxes of one type; so `2D ≤
+   N`. We show that the closed row is linked, at level at most `L`, to a closed row with fewer rungs, or to one of
+   the same kind, with as many boxes, whose least distance is smaller. As the distance stays 2 or more, this can
+   happen only finitely often, which proves the theorem.
+
+For step 3, name the pair `β = (0, 0)` and `β₂ = (0, D)`, and write `γᵢ = (−1, i)` and `δᵢ = (1, i)` for the boxes
+that share a line with them. By the choice of `D`, `γ₁` and `γ₂` are not both in `S`, nor `δ₁` and `δ₂`, and no box
+`(0, i)` with `0 < i < D` is. A rail of line 0 at column `i` is missing only if `γᵢ` or `(0, i)` is in `S`, a rail
+of line 1 only if `δᵢ` or `(0, i)` is, a rail of line −1 only if `γᵢ` or `(−2, i)` is. This gives the cases, each
+settled by one of the pictures of the second table:
+
+| in `S` | `D` | picture |
+|---|---|---|
+| neither `γ₁` nor `δ₁` | 2 | impossible: a cycle of four notes |
+| the same | 3 or more | 1 |
+| `γ₁`, not `δ₁` nor `δ₂` | 2; 3; 4 or more | 3; 4; 2 |
+| `δ₁`, not `γ₁` nor `γ₂` | 2; 3; 4 or more | 6; 7; 5 |
+| `γ₁` and `δ₂` | 2 | impossible: one rail in two boxes |
+| the same | 3; 4; 5 or more | 9; 10; 8 |
+| `δ₁` and `γ₂` | 2 | impossible: one rail in two boxes |
+| the same | 3; 4; 5 or more | 12; 13; 11 |
+| `γ₁` and `δ₁` | 2; 3 | 15; 16 |
+| the same, the rail of line −1 at column 2 used | 4 or more | 14 |
+| the same, that rail not used | 4 or more | see below |
+
+In the last case `(−2, 2)` is in `S`, since `γ₂` is not. Use picture 2 moved by one line down and one column on,
+with `γ₁` as `β` and `(−2, 2)` as `γ₁`; the rails it asks for are used because `D ≥ 4`. Either there are fewer
+rungs, or `γ₁` goes to column 3. Then `β`, `β₂` and `δ₁` have not moved (for `d = 2`, `γ₁` and `δ₁` are the same box
+only if the shift is 0, which is left out), and the fourth row of the table applies to `β`, unless the least
+distance has already become smaller.
+
+Each picture lists the boxes besides `β`, the rails known to be used (`0:23` means line 0, columns 2 and 3), and the
+box that `β` becomes, if any:
+
+| picture | boxes | rails | `β` becomes |
+|---|---|---|---|
+| 1 | none | 0:1, 1:1 | (0, 1) |
+| 2 | `γ₁` | 0:2, 1:12 | (0, 2) |
+| 3 | `γ₁`, (0, 2) | 1:1 | |
+| 4 | `γ₁`, (0, 3) | 0:2, 1:12 | |
+| 5, 6, 7 | 2, 3 and 4 with the lines 0 and 1 exchanged | | (0, 2) for 5 |
+| 8 | `γ₁`, `δ₂` | 0:23, 1:13 | (0, 3) |
+| 9 | `γ₁`, `δ₂`, (0, 3) | 0:2, 1:1 | |
+| 10 | `γ₁`, `δ₂`, (0, 4) | 0:23, 1:13 | |
+| 11, 12, 13 | 8, 9 and 10 with the lines 0 and 1 exchanged | | (0, 3) for 11 |
+| 14 | `γ₁`, `δ₁` | 0:2, 1:2, −1:2 | (0, 2) |
+| 15 | `γ₁`, `δ₁`, (0, 2) | none | |
+| 16 | `γ₁`, `δ₁`, (0, 3) | 0:2, 1:2 | |
+
+**What is claimed of a picture**: a closed row that contains these boxes and these rails is linked, at level at most
+`L`, to a closed row with fewer rungs, or to the closed row where `β` is replaced by the box of the last column.
+That box is free: it is used only when `D` is at least two more than its column. **Why this is a finite check**:
+outside the picture the closed row is a set of arcs between the notes with fewer than two known edges. Only the way
+the arcs join these notes matters, because no path of the search ends inside an arc and no edge is added between the
+two ends of one arc. `scripts/backbite_boxes.py pictures` finds the backbites for each of the 482 ways on 4 lines or
+more, at most 8 each time (openings of the same closed row not counted). On 2 or 3 lines, notes of a picture may
+coincide because of the shift; `turned` checks these: every shift on lines of 4 to 14 notes, and on longer lines the
+shifts from −7 to 7, since the columns of a picture are at most five apart. ∎
+
+### Zigzags (paper proof, not in Lean)
+
+A **zigzag** of length `r ≥ 3` is a piece of a closed row between two neighbouring lines, with rungs at `r` columns
+in a row, `0` to `r − 1`, and between two of these columns exactly one of the two rails, on one line and on the
+other in turn. Write `Aⱼ`, `Bⱼ` for its notes, with `A₀A₁` a gap and `B₀B₁` used. The closed row reads `A₀ B₀ B₁ A₁
+A₂ B₂ B₃ A₃ …`
+
+**Lemma.** Opened at the rung `A₀B₀`, the closed row leads by `r − 2` backbites, at level at most `L`, to a row with
+`L − r + 2` rungs, whose ends are on the two lines of the zigzag; so its level is at most `L − r + 3`.
+
+Proof. The row reads `A₀ … B₂ A₂ A₁ B₁ B₀` and has `L − 1` rungs. First add `A₀A₁` and remove `A₁A₂`: a rail for a
+rail. The new end is `A₂`, and the row goes on `A₂ B₂ B₃ A₃ A₄ B₄ …` to the column `r − 1`. For each column `j` let
+`Zⱼ` be `Aⱼ` if `j` is even and `Bⱼ` if it is odd, and `Z'ⱼ` the other note of the column. We claim that before the
+move `j`, for `j = 2, …, r − 2`, the end is `Zⱼ` and the row, read from it, meets `Z_(j+1), Z'_(j+1), Z_(j+2),
+Z'_(j+2), …` in this order. It holds for `j = 2`. The note next to `Zⱼ` on its line is `Z'_(j+1)`, and that rail is
+a gap. Add it and remove the rung `Z_(j+1) Z'_(j+1)`, which comes just before `Z'_(j+1)`: the new end is `Z_(j+1)`,
+and the rest is in the same order, which is the claim for `j + 1`. Each of these `r − 3` moves takes a rung away and
+moves the end to the neighbouring line, so the level does not rise. ∎
+
+What is missing is a way from that open row to a closed row with fewer rungs: an instance of (A).
+
+**Closed rows that need long ways.** Take three lines of `m` columns without a shift, `m ≥ 5` odd, with a zigzag of
+`m − 2` rungs between two lines at the columns 1 to `m − 2`, and one rung for each of the two other pairs of lines.
+In `m − 2` backbites the lemma's moves lead to a closed row with 4 rungs. When `m` is not a multiple of 3 these are
+rows on a note clock of `3m` notes with steps 3 and `m`: for 15 notes, 0 5 8 11 14 2 7 10 13 3 6 1 4 9 12. By
+computation, for `m ≤ 15`, no shorter way at level at most `L` leads to a closed row with fewer rungs. So we expect
+no bound on the number of backbites that holds for all closed rows. `scripts/backbite_boxes.py zigzags` follows the
+lemma on these and on random closed rows.
+
+### Open rows: what is known, and where proofs break
+
+**The state of (A).** By computation (`scripts/backbite_levels.cpp open`), on 7.7 million random rows of 13 layouts
+of 24 to 60 notes, a way always exists; going no higher than the starting level is enough except for 5 434 rows,
+which need one or two levels more (one search was cut). For (C), on 453 000 random closed rows of 11 layouts, there
+is always a way at the starting level (`low`; one search was cut).
+
+**A rule for two and three lines. OPEN.** Let a row have more than `d − 1` rungs. Use only the rails, the rungs of
+the row itself, and all the rungs between two neighbouring lines, one of which is the line of an end. The rule says
+that for at least one such pair of lines, backbites lead to a row of lower level, or to a closed row with at most
+`max(G, 2(d − 1))` rungs, or to a row with `d − 1` rungs. There is no limit on the number of backbites nor on the
+level on the way.
+
+- On two and three lines there is no exception in 81 million rows (`ladder`): every row on 16 layouts of up to 27
+  notes, and random rows on 51 layouts of up to 60 notes. Proved, it would give (A) there, by induction
+  on the level.
+- On four lines it fails. 24 notes in 3 layers of 8 with turn 4 (`ladder 8 3 4`): 0 8 16 4 12 20 21 1 9 17 18 6 5 13
+  14 22 2 10 11 19 7 15 23 3. The row goes through the lines 0, 1, 2, 1, 2, 3: its spare rungs are between the two
+  middle lines, and its ends are on the outer ones. Whichever pair of lines is chosen, the rows reached always cross
+  between the middle lines at least twice. On two or three lines any two lines are neighbours, so there is no such
+  middle.
+- What the library has on two and three lines: all rows are linked for three lines without a shift, of nine notes or
+  more (`BackbiteLayersThree.lean`), and for two lines without a shift (`BackbiteLadder.lean`). With a shift, two
+  lines are the steps 2 and b, b odd; b = 3 is proved for every number of notes, and any b to 33 notes. The first
+  steps left are 2 and 5.
+
+**Two lines: when one backbite is enough** (paper proof). The lines alternate at each rung, so `e = 1` when `R` is
+odd and `e = 0` when it is even, and the level `G` is always even. Let `G > 2`.
+
+- If `R` is odd and the ends are joined by a rung, or `R` is even and they are joined by a rail, the row closes with
+  `G` rungs.
+- Let `R` be odd, `a` an end, and `y` a neighbour of `a` on its line that is not next to `a` in the row. If the row,
+  read from `a`, comes to `y` by a rung, the backbite along `a y` removes that rung; `R − 1` is even, so the level
+  falls by 2.
+- Otherwise it comes to `y` by a rail. The backbite then moves the end by two notes along its line, and the only new
+  rail at that end leads back.
+
+**Where proofs break.** Three ways to prove (A), each with a row where it stops:
+
+1. **Never going above the level.** It fails on 20 notes, steps 2 and 3: 0 2 5 3 1 19 17 14 16 18 15 13 11 8 6 4 7 9
+   12 10. The row has 6 rungs (steps of 3) and both ends on one line. Without going above level 6, each end only
+   moves by two notes and back: 4 rows. With level 8 allowed, 4 backbites lead to a row of lower level. (`way 20 1
+   14`; `stuck`, on every row: for two steps that make two lines, none on fewer than 20 notes; on three lines or
+   more, none on fewer than 30.)
+2. **A fixed list of cases.** The shortest ways grow with the number of notes in the rows we found: 5 backbites on
+   24 notes, 9 on 40, 15 on 60, 20 on 130, going at most four levels above the start (two lines). A higher level
+   shortens some of these ways and not others. We have no proof that they grow without bound.
+3. **A forced walk and a parity count**, after A. G. Thomason, "Hamiltonian cycles and uniquely edge colourable
+   graphs", Ann. Discrete Math. 3 (1978), 259-268: keep one end, and allow only the rails, the rungs of the row, and
+   two rungs more. It fails on 60 notes, steps 2 and 5: 5 3 1 59 57 55 53 51 49 47 52 54 56 58 0 2 4 6 8 10 15 13 11
+   9 7 12 14 19 17 22 20 18 16 21 23 25 27 32 34 36 38 40 42 44 46 48 50 45 43 41 39 37 35 33 31 29 24 26 28 30.
+   None of the 1 275 pairs of rungs leads to a better row, even with both ends free (`extra 12 5 2`). A forced walk
+   stops at a note without a rung, and only a new rung there lets it go on.
+
+What a proof needs is a quantity that improves along a way on which the level has to rise first, or an argument that
+does not follow the way. For one given number of notes in a layer, the folding of `BackbiteFold.lean` should leave a
+finite list of cases, as it did for three: steps 2 and 5 for every number of notes would be such a list.
+
 ## Computed, not proved
 
 ### The survey (`scripts/backbite.py`, `scripts/backbite_count.cpp`)
@@ -932,7 +1243,8 @@ repository's history (commit `eca7a25`).
    for all n for steps a and 3a, a and 4a, 2a and 3a (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`,
    `BackbiteTwoThree.lean`), a coprime to n, and for a few pairs on 12 to 18 notes (`BackbiteFew.lean`). Proved for thirds, steps
    3a and 4a, a coprime to n, for all n (`BackbiteThirdsAll.lean`; "Thirds" above). For the
-   other pairs: "One end fixed" above. No plan yet for the other triples of moves.
+   other pairs: "One end fixed" above, and the reduction to three statements, two of them open and one open in part,
+   in "Two steps: paper proofs towards all rows". No plan yet for the other triples of moves.
 4. **For the site**: a corrected Lean statement of the conjecture, by GitHub issue, on the maintainer's go-ahead
    only.
 
