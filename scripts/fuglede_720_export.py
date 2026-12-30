@@ -103,10 +103,11 @@ def named_rows_720(problem, state, fixed):
                     continue
                 c, c0 = problem.agree[s]
                 add(c, bound - c0, False, f"r{side}{p}_{s}")
-    for i, cl in enumerate(problem.clauses):
+    # one order of each standard complement occurs on the side that does not tile, if it is given
+    for i, cl in enumerate(problem.clauses if problem.side else []):
         z = np.zeros(2 * problem.size, int)
-        z[[problem.index[d] for d in cl]] = 1
-        rows.append((z, 2, False, f"hC{i}"))
+        z[[problem.index[d] + (problem.size if problem.side == "B" else 0) for d in cl]] = 1
+        rows.append((z, 2, False, f"C{problem.side}{i}"))
     # Class-size rows for M_3 and M_9
     m3a, lo9a, hi9a, m3b, lo9b, hi9b = fixed
     for side_idx, sname, (m3, lo9, hi9) in ((0, "A", (m3a, lo9a, hi9a)), (1, "B", (m3b, lo9b, hi9b))):
@@ -244,6 +245,7 @@ def solve_pattern(args):
     m3a, lo9a, hi9a, m3b, lo9b, hi9b, a, b = pat
     fixed = (m3a, lo9a, hi9a, m3b, lo9b, hi9b)
     prob = Problem(N, K)
+    prob.side = None  # nothing used depends on which side does not tile
     t0 = time.time()
     seen_leaves = 0
 

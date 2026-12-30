@@ -341,9 +341,10 @@ theorem cyclotomic_dvd_of_any (hc : c.Valid) {A : Finset (ZMod c.n)} {s : Bool}
   have h6 : p ^ i * d ≠ 1 := fun h => hd1 (Nat.eq_one_of_mul_eq_one_left h)
   exact ⟨i, cyclotomic_dvd_of_pairsGcd h hd' h6 (h5 h6)⟩
 
-/-- The inequalities hold. -/
+/-- The inequalities hold. Only a clause needs that the first side does not tile. -/
 theorem bound_le (hc : c.Valid) (hV : ∀ s, ZMod.IsSpectralPair (V s) (V !s))
-    (hk : ∀ s, (V s).card = c.k) (hT : ¬ ∃ C, IsTiling (V true) C) {f : Fact} (hf : c.Ok f)
+    (hk : ∀ s, (V s).card = c.k) {f : Fact}
+    (hT : f.isClause = true → ¬ ∃ C, IsTiling (V true) C) (hf : c.Ok f)
     {s : Bool} (h1 : ∀ b, (c.need f).testBit b → Known c.size (count V) s b)
     (h2 : ∀ m ∈ c.any f, ∃ b, m.testBit b ∧ Known c.size (count V) (!s) b)
     (h3 : f.isClause = true → s = true) :
@@ -431,7 +432,7 @@ theorem bound_le (hc : c.Valid) (hV : ∀ s, ZMod.IsSpectralPair (V s) (V !s))
     obtain rfl := h3 rfl
     obtain ⟨hS, hcard⟩ := hf
     by_contra hlt
-    refine hT (exists_isTiling_of_pairsGcd_eq_zero (Finset.card_pos.1 ?_) hS (by rwa [hk])
+    refine hT rfl (exists_isTiling_of_pairsGcd_eq_zero (Finset.card_pos.1 ?_) hS (by rwa [hk])
       fun g hg h4 => ?_)
     · rw [hk]; exact Nat.pos_of_ne_zero hc.1
     obtain ⟨hg1, hg⟩ := Finset.mem_erase.1 hg
@@ -449,8 +450,8 @@ theorem bound_le (hc : c.Valid) (hV : ∀ s, ZMod.IsSpectralPair (V s) (V !s))
     exact_mod_cast h6
 
 theorem factRow_holds (hc : c.Valid) (hV : ∀ s, ZMod.IsSpectralPair (V s) (V !s))
-    (hk : ∀ s, (V s).card = c.k) (hT : ¬ ∃ C, IsTiling (V true) C) {f : Fact} (hf : c.Ok f)
-    (hs : c.Small f) : (c.factRow f).Holds c.size (count V) := by
+    (hk : ∀ s, (V s).card = c.k) {f : Fact}
+    (hT : f.isClause = true → ¬ ∃ C, IsTiling (V true) C) (hf : c.Ok f) (hs : c.Small f) : (c.factRow f).Holds c.size (count V) := by
   intro s h1 h2 h3
   refine ⟨_, hs, rfl, ?_⟩
   have h := bound_le hc hV hk hT hf h1 h2 h3
@@ -531,7 +532,7 @@ theorem exists_isTiling_of_check [NeZero c.n] (hc : c.Valid) {P : Data Fact} (hP
       simp
   · obtain ⟨f, hf, hs, hr⟩ := h5.get i
     rw [hr]
-    exact factRow_holds hc hV hk hT hf hs
+    exact factRow_holds hc hV hk (fun _ => hT) hf hs
   · rw [count, ite_eq_left (Or.inr hj)]
     exact one_ne_zero
 

@@ -2,6 +2,7 @@ module
 
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralSevenTwentyClasses
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPairTreeBase
+public import Mathlib.Data.Fin.Tuple.Sort
 
 /-!
 # Classification into the 38 `(a, b)` mod-3 size patterns for 720 pulses, 60 onsets
@@ -11,7 +12,7 @@ For a spectral pair `(A, B)` of size `60` in `ℤ/720`:
 1. `TilingCanons.card_class_9_le_20`: every residue class modulo `9` has at most `20` elements
    (partitioned into `5` classes modulo `45`, each of size at most `4` since `¬ 2³ ∣ 60`).
 2. `TilingCanons.patterns720`: the 38 tuples `(m3a, lo9a, hi9a, m3b, lo9b, hi9b)`.
-3. `TilingCanons.mem_patterns720_of_class_eqs`: if both sides have some `m_s > 0` in the
+3. `TilingCanons.exists_inPattern`: if both sides have some `m_s > 0` in the
    class-size equation `|A_{s,u}| * |B_t| = 20 * m_s + 60 * r` (with `|A_{s,u}|, |B_{t,v}| ≤ 20`),
    then up to swapping `(A, B)`, the pair `(M₃(A), M₉(A), M₃(B), M₉(B))` belongs to one of the
    38 patterns.
@@ -150,99 +151,239 @@ def patterns720 : List (ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) :=
   , (1350, 450, 900, 1296, 464, 944)
   , (1350, 450, 918, 1200, 432, 976) ]
 
-/-- Pure arithmetic predicate: a triple `c = (c₀, c₁, c₂)` of child sizes summing to `s` with
-`cᵢ ≤ 20` is admissible for `other` mod-3 sizes if there exists `m : ℕ` with `cᵢ * o ≡ 20 * m`
-mod `60` and `20 * m ≤ cᵢ * o` for all `i` and all `o ∈ other`. -/
-def isAdmissibleChildren (s : ℕ) (other : ℕ × ℕ × ℕ) (c0 c1 c2 : ℕ) : Bool :=
-  c0 ≤ 20 && c1 ≤ 20 && c2 ≤ 20 && c0 + c1 + c2 == s &&
-  (List.range 21).any fun m =>
-    let ok c o := 20 * m ≤ c * o && (c * o - 20 * m) % 60 == 0
-    ok c0 other.1 && ok c0 other.2.1 && ok c0 other.2.2 &&
-    ok c1 other.1 && ok c1 other.2.1 && ok c1 other.2.2 &&
-    ok c2 other.1 && ok c2 other.2.1 && ok c2 other.2.2
+/-- The numbers `M₃, M₉` of the two rhythms lie within the bounds of the pattern `p`. -/
+def InPattern (p : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) (a a' b b' : ℕ) : Prop :=
+  (a = p.1 ∧ p.2.1 ≤ a' ∧ a' ≤ p.2.2.1) ∧ b = p.2.2.2.1 ∧ p.2.2.2.2.1 ≤ b' ∧ b' ≤ p.2.2.2.2.2
 
-/-- Whether `m = 0` is forbidden (i.e. some `m > 0` works) for a child triple. -/
-def hasPosM (other : ℕ × ℕ × ℕ) (c0 c1 c2 : ℕ) : Bool :=
-  (List.range 20).any fun m' =>
-    let m := m' + 1
-    let ok c o := 20 * m ≤ c * o && (c * o - 20 * m) % 60 == 0
-    ok c0 other.1 && ok c0 other.2.1 && ok c0 other.2.2 &&
-    ok c1 other.1 && ok c1 other.2.1 && ok c1 other.2.2 &&
-    ok c2 other.1 && ok c2 other.2.1 && ok c2 other.2.2
+namespace Patterns720
 
-/-- Check that a sorted pair of mod-3 class sizes `(a, b)` matches a pattern tuple in `patterns720`
-for all valid child decompositions having at least one `m > 0`. -/
-def sort3 (x y z : ℕ) : ℕ × ℕ × ℕ :=
-  if x ≤ y then
-    if y ≤ z then (x, y, z)
-    else if x ≤ z then (x, z, y)
-    else (z, x, y)
-  else
-    if x ≤ z then (y, x, z)
-    else if y ≤ z then (y, z, x)
-    else (z, y, x)
+/-- A class of `c` onsets is compatible with the three class sizes `b₀, b₁, b₂` of the other
+rhythm: the three products are multiples of `20`, all equal modulo `60`. -/
+def fit (b₀ b₁ b₂ c : ℕ) : Bool :=
+  c * b₀ % 20 == 0 && c * b₁ % 60 == c * b₀ % 60 && c * b₂ % 60 == c * b₀ % 60
 
-/-- Sorted list of valid `(hasPos, sumSq)` child options for class size `s` against `other`. -/
-def childOpts (s : ℕ) (other : ℕ × ℕ × ℕ) : List (Bool × ℕ) :=
-  let raw := (List.range (min 21 (s + 1))).flatMap fun c0 =>
-    (List.range (min 21 (s + 1 - c0))).filterMap fun c1 =>
-      if c0 ≤ c1 then
-        let c2 := s - c0 - c1
-        if c1 ≤ c2 && isAdmissibleChildren s other c0 c1 c2 then
-          some (hasPosM other c0 c1 c2, c0 * c0 + c1 * c1 + c2 * c2)
-        else none
-      else none
-  raw.eraseDups
+/-- The sizes up to `20` that are compatible with `b₀, b₁, b₂`. -/
+def fits (b₀ b₁ b₂ : ℕ) : List ℕ := (List.range 21).filter (fit b₀ b₁ b₂)
 
-/-- Check whether `a ≤ b` lexicographically as triples. -/
-def le3 (a b : ℕ × ℕ × ℕ) : Bool :=
-  a.1 < b.1 || (a.1 == b.1 && (a.2.1 < b.2.1 || (a.2.1 == b.2.1 && a.2.2 ≤ b.2.2)))
+/-- The conditions on the second child `c₁`, the third being `s - c₀ - c₁`. When `pos` holds, the
+common number `m` of the class equation is asked to be positive. -/
+def second (pos : Bool) (s b₀ b₁ b₂ c₀ c₁ : ℕ) : Bool :=
+  decide (c₀ + c₁ ≤ s) && decide (s - c₀ - c₁ ≤ 20) && c₁ * b₀ % 60 == c₀ * b₀ % 60 &&
+  (s - c₀ - c₁) * b₀ % 60 == c₀ * b₀ % 60 && fit b₀ b₁ b₂ (s - c₀ - c₁) &&
+  (!pos || c₀ * b₀ % 60 != 0 ||
+    (decide (60 ≤ c₀ * b₀) && decide (60 ≤ c₁ * b₀) && decide (60 ≤ (s - c₀ - c₁) * b₀)))
 
-/-- All valid sorted triples summing to `60` with positive entries. -/
-def validTops : List (ℕ × ℕ × ℕ) :=
-  (List.range 20).flatMap fun a0' =>
-    let a0 := a0' + 1
-    (List.range 30).filterMap fun d1 =>
-      let a1 := a0 + d1
-      if a1 < 60 && a0 + a1 < 60 then
-        let a2 := 60 - a0 - a1
-        if a1 ≤ a2 then some (a0, a1, a2) else none
-      else none
+/-- The sums of the squares of the ways to split a class of size `s` in three. -/
+def opts (pos : Bool) (s b₀ b₁ b₂ : ℕ) : List ℕ :=
+  (fits b₀ b₁ b₂).flatMap fun c₀ =>
+    ((fits b₀ b₁ b₂).filter (second pos s b₀ b₁ b₂ c₀)).map fun c₁ =>
+      c₀ * c₀ + c₁ * c₁ + (s - c₀ - c₁) * (s - c₀ - c₁)
 
-/-- Every valid `(a, b)` pair with `a ≤ b`, `60 ∣ a_i * b_j`, and both sides having an `m > 0`
-child option satisfies one of the 38 patterns in `patterns720`. -/
-def allTopsCovered : Bool :=
-  validTops.all fun a =>
-    validTops.all fun b =>
-      if !le3 a b then true
-      else if (a.1 * b.1 % 60 != 0 || a.1 * b.2.1 % 60 != 0 || a.1 * b.2.2 % 60 != 0 ||
-               a.2.1 * b.1 % 60 != 0 || a.2.1 * b.2.1 % 60 != 0 || a.2.1 * b.2.2 % 60 != 0 ||
-               a.2.2 * b.1 % 60 != 0 || a.2.2 * b.2.1 % 60 != 0 || a.2.2 * b.2.2 % 60 != 0) then true
-      else
-        let oa0 := childOpts a.1 b
-        let oa1 := childOpts a.2.1 b
-        let oa2 := childOpts a.2.2 b
-        let ob0 := childOpts b.1 a
-        let ob1 := childOpts b.2.1 a
-        let ob2 := childOpts b.2.2 a
-        if oa0.isEmpty || oa1.isEmpty || oa2.isEmpty || ob0.isEmpty || ob1.isEmpty || ob2.isEmpty then true
-        else if !(oa0.any Prod.fst || oa1.any Prod.fst || oa2.any Prod.fst) then true
-        else if !(ob0.any Prod.fst || ob1.any Prod.fst || ob2.any Prod.fst) then true
-        else
-          let m3a := a.1 * a.1 + a.2.1 * a.2.1 + a.2.2 * a.2.2
-          let m3b := b.1 * b.1 + b.2.1 * b.2.1 + b.2.2 * b.2.2
-          let m9as := oa0.flatMap fun x0 => oa1.flatMap fun x1 => oa2.filterMap fun x2 =>
-            if x0.1 || x1.1 || x2.1 then some (x0.2 + x1.2 + x2.2) else none
-          let m9bs := ob0.flatMap fun y0 => ob1.flatMap fun y1 => ob2.filterMap fun y2 =>
-            if y0.1 || y1.1 || y2.1 then some (y0.2 + y1.2 + y2.2) else none
-          let lo9a := m9as.foldl min 10000
-          let hi9a := m9as.foldl max 0
-          let lo9b := m9bs.foldl min 10000
-          let hi9b := m9bs.foldl max 0
-          patterns720.any fun p =>
-            p.1 == m3a && p.2.1 ≤ lo9a && hi9a ≤ p.2.2.1 &&
-            p.2.2.2.1 == m3b && p.2.2.2.2.1 ≤ lo9b && hi9b ≤ p.2.2.2.2.2
+/-- Every sum of one member of each list is between `lo` and `hi`. -/
+def chk (lo hi : ℕ) (x y z : List ℕ) : Bool :=
+  x.isEmpty || y.isEmpty || z.isEmpty ||
+    (decide (lo ≤ x.foldr min 10000 + y.foldr min 10000 + z.foldr min 10000) &&
+      decide (x.foldr max 0 + y.foldr max 0 + z.foldr max 0 ≤ hi))
 
-theorem allTopsCovered_true : allTopsCovered = true := by decide +kernel
+/-- Every way to split the classes `a₀, a₁, a₂`, one of them with a positive `m`, has its sum of
+squares between `lo` and `hi`. -/
+def within (a₀ a₁ a₂ b₀ b₁ b₂ lo hi : ℕ) : Bool :=
+  chk lo hi (opts true a₀ b₀ b₁ b₂) (opts false a₁ b₀ b₁ b₂) (opts false a₂ b₀ b₁ b₂) &&
+  chk lo hi (opts false a₀ b₀ b₁ b₂) (opts true a₁ b₀ b₁ b₂) (opts false a₂ b₀ b₁ b₂) &&
+  chk lo hi (opts false a₀ b₀ b₁ b₂) (opts false a₁ b₀ b₁ b₂) (opts true a₂ b₀ b₁ b₂)
+
+/-- The sum of three squares. -/
+def sq3 (a₀ a₁ a₂ : ℕ) : ℕ := a₀ * a₀ + a₁ * a₁ + a₂ * a₂
+
+/-- The class sizes `a` and `b` have no admissible splitting (the bounds `1, 0` leave none), or
+one pattern bounds all of them, in one of the two orders. -/
+def covered (a₀ a₁ a₂ b₀ b₁ b₂ : ℕ) : Bool :=
+  within a₀ a₁ a₂ b₀ b₁ b₂ 1 0 || within b₀ b₁ b₂ a₀ a₁ a₂ 1 0 ||
+  patterns720.any fun p =>
+    (sq3 a₀ a₁ a₂ == p.1 && sq3 b₀ b₁ b₂ == p.2.2.2.1 &&
+      within a₀ a₁ a₂ b₀ b₁ b₂ p.2.1 p.2.2.1 &&
+      within b₀ b₁ b₂ a₀ a₁ a₂ p.2.2.2.2.1 p.2.2.2.2.2) ||
+    (sq3 b₀ b₁ b₂ == p.1 && sq3 a₀ a₁ a₂ == p.2.2.2.1 &&
+      within b₀ b₁ b₂ a₀ a₁ a₂ p.2.1 p.2.2.1 &&
+      within a₀ a₁ a₂ b₀ b₁ b₂ p.2.2.2.2.1 p.2.2.2.2.2)
+
+/-- The products of the class sizes that have to be multiples of `60`. -/
+def dvds (x b₀ b₁ b₂ : ℕ) : Bool := x * b₀ % 60 == 0 && x * b₁ % 60 == 0 && x * b₂ % 60 == 0
+
+/-- All sorted class sizes `a` against the sorted class sizes `b`. -/
+def rowCovered (a₀ a₁ : ℕ) : Bool :=
+  (List.range 21).all fun b₀ => (List.range 31).all fun b₁ =>
+    !(dvds a₀ b₀ b₁ (60 - b₀ - b₁) && dvds a₁ b₀ b₁ (60 - b₀ - b₁) &&
+      dvds (60 - a₀ - a₁) b₀ b₁ (60 - b₀ - b₁)) ||
+    !(decide (b₀ ≤ b₁) && decide (b₀ + 2 * b₁ ≤ 60)) ||
+    covered a₀ a₁ (60 - a₀ - a₁) b₀ b₁ (60 - b₀ - b₁)
+
+theorem rowCovered_all : ((List.range 21).all fun a₀ => (List.range 31).all fun a₁ =>
+    !(decide (a₀ ≤ a₁) && decide (a₀ + 2 * a₁ ≤ 60)) || rowCovered a₀ a₁) = true := by
+  decide +kernel
+
+theorem foldr_min_le {l : List ℕ} {x : ℕ} (h : x ∈ l) : l.foldr min 10000 ≤ x := by
+  induction l with
+  | nil => simp at h
+  | cons y l ih =>
+    rcases List.mem_cons.1 h with rfl | h
+    · exact min_le_left _ _
+    · exact (min_le_right _ _).trans (ih h)
+
+theorem le_foldr_max {l : List ℕ} {x : ℕ} (h : x ∈ l) : x ≤ l.foldr max 0 := by
+  induction l with
+  | nil => simp at h
+  | cons y l ih =>
+    rcases List.mem_cons.1 h with rfl | h
+    · exact le_max_left _ _
+    · exact (ih h).trans (le_max_right _ _)
+
+theorem of_chk {lo hi : ℕ} {X Y Z : List ℕ} (h : chk lo hi X Y Z = true) {x y z : ℕ}
+    (hx : x ∈ X) (hy : y ∈ Y) (hz : z ∈ Z) : lo ≤ x + y + z ∧ x + y + z ≤ hi := by
+  have hX : X.isEmpty = false := by simpa using List.ne_nil_of_mem hx
+  have hY : Y.isEmpty = false := by simpa using List.ne_nil_of_mem hy
+  have hZ : Z.isEmpty = false := by simpa using List.ne_nil_of_mem hz
+  simp only [chk, hX, hY, hZ, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq] at h
+  have := foldr_min_le hx
+  have := foldr_min_le hy
+  have := foldr_min_le hz
+  have := le_foldr_max hx
+  have := le_foldr_max hy
+  have := le_foldr_max hz
+  omega
+
+/-- The class equation puts the three children among the options. -/
+theorem mem_opts {pos : Bool} {s m : ℕ} {b c : Fin 3 → ℕ} (hs : ∑ u, c u = s)
+    (hc : ∀ u, c u ≤ 20) (h : ∀ u t, ∃ r, c u * b t = 20 * m + 60 * r)
+    (hm : pos = true → m ≠ 0) :
+    ∑ u, c u ^ 2 ∈ opts pos s (b 0) (b 1) (b 2) := by
+  have hfit : ∀ u, fit (b 0) (b 1) (b 2) (c u) = true := fun u => by
+    obtain ⟨r₀, h₀⟩ := h u 0
+    obtain ⟨r₁, h₁⟩ := h u 1
+    obtain ⟨r₂, h₂⟩ := h u 2
+    simp only [fit, Bool.and_eq_true, beq_iff_eq]
+    omega
+  have hmem : ∀ u, c u ∈ fits (b 0) (b 1) (b 2) := fun u =>
+    List.mem_filter.2 ⟨List.mem_range.2 (Nat.lt_succ_of_le (hc u)), hfit u⟩
+  have h2 : s - c 0 - c 1 = c 2 := by
+    rw [Fin.sum_univ_three] at hs
+    omega
+  refine List.mem_flatMap.2 ⟨c 0, hmem 0, List.mem_map.2 ⟨c 1, List.mem_filter.2
+    ⟨hmem 1, ?_⟩, ?_⟩⟩
+  · obtain ⟨r₀, h₀⟩ := h 0 0
+    obtain ⟨r₁, h₁⟩ := h 1 0
+    obtain ⟨r₂, h₂⟩ := h 2 0
+    have hc2 := hc 2
+    rw [Fin.sum_univ_three] at hs
+    simp only [second, h2, hfit 2, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq,
+      decide_eq_true_eq, Bool.not_eq_true', bne_iff_ne, and_true]
+    refine ⟨⟨⟨⟨by omega, hc2⟩, by omega⟩, by omega⟩, ?_⟩
+    cases pos with
+    | false => exact Or.inl (Or.inl rfl)
+    | true =>
+      have := hm rfl
+      omega
+  · rw [h2, Fin.sum_univ_three]
+    ring
+
+/-- What the check of `within` says about the children of three classes. -/
+theorem of_within {lo hi : ℕ} {a b m : Fin 3 → ℕ} {c : Fin 3 → Fin 3 → ℕ}
+    (hw : within (a 0) (a 1) (a 2) (b 0) (b 1) (b 2) lo hi = true) (hs : ∀ s, ∑ u, c s u = a s)
+    (hc : ∀ s u, c s u ≤ 20) (h : ∀ s u t, ∃ r, c s u * b t = 20 * m s + 60 * r)
+    (hm : ∃ s, m s ≠ 0) : lo ≤ ∑ s, ∑ u, c s u ^ 2 ∧ ∑ s, ∑ u, c s u ^ 2 ≤ hi := by
+  have hf : ∀ s, ∑ u, c s u ^ 2 ∈ opts false (a s) (b 0) (b 1) (b 2) := fun s =>
+    mem_opts (hs s) (hc s) (h s) (by simp)
+  simp only [within, Bool.and_eq_true] at hw
+  obtain ⟨s, hms⟩ := hm
+  have ht : ∑ u, c s u ^ 2 ∈ opts true (a s) (b 0) (b 1) (b 2) :=
+    mem_opts (hs s) (hc s) (h s) fun _ => hms
+  rw [Fin.sum_univ_three (fun s => ∑ u, c s u ^ 2)]
+  fin_cases s
+  · exact of_chk hw.1.1 ht (hf 1) (hf 2)
+  · exact of_chk hw.1.2 (hf 0) ht (hf 2)
+  · exact of_chk hw.2 (hf 0) (hf 1) ht
+
+/-- The classification when the class sizes modulo `3` are sorted. -/
+theorem exists_inPattern_of_monotone {a b m m' : Fin 3 → ℕ} {c d : Fin 3 → Fin 3 → ℕ}
+    (hma : Monotone a) (hmb : Monotone b) (ha : ∑ s, a s = 60) (hb : ∑ t, b t = 60)
+    (hca : ∀ s, ∑ u, c s u = a s) (hdb : ∀ t, ∑ v, d t v = b t)
+    (hc : ∀ s u, c s u ≤ 20) (hd : ∀ t v, d t v ≤ 20)
+    (h : ∀ s u t, ∃ r, c s u * b t = 20 * m s + 60 * r) (hm : ∃ s, m s ≠ 0)
+    (h' : ∀ t v s, ∃ r, d t v * a s = 20 * m' t + 60 * r) (hm' : ∃ t, m' t ≠ 0) :
+    ∃ p ∈ patterns720,
+      InPattern p (∑ s, a s ^ 2) (∑ s, ∑ u, c s u ^ 2) (∑ t, b t ^ 2) (∑ t, ∑ v, d t v ^ 2) ∨
+      InPattern p (∑ t, b t ^ 2) (∑ t, ∑ v, d t v ^ 2) (∑ s, a s ^ 2) (∑ s, ∑ u, c s u ^ 2) := by
+  have hdvd : ∀ s t, a s * b t % 60 = 0 := fun s t => by
+    obtain ⟨r₀, h₀⟩ := h s 0 t
+    obtain ⟨r₁, h₁⟩ := h s 1 t
+    obtain ⟨r₂, h₂⟩ := h s 2 t
+    rw [← hca s, Fin.sum_univ_three, add_mul, add_mul, h₀, h₁, h₂]
+    omega
+  have a01 : a 0 ≤ a 1 := hma (by decide)
+  have a12 : a 1 ≤ a 2 := hma (by decide)
+  have b01 : b 0 ≤ b 1 := hmb (by decide)
+  have b12 : b 1 ≤ b 2 := hmb (by decide)
+  have sa : ∑ s, a s ^ 2 = sq3 (a 0) (a 1) (a 2) := by
+    rw [Fin.sum_univ_three, sq3]
+    ring
+  have sb : ∑ t, b t ^ 2 = sq3 (b 0) (b 1) (b 2) := by
+    rw [Fin.sum_univ_three, sq3]
+    ring
+  rw [Fin.sum_univ_three] at ha hb
+  have ha2 : 60 - a 0 - a 1 = a 2 := by omega
+  have hb2 : 60 - b 0 - b 1 = b 2 := by omega
+  have hrow := List.all_eq_true.1 (List.all_eq_true.1 rowCovered_all (a 0)
+    (List.mem_range.2 (by omega))) (a 1) (List.mem_range.2 (by omega))
+  rw [Bool.or_eq_true, or_iff_right (by simp; omega), rowCovered] at hrow
+  have hcov := List.all_eq_true.1 (List.all_eq_true.1 hrow (b 0)
+    (List.mem_range.2 (by omega))) (b 1) (List.mem_range.2 (by omega))
+  rw [ha2, hb2, Bool.or_eq_true, or_iff_right] at hcov
+  swap
+  · simp only [dvds, hdvd, Bool.or_eq_true, Bool.not_eq_true']
+    simp
+    omega
+  have hA : ∀ {lo hi}, within (a 0) (a 1) (a 2) (b 0) (b 1) (b 2) lo hi = true →
+      lo ≤ ∑ s, ∑ u, c s u ^ 2 ∧ ∑ s, ∑ u, c s u ^ 2 ≤ hi := fun hw =>
+    of_within hw hca hc h hm
+  have hB : ∀ {lo hi}, within (b 0) (b 1) (b 2) (a 0) (a 1) (a 2) lo hi = true →
+      lo ≤ ∑ t, ∑ v, d t v ^ 2 ∧ ∑ t, ∑ v, d t v ^ 2 ≤ hi := fun hw =>
+    of_within hw hdb hd h' hm'
+  simp only [covered, Bool.or_eq_true, List.any_eq_true, Bool.and_eq_true, beq_iff_eq] at hcov
+  rcases hcov with (hw | hw) | ⟨p, hp, ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ | ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩⟩
+  · have := hA hw
+    omega
+  · have := hB hw
+    omega
+  · exact ⟨p, hp, Or.inl ⟨⟨sa.trans h1, hA h3⟩, sb.trans h2, hB h4⟩⟩
+  · exact ⟨p, hp, Or.inr ⟨⟨sb.trans h1, hB h3⟩, sa.trans h2, hA h4⟩⟩
+
+end Patterns720
+
+/-- **The 38 patterns.** Let `a` and `b` be the class sizes modulo `3` of two sets of `60`
+points, `c` and `d` those modulo `9`, all at most `20`. If they satisfy the class equations both
+ways, with some positive `m` each way, the four sums of squares lie in one of the patterns, in one
+of the two orders. -/
+theorem exists_inPattern {a b m m' : Fin 3 → ℕ} {c d : Fin 3 → Fin 3 → ℕ}
+    (ha : ∑ s, a s = 60) (hb : ∑ t, b t = 60)
+    (hca : ∀ s, ∑ u, c s u = a s) (hdb : ∀ t, ∑ v, d t v = b t)
+    (hc : ∀ s u, c s u ≤ 20) (hd : ∀ t v, d t v ≤ 20)
+    (h : ∀ s u t, ∃ r, c s u * b t = 20 * m s + 60 * r) (hm : ∃ s, m s ≠ 0)
+    (h' : ∀ t v s, ∃ r, d t v * a s = 20 * m' t + 60 * r) (hm' : ∃ t, m' t ≠ 0) :
+    ∃ p ∈ patterns720,
+      InPattern p (∑ s, a s ^ 2) (∑ s, ∑ u, c s u ^ 2) (∑ t, b t ^ 2) (∑ t, ∑ v, d t v ^ 2) ∨
+      InPattern p (∑ t, b t ^ 2) (∑ t, ∑ v, d t v ^ 2) (∑ s, a s ^ 2) (∑ s, ∑ u, c s u ^ 2) := by
+  have key := Patterns720.exists_inPattern_of_monotone (a := a ∘ Tuple.sort a)
+    (b := b ∘ Tuple.sort b) (m := m ∘ Tuple.sort a) (m' := m' ∘ Tuple.sort b)
+    (c := c ∘ Tuple.sort a) (d := d ∘ Tuple.sort b)
+    (Tuple.monotone_sort a) (Tuple.monotone_sort b)
+    ((Equiv.sum_comp (Tuple.sort a) a).trans ha) ((Equiv.sum_comp (Tuple.sort b) b).trans hb)
+    (fun s => hca _) (fun t => hdb _) (fun s => hc _) (fun t => hd _)
+    (fun s u t => h _ u _) (hm.imp' (Tuple.sort a).symm fun s hs => by simpa using hs)
+    (fun t v s => h' _ v _) (hm'.imp' (Tuple.sort b).symm fun s hs => by simpa using hs)
+  simp only [Function.comp_apply] at key
+  rwa [Equiv.sum_comp (Tuple.sort a) fun s => a s ^ 2,
+    Equiv.sum_comp (Tuple.sort b) fun t => b t ^ 2,
+    Equiv.sum_comp (Tuple.sort a) fun s => ∑ u, c s u ^ 2,
+    Equiv.sum_comp (Tuple.sort b) fun t => ∑ v, d t v ^ 2] at key
 
 end TilingCanons

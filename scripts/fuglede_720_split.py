@@ -36,12 +36,13 @@ def subpatterns(idx):
 
 
 def solve_sub(args):
-    idx, tag, a, b, fixed, out_dir, max_leaves = args
+    idx, tag, a, b, fixed, out_dir, max_leaves, side = args
     out_file = Path(out_dir) / f"pat_{idx:02d}_{tag}.json"
     if out_file.exists():
         data = json.loads(out_file.read_text())
         return idx, tag, data, 0.0, True
     prob = Problem(N, K)
+    prob.side = side  # the side that does not tile
     t0 = time.time()
     seen = 0
 
@@ -68,9 +69,9 @@ def solve_sub(args):
             "false": rec({**st, q: False}, depth + 1),
         }
 
-    tree = rec({})
+    tree = rec({("A", 9): False})  # B is even modulo 3, so Phi_3 divides its mask and Phi_9 does not
     leaves, rules = count_nodes(tree)
-    res = {"idx": idx, "tag": tag, "a": a, "b": b, "fixed": list(fixed),
+    res = {"idx": idx, "tag": tag, "side": side, "a": a, "b": b, "fixed": list(fixed),
            "leaves": leaves, "rules": rules, "tree": tree}
     out_file.write_text(json.dumps(res))
     return idx, tag, res, time.time() - t0, False
@@ -80,6 +81,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pats", type=str, default="33,35,37")
     ap.add_argument("--jobs", type=int, default=8)
+    ap.add_argument("--side", choices="AB", help="the side that does not tile")
     ap.add_argument("--max-leaves", type=int, default=4000)
     ap.add_argument("--cache-dir", type=str, default="out/tree_720_sub")
     a = ap.parse_args()
@@ -89,7 +91,7 @@ def main():
     for s in a.pats.split(","):
         if s.strip():
             for item in subpatterns(int(s.strip())):
-                todo.append((*item, str(cache), a.max_leaves))
+                todo.append((*item, str(cache), a.max_leaves, a.side))
     print(f"Exporting {len(todo)} subpatterns using {a.jobs} workers...", flush=True)
     t0 = time.time()
     done = 0
