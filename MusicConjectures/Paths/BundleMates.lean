@@ -12,9 +12,9 @@ public import MusicConjectures.Paths.BundleMatching
 
 Every second edge of a cycle (`Round.exists_mates`) puts the classes in pairs, but for one class if
 their number is odd. `mate` goes from a class to the other one of its pair. Going along the pairs of
-`f` and of `g` in turn (`exists_chain`), three pairs of `f` meet few pairs of `g`, and three
-pairs of `g` are left. If the number of classes is odd, the way starts at the class that `g` leaves out; it
-must not stop at the class that `f` leaves out, and at most 7 starts are bad.
+`f` and of `g` in turn (`exists_chain`), three pairs of `f` meet few pairs of `g`, and three pairs
+of `g` are left. If the number of classes is odd, the way starts at the class that `g` leaves out.
+It must not stop at the class that `f` leaves out, and at most 7 starts are bad.
 -/
 
 @[expose] public section
