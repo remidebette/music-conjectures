@@ -66,7 +66,9 @@ with one `m_s` for the three children. The matrix lemma itself (`eigenvalues_mem
 three PSD Hermitian matrices summing to `1` with a common `E_t - E_t²` have eigenvalues in `{0, 1/3, 1}` and trace
 `m / 3 + r`) is now **proved in Lean** in `KnownResults/Analysis/Matrix/ThreeProjections.lean` (pure Mathlib,
 2.2 s, standard axioms), and its application to `720, 60` (`|A_{s,u}| · |B_t| = 20 m + 60 r`, with per-child `m`)
-is **proved in Lean** in `KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyClasses.lean` (2.9 s,
+is **proved in Lean** in `KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyClasses.lean`
+(`card_child_mul_card_eq_720_same_m`, with **one common `m_s`** for all three children of each class `s` modulo 3,
+proved via the triple-product identity `3 F_{u,u''} F_{u'',u'} = |A| F_{u,u'}` and trace cyclicity; 10 s,
 standard axioms). The place 1 is linked when some `m_s` is positive. The same holds with `A` and `B`
 exchanged, for the place 2. This contains the child cut. Moreover 60 divides `|A_s| · |B_t|`, and a class modulo 45 has at
 most 4 elements, so a class modulo 9 at most 20. `scripts/fuglede_720_classes.py` lists the sizes left when both
