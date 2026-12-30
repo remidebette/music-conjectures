@@ -301,7 +301,14 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     30 030, 21 of 28 on 55 440. When the greatest common divisors of the steps with `n` are drawn first, so that steps with few tours are
     not the only ones seen: 119 of 136 on 720 720 notes, 71 of 75 on 1 441 440, 44 of 47 on 3 603 600.
   - *What this way does not give*: `y` with a third or less of the multiples of `s`; `r` or `t` with its double among the multiples of
-    `s`; half the multiples with two even shifts.
+    `s`.
+  - *Half the multiples, two even shifts* (`HalfSteps.lean`, `EightSteps.isHamiltonDecomposableInto_of_half`): no condition of parity,
+    when the index of the multiples of `s` is 9 or more and the order of `y` is 5 or more. Example: steps 9, 12, 16, 18 on 108 notes.
+    One bundle with `s` gives a Hamilton cycle and a cycle `K` that runs along two classes without a break, but for two edges one
+    above the other (`QuietSquares.lean`). The other bundle with `y` falls into two halves; the same two cycles are taken in each, and
+    `K` joins the two copies of each cycle by an exchange in one of the two classes (`TwoHalves.lean`). In the samples with the greatest
+    common divisors drawn first this leaves 6 choices instead of 17 on 720 720 notes, 2 instead of 4 on 1 441 440, 2 instead of 3
+    on 3 603 600.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
   six others are in six different classes modulo `y`, none of them the class of 0, and there are 13 classes or more. With four
   heights only in each class, the exchanges are chosen in another order.

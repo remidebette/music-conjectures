@@ -25,8 +25,8 @@ and a step between its tours are a graph with four neighbours, which splits into
   is odd when `a + b` is; and both are odd when `d`, `a` and `b` are. On
   108 notes, the steps 45, 18, 8 and 39 are such a set, with 45 as `s` and 18 as `y`.
 
-When `a + b` is even and one of `d`, `a`, `b` is even too, the two shifts may both be even, and
-another choice of the two cycles of the classes would be needed.
+When `a + b` is even and one of `d`, `a`, `b` is even too, the two shifts may both be even. This is
+in `HalfSteps.lean`, for an index of 9 or more.
 -/
 
 @[expose] public section
