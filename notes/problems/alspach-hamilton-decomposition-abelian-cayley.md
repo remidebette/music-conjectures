@@ -288,6 +288,20 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     whatever the order of the six around the bundle 0 (720 orders, a check by the kernel). Example: steps 2, 6, 12, 89 on
     534 notes, with `y = 89` of order 6 and index 89. In the samples above this settles 26 more of 357 choices on 720 notes,
     5 of 185 on 5 040, and none on the larger ones. The orders 3, 4, 5 and 7 come from the items before.
+- **Eight neighbours, two steps in one class** (`TwinSteps.lean`): two steps `s` and `y` with the same multiples
+  (`EightSteps.isHamiltonDecomposableInto_of_same_multiples`), or `y` with half the multiples of `s`
+  (`EightSteps.isHamiltonDecomposableInto_of_half_multiples`). For the two others, neither `2 r` nor `2 t` is among the multiples of
+  `s`, whose index is 3 or more. Nothing is asked of the size. Examples: steps 30, 42, 17, 20 on 102 notes; steps 45, 18, 8, 39 on
+  108 notes.
+  - *Two bundles, two steps*: `r` and `t` make two Hamilton cycles of the classes modulo `s`, and each lifts to a bundle of tours. One
+    bundle takes `s`, the other `y`; each pair is a graph with four neighbours, and splits.
+  - *Half the multiples*: the bundle that takes `y` must have an odd shift. The two shifts have a known sum modulo 2. On a note clock
+    of `n` notes with `g` the greatest common divisor of `s` and `n`, this works when `r + t` is odd, or when `g`, `r` and `t` are.
+  - *Reach*, in random samples, of what the other theorems leave: 77 of 331 choices on 720 notes, 56 of 180 on 5 040, 8 of 31 on
+    30 030, 21 of 28 on 55 440. When the greatest common divisors of the steps with `n` are drawn first, so that steps with few tours are
+    not the only ones seen: 119 of 136 on 720 720 notes, 71 of 75 on 1 441 440, 44 of 47 on 3 603 600.
+  - *What this way does not give*: `y` with a third or less of the multiples of `s`; `r` or `t` with its double among the multiples of
+    `s`; half the multiples with two even shifts.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
   six others are in six different classes modulo `y`, none of them the class of 0, and there are 13 classes or more. With four
   heights only in each class, the exchanges are chosen in another order.
