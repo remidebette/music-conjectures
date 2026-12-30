@@ -47,7 +47,11 @@ These formalize:
   `RailWalk` lemmas allowing an arbitrary sequence of smooth-for-smooth (rail-for-rail) backbites
   before the final step (`railWalk_preserves`, `railWalk_then_rm_rung`,
   `railWalk_then_rung_close_line`, `railWalk_then_flip`, `railWalk_then_rung_and_gap`,
-  `railWalk_then_rung_rail_gap`).
+  `railWalk_then_rung_rail_gap`), and the strictly stronger `ZipWalk` framework allowing
+  rail-for-rail steps, end-distance-preserving rung-for-rung steps, and two-move bounces
+  (`J → R` onto the opposite end's line followed by `R → J` at either end, staying at the same
+  level while temporarily raising `rungs` by `1`) before the final step (`zipWalk_preserves`,
+  `zipWalk_then_rm_rung`, `zipWalk_then_rung_close_line`).
 
 These are steps toward lowering closed rows and linking all rows of a rail-and-rung graph; they do
 not link all rows yet.
@@ -1535,6 +1539,337 @@ theorem railWalk_then_rung_rail_gap (hd : 2 ≤ d)
         ((bounded_backbite_rev R.level_reverse hb3 (le_of_eq hl2_lev) (le_of_eq hl3_lev)).trans
           (bounded_backbite_rev R.level_reverse hb4 (le_of_eq hl3_lev) hl4_lev))),
     hr4, hdist_end⟩
+
+/-! ### Level-preserving `ZipWalk` prefixes (allowing `J → J` and two-move bounces) -/
+
+/-- One level- and rung-preserving step on a rail-and-rung graph (`2 ≤ d`):
+- a rail-for-rail backbite (`R → R`),
+- a rung-for-rung backbite keeping the end-line distance unchanged (`J → J`),
+- a two-move bounce from end-line distance `1` (`J → R` onto the opposite end's line, temporarily
+  raising `rungs` by `1` and dropping `lineDist` to `0`, followed by `R → J` at either end,
+  restoring `rungs` and `lineDist = 1`), or
+- reversing the path. -/
+inductive ZipStep (R : Rails d N h G D f) : List V → List V → Prop
+  | rail {A B : List V} {x : V} (hA : 2 ≤ A.length)
+      (hadd : D.Adj (A[0]'(by omega)) x)
+      (hrm : D.Adj (A.getLast (ne_nil_of_length_pos (by omega))) x) :
+      ZipStep R (A ++ x :: B) (A.reverse ++ x :: B)
+  | rung {A B : List V} {x : V} (hA : 2 ≤ A.length)
+      (hadd_g : G.Adj (A[0]'(by omega)) x)
+      (hadd_nr : ¬ D.Adj (A[0]'(by omega)) x)
+      (hrm_nr : ¬ D.Adj (A.getLast (ne_nil_of_length_pos (by omega))) x)
+      (hdist : lineDist d (R.line (A.getLast (ne_nil_of_length_pos (by omega))))
+        (R.line ((x :: B).getLast (cons_ne_nil x B))) =
+        lineDist d (R.line (A[0]'(by omega)))
+          (R.line ((x :: B).getLast (cons_ne_nil x B)))) :
+      ZipStep R (A ++ x :: B) (A.reverse ++ x :: B)
+  | bounce (hd : 2 ≤ d) {A₁ B₁ A₂ B₂ : List V} {w y : V}
+      (hA₁ : 2 ≤ A₁.length)
+      (hadd₁_g : G.Adj (A₁[0]'(by omega)) w)
+      (hadd₁_nr : ¬ D.Adj (A₁[0]'(by omega)) w)
+      (hrm₁ : D.Adj (A₁.getLast (ne_nil_of_length_pos (by omega))) w)
+      (hdist₁ : lineDist d (R.line (A₁[0]'(by omega)))
+        (R.line ((w :: B₁).getLast (cons_ne_nil w B₁))) = 1)
+      (hsame₁ : (d : ℤ) ∣ R.line (A₁.getLast (ne_nil_of_length_pos (by omega))) -
+        R.line ((w :: B₁).getLast (cons_ne_nil w B₁)))
+      (hsplit₂ : A₁.reverse ++ w :: B₁ = A₂ ++ y :: B₂ ∨
+        (A₁.reverse ++ w :: B₁).reverse = A₂ ++ y :: B₂)
+      (hA₂ : 2 ≤ A₂.length)
+      (hadd₂ : D.Adj (A₂[0]'(by omega)) y)
+      (hrm₂_g : G.Adj (A₂.getLast (ne_nil_of_length_pos (by omega))) y)
+      (hrm₂_nr : ¬ D.Adj (A₂.getLast (ne_nil_of_length_pos (by omega))) y) :
+      ZipStep R (A₁ ++ w :: B₁) (A₂.reverse ++ y :: B₂)
+  | rev (l : List V) : ZipStep R l l.reverse
+
+/-- Any finite sequence of `ZipStep`s (rail-for-rail steps, end-distance-preserving rung-for-rung
+steps, two-move `J → R; R → J` bounces, and reversals). -/
+def ZipWalk (R : Rails d N h G D f) : List V → List V → Prop :=
+  Relation.ReflTransGen (ZipStep R)
+
+theorem RailStep.zipStep {l l' : List V} (h : RailStep D l l') : ZipStep R l l' := by
+  rcases h with ⟨A, B, x, hA, rfl, rfl, hadd, hrm⟩ | rfl
+  · exact .rail hA hadd hrm
+  · exact .rev l
+
+theorem railWalk_to_zipWalk {l₀ l : List V} (hw : RailWalk D l₀ l) : ZipWalk R l₀ l := by
+  induction hw with
+  | refl => exact .refl
+  | tail _ hstep ih => exact ih.tail (hstep.zipStep R)
+
+theorem dvd_of_lineDist_eq_zero {d : ℕ} (hd : 1 ≤ d) {i j : ℤ} (h : lineDist d i j = 0) :
+    (d : ℤ) ∣ i - j := by
+  have hd0 : (0 : ℤ) < d := by omega
+  have ha0 : 0 ≤ (i - j) % (d : ℤ) := Int.emod_nonneg _ (by omega)
+  have hb0 : 0 ≤ (j - i) % (d : ℤ) := Int.emod_nonneg _ (by omega)
+  simp only [lineDist] at h
+  rcases min_choice ((i - j) % (d : ℤ)).toNat ((j - i) % (d : ℤ)).toNat with hc | hc
+  · rw [hc] at h; exact Int.dvd_of_emod_eq_zero (by omega)
+  · rw [hc] at h
+    have hji : (d : ℤ) ∣ j - i := Int.dvd_of_emod_eq_zero (by omega)
+    simpa [neg_sub] using hji.neg_right
+
+theorem ZipStep.ne_nil {l l' : List V} (h : ZipStep R l l') (hl : l ≠ []) : l' ≠ [] := by
+  cases h <;> simp_all
+
+theorem ZipStep.rungs_eq {l l' : List V} (h : ZipStep R l l') :
+    Backbite.rungs D l' = Backbite.rungs D l := by
+  cases h with
+  | @rail A B x hA hadd hrm =>
+    have hAne : A ≠ [] := ne_nil_of_length_pos (by omega)
+    exact rungs_backbite_rail_rm_rail hAne (by rwa [head_eq_getElem hAne]) hrm
+  | @rung A B x hA hadd_g hadd_nr hrm_nr _ =>
+    have hAne : A ≠ [] := ne_nil_of_length_pos (by omega)
+    exact rungs_backbite_rung_rm_rung hAne (by rwa [head_eq_getElem hAne]) hrm_nr
+  | @bounce hd A₁ B₁ A₂ B₂ w y hA₁ hadd₁_g hadd₁_nr hrm₁ _ _ hsplit₂ hA₂ hadd₂ hrm₂_g hrm₂_nr =>
+    have hA1ne : A₁ ≠ [] := ne_nil_of_length_pos (by omega)
+    have hA2ne : A₂ ≠ [] := ne_nil_of_length_pos (by omega)
+    have hr1 : Backbite.rungs D (A₁.reverse ++ w :: B₁) = Backbite.rungs D (A₁ ++ w :: B₁) + 1 :=
+      rungs_backbite_rung_rm_rail hA1ne (by rwa [head_eq_getElem hA1ne]) hrm₁
+    have hr_split : Backbite.rungs D (A₂ ++ y :: B₂) = Backbite.rungs D (A₁.reverse ++ w :: B₁) := by
+      rcases hsplit₂ with hs | hs
+      · rw [← hs]
+      · rw [← hs, rungs_reverse]
+    have hr2 : Backbite.rungs D (A₂.reverse ++ y :: B₂) + 1 = Backbite.rungs D (A₂ ++ y :: B₂) :=
+      rungs_backbite_rail_rm_rung hA2ne (by rwa [head_eq_getElem hA2ne]) hrm₂_nr
+    omega
+  | rev l => exact rungs_reverse l
+
+theorem ZipStep.endLineDist {l l' : List V} (h : ZipStep R l l')
+    (hl : l ≠ []) (hl' : l' ≠ []) :
+    lineDist d (R.line (l'.head hl')) (R.line (l'.getLast hl')) =
+      lineDist d (R.line (l.head hl)) (R.line (l.getLast hl)) := by
+  cases h with
+  | @rail A B x hA hadd hrm =>
+    have hAne : A ≠ [] := ne_nil_of_length_pos (by omega)
+    have hAr : A.reverse ≠ [] := by simpa using hAne
+    rw [head_append_of_ne_nil hAr, head_reverse, getLast_append_of_ne_nil _ (cons_ne_nil x B),
+        head_append_of_ne_nil hAne, getLast_append_of_ne_nil _ (cons_ne_nil x B),
+        head_eq_getElem hAne, R.lineDist_rail_eq hrm, R.lineDist_rail_eq hadd]
+  | @rung A B x hA _ _ _ hdist =>
+    have hAne : A ≠ [] := ne_nil_of_length_pos (by omega)
+    have hAr : A.reverse ≠ [] := by simpa using hAne
+    rw [head_append_of_ne_nil hAr, head_reverse, getLast_append_of_ne_nil _ (cons_ne_nil x B),
+        head_append_of_ne_nil hAne, getLast_append_of_ne_nil _ (cons_ne_nil x B),
+        head_eq_getElem hAne]
+    exact hdist
+  | @bounce hd A₁ B₁ A₂ B₂ w y hA₁ _ _ _ hdist₁ hsame₁ hsplit₂ hA₂ hadd₂ hrm₂_g hrm₂_nr =>
+    have hA1ne : A₁ ≠ [] := ne_nil_of_length_pos (by omega)
+    have hA1r : A₁.reverse ≠ [] := by simpa using hA1ne
+    have hA2ne : A₂ ≠ [] := ne_nil_of_length_pos (by omega)
+    have hA2r : A₂.reverse ≠ [] := by simpa using hA2ne
+    have hmid_ne : A₁.reverse ++ w :: B₁ ≠ [] := by simp [hA1r]
+    have hmid_d : lineDist d (R.line ((A₁.reverse ++ w :: B₁).head hmid_ne))
+        (R.line ((A₁.reverse ++ w :: B₁).getLast hmid_ne)) = 0 := by
+      rw [head_append_of_ne_nil hA1r, head_reverse, getLast_append_of_ne_nil _ (cons_ne_nil w B₁)]
+      exact lineDist_of_dvd hsame₁
+    have hsplit_d : lineDist d (R.line ((A₂ ++ y :: B₂).head (by simp [hA2ne])))
+        (R.line ((A₂ ++ y :: B₂).getLast (by simp [hA2ne]))) = 0 := by
+      rcases hsplit₂ with hs | hs
+      · simpa [hs] using hmid_d
+      · have hnr : (A₁.reverse ++ w :: B₁).reverse ≠ [] := by simp
+        have h1 : lineDist d (R.line ((A₁.reverse ++ w :: B₁).reverse.head hnr))
+            (R.line ((A₁.reverse ++ w :: B₁).reverse.getLast hnr)) = 0 := by
+          rw [head_reverse hnr, getLast_reverse, lineDist_comm]; exact hmid_d
+        have heq_h : (A₂ ++ y :: B₂).head (by simp [hA2ne]) =
+            (A₁.reverse ++ w :: B₁).reverse.head hnr := by simp [hs]
+        have heq_l : (A₂ ++ y :: B₂).getLast (by simp [hA2ne]) =
+            (A₁.reverse ++ w :: B₁).reverse.getLast hnr := by simp [hs]
+        rw [heq_h, heq_l]; exact h1
+    rw [head_append_of_ne_nil hA2ne, head_eq_getElem hA2ne,
+        getLast_append_of_ne_nil _ (cons_ne_nil y B₂)] at hsplit_d
+    have hy_last : lineDist d (R.line y) (R.line ((y :: B₂).getLast (cons_ne_nil y B₂))) = 0 := by
+      rw [R.lineDist_rail_eq hadd₂.symm, hsplit_d]
+    have hlast_eq : (d : ℤ) ∣ R.line ((y :: B₂).getLast (cons_ne_nil y B₂)) - R.line y :=
+      dvd_of_lineDist_eq_zero (by omega) (by rw [lineDist_comm]; exact hy_last)
+    have hlhs : lineDist d (R.line ((A₂.reverse ++ y :: B₂).head (by simp [hA2r])))
+        (R.line ((A₂.reverse ++ y :: B₂).getLast (by simp [hA2r]))) = 1 := by
+      rw [head_append_of_ne_nil hA2r, head_reverse, getLast_append_of_ne_nil _ (cons_ne_nil y B₂),
+          lineDist_congr (show (d : ℤ) ∣ R.line (A₂.getLast (ne_nil_of_length_pos (by omega))) -
+            R.line (A₂.getLast (ne_nil_of_length_pos (by omega))) by simp) hlast_eq]
+      exact R.lineDist_adj_rung hd hrm₂_g hrm₂_nr
+    have hrhs : lineDist d (R.line ((A₁ ++ w :: B₁).head (by simp [hA1ne])))
+        (R.line ((A₁ ++ w :: B₁).getLast (by simp [hA1ne]))) = 1 := by
+      rw [head_append_of_ne_nil hA1ne, head_eq_getElem hA1ne,
+          getLast_append_of_ne_nil _ (cons_ne_nil w B₁)]
+      exact hdist₁
+    exact hlhs.trans hrhs.symm
+  | rev l => rw [head_reverse hl', getLast_reverse, lineDist_comm]
+
+theorem ZipStep.level {l l' : List V} (h : ZipStep R l l') :
+    R.level l' = R.level l := by
+  by_cases hl : l = []
+  · cases h with
+    | rail _ _ _ => simp at hl
+    | rung _ _ _ _ _ => simp at hl
+    | bounce _ _ _ _ _ _ _ _ _ _ _ _ => simp at hl
+    | rev _ => simp [hl]
+  · have hl' : l' ≠ [] := h.ne_nil R hl
+    rw [R.level_eq_head_last hl', R.level_eq_head_last hl, h.rungs_eq R, h.endLineDist R hl hl']
+
+theorem ZipStep.boundedLinked {l l' : List V} {B : ℕ} (h : ZipStep R l l')
+    (hB : R.level l ≤ B) : BoundedLinked G R.level B l l' := by
+  have hB' : R.level l' ≤ B := by rwa [h.level R]
+  cases h with
+  | rail hA hadd _ =>
+    exact BoundedLinked.backbite (backbiteAt_append hA (R.sub hadd)) hB hB'
+  | rung hA hadd_g _ _ _ =>
+    exact BoundedLinked.backbite (backbiteAt_append hA hadd_g) hB hB'
+  | @bounce hd A₁ B₁ A₂ B₂ w y hA₁ hadd₁_g _ hrm₁ hdist₁ hsame₁ hsplit₂ hA₂ hadd₂ _ _ =>
+    have hA1ne : A₁ ≠ [] := ne_nil_of_length_pos (by omega)
+    have hA1r : A₁.reverse ≠ [] := by simpa using hA1ne
+    set lmid : List V := A₁.reverse ++ w :: B₁
+    have hmid_lev : R.level lmid = R.level (A₁ ++ w :: B₁) := by
+      have hr1 : Backbite.rungs D lmid = Backbite.rungs D (A₁ ++ w :: B₁) + 1 :=
+        rungs_backbite_rung_rm_rail hA1ne (by rwa [head_eq_getElem hA1ne]) hrm₁
+      have hd1 : lineDist d (R.line (lmid.head (by simp [lmid, hA1r])))
+          (R.line (lmid.getLast (by simp [lmid, hA1r]))) = 0 := by
+        rw [head_append_of_ne_nil hA1r, head_reverse, getLast_append_of_ne_nil _ (cons_ne_nil w B₁)]
+        exact lineDist_of_dvd hsame₁
+      have hd0 : lineDist d (R.line ((A₁ ++ w :: B₁).head (by simp [hA1ne])))
+          (R.line ((A₁ ++ w :: B₁).getLast (by simp [hA1ne]))) = 1 := by
+        rw [head_append_of_ne_nil hA1ne, head_eq_getElem hA1ne,
+            getLast_append_of_ne_nil _ (cons_ne_nil w B₁)]
+        exact hdist₁
+      rw [R.level_eq_head_last (by simp [lmid, hA1r]),
+          R.level_eq_head_last (by simp [hA1ne]), hr1, hd1, hd0]
+    have hmid_B : R.level lmid ≤ B := by omega
+    have hb1 : BackbiteAt G (A₁ ++ w :: B₁) lmid := backbiteAt_append hA₁ hadd₁_g
+    refine (BoundedLinked.backbite hb1 hB hmid_B).trans ?_
+    rcases hsplit₂ with hs | hs
+    · have hb2 : BackbiteAt G lmid (A₂.reverse ++ y :: B₂) := by
+        rw [hs]; exact backbiteAt_append hA₂ (R.sub hadd₂)
+      exact BoundedLinked.backbite hb2 hmid_B hB'
+    · have hb2 : BackbiteAt G lmid.reverse (A₂.reverse ++ y :: B₂) := by
+        rw [hs]; exact backbiteAt_append hA₂ (R.sub hadd₂)
+      exact bounded_backbite_rev R.level_reverse hb2 hmid_B hB'
+  | rev l => exact BoundedLinked.step (.inr rfl) hB hB'
+
+/-- A `ZipWalk` preserves `rungs`, `level`, and end-line distance, and stays within
+`BoundedLinked G R.level B` for any `B ≥ R.level l₀`. -/
+theorem zipWalk_preserves {l₀ l : List V} (hw : ZipWalk R l₀ l) :
+    rungs D l = rungs D l₀ ∧ R.level l = R.level l₀ ∧
+    (∀ B, R.level l₀ ≤ B → BoundedLinked G R.level B l₀ l) ∧
+    (∀ h0 : l₀ ≠ [], ∃ hl : l ≠ [],
+      lineDist d (R.line (l.head hl)) (R.line (l.getLast hl)) =
+        lineDist d (R.line (l₀.head h0)) (R.line (l₀.getLast h0))) := by
+  induction hw with
+  | refl =>
+    exact ⟨rfl, rfl, fun B _ => BoundedLinked.refl _ B l₀, fun h0 => ⟨h0, rfl⟩⟩
+  | @tail b c _ hstep ih =>
+    obtain ⟨hr, hl, hbl, hdist⟩ := ih
+    refine ⟨(hstep.rungs_eq R).trans hr, (hstep.level R).trans hl, ?_, ?_⟩
+    · intro B hB
+      exact (hbl B hB).trans (hstep.boundedLinked R (hl ▸ hB))
+    · intro h0
+      obtain ⟨hb, hdb⟩ := hdist h0
+      refine ⟨hstep.ne_nil R hb, (hstep.endLineDist R hb (hstep.ne_nil R hb)).trans hdb⟩
+
+/-- **Ending E1 after an arbitrary `ZipWalk` prefix:** one smooth-for-rung backbite reaches
+`L - 2` rungs and ends at most `2` lines apart (`level ≤ L`). -/
+theorem zipWalk_then_rm_rung
+    {l₀ l : List V} {A B : List V} {x : V} {L : ℕ}
+    (hw : ZipWalk R l₀ l)
+    (hr₀ : rungs D l₀ = L - 1) (hl₀_lev : R.level l₀ = L) (hLpos : 2 ≤ L)
+    (hsplit : l = A ++ x :: B ∨ l.reverse = A ++ x :: B)
+    (hA : 2 ≤ A.length)
+    (hrail : D.Adj (A[0]'(by omega)) x)
+    (hrung_g : G.Adj (A.getLast (ne_nil_of_length_pos (by omega))) x)
+    (hrung_nr : ¬ D.Adj (A.getLast (ne_nil_of_length_pos (by omega))) x) :
+    ∃ l', BoundedLinked G R.level L l₀ l' ∧
+      rungs D l' = L - 2 ∧
+      (∃ hne : l' ≠ [], lineDist d (R.line (l'.head hne)) (R.line (l'.getLast hne)) ≤ 2) := by
+  obtain ⟨hr, hl, hbl, _⟩ := zipWalk_preserves R hw
+  have hr_l : rungs D l = L - 1 := hr.trans hr₀
+  have hlev_l : R.level l = L := hl.trans hl₀_lev
+  have hl_ne : l ≠ [] := by
+    rcases hsplit with h | h <;> intro hn <;> simp [hn] at h
+  have hAne : A ≠ [] := ne_nil_of_length_pos (by omega)
+  have hAr : A.reverse ≠ [] := by simpa using hAne
+  have hdist_l : lineDist d (R.line (l.head hl_ne)) (R.line (l.getLast hl_ne)) = 1 := by
+    have := hlev_l
+    rw [R.level_eq_head_last hl_ne, hr_l] at this; omega
+  set l' : List V := A.reverse ++ x :: B
+  have hhead_A : A.head hAne = A[0]'(by omega) := head_eq_getElem hAne
+  have hr' : rungs D l' = L - 2 := by
+    have heq_r : rungs D (A ++ x :: B) = L - 1 := by
+      rcases hsplit with h | h
+      · rw [← h, hr_l]
+      · rw [← h, rungs_reverse, hr_l]
+    have := rungs_backbite_rail_rm_rung (D := D) (B := B) (x := x) hAne
+      (by rwa [hhead_A]) hrung_nr
+    change rungs D l' + 1 = rungs D (A ++ x :: B) at this
+    omega
+  have hd_last : lineDist d (R.line (A[0]'(by omega)))
+      (R.line ((x :: B).getLast (cons_ne_nil x B))) = 1 := by
+    have hsplit_d : lineDist d (R.line ((A ++ x :: B).head (by simp [hAne])))
+        (R.line ((A ++ x :: B).getLast (by simp [hAne]))) = 1 := by
+      rcases hsplit with h | h
+      · subst h; exact hdist_l
+      · have hnr : l.reverse ≠ [] := by simpa using hl_ne
+        have h1 : lineDist d (R.line (l.reverse.head hnr)) (R.line (l.reverse.getLast hnr)) = 1 := by
+          rw [head_reverse hnr, getLast_reverse, lineDist_comm]; exact hdist_l
+        have heq_h : (A ++ x :: B).head (by simp [hAne]) = l.reverse.head hnr := by simp [h]
+        have heq_l : (A ++ x :: B).getLast (by simp [hAne]) = l.reverse.getLast hnr := by simp [h]
+        rw [heq_h, heq_l]; exact h1
+    rw [head_append_of_ne_nil hAne, hhead_A, getLast_append_of_ne_nil _ (cons_ne_nil x B)] at hsplit_d
+    exact hsplit_d
+  have hdist' : lineDist d (R.line (l'.head (by simp [l', hAr])))
+      (R.line (l'.getLast (by simp [l', hAr]))) ≤ 2 := by
+    rw [head_append_of_ne_nil hAr, head_reverse, getLast_append_of_ne_nil _ (cons_ne_nil x B)]
+    have ht := R.lineDist_step_le_of_adj hrung_g.symm ((x :: B).getLast (cons_ne_nil x B))
+    have hxd : lineDist d (R.line ((x :: B).getLast (cons_ne_nil x B))) (R.line x) = 1 := by
+      rw [lineDist_comm, R.lineDist_rail_eq hrail.symm, hd_last]
+    rw [hxd, lineDist_comm] at ht; exact ht
+  have hlev' : R.level l' ≤ L := by
+    rw [R.level_eq_head_last (by simp [l', hAr]), hr']; omega
+  refine ⟨l', (hbl L (le_of_eq hl₀_lev)).trans ?_, hr', ⟨by simp [l', hAr], hdist'⟩⟩
+  rcases hsplit with h | h
+  · have hb : BackbiteAt G l l' := by rw [h]; exact backbiteAt_append hA (R.sub hrail)
+    exact BoundedLinked.backbite hb (le_of_eq hlev_l) hlev'
+  · have hb : BackbiteAt G l.reverse l' := by rw [h]; exact backbiteAt_append hA (R.sub hrail)
+    exact bounded_backbite_rev R.level_reverse hb (le_of_eq hlev_l) hlev'
+
+/-- **Ending E0 after an arbitrary `ZipWalk` prefix:** one rung-for-rung backbite whose new end
+lands on the same line as the opposite end drops `lineDist` from `1` to `0`, reaching
+`level = L - 1`. -/
+theorem zipWalk_then_rung_close_line
+    {l₀ l : List V} {A B : List V} {x : V} {L : ℕ}
+    (hw : ZipWalk R l₀ l)
+    (hr₀ : rungs D l₀ = L - 1) (hl₀_lev : R.level l₀ = L) (hLpos : 1 ≤ L)
+    (hsplit : l = A ++ x :: B ∨ l.reverse = A ++ x :: B)
+    (hA : 2 ≤ A.length)
+    (hadd_g : G.Adj (A[0]'(by omega)) x) (hadd_nr : ¬ D.Adj (A[0]'(by omega)) x)
+    (hrm_nr : ¬ D.Adj (A.getLast (ne_nil_of_length_pos (by omega))) x)
+    (hsame : (d : ℤ) ∣ R.line (A.getLast (ne_nil_of_length_pos (by omega))) -
+      R.line ((x :: B).getLast (cons_ne_nil x B))) :
+    ∃ l', BoundedLinked G R.level L l₀ l' ∧
+      rungs D l' = L - 1 ∧ R.level l' = L - 1 := by
+  obtain ⟨hr, hl, hbl, _⟩ := zipWalk_preserves R hw
+  have hr_l : rungs D l = L - 1 := hr.trans hr₀
+  have hlev_l : R.level l = L := hl.trans hl₀_lev
+  have hAne : A ≠ [] := ne_nil_of_length_pos (by omega)
+  have hAr : A.reverse ≠ [] := by simpa using hAne
+  set l' : List V := A.reverse ++ x :: B
+  have hr' : rungs D l' = L - 1 := by
+    have heq_r : rungs D (A ++ x :: B) = L - 1 := by
+      rcases hsplit with h | h
+      · rw [← h, hr_l]
+      · rw [← h, rungs_reverse, hr_l]
+    have := rungs_backbite_rung_rm_rung (D := D) (B := B) (x := x) hAne
+      (by rwa [head_eq_getElem hAne]) hrm_nr
+    change rungs D l' = rungs D (A ++ x :: B) at this
+    omega
+  have hlev' : R.level l' = L - 1 := by
+    rw [R.level_eq_head_last (by simp [l', hAr]),
+        head_append_of_ne_nil hAr, head_reverse,
+        getLast_append_of_ne_nil _ (cons_ne_nil x B),
+        hr', lineDist_of_dvd hsame, add_zero]
+  refine ⟨l', (hbl L (le_of_eq hl₀_lev)).trans ?_, hr', hlev'⟩
+  rcases hsplit with h | h
+  · have hb : BackbiteAt G l l' := by rw [h]; exact backbiteAt_append hA hadd_g
+    exact BoundedLinked.backbite hb (le_of_eq hlev_l) (by omega)
+  · have hb : BackbiteAt G l.reverse l' := by rw [h]; exact backbiteAt_append hA hadd_g
+    exact bounded_backbite_rev R.level_reverse hb (le_of_eq hlev_l) (by omega)
 
 end Rails
 

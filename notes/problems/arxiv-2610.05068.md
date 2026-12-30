@@ -377,10 +377,20 @@ all staying at level at most `L`:
   `RailWalk` lemmas allowing any finite sequence of rail-for-rail backbites and reversals before
   the final step (`railWalk_preserves`, `railWalk_then_rm_rung`, `railWalk_then_rung_close_line`,
   `railWalk_then_flip`, `railWalk_then_rung_and_gap`, `railWalk_then_rung_rail_gap`).
+- **Level-preserving `ZipWalk` prefixes:** extends `RailWalk` with end-distance-preserving
+  rung-for-rung steps and two-move bounces (`J → R` onto the opposite end's line, temporarily raising
+  `rungs` by 1 and dropping `lineDist` to 0, followed by `R → J` at either end, restoring `rungs`
+  and `lineDist = 1`), preserving `rungs`, `level`, and end-line distance (`railWalk_to_zipWalk`,
+  `zipWalk_preserves`, `zipWalk_then_rm_rung`, `zipWalk_then_rung_close_line`). Note: pure
+  `RailWalk` (even together with rung-for-rung steps at `lineDist = 1`) cannot escape every tight
+  box-free closed row — a `d = 3, N = 21, L = 12` box-free row (run lengths `{5: 9, 6: 3}`) has a
+  closed 48-state `r = L - 1, h = 1` component with no escape without visiting `r = L, h = 0`, and
+  uniform forward spiral rows on `d = 3, N = 12j, L = 12` (run length `3j`) need 2, 4, and 5
+  two-move bounces for `j = 2, 3, 4`.
 
-Still open: showing that every tight closed row without a box above the fewest rungs admits such a
-prefix and ending, returning to a closed row at level at most `L`, and reaching some closed row from
-an arbitrary open row.
+Still open: showing that every tight closed row without a box above the fewest rungs admits a
+`ZipWalk` prefix and ending, returning to a closed row at level at most `L`, and reaching some closed
+row from an arbitrary open row.
 
 ### Steps 1 and 3, 1 and 4 (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`)
 
