@@ -987,6 +987,16 @@ bound beyond counting).
   kept by `ξ³` stop at 211, below `11 · 21 + 1 = 232`, and for `k = 4` those kept by the cubes
   stop at 46, below 56. The set of 936 is in `scripts/sidon_orbit_unions_sets.txt` too. The
   largest sets known for `k = 3, …, 8` are then 21, 46, 94, 218, 395 and 936.
+- **The same search in `(ℤ / 2) ^ 4 × (ℤ / 3) ^ 4`.** In this group of 1296 elements, written
+  `(ℤ / 6) ^ 4`, a Sidon set has at most 36 elements and 28 are known
+  (`green31-mixing-testbed.md`). The search among unions of orbits
+  (`scripts/sidon_orbit_unions_mixed.cpp`) finds 28 again, with the cyclic shift of the four
+  digits, and nothing larger: 26 with no symmetry, 26 with an element of order 5 acting on both
+  parts (the units of the fields of 16 and 81 elements), 24 with order 3 on the part of order
+  16, 21 or less with orders 15 and 25, and 6 as soon as `x → -x` on the part of order 81 is in
+  the group (then `x + (-x) = 0` for every `x`). The set of 28:
+  `5022 0225 2502 4415 2222 4154 2250 1544 5441 3335 3353 1112 1121 1211 2111 5333 3533 1150 0115
+  5011 1501 3333 2110 0211 1021 1102 3030 0303`.
 - **The same search in `(ℤ / 4) ^ k × (ℤ / 2) ^ k`.** There the counting bound is
   `N (N - 1) ≤ n + 4 ^ k - 2`: 9, 24 and 66 for `k = 2, 3, 4`, and the two-orbit set has 7, 15
   and 31 elements. For `k = 2` the maximum is exactly 8 (complete search). A random search
