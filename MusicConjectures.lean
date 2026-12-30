@@ -369,6 +369,7 @@ public import MusicConjectures.Paths.BundleLabels
 public import MusicConjectures.Paths.BundleFill
 public import MusicConjectures.Paths.OrderFourStep
 public import MusicConjectures.Paths.EightNeighbours
+public import MusicConjectures.Paths.EightNeighboursShared
 public import MusicConjectures.Paths.SixNeighboursAll
 public import MusicConjectures.Paths.Strands
 public import MusicConjectures.Paths.LayerStages
@@ -409,6 +410,7 @@ public import MusicConjectures.Paths.FourTours
 public import MusicConjectures.Paths.JoinTours
 public import MusicConjectures.Paths.OddThreeTours
 public import MusicConjectures.Paths.OneJoins
+public import MusicConjectures.Paths.FewerTours
 public import MusicConjectures.Paths.ShiftBlocks
 public import MusicConjectures.Paths.SmallTurnLayers
 public import MusicConjectures.Paths.SmallTurnStocks1

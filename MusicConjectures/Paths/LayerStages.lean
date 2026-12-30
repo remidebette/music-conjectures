@@ -688,9 +688,13 @@ theorem Ready.isHamiltonDecomposableInto [Fintype T] [DecidableEq T] {G : Simple
 
 /-! ### One steep tour less, or the same number -/
 
+section level
+
+variable {ι : Type*} {C : ι → SimpleGraph T} {e : ι → ℕ → Option (T × T)}
+
 /-- `c` gives the same label to two places on the same steep tour, and `δ` tells in which direction
 the tour passes them. -/
-structure Level (m : ℕ) (B : Finset T) (s : T) (e : Bool → ℕ → Option (T × T))
+structure Level (m : ℕ) (B : Finset T) (s : T) (e : ι → ℕ → Option (T × T))
     (σ : (Fin (m + 1) × T) × Bool → (Fin (m + 1) × T) × Bool) (c : T → T) (δ : T → Bool) :
     Prop where
   label : ∀ t, c (t + s) = c t
@@ -747,7 +751,7 @@ theorem Level.inv [DecidableEq T] (S : State C m B e σ) (L : Level m B s e σ c
 /-- At the start: the places are joined by the steps `s`. -/
 theorem Level.start (h1 : ∀ t, c (t + s) = c t)
     (h2 : ∀ t t', c t = c t' → ∃ k : ℕ, t' = t + k • s) :
-    Level m ∅ s (fun _ _ => none) (fun a => (a.1, !a.2)) c fun _ => false where
+    Level m ∅ s (fun (_ : ι) _ => none) (fun a => (a.1, !a.2)) c fun _ => false where
   base := by simp
   label := h1
   dir _ := rfl
@@ -785,11 +789,12 @@ directions. -/
 def turned [DecidableEq T] (c : T → T) (δ : T → Bool) (p q t : T) : Bool :=
   if c t = c q then δ t ^^ !(δ p ^^ δ q) else δ t
 
-section step
+section glue
 
-variable [DecidableEq T] {r : Bool} {g : ℕ} {p q : T}
+variable [DecidableEq T] {r : ι} {g : ℕ} {p q : T}
 
-theorem Level.merge [Finite T] (S : State C m B e σ) (L : Level m B s e σ c δ) (hg : g ≤ m)
+theorem Level.merge [DecidableEq ι] [Finite T]
+    (S : State C m B e σ) (L : Level m B s e σ c δ) (hg : g ≤ m)
     (w1 : Whole σ (pt m g p)) (w2 : Whole σ (pt m g q)) (hpq : c p ≠ c q) :
     Level m B s (put e r g p q) (exch σ (pt m g p) (pt m g q)) (glue c p q) (turned c δ p q) where
   label t := by simp only [glue, L.label]
@@ -831,6 +836,14 @@ theorem Level.neutral [Finite T] (S : State C m B e σ) (L : Level m B s e σ c 
   obtain ⟨g₁, h1, t, rfl⟩ := exists_pt a
   obtain ⟨g₂, h2, t', rfl⟩ := exists_pt a'
   exact L.same old _ _ h1 h2 (hc _ _)
+
+end glue
+
+end level
+
+section step
+
+variable {c : T → T} {δ : T → Bool} [DecidableEq T] {r : Bool} {g : ℕ} {p q : T}
 
 /-- The first cycle is exchanged in the gaps below `k`, the second in those from `l` on; the steep
 tours have the labels `c`, and are passed in the directions `δ`. In the gap `m` the first cycle is
@@ -919,7 +932,7 @@ theorem Stage.start_wrap [Finite T] (hm : 0 < m) (h1 : ∀ t, c (t + s) = c t)
     (hpq : c p ≠ c q) :
     Stage C m {p + s, q + s} (some (p, q)) s 0 m (glue c p q) (turned c (fun _ => false) p q) := by
   have S : State C m ∅ _ _ := State.start
-  have L := Level.start (m := m) h1 h2
+  have L := Level.start (ι := Bool) (m := m) h1 h2
   have w : ∀ x, Whole (fun a : (Fin (m + 1) × T) × Bool => (a.1, !a.2)) x := fun _ _ => rfl
   have S' := S.put (r := false) (g := m) rfl (by simp) le_rfl hC (by simp) (by simp)
   have L' := L.merge (r := false) S le_rfl (w _) (w _) hpq

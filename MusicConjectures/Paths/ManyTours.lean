@@ -358,7 +358,8 @@ theorem one_start (hs : ∀ t t' : T, ∃ k : ℕ, t' = t + k • s) :
   rintro P hP ⟨a, β⟩ ⟨a', β'⟩
   obtain ⟨g₁, h1, t, rfl⟩ := exists_pt a
   obtain ⟨g₂, h2, t', rfl⟩ := exists_pt a'
-  exact (Level.start (m := m) (c := fun _ => (0 : T)) (fun _ => rfl) fun t t' _ => hs t t').same hP
+  exact (Level.start (ι := Bool) (m := m) (c := fun _ => (0 : T)) (fun _ => rfl)
+    fun t t' _ => hs t t').same hP
     _ _ h1 h2 rfl
 
 /-- **An even number of gaps is filled** for all cycles, after the first `g`, and the steps up stay
