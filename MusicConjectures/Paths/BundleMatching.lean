@@ -4,12 +4,12 @@ public import MusicConjectures.Paths.BundleSquares
 public import MusicConjectures.Paths.BundleTree
 
 /-!
-# Six edges with twelve ends, and a tree through them
+# A tree through edges with different ends
 
 `f`, `g` and `h` go round the same classes, as three Hamilton cycles without a common edge.
 
-* **`exists_spread`**: on 16 classes or more, three edges of `f` and three of `g` have twelve
-  different ends.
+* `Spread f g E₁ E₂`: the edges `E₁` of `f` and `E₂` of `g` have all their ends different
+  (`BundleMates.lean` finds such edges).
 * **`Spread.exists_tree`**: such edges, `t` of them, are part of a spanning tree whose other edges
   are on `h`. At most `t - 1` of these have both ends among the ends of the given edges: a forest
   is grown first with the other edges of `h`, and each of its parts meets a given edge.
@@ -48,110 +48,6 @@ theorem Spread.mono {E₁' E₂' : Finset Q} (h : Spread f g E₁' E₂') (h1 : 
     Spread f g E₁ E₂ :=
   ⟨h.left.mono h1 (Finset.image_subset_image h1), h.right.mono h2 (Finset.image_subset_image h2),
     h.both.mono (ends_mono h1) (ends_mono h2)⟩
-
-/-! ### Edges with different ends -/
-
-omit [DecidableEq Q] in
-/-- A set of classes that is not all of them has a first one. -/
-theorem Round.exists_first (hg : Round g) {L : Finset Q} {a q : Q} (ha : a ∉ L) (hq : q ∈ L) :
-    ∃ q ∈ L, g.symm q ∉ L := by
-  by_contra H
-  push Not at H
-  obtain ⟨i, hi⟩ := hg a q
-  have : ∀ i : ℕ, g^[i] a ∉ L := by
-    intro i
-    induction i with
-    | zero => exact ha
-    | succ i ih =>
-      rw [Function.iterate_succ_apply']
-      exact fun h => ih (by simpa using H _ h)
-  exact this i (hi ▸ hq)
-
-/-- Among `2 k - 1` edges of a cycle, `k` have different ends. -/
-theorem Round.exists_apart (hg : Round g) {a : Q} (k : ℕ) : ∀ {L : Finset Q}, a ∉ L →
-    2 * k ≤ L.card + 1 → ∃ E ⊆ L, E.card = k ∧ Disjoint E (E.image g) := by
-  induction k with
-  | zero => exact fun _ _ => ⟨∅, by simp, rfl, by simp⟩
-  | succ k ih =>
-    intro L ha hL
-    obtain ⟨q', hq'⟩ : L.Nonempty := Finset.card_pos.1 (by omega)
-    obtain ⟨q, hq, h1⟩ := hg.exists_first ha hq'
-    have c1 := Finset.pred_card_le_card_erase (s := L) (a := q)
-    have c2 := Finset.pred_card_le_card_erase (s := L.erase q) (a := g q)
-    obtain ⟨E, sub, card, dis⟩ := ih (L := (L.erase q).erase (g q))
-      (fun h => ha (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase h))) (by omega)
-    have sub' : E ⊆ L := sub.trans ((Finset.erase_subset _ _).trans (Finset.erase_subset _ _))
-    have nq : q ∉ E := fun h => by simpa using sub h
-    refine ⟨insert q E, Finset.insert_subset hq sub', by rw [Finset.card_insert_of_notMem nq, card],
-      Finset.disjoint_left.2 fun x hx hy => ?_⟩
-    obtain ⟨y, hy', rfl⟩ := Finset.mem_image.1 hy
-    rcases Finset.mem_insert.1 hx with e | hE
-    · refine h1 ?_
-      rw [← e, Equiv.symm_apply_apply]
-      exact Finset.insert_subset hq sub' hy'
-    · rcases Finset.mem_insert.1 hy' with e | hy'
-      · rw [e] at hE; simpa using sub hE
-      · exact Finset.disjoint_left.1 dis hE (Finset.mem_image_of_mem _ hy')
-
-/-- **Six edges with twelve ends**, three on each of two cycles without a common edge. -/
-theorem exists_spread [Fintype Q] (hf : Round f) (hg : Round g) (nc : NoCommon f g)
-    (hn : 16 ≤ Fintype.card Q) :
-    ∃ E₁ E₂ : Finset Q, E₁.card = 3 ∧ E₂.card = 3 ∧ Spread f g E₁ E₂ := by
-  have : Nonempty Q := Fintype.card_pos_iff.1 (by omega)
-  obtain ⟨u⟩ := this
-  have fix : ∀ {k : Equiv.Perm Q}, Round k → ∀ q, k q ≠ q := fun {k} hk q h => by
-    have : ∀ b, b = q := fun b => by
-      obtain ⟨i, rfl⟩ := hk q b
-      exact Function.iterate_fixed h i
-    have := Fintype.card_le_one_iff.2 fun a b => (this a).trans (this b).symm
-    omega
-  -- two edges of `f` at neighbours along `g`, and any third one
-  let S : Finset Q := {u, g u, f u, f (g u)}
-  have cS : S.card ≤ 4 := Finset.card_le_four
-  obtain ⟨w, hw⟩ : ∃ w, w ∉ S ∪ S.image f.symm := by
-    by_contra H
-    push Not at H
-    have := Finset.eq_univ_iff_forall.2 H
-    have := (Finset.card_union_le S (S.image f.symm)).trans
-      (Nat.add_le_add_left Finset.card_image_le _)
-    rw [‹S ∪ S.image f.symm = _›, Finset.card_univ] at this
-    omega
-  have w1 : ∀ q ∈ S, w ≠ q ∧ f w ≠ q := fun q hq =>
-    ⟨fun h => hw (Finset.mem_union_left _ (h ▸ hq)), fun h => hw (Finset.mem_union_right _
-      (Finset.mem_image.2 ⟨q, hq, by rw [← h, Equiv.symm_apply_apply]⟩))⟩
-  simp only [S, Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq] at w1
-  obtain ⟨⟨a1, a2⟩, ⟨a3, a4⟩, ⟨a5, a6⟩, a7, a8⟩ := w1
-  let E₁ : Finset Q := {u, g u, w}
-  have c1 : E₁.card = 3 := Finset.card_eq_three.2
-    ⟨u, g u, w, (fix hg u).symm, a1.symm, a3.symm, rfl⟩
-  have d1 : Disjoint E₁ (E₁.image f) := by
-    have h1 := nc u
-    simp only [E₁, Finset.image_insert, Finset.image_singleton, Finset.disjoint_left,
-      Finset.mem_insert, Finset.mem_singleton]
-    rintro x (rfl | rfl | rfl) (h | h | h)
-    exacts [fix hf _ h.symm, h1.2 h.symm, a2 h.symm, h1.1 h.symm, fix hf _ h.symm, a4 h.symm,
-      a5 h, a7 h, fix hf _ h.symm]
-  -- the edges of `g` that are left
-  set V := ends f E₁ with hV
-  have cV : V.card ≤ 6 := by
-    have := Finset.card_union_le E₁ (E₁.image f)
-    have := Finset.card_image_le (s := E₁) (f := f)
-    simp only [hV, ends]; omega
-  have uV : u ∈ V := Finset.mem_union_left _ (by simp [E₁])
-  have vV : g u ∈ V := Finset.mem_union_left _ (by simp [E₁])
-  have cL : (V ∪ V.image g.symm).card ≤ 11 := by
-    have h1 := Finset.card_union_add_card_inter V (V.image g.symm)
-    have h2 := Finset.card_image_le (s := V) (f := g.symm)
-    have h3 : 0 < (V ∩ V.image g.symm).card := Finset.card_pos.2 ⟨u, Finset.mem_inter.2
-      ⟨uV, Finset.mem_image.2 ⟨g u, vV, by simp⟩⟩⟩
-    omega
-  obtain ⟨E₂, sub, c2, d2⟩ := hg.exists_apart (a := u) 3 (L := (V ∪ V.image g.symm)ᶜ)
-    (by simp [uV]) (by rw [Finset.card_compl]; omega)
-  refine ⟨E₁, E₂, c1, c2, d1, d2, Finset.disjoint_left.2 fun x hx hy => ?_⟩
-  rcases mem_ends.1 hy with hy | ⟨e, he, rfl⟩
-  · exact Finset.mem_compl.1 (sub hy) (Finset.mem_union_left _ hx)
-  · exact Finset.mem_compl.1 (sub he) (Finset.mem_union_right _
-      (Finset.mem_image.2 ⟨g e, hx, by simp⟩))
 
 /-! ### The tree -/
 

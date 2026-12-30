@@ -91,7 +91,7 @@ the heights of the exchanges are chosen one after the other along a tree (`Bundl
 14 as `y`, of order 5.
 
 **`EightSteps.isHamiltonDecomposableInto_of_order_four`**: the same for `y` of order 4, when its
-multiples have index 16 or more (`OrderFourStep.lean`). With pairs `(i, j)`, `i` modulo 16 and `j`
+multiples have index 13 or more (`OrderFourStep.lean`). With pairs `(i, j)`, `i` modulo 13 and `j`
 modulo 4, the steps (0, 1), (1, 0), (2, 0) and (3, 0) are such a set, with (0, 1) as `y`.
 
 These are parts of the case of eight neighbours of a question of B. Alspach (Research problem
@@ -461,13 +461,13 @@ theorem isHamiltonDecomposableInto_of_odd_step [DecidableEq A] {S : Finset A}
   exact LiftedTours.isHamiltonDecomposableInto_of_odd_step six negL ⟨j, hj⟩ (by omega) index out
     sep (closure_insert_rest gen y)
 
-/-- **Eight neighbours, one step has order 4**, its multiples have index 16 or more, and the six
+/-- **Eight neighbours, one step has order 4**, its multiples have index 13 or more, and the six
 others are in six different classes modulo them, none of them the class of 0. The graph splits into
 four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_order_four [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
     (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S) (four : addOrderOf y = 4)
-    (index : 16 ≤ (AddSubgroup.zmultiples y).index)
+    (index : 13 ≤ (AddSubgroup.zmultiples y).index)
     (out : ∀ x ∈ S \ {y, -y}, x ∉ AddSubgroup.zmultiples y)
     (sep : ∀ x ∈ S \ {y, -y}, ∀ x' ∈ S \ {y, -y}, x - x' ∈ AddSubgroup.zmultiples y → x = x') :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by

@@ -268,6 +268,7 @@ public import MusicConjectures.Paths.BundleTree
 public import MusicConjectures.Paths.OddOrderStep
 public import MusicConjectures.Paths.BundleSquares
 public import MusicConjectures.Paths.BundleMatching
+public import MusicConjectures.Paths.BundleMates
 public import MusicConjectures.Paths.BundleLabels
 public import MusicConjectures.Paths.BundleFill
 public import MusicConjectures.Paths.OrderFourStep
