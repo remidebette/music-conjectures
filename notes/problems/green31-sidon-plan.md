@@ -24,7 +24,10 @@ obstructions, the routes that stall, and the concrete next testbeds.
 By the structure theorem, `G ≅ ∏_p ∏_i ℤ / p ^ e_{p, i}`. A general proof must overcome both:
 
 1. **Missing local building blocks** (single prime `p`):
-   - `(ℤ / p²) ^ k` for fixed prime `p ≥ 5` and `k → ∞` (e.g. `(ℤ / 25) ^ k`);
+   - `(ℤ / p²) ^ k` for fixed prime `p ≥ 7` and `k → ∞` (e.g. `(ℤ / 49) ^ k`). Note: `(ℤ / 25) ^ k`
+     (`p = 5`) is now closed for every `k ≥ 1` with `|S| ≥ 0.08 √n` (asymptotically `(0.1 - o(1)) √n`)
+     via trace slices of the Teichmüller half-set in `WittFive` (`SidonClocksOfTwentyFive.lean`,
+     PR #299), and propagated to index-`≤ 64` subquotients in `SidonReduction.lean`;
    - `(ℤ / 8) ^ k` for `k → ∞`;
    - `(ℤ / p) ^ k` for odd `k ≥ 13` and `p → ∞`.
 2. **Mixing arbitrary factors** (the harder one):
