@@ -277,4 +277,77 @@ theorem exists_free_merge [AddCommGroup A] [Finite A] [DecidableEq A] {π : Equi
   rw [tourCount_eq_one_iff_one.2 h1] at hgt
   omega
 
+/-- Exchanging two distinct whole strands that lie on the same tour and are traversed in the same
+direction does not change `SameTour` or `tourCount`. -/
+theorem tourCount_exch_of_same [Finite A] [DecidableEq A] {π : Equiv.Perm A}
+    {σ : A × Bool → A × Bool} {a b : A}
+    (hj : Joining σ) {O : A × Bool → Bool} (hO : Orient π σ O)
+    (ha : Whole σ a) (hb : Whole σ b) (hne : a ≠ b)
+    (hst : SameTour π σ (a, false) (b, false))
+    (hdir : O (a, false) = O (b, false)) :
+    tourCount π (exch σ a b) = tourCount π σ := by
+  have heq_rel : ∀ e e', SameTour π (exch σ a b) e e' ↔ SameTour π σ e e' := by
+    classical
+    intro e e'
+    constructor
+    · intro h
+      induction h with
+      | rel x y hr =>
+        rcases hr with rfl | rfl
+        · exact sameTour_tie π σ x
+        · by_cases h1 : x.1 = a
+          · rcases x with ⟨x1, β⟩; simp only at h1; subst x1
+            rw [exch_left]
+            cases β
+            · exact hst
+            · exact Relation.EqvGen.trans _ _ _
+                (Relation.EqvGen.symm _ _ (sameTour_whole ha))
+                (Relation.EqvGen.trans _ _ _ hst (sameTour_whole hb))
+          · by_cases h2 : x.1 = b
+            · rcases x with ⟨x1, β⟩; simp only at h2; subst x1
+              rw [exch_right hne]
+              cases β
+              · exact Relation.EqvGen.symm _ _ hst
+              · exact Relation.EqvGen.trans _ _ _
+                  (Relation.EqvGen.symm _ _ (sameTour_whole hb))
+                  (Relation.EqvGen.trans _ _ _ (Relation.EqvGen.symm _ _ hst) (sameTour_whole ha))
+            · rw [exch_of_ne h1 h2]
+              exact sameTour_sigma π σ x
+      | refl => exact Relation.EqvGen.refl _
+      | symm _ _ _ ih => exact Relation.EqvGen.symm _ _ ih
+      | trans _ _ _ _ _ ih1 ih2 => exact Relation.EqvGen.trans _ _ _ ih1 ih2
+    · intro h
+      let P : A × Bool → Bool := fun x => decide (SameTour π (exch σ a b) e x)
+      have hP : Inv π (exch σ a b) P := inv_iff_respects.2 fun x y hxy => by
+        simp only [P, decide_eq_decide]
+        exact ⟨fun h1 => Relation.EqvGen.trans _ _ _ h1 hxy,
+          fun h1 => Relation.EqvGen.trans _ _ _ h1 (Relation.EqvGen.symm _ _ hxy)⟩
+      have hPσ : Inv π σ P := Inv.of_same hj hO ha hb hne hdir hP
+      have heq := inv_iff_respects.1 hPσ e e' h
+      have ht : P e = true := decide_eq_true (Relation.EqvGen.refl e)
+      rw [ht] at heq
+      exact of_decide_eq_true heq.symm
+  have e : Quotient (tourSetoid π (exch σ a b)) ≃ Quotient (tourSetoid π σ) :=
+    ⟨Quotient.lift (fun x => Quotient.mk _ x) fun x y h => Quotient.sound ((heq_rel x y).1 h),
+     Quotient.lift (fun x => Quotient.mk _ x) fun x y h => Quotient.sound ((heq_rel x y).2 h),
+     fun q => by obtain ⟨x, rfl⟩ := Quotient.mk_surjective q; rfl,
+     fun q => by obtain ⟨x, rfl⟩ := Quotient.mk_surjective q; rfl⟩
+  exact Nat.card_congr e
+
+/-- If every tour visits a column of `m` strands `{x₀ + i • s | i : Fin m}`, then
+`tourCount π σ ≤ m`. -/
+theorem tourCount_le_of_visit [AddCommGroup A] [Finite A] {π : Equiv.Perm A}
+    {σ : A × Bool → A × Bool} {x₀ s : A} {m : ℕ}
+    (visit : ∀ e : A × Bool, ∃ i : Fin m, SameTour π σ e (x₀ + i.1 • s, false)) :
+    tourCount π σ ≤ m := by
+  let f : Fin m → Quotient (tourSetoid π σ) := fun i => Quotient.mk _ (x₀ + i.1 • s, false)
+  have hsurj : Function.Surjective f := fun q => by
+    obtain ⟨e, rfl⟩ := Quotient.mk_surjective q
+    obtain ⟨i, hi⟩ := visit e
+    exact ⟨i, Quotient.sound (Relation.EqvGen.symm _ _ hi)⟩
+  calc tourCount π σ
+      = Nat.card (Quotient (tourSetoid π σ)) := rfl
+    _ ≤ Nat.card (Fin m) := Nat.card_le_card_of_surjective f hsurj
+    _ = m := Nat.card_fin m
+
 end Strands
