@@ -112,8 +112,10 @@ A group is left when all fifteen conditions are false. Condition 3 is false exac
   - `(ℤ / 9) ^ a × (ℤ / 3) ^ b` with `a ≥ 8` (`a ≥ 9` if `b` is even) and `b ≥ 8`. For `b ≤ 7` it
     is case 9; for `a ≤ 7` it is case 11.
   - `(ℤ / p²) ^ k` for a prime `p ≥ 7` (the case `p = 5`, `(ℤ / 25) ^ k`, is now closed with
-    `|S| ≥ 0.08 √n` for every `k ≥ 1` by `SidonClocksOfTwentyFive.lean`, PR #299, and extended to
-    index-`≤ 64` subquotients in `SidonReduction.lean`).
+    `|S| ≥ 0.12 √n`, asymptotically `(0.125 - o(1)) √n`, for every `k ≥ 1` by
+    `SidonClocksOfTwentyFiveCone.lean`, PR #305, improving `SidonClocksOfTwentyFive.lean`, PR #299,
+    and extended to index-`≤ 144` subquotients in `SidonReduction.lean`, covering
+    `(ℤ / 25) ^ k × (ℤ / 5) ^ b` for `b ≤ 3`).
   - `(ℤ / 8) ^ k`.
 
   In these groups no relative difference set with parameters `(n, n, n, 1)` exists (Zhou; Pott,

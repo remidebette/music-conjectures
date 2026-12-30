@@ -721,3 +721,68 @@ In `W₂(F) × F ≃+ (ℤ / 4)^k × (ℤ / 2)^k` (`q = 2^k`, `n = q³`, `√n =
 - `MusicConjectures/Chords/SidonClocksOfNine.lean`, `MusicConjectures/Chords/SidonMixing.lean`,
   `MusicConjectures/Chords/SidonClocksOfTwentyFive.lean` (PR #299),
   `MusicConjectures/Chords/SidonMixingParabola.lean` (PR #301).
+
+## 19. `0.12 √n` upgrade for `(ℤ / 25)^m`, `p = 7` / `W₃` probes, `(ℤ / 25)^m × (ℤ / 5)^r` pairing, and `constantterm/gln` check
+
+1. **4-sum-free hyperplane slicing in `(ℤ / 25)^m` (PR #305 — `MusicConjectures/Chords/SidonClocksOfTwentyFiveCone.lean`):**
+   - `SidonClocksOfTwentyFive.lean` (PR #299) uses only that `x₁² + x₂² + x₃² + x₄² ≠ 0` (and `0`
+     is excluded), not that `Tr(x²)` is constant. Thus any 4-sum-free subset `A ⊆ F \ {0}` works.
+   - Strong induction on `#H` (slice along a nonzero coordinate functional `φ`, keep the largest
+     of the 4 nonzero fibers `H_c`, recurse on `ker φ ∩ H`) yields a 4-sum-free `A ⊆ H` with
+     `4 * #A ≥ #H` for every finite `H ⊆ V \ {0}` in a finite-dimensional `ZMod 5`-vector space.
+   - On the `(5^m - 1) / 2` nonzero squares in `𝔽_{5^m}`, this gives:
+     - `8 * #S + 1 ≥ 5^m` (`(0.125 - o(1)) √n`) for every `m ≥ 1`, and
+     - `25 * #S ≥ 3 * 5^m` (`≥ 0.12 √n`) for every `m ≥ 1` (50% improvement over `0.08`).
+   - Propagated to `SidonReduction.lean` (`B = 144`, since `(3 / 25) / √144 = 0.01`, covering
+     `(ℤ / 25)^m × (ℤ / 5)^b` for `b ≤ 3`, as `5³ = 125 ≤ 144`).
+2. **Pairing `WittFive(F)` with `(ZMod 5)^r` (idea, not yet in Lean):**
+   - In `WittFive(F) × (ZMod 5)^r`, take `S = {((x, 0), φ(x²)) : x ∈ half F, φ(x²) ∈ H_r}` where
+     `H_r ⊆ (ZMod 5)^r \ {0}` satisfies `H_r ∩ (-H_r) = ∅` (size `(5^r - 1) / 2`).
+   - Whenever `t₁ + t₂ = s²`, we get both `φ(a²) + φ(b²) + φ(d²) + φ(e²) = 0` (from the carry) and
+     `φ(a²) + φ(b²) = φ(d²) + φ(e²)` (from the `(ZMod 5)^r` coordinate), forcing
+     `φ(a²) + φ(b²) = 0`, contradicting `H_r ∩ (-H_r) = ∅` (and `0` plus a 4-sum-free subset of
+     `ker φ ∩ H` can also be included).
+   - This gives densities `≈ (5^r - 1) / (4 · 5^r) · 5^m`: `0.20 / √5 ≈ 0.0894 √n` (`r = 1`),
+     `0.24 / 5 = 0.0480 √n` (`r = 2`), `0.248 / √125 ≈ 0.0222 √n` (`r = 3`, more than 2× Green's
+     `0.01`), and `≈ 0.009992 √n` (`r = 4`, just `0.000008` shy of `0.01`).
+   - Using `L` = one representative per `𝔽₅ˣ`-line `{x, 2x, 3x, 4x}` (`|L ∪ {0}| = (5^m + 3) / 4`),
+     `S = {((x, 0), x²) : x ∈ L ∪ {0}}` is Sidon in `WittFive(F) × F` (since `a² + b² = 0 ⇔ b = ±2 a`).
+3. **`p = 7` (`(ℤ / 49)^m`) and `p = 5` (`W₃(𝔽_{5^m})`) follow-up probes:**
+   - For `p = 7`, `S₁(x, y) = -s t (s² - t)²`. Writing `u = x y / s²` and `z = u - 3`, the
+     depressed cubic is `z³ + 2 z + 5 (mod 7)`, so collisions obey the irreducible conic
+     `z₁² + z₁ z₂ + z₂² + 2 = 0` rather than a linear equation like `p = 5`'s `u₁ + u₂ = 1`.
+   - Every `cone(x^e)` (`e = 2..6`) collides on `GF(7⁴)` (`bad = 36..119`); affine hyperplane
+     `x₃ = 1` (`|S| = 343, bad = 2328`), `cone(x¹)` (`|S| = 400, bad = 2570`), and monomial
+     sections `cone(x²) + x^e` (`bad = 36..53`) all collide on `GF(7⁴)`.
+   - Multiplicative 6th powers (`d = 6`, `|H| = 2801`) collide on `GF(7⁵)` (`bad = 10`; `bad = 0`
+     on `GF(7³)` was sparsity).
+   - Greedy Sidon subsets of `half(𝔽_{7^m})`: `19 / 49` (`m = 2`) and `82 / 343` (`m = 3`).
+   - For `p = 5` in `W₃(𝔽_{5^m})`, `GR(125, 2)` half-Teichmüller has `12` elements with `bad = 0`,
+     confirming pure Teichmüller lifts remain at `|T| = q = n^(1/3)`.
+4. **Check of [`constantterm/gln`](https://github.com/constantterm/gln) (Lean `v4.34.1`, ~1.24 GB, ~129k files):**
+   - Nothing in code search directly addresses Sidon / `B₂` / Babai–Sós / relative difference sets,
+     so it does not help directly with the open families (`(ℤ / 49)^m`, `(ℤ / 8)^m`, mixing).
+   - Small `ForMathlib/` files worth noting as potential ports (since `v4.34.1 ≠ v4.37.0` and the
+     repo is far too large to import directly):
+     - `ForMathlib/NumberTheory/PrimeNumberTheorem/Theorems.lean` (PNT: `psi_div_tendsto_one`,
+       `theta_div_tendsto_one`, `primeCounting_mul_log_div_tendsto_one`) — already suffices to
+       replace Bertrand's postulate in `SidonBox.lean` and `SidonNoteClock.lean` (`4 → 1 + ε`,
+       `8 → 2 + ε`, moving the finite cutoffs from 11 factors / `1250 · e` to ~13 / `5000 · e`,
+       without closing the infinite open region).
+     - `ForMathlib/WittVector/SecondCoeff.lean` (general length-2 Witt carry `WittVector.carry p a b`
+       for all primes `p`).
+     - `ForMathlib/Combinatorics/CardBound.lean` (`Set.CardLE`, `MvPolynomial.cardLE_of_grid_subset`),
+       `ForMathlib/Arithmetic/DivisorBound.lean`, and `ForMathlib/FieldTheory/FiniteNormTrace.lean`.
+   - **Verification caveat:** the repo is an anonymous December 2026 drop claiming RH/GRH/Langlands
+     reciprocity (`GaussianModel/Foundations/RiemannHypothesisAndCodes.lean`,
+     `Results/Clauses/LFunctions/GrandRiemannHypothesis/Main.lean`) still undergoing independent
+     compilation checks and human auditing of definitions (`Challenge.lean`). Do not import or cite
+     its RH/GRH claims as verified theorems in `music-conjectures`.
+5. **PR status:** PR #293, #299, #301, #303, #304, #305 are all squash-merged into `main`.
+
+## Sources (for §19)
+
+- `MusicConjectures/Chords/SidonClocksOfTwentyFiveCone.lean` (PR #305).
+- `MusicConjectures/Chords/SidonReduction.lean` (PR #304).
+- [`constantterm/gln`](https://github.com/constantterm/gln) (`ForMathlib/NumberTheory/PrimeNumberTheorem/Theorems.lean`,
+  `ForMathlib/WittVector/SecondCoeff.lean`, `ForMathlib/Combinatorics/CardBound.lean`).
