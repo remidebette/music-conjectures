@@ -78,9 +78,14 @@ public import MusicConjectures.Regions.WeightedCount
 public import MusicConjectures.Paths.Backbite
 public import MusicConjectures.Paths.BackbiteCrossing
 public import MusicConjectures.Paths.BackbiteNear
+public import MusicConjectures.Paths.BundleChain
+public import MusicConjectures.Paths.BundleEven
+public import MusicConjectures.Paths.BundleGrow
+public import MusicConjectures.Paths.BundleTreeAny
 public import MusicConjectures.Paths.Cayley
 public import MusicConjectures.Paths.EvenColumns
 public import MusicConjectures.Paths.EvenLayers
+public import MusicConjectures.Paths.EvenOrderStep
 public import MusicConjectures.Paths.LayerBasesMany
 public import MusicConjectures.Paths.NoteGraphs
 public import MusicConjectures.Paths.NoteDistances

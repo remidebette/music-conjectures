@@ -1,5 +1,6 @@
 module
 
+public import MusicConjectures.Paths.BundleChain
 public import MusicConjectures.Paths.BundlePick
 
 /-!
@@ -11,10 +12,13 @@ bundles (`BundleParents.lean`). Here the squares get their heights, first for th
 
 * `Frame`: the classes, their parents, and a rank that goes down from a class to its parent.
 * `Good`: the squares of some classes of one bundle make it one tour and share no edge of `s`.
-* `Frame.good_of_pick`: squares on different tours, one less than there are tours, are good.
+* `Frame.good_of_pick`: squares on different tours, one less than there are tours, are good. So
+  are squares on all tours, if the number of tours is odd.
 * `Frame.fill`: one more square can always be put in the bundle, if the order of `s` is odd.
 * `Frame.exists_marks`: the first squares of the bundle 0 can be such that two pairs of labels, for
   the bundle 2, are not the same pair.
+* `Frame.exists_of_good`: the squares of the bundle 0 are there, and those of the bundles 1 and 2
+  are added on free places.
 * **`Frame.exists_heights`**: heights for all squares, under conditions on the number of squares
   that meet in a class.
 -/
@@ -143,7 +147,8 @@ variable {r : Fin 3}
 
 /-- **Squares on different tours.** -/
 theorem good_of_pick [Finite A] [DecidableEq A] {g : ℕ} [NeZero g] {L : A → ZMod g} (s0 : s ≠ 0)
-    (H : Bundle s (ν r) g L) (hE : ∀ q ∈ E, q ≠ o ∧ col q = r) (card : E.card + 1 = g)
+    (H : Bundle s (ν r) g L) (hE : ∀ q ∈ E, q ≠ o ∧ col q = r)
+    (card : E.card + 1 = g ∨ E.card = g ∧ Odd g)
     {F : A ⧸ AddSubgroup.zmultiples s → Finset A} (h : Pick L F E x) : Good s ν col up r E x := by
   have lab : ∀ q ∈ E, L (base ν col up x q) = L (x q) := fun q hq => by
     obtain ⟨-, rfl⟩ := hE q hq
@@ -152,8 +157,8 @@ theorem good_of_pick [Finite A] [DecidableEq A] {g : ℕ} [NeZero g] {L : A → 
     · rw [← H.next (base ν col up x q), e2]
   have inj : ∀ q ∈ E, ∀ q' ∈ E, L (base ν col up x q) = L (base ν col up x q') → q = q' :=
     fun q hq q' hq' e => h.inj hq hq' (by simpa only [lab q hq, lab q' hq'] using e)
-  refine ⟨h.cls, H.one_of_injOn s0 ?_ ?_ ?_, fun q hq q' hq' n => ?_⟩
-  · intro a ha hb
+  have free : Free s (E.image (base ν col up x)) := by
+    intro a ha hb
     obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 ha
     obtain ⟨q', hq', e⟩ := Finset.mem_image.1 hb
     have k := congrArg (LiftedTours.cls s) e
@@ -161,11 +166,17 @@ theorem good_of_pick [Finite A] [DecidableEq A] {g : ℕ} [NeZero g] {L : A → 
       (cls_eq.2 ⟨1, by simp⟩).symm, R.cls_base (h.cls q hq), R.cls_base (h.cls q' hq')] at k
     obtain rfl := R.single (hE q' hq').1 (hE q hq).1 ((hE q' hq').2.trans (hE q hq).2.symm) k
     exact s0 (by simpa using e.symm)
-  · intro a ha b hb e
+  have inj' : Set.InjOn L (E.image (base ν col up x)) := by
+    intro a ha b hb e
     obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 ha
     obtain ⟨q', hq', rfl⟩ := Finset.mem_image.1 hb
     rw [inj q hq q' hq' e]
-  · rw [Finset.card_image_of_injOn fun q hq q' hq' e => inj q hq q' hq' (congrArg L e), card]
+  have cc : (E.image (base ν col up x)).card = E.card :=
+    Finset.card_image_of_injOn fun q hq q' hq' e => inj q hq q' hq' (congrArg L e)
+  refine ⟨h.cls, ?_, fun q hq q' hq' n => ?_⟩
+  · rcases card with card | ⟨card, odd⟩
+    · exact H.one_of_injOn s0 free inj' (by rw [cc, card])
+    · exact H.one_of_full s0 free inj' (by rw [cc, card]) odd
   · have hc := (hE q hq).2
     refine apart_of_base (hc.trans (hE q' hq').2.symm) (fun e => n (inj q hq q' hq' (by rw [e])))
       (fun e => n (inj q hq q' hq' ?_)) fun e => n (inj q hq q' hq' ?_)
@@ -331,6 +342,30 @@ def labels {g : ℕ} (L : A → ZMod g) (ν : Fin 3 → Equiv.Perm A)
     (p : A ⧸ AddSubgroup.zmultiples s) : Finset (ZMod g) :=
   (E.filter fun q => par μ col up q = p).image fun q => L (step ν col up q (x q))
 
+/-- The places of a class `p` that the squares of `E ∪ E'` take, where only squares of `E` lead to
+`p`: their labels are those of `E`. -/
+theorem label_mem [Finite A] {g : ℕ} {L : A → ZMod g} (R : Frame s ν μ o col up ρ)
+    {E' : Finset (A ⧸ AddSubgroup.zmultiples s)} (h : ∀ q ∈ E ∪ E', cls s (x q) = q)
+    {p : A ⧸ AddSubgroup.zmultiples s} (h2 : ∀ q' ∈ E ∪ E', q' ≠ p)
+    (h3 : ∀ q' ∈ E', par μ col up q' ≠ p) {a : A}
+    (ha : a ∈ (taken ν col up x (E ∪ E')).filter (fun a => cls s a = p)) :
+    L a ∈ labels L ν μ col up E x p := by
+  rcases Finset.mem_union.1 (taken_filter R h p ha) with k | k <;>
+    obtain ⟨q', k1, rfl⟩ := Finset.mem_image.1 k <;> obtain ⟨k1, k2⟩ := Finset.mem_filter.1 k1
+  · exact absurd k2 (h2 q' k1)
+  · refine Finset.mem_image.2 ⟨q', Finset.mem_filter.2 ⟨?_, k2⟩, rfl⟩
+    exact (Finset.mem_union.1 k1).resolve_right fun k3 => h3 q' k3 k2
+
+omit [DecidableEq A] [DecidableEq (A ⧸ AddSubgroup.zmultiples s)] in
+/-- A step back along the bundle 2 does not change the label. -/
+theorem label_back {g : ℕ} {L : A → ZMod g} (H : Bundle s (ν 2) g L)
+    {q : A ⧸ AddSubgroup.zmultiples s} (hq : col q = 2) (a : A) :
+    L (step ν col (fun q => !up q) q a) = L a := by
+  cases h' : up q <;> simp only [step, h', hq, Bool.not_true, Bool.not_false, ite_true,
+    Bool.false_eq_true, ite_false]
+  · exact H.next a
+  · rw [← H.next ((ν 2).symm a), Equiv.apply_symm_apply]
+
 /-- The labels blocked for a class `q` of the bundle 2, where nothing but squares of the bundle 0
 lead to `q` and to its parent. -/
 theorem blocked_labels [Finite A] {g : ℕ} [NeZero g] {L : A → ZMod g} (R : Frame s ν μ o col up ρ)
@@ -340,29 +375,15 @@ theorem blocked_labels [Finite A] {g : ℕ} [NeZero g] {L : A → ZMod g} (R : F
     (h1 : ∀ q' ∈ E', par μ col up q' ≠ q ∧ par μ col up q' ≠ par μ col up q) :
     blocked L q (nearby ν μ col up (taken ν col up x (E ∪ E')) q) ⊆
       labels L ν μ col up E x q ∪ labels L ν μ col up E x (par μ col up q) := by
-  have one : ∀ p, (∀ q' ∈ E ∪ E', q' ≠ p) → (∀ q' ∈ E', par μ col up q' ≠ p) →
-      ∀ a ∈ (taken ν col up x (E ∪ E')).filter (fun a => cls s a = p),
-        L a ∈ labels L ν μ col up E x p := by
-    intro p h2 h3 a ha
-    rcases Finset.mem_union.1 (taken_filter R h p ha) with k | k <;>
-      obtain ⟨q', k1, rfl⟩ := Finset.mem_image.1 k <;> obtain ⟨k1, k2⟩ := Finset.mem_filter.1 k1
-    · exact absurd k2 (h2 q' k1)
-    · refine Finset.mem_image.2 ⟨q', Finset.mem_filter.2 ⟨?_, k2⟩, rfl⟩
-      exact (Finset.mem_union.1 k1).resolve_right fun k3 => h3 q' k3 k2
-  have down : ∀ a, L (step ν col (fun q => !up q) q a) = L a := fun a => by
-    cases h' : up q <;> simp only [step, h', hq, Bool.not_true, Bool.not_false, ite_true,
-      Bool.false_eq_true, ite_false]
-    · exact H.next a
-    · rw [← H.next ((ν 2).symm a), Equiv.apply_symm_apply]
   intro l hl
   obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 (blocked_subset H q _ hl)
   rcases Finset.mem_union.1 ha with ha | ha
-  · exact Finset.mem_union_left _ (one q (fun q' h' => (h0 q' h').1) (fun q' h' => (h1 q' h').1)
-      a ha)
+  · exact Finset.mem_union_left _ (label_mem R h (fun q' h' => (h0 q' h').1)
+      (fun q' h' => (h1 q' h').1) ha)
   · obtain ⟨b, hb, rfl⟩ := Finset.mem_image.1 ha
-    rw [down]
-    exact Finset.mem_union_right _ (one _ (fun q' h' => (h0 q' h').2) (fun q' h' => (h1 q' h').2)
-      b hb)
+    rw [label_back H hq]
+    exact Finset.mem_union_right _ (label_mem R h (fun q' h' => (h0 q' h').2)
+      (fun q' h' => (h1 q' h').2) hb)
 
 end taken
 
@@ -483,6 +504,151 @@ theorem exists_marks [Finite A] {g g' : ℕ} [NeZero g] [NeZero g'] {L : A → Z
   simp only [W, hZ, ite_true]
   exact hl
 
+/-- **From the bundle 0 to all squares.** The squares `x₀` of the bundle 0 are good. Those of the
+bundle 1 are put on free places, on different tours, and then those of the bundle 2. -/
+theorem exists_of_good [Finite A] [DecidableEq A] {g : Fin 3 → ℕ} [∀ r, NeZero (g r)]
+    {L : ∀ r, A → ZMod (g r)} (H : ∀ r, Bundle s (ν r) (g r) (L r)) (s0 : s ≠ 0)
+    {E : Fin 3 → Finset (A ⧸ AddSubgroup.zmultiples s)}
+    (hE : ∀ r q, q ∈ E r ↔ q ≠ o ∧ col q = r)
+    (c1 : (E 1).card + 1 = g 1 ∨ (E 1).card = g 1 ∧ Odd (g 1))
+    (c2 : (E 2).card + 1 = g 2 ∨ (E 2).card = g 2 ∧ Odd (g 2))
+    {x₀ : A ⧸ AddSubgroup.zmultiples s → A} (G0 : Good s ν col up 0 (E 0) x₀)
+    (first : ∃ x₁, Pick (L 1) (nearby ν μ col up (taken ν col up x₀ (E 0))) (E 1) x₁ ∧
+      ∀ q, q ∉ E 1 → x₁ q = x₀ q)
+    (last : ∀ x₁, (∀ q ∈ E 0, x₁ q = x₀ q) →
+      (∀ q ∈ E 0 ∪ E 1, LiftedTours.cls s (x₁ q) = q) →
+      ∃ x₂, Pick (L 2) (nearby ν μ col up (taken ν col up x₁ (E 0 ∪ E 1))) (E 2) x₂ ∧
+        ∀ q, q ∉ E 2 → x₂ q = x₁ q) :
+    ∃ x : A ⧸ AddSubgroup.zmultiples s → A, (∀ q, LiftedTours.cls s (x q) = q) ∧
+      (∀ q q', q ≠ o → q' ≠ o → q ≠ q' → x q ≠ step ν col up q' (x q') ∧
+        step ν col up q (x q) ≠ step ν col up q' (x q')) ∧
+      ∀ r, One (ν r) (sw s ((E r).image (base ν col up x))) := by
+  have dE : ∀ {r r'}, r ≠ r' → Disjoint (E r) (E r') := fun {r r'} h =>
+    Finset.disjoint_left.2 fun q h1 h2 => h (((hE _ _).1 h1).2.symm.trans ((hE _ _).1 h2).2)
+  obtain ⟨x₁, a1, b1⟩ := first
+  have e01 : ∀ q ∈ E 0, x₁ q = x₀ q := fun q hq =>
+    b1 q (Finset.disjoint_left.1 (dE (by decide)) hq)
+  have G0' := G0.congr e01
+  have G1 := R.good_of_pick s0 (H 1) (fun q hq => (hE 1 q).1 hq) c1 a1
+  have cl : ∀ q ∈ E 0 ∪ E 1, LiftedTours.cls s (x₁ q) = q := fun q hq =>
+    (Finset.mem_union.1 hq).elim (G0'.cls q) (G1.cls q)
+  obtain ⟨x₂, a2, b2⟩ := last x₁ e01 cl
+  have G2 := R.good_of_pick s0 (H 2) (fun q hq => (hE 2 q).1 hq) c2 a2
+  obtain ⟨a, ha⟩ := QuotientAddGroup.mk_surjective o
+  let x := Function.update x₂ o a
+  have ex : ∀ r, ∀ q ∈ E r, x q = x₂ q := fun r q hq =>
+    Function.update_of_ne ((hE r q).1 hq).1 _ _
+  have e0 : ∀ q ∈ E 0, x q = x₁ q := fun q hq => (ex 0 q hq).trans
+    (b2 q (Finset.disjoint_left.1 (dE (by decide)) hq))
+  have e1 : ∀ q ∈ E 1, x q = x₁ q := fun q hq => (ex 1 q hq).trans
+    (b2 q (Finset.disjoint_left.1 (dE (by decide)) hq))
+  have K0 := G0'.congr e0
+  have K1 := G1.congr e1
+  have K2 := G2.congr (ex 2)
+  have tk : ∀ {E' : Finset (A ⧸ AddSubgroup.zmultiples s)} {q}, q ∈ E' →
+      x q ∈ taken ν col up x E' ∧ step ν col up q (x q) ∈ taken ν col up x E' := fun h =>
+    ⟨Finset.mem_union_left _ (Finset.mem_image_of_mem _ h),
+      Finset.mem_union_right _ (Finset.mem_image.2 ⟨_, h, rfl⟩)⟩
+  -- a square is apart from those before
+  have late : ∀ {q q' : A ⧸ AddSubgroup.zmultiples s} {E' : Finset _}, q' ∈ E' →
+      (x q ∉ taken ν col up x E' ∧ step ν col up q (x q) ∉ taken ν col up x E') →
+      (x q ≠ step ν col up q' (x q') ∧ step ν col up q (x q) ≠ step ν col up q' (x q')) ∧
+      (x q' ≠ step ν col up q (x q) ∧ step ν col up q' (x q') ≠ step ν col up q (x q)) := by
+    intro q q' E' h h'
+    obtain ⟨t1, t2⟩ := tk h
+    exact ⟨⟨fun e => h'.1 (e ▸ t2), fun e => h'.2 (e ▸ t2)⟩,
+      ⟨fun e => h'.2 (e ▸ t1), fun e => h'.2 (e ▸ t2)⟩⟩
+  have l1 : ∀ q ∈ E 1, x q ∉ taken ν col up x (E 0) ∧
+      step ν col up q (x q) ∉ taken ν col up x (E 0) := fun q hq => by
+    rw [taken_congr (x := x₀) fun q hq => (e0 q hq).trans (e01 q hq), e1 q hq]
+    exact not_nearby R (a1.free q hq) (a1.cls q hq)
+  have l2 : ∀ q ∈ E 2, x q ∉ taken ν col up x (E 0 ∪ E 1) ∧
+      step ν col up q (x q) ∉ taken ν col up x (E 0 ∪ E 1) := fun q hq => by
+    rw [taken_congr (x := x₁) fun q hq => (Finset.mem_union.1 hq).elim (e0 q) (e1 q), ex 2 q hq]
+    exact not_nearby R (a2.free q hq) (a2.cls q hq)
+  have cases : ∀ q, q ≠ o → q ∈ E 0 ∨ q ∈ E 1 ∨ q ∈ E 2 := fun q hq => by
+    rcases (by omega : col q = 0 ∨ col q = 1 ∨ col q = 2) with h | h | h
+    exacts [Or.inl ((hE _ _).2 ⟨hq, h⟩), Or.inr (Or.inl ((hE _ _).2 ⟨hq, h⟩)),
+      Or.inr (Or.inr ((hE _ _).2 ⟨hq, h⟩))]
+  refine ⟨x, fun q => ?_, fun q q' hq hq' ne => ?_, fun r => ?_⟩
+  · by_cases h : q = o
+    · rw [h]; simpa [x] using ha
+    · rcases cases q h with h | h | h
+      exacts [K0.cls q h, K1.cls q h, K2.cls q h]
+  · rcases cases q hq with h | h | h <;> rcases cases q' hq' with h' | h' | h'
+    · exact K0.apart q h q' h' ne
+    · exact (late h (l1 q' h')).2
+    · exact (late (Finset.mem_union_left _ h) (l2 q' h')).2
+    · exact (late h' (l1 q h)).1
+    · exact K1.apart q h q' h' ne
+    · exact (late (Finset.mem_union_right _ h) (l2 q' h')).2
+    · exact (late (Finset.mem_union_left _ h') (l2 q h)).1
+    · exact (late (Finset.mem_union_right _ h') (l2 q h)).1
+    · exact K2.apart q h q' h' ne
+  · fin_cases r
+    exacts [K0.one, K1.one, K2.one]
+
+/-- The squares of the bundle 2, when `exists_marks` has placed those of the bundle 0. -/
+theorem exists_pick_marked [Finite A] [DecidableEq A] {g : ℕ} [NeZero g] {L : A → ZMod g}
+    (H : Bundle s (ν 2) g L) {E : Fin 3 → Finset (A ⧸ AddSubgroup.zmultiples s)}
+    (hE : ∀ r q, q ∈ E r ↔ q ≠ o ∧ col q = r) (c2 : (E 2).card + 1 = g)
+    {v w u : A ⧸ AddSubgroup.zmultiples s} (hv : v ∈ E 2) (hw : w ∈ E 2) (hu : u ∈ E 2)
+    (n1 : v ≠ w) (n2 : v ≠ u) (n3 : w ≠ u) (k4 : ∀ q ∈ E 2, load μ col up (E 0 ∪ E 1) q ≤ 4)
+    (k3 : load μ col up (E 0 ∪ E 1) v ≤ 3)
+    (hp : ∀ p, p = w ∨ p = par μ col up w ∨ p = u ∨ p = par μ col up u → p ∈ E 2 ∧
+      (∀ q ∈ E 1, par μ col up q ≠ p) ∧ ((E 0).filter fun q => par μ col up q = p).card ≤ 1)
+    {x x₁ : A ⧸ AddSubgroup.zmultiples s → A}
+    (cl : ∀ q ∈ E 0 ∪ E 1, LiftedTours.cls s (x₁ q) = q)
+    (agree : ∀ q ∈ E 0, (par μ col up q = w ∨ par μ col up q = par μ col up w ∨
+      par μ col up q = u ∨ par μ col up q = par μ col up u) → x₁ q = x q)
+    (pr : labels L ν μ col up (E 0) x w ∪ labels L ν μ col up (E 0) x (par μ col up w) =
+      labels L ν μ col up (E 0) x u ∪ labels L ν μ col up (E 0) x (par μ col up u) →
+        (labels L ν μ col up (E 0) x w ∪
+          labels L ν μ col up (E 0) x (par μ col up w)).card ≤ 1) :
+    ∃ x₂, Pick L (nearby ν μ col up (taken ν col up x₁ (E 0 ∪ E 1))) (E 2) x₂ ∧
+      ∀ q, q ∉ E 2 → x₂ q = x₁ q := by
+  have dE : ∀ {r r'}, r ≠ r' → Disjoint (E r) (E r') := fun {r r'} h =>
+    Finset.disjoint_left.2 fun q h1 h2 => h (((hE _ _).1 h1).2.symm.trans ((hE _ _).1 h2).2)
+  have el : ∀ p, p = w ∨ p = par μ col up w ∨ p = u ∨ p = par μ col up u →
+      labels L ν μ col up (E 0) x₁ p = labels L ν μ col up (E 0) x p := fun p h =>
+    Finset.image_congr fun q hq => by
+      obtain ⟨q1, q2⟩ := Finset.mem_filter.1 hq
+      rw [agree q q1 (by rw [q2]; exact h)]
+  have cp : ∀ p, p = w ∨ p = par μ col up w ∨ p = u ∨ p = par μ col up u →
+      (labels L ν μ col up (E 0) x p).card ≤ 1 := fun p h =>
+    Finset.card_image_le.trans (hp p h).2.2
+  have two : ∀ {q}, q ∈ E 2 → (∀ p, p = q ∨ p = par μ col up q →
+      p = w ∨ p = par μ col up w ∨ p = u ∨ p = par μ col up u) →
+      blocked L q (nearby ν μ col up (taken ν col up x₁ (E 0 ∪ E 1)) q) ⊆
+        labels L ν μ col up (E 0) x q ∪ labels L ν μ col up (E 0) x (par μ col up q) ∧
+      (labels L ν μ col up (E 0) x q ∪
+        labels L ν μ col up (E 0) x (par μ col up q)).card ≤ 2 := by
+    intro q hq h
+    have i1 := h q (Or.inl rfl)
+    have i2 := h _ (Or.inr rfl)
+    have no : ∀ p, p ∈ E 2 → ∀ q' ∈ E 0 ∪ E 1, q' ≠ p := by
+      rintro p hp' q' hq' rfl
+      rcases Finset.mem_union.1 hq' with k | k
+      · exact Finset.disjoint_left.1 (dE (by decide)) k hp'
+      · exact Finset.disjoint_left.1 (dE (by decide)) k hp'
+    have := blocked_labels R H cl ((hE _ _).1 hq).2
+      (fun q' h' => ⟨no _ (hp _ i1).1 q' h', no _ (hp _ i2).1 q' h'⟩)
+      fun q' h' => ⟨(hp _ i1).2.1 q' h', (hp _ i2).2.1 q' h'⟩
+    rw [el _ i1, el _ i2] at this
+    exact ⟨this, (Finset.card_union_le _ _).trans (add_le_add (cp _ i1) (cp _ i2))⟩
+  obtain ⟨w1, w2⟩ := two hw fun p h => by tauto
+  obtain ⟨u1, u2⟩ := two hu fun p h => by tauto
+  refine exists_pick_of_pair H c2 hv hw hu n1 n2 n3
+    (fun q hq => (card_nearby_le R cl q).trans (k4 q hq)) ((card_nearby_le R cl v).trans k3)
+    ((Finset.card_le_card w1).trans w2) ((Finset.card_le_card u1).trans u2) fun h => ?_
+  by_contra hc
+  have z1 := Finset.eq_of_subset_of_card_le w1 (by omega)
+  rw [h] at hc
+  have z2 := Finset.eq_of_subset_of_card_le u1 (by omega)
+  have := pr (by rw [← z1, ← z2, h])
+  rw [← z1, h] at this
+  exact hc this
+
 /-- **Heights for all squares.** The bundles 1 and 2 have one square less than they have tours, and
 the bundle 0 at least as many. The conditions on the squares that meet leave a free height each
 time. -/
@@ -525,73 +691,11 @@ theorem exists_heights [Finite A] [DecidableEq A] {g : Fin 3 → ℕ} [∀ r, Ne
     intro x₀ G0 last
     have cn : ∀ q, (nearby ν μ col up (taken ν col up x₀ (E 0)) q).card ≤ load μ col up (E 0) q :=
       card_nearby_le R G0.cls
-    obtain ⟨x₁, a1, b1⟩ : ∃ x₁, Pick (L 1) (nearby ν μ col up (taken ν col up x₀ (E 0))) (E 1) x₁ ∧
-        ∀ q, q ∉ E 1 → x₁ q = x₀ q := by
-      rcases h1 with ⟨k1, k2⟩ | ⟨k0, Y, z, k1, k2, k3, k4, k5, k6, k7⟩
-      · exact exists_pick_of_small (H 1) order k1 c1 fun q hq => (cn q).trans (k2 q hq)
-      · exact exists_pick_of_tight (H 1) k0 c1 k1 k2 k3 k4 ((cn z).trans k5)
-          (fun q hq => (cn q).trans (k6 q hq)) fun q hq hq' => (cn q).trans (k7 q hq hq')
-    have e01 : ∀ q ∈ E 0, x₁ q = x₀ q := fun q hq =>
-      b1 q (Finset.disjoint_left.1 (dE (by decide)) hq)
-    have G0' := G0.congr e01
-    have G1 := R.good_of_pick s0 (H 1) (fun q hq => (hE 1 q).1 hq) c1 a1
-    have cl : ∀ q ∈ E 0 ∪ E 1, LiftedTours.cls s (x₁ q) = q := fun q hq =>
-      (Finset.mem_union.1 hq).elim (G0'.cls q) (G1.cls q)
-    obtain ⟨x₂, a2, b2⟩ := last x₁ e01 cl
-    have G2 := R.good_of_pick s0 (H 2) (fun q hq => (hE 2 q).1 hq) c2 a2
-    obtain ⟨a, ha⟩ := QuotientAddGroup.mk_surjective o
-    let x := Function.update x₂ o a
-    have ex : ∀ r, ∀ q ∈ E r, x q = x₂ q := fun r q hq =>
-      Function.update_of_ne ((hE r q).1 hq).1 _ _
-    have e0 : ∀ q ∈ E 0, x q = x₁ q := fun q hq => (ex 0 q hq).trans
-      (b2 q (Finset.disjoint_left.1 (dE (by decide)) hq))
-    have e1 : ∀ q ∈ E 1, x q = x₁ q := fun q hq => (ex 1 q hq).trans
-      (b2 q (Finset.disjoint_left.1 (dE (by decide)) hq))
-    have K0 := G0'.congr e0
-    have K1 := G1.congr e1
-    have K2 := G2.congr (ex 2)
-    have tk : ∀ {E' : Finset (A ⧸ AddSubgroup.zmultiples s)} {q}, q ∈ E' →
-        x q ∈ taken ν col up x E' ∧ step ν col up q (x q) ∈ taken ν col up x E' := fun h =>
-      ⟨Finset.mem_union_left _ (Finset.mem_image_of_mem _ h),
-        Finset.mem_union_right _ (Finset.mem_image.2 ⟨_, h, rfl⟩)⟩
-    -- a square is apart from those before
-    have late : ∀ {q q' : A ⧸ AddSubgroup.zmultiples s} {E' : Finset _}, q' ∈ E' →
-        (x q ∉ taken ν col up x E' ∧ step ν col up q (x q) ∉ taken ν col up x E') →
-        (x q ≠ step ν col up q' (x q') ∧ step ν col up q (x q) ≠ step ν col up q' (x q')) ∧
-        (x q' ≠ step ν col up q (x q) ∧ step ν col up q' (x q') ≠ step ν col up q (x q)) := by
-      intro q q' E' h h'
-      obtain ⟨t1, t2⟩ := tk h
-      exact ⟨⟨fun e => h'.1 (e ▸ t2), fun e => h'.2 (e ▸ t2)⟩,
-        ⟨fun e => h'.2 (e ▸ t1), fun e => h'.2 (e ▸ t2)⟩⟩
-    have l1 : ∀ q ∈ E 1, x q ∉ taken ν col up x (E 0) ∧
-        step ν col up q (x q) ∉ taken ν col up x (E 0) := fun q hq => by
-      rw [taken_congr (x := x₀) fun q hq => (e0 q hq).trans (e01 q hq), e1 q hq]
-      exact not_nearby R (a1.free q hq) (a1.cls q hq)
-    have l2 : ∀ q ∈ E 2, x q ∉ taken ν col up x (E 0 ∪ E 1) ∧
-        step ν col up q (x q) ∉ taken ν col up x (E 0 ∪ E 1) := fun q hq => by
-      rw [taken_congr (x := x₁) fun q hq => (Finset.mem_union.1 hq).elim (e0 q) (e1 q), ex 2 q hq]
-      exact not_nearby R (a2.free q hq) (a2.cls q hq)
-    have cases : ∀ q, q ≠ o → q ∈ E 0 ∨ q ∈ E 1 ∨ q ∈ E 2 := fun q hq => by
-      rcases (by omega : col q = 0 ∨ col q = 1 ∨ col q = 2) with h | h | h
-      exacts [Or.inl ((hE _ _).2 ⟨hq, h⟩), Or.inr (Or.inl ((hE _ _).2 ⟨hq, h⟩)),
-        Or.inr (Or.inr ((hE _ _).2 ⟨hq, h⟩))]
-    refine ⟨x, fun q => ?_, fun q q' hq hq' ne => ?_, fun r => ?_⟩
-    · by_cases h : q = o
-      · rw [h]; simpa [x] using ha
-      · rcases cases q h with h | h | h
-        exacts [K0.cls q h, K1.cls q h, K2.cls q h]
-    · rcases cases q hq with h | h | h <;> rcases cases q' hq' with h' | h' | h'
-      · exact K0.apart q h q' h' ne
-      · exact (late h (l1 q' h')).2
-      · exact (late (Finset.mem_union_left _ h) (l2 q' h')).2
-      · exact (late h' (l1 q h)).1
-      · exact K1.apart q h q' h' ne
-      · exact (late (Finset.mem_union_right _ h) (l2 q' h')).2
-      · exact (late (Finset.mem_union_left _ h') (l2 q h)).1
-      · exact (late (Finset.mem_union_right _ h') (l2 q h)).1
-      · exact K2.apart q h q' h' ne
-    · fin_cases r
-      exacts [K0.one, K1.one, K2.one]
+    refine R.exists_of_good H s0 hE (Or.inl c1) (Or.inl c2) G0 ?_ last
+    rcases h1 with ⟨k1, k2⟩ | ⟨k0, Y, z, k1, k2, k3, k4, k5, k6, k7⟩
+    · exact exists_pick_of_small (H 1) order k1 c1 fun q hq => (cn q).trans (k2 q hq)
+    · exact exists_pick_of_tight (H 1) k0 c1 k1 k2 k3 k4 ((cn z).trans k5)
+        (fun q hq => (cn q).trans (k6 q hq)) fun q hq hq' => (cn q).trans (k7 q hq hq')
   rcases h2 with ⟨k1, k2⟩ | ⟨g0, g2, k4, v, w, u, hv, hw, hu, n1, n2, n3, n4, k3, hp⟩
   · obtain ⟨E', s1, c'⟩ := Finset.exists_subset_card_eq (show g 0 - 1 ≤ (E 0).card by omega)
     have g0 := NeZero.pos (g 0)
@@ -601,7 +705,8 @@ theorem exists_heights [Finite A] [DecidableEq A] {g : Fin 3 → ℕ} [∀ r, Ne
         have := card_blocked_le (H 0) q ∅
         rw [Finset.card_empty] at this ⊢; omega
     rw [Finset.empty_union] at a
-    have G := R.good_of_pick s0 (H 0) (fun q hq => (hE 0 q).1 (s1 hq)) (by omega) a
+    have G := R.good_of_pick s0 (H 0) (fun q hq => (hE 0 q).1 (s1 hq))
+      (Or.inl (by omega)) a
     obtain ⟨x₀, G0, -⟩ := R.fill s0 odd ord G (E' := E 0 \ E') Finset.disjoint_sdiff
       fun q hq => by rw [Finset.union_sdiff_of_subset s1] at hq; exact (hE 0 q).1 hq
     rw [Finset.union_sdiff_of_subset s1] at G0
@@ -613,51 +718,14 @@ theorem exists_heights [Finite A] [DecidableEq A] {g : Fin 3 → ℕ} [∀ r, Ne
     obtain ⟨x, E', s1, c', a, mE, pr⟩ := R.exists_marks (H 0) (H 2) order g0 g2 h5
       (E := E 0) (by omega) (v := w) (w := par μ col up w) (u := u) (t := par μ col up u)
       n3.symm n4 nu fun p h => (hp p h).2.2
-    have G := R.good_of_pick s0 (H 0) (fun q hq => (hE 0 q).1 (s1 hq)) c' a
+    have G := R.good_of_pick s0 (H 0) (fun q hq => (hE 0 q).1 (s1 hq)) (Or.inl c') a
     obtain ⟨x₀, G0, b0⟩ := R.fill s0 odd ord G (E' := E 0 \ E') Finset.disjoint_sdiff
       fun q hq => by rw [Finset.union_sdiff_of_subset s1] at hq; exact (hE 0 q).1 hq
     rw [Finset.union_sdiff_of_subset s1] at G0
     refine tail x₀ G0 fun x₁ e01 cl => ?_
-    have el : ∀ p, p = w ∨ p = par μ col up w ∨ p = u ∨ p = par μ col up u →
-        labels (L 2) ν μ col up (E 0) x₁ p = labels (L 2) ν μ col up (E 0) x p := fun p h =>
-      Finset.image_congr fun q hq => by
-        obtain ⟨q1, q2⟩ := Finset.mem_filter.1 hq
-        have : q ∈ E' := mE q q1 (by rw [q2]; exact h)
-        rw [e01 q q1, b0 q fun h => (Finset.mem_sdiff.1 h).2 this]
-    have cp : ∀ p, p = w ∨ p = par μ col up w ∨ p = u ∨ p = par μ col up u →
-        (labels (L 2) ν μ col up (E 0) x p).card ≤ 1 := fun p h =>
-      Finset.card_image_le.trans (hp p h).2.2
-    have two : ∀ {q}, q ∈ E 2 → (∀ p, p = q ∨ p = par μ col up q →
-        p = w ∨ p = par μ col up w ∨ p = u ∨ p = par μ col up u) →
-        blocked (L 2) q (nearby ν μ col up (taken ν col up x₁ (E 0 ∪ E 1)) q) ⊆
-          labels (L 2) ν μ col up (E 0) x q ∪ labels (L 2) ν μ col up (E 0) x (par μ col up q) ∧
-        (labels (L 2) ν μ col up (E 0) x q ∪
-          labels (L 2) ν μ col up (E 0) x (par μ col up q)).card ≤ 2 := by
-      intro q hq h
-      have i1 := h q (Or.inl rfl)
-      have i2 := h _ (Or.inr rfl)
-      have no : ∀ p, p ∈ E 2 → ∀ q' ∈ E 0 ∪ E 1, q' ≠ p := by
-        rintro p hp' q' hq' rfl
-        rcases Finset.mem_union.1 hq' with k | k
-        · exact Finset.disjoint_left.1 (dE (by decide)) k hp'
-        · exact Finset.disjoint_left.1 (dE (by decide)) k hp'
-      have := blocked_labels R (H 2) cl ((hE _ _).1 hq).2
-        (fun q' h' => ⟨no _ (hp _ i1).1 q' h', no _ (hp _ i2).1 q' h'⟩)
-        fun q' h' => ⟨(hp _ i1).2.1 q' h', (hp _ i2).2.1 q' h'⟩
-      rw [el _ i1, el _ i2] at this
-      exact ⟨this, (Finset.card_union_le _ _).trans (add_le_add (cp _ i1) (cp _ i2))⟩
-    obtain ⟨w1, w2⟩ := two hw fun p h => by tauto
-    obtain ⟨u1, u2⟩ := two hu fun p h => by tauto
-    refine exists_pick_of_pair (H 2) c2 hv hw hu n1 n2 n3
-      (fun q hq => (card_nearby_le R cl q).trans (k4 q hq)) ((card_nearby_le R cl v).trans k3)
-      ((Finset.card_le_card w1).trans w2) ((Finset.card_le_card u1).trans u2) fun h => ?_
-    by_contra hc
-    have z1 := Finset.eq_of_subset_of_card_le w1 (by omega)
-    rw [h] at hc
-    have z2 := Finset.eq_of_subset_of_card_le u1 (by omega)
-    have := pr (by rw [← z1, ← z2, h])
-    rw [← z1, h] at this
-    exact hc this
+    exact R.exists_pick_marked (H 2) hE c2 hv hw hu n1 n2 n3 k4 k3 hp cl (fun q hq h => by
+      have : q ∈ E' := mE q hq h
+      rw [e01 q hq, b0 q fun h => (Finset.mem_sdiff.1 h).2 this]) pr
 
 end Frame
 

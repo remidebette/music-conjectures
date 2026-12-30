@@ -11,7 +11,7 @@ The bundles over them have `g 0 ≥ g 1 ≥ g 2` tours. Here every class but the
 so that `BundleHeights.lean` can choose the heights.
 
 * `Round.exists_grow`: from a set of classes one can always go on along a cycle.
-* `Round.exists_start`: outside a set `R` of `k` classes among `3 k - 2` or more, a cycle has two
+* `Round.exists_start`: outside a set `R` of `k` classes among `2 k + 2` or more, a cycle has two
   classes, not next to `R`, that can be reached by four new classes at most.
 * `Skeleton`: a path `R` of `g 1` classes in the cycle 1, and `g 2 - 1` classes `N` reached from it
   along the cycle 2. The other classes are arcs of the cycle 0. Each arc hangs on one of its ends:
@@ -133,8 +133,8 @@ theorem Round.exists_grow (h : Round f) {R N : Finset X} (hR : R.Nonempty) (dis 
 
 /-- **A start with two places away from `R`**, `w` and `u`. The place before `w` is `v`, next to
 `R`. -/
-theorem Round.exists_start (h : Round f) {R : Finset X} {k : ℕ} (cR : R.card = k) (hk : 5 ≤ k)
-    (hn : 3 * k ≤ Fintype.card X + 2) : ∃ v w u N, N.card ≤ 4 ∧ Disjoint R N ∧
+theorem Round.exists_start (h : Round f) {R : Finset X} {k : ℕ} (cR : R.card = k) (hk : 0 < k)
+    (hn : 2 * k + 2 ≤ Fintype.card X) : ∃ v w u N, N.card ≤ 4 ∧ Disjoint R N ∧
       (∀ q ∈ N, f.symm q ∈ R ∪ N) ∧ v ∈ N ∧ w ∈ N ∧ u ∈ N ∧ f.symm u ∈ N ∧ f.symm v ∈ R ∧
       f.symm w = v ∧ v ≠ w ∧ v ≠ u ∧ w ≠ u := by
   by_cases long : ∃ p ∈ R, f p ∉ R ∧ f (f p) ∉ R ∧ f (f (f p)) ∉ R
@@ -625,7 +625,7 @@ theorem exists_tree {μ : Fin 3 → Equiv.Perm (A ⧸ AddSubgroup.zmultiples s)}
       Or.inr ⟨by omega, S.tight hy.2.1.symm he eo hz hy.1⟩, Or.inl ⟨h2, five S⟩⟩
   have e2 : g 2 = m := (dich 2).resolve_right h2
   obtain ⟨v, w, u, N₀, c4, d0, l0, vN, wN, uN, uN', vR, wv, n1, n2, n3⟩ :=
-    (round 2).exists_start cR (by omega) (by rw [e1]; exact hn)
+    (round 2).exists_start cR (by omega) (by rw [e1]; omega)
   obtain ⟨N, sN, cN, dis, cl⟩ := (round 2).exists_grow ⟨o, oR⟩ d0 l0 (k := g 2 - 1) (by omega)
     (by omega)
   obtain ⟨z, hz'⟩ : ∃ z, z = (μ 2).symm v := ⟨_, rfl⟩
