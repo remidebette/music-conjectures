@@ -129,6 +129,43 @@ theorem not_spoiled {ν : Equiv.Perm A} {μ : Equiv.Perm (A ⧸ AddSubgroup.zmul
 
 end places
 
+/-- **Three bundles without a common edge**: in each bundle no square starts where one ends, and the
+squares of a later bundle are off the places of the earlier ones. -/
+theorem noShared_of_places [DecidableEq A] [DecidableEq (A ⧸ AddSubgroup.zmultiples s)]
+    (hμ : ∀ r a, cls s (ν r a) = μ r (cls s a))
+    {K : Fin 3 → Finset (A ⧸ AddSubgroup.zmultiples s)}
+    {y : Fin 3 → A ⧸ AddSubgroup.zmultiples s → A} (hy : ∀ r, ∀ q ∈ K r, cls s (y r q) = q)
+    (touch : ∀ r, ∀ a ∈ (K r).image (y r), ν r a ∉ (K r).image (y r))
+    (free1 : ∀ q ∈ K 1, y 1 q ∉ spoiled (ν 1) (μ 1) (places (ν 0) (K 0) (y 0)) q)
+    (free2 : ∀ q ∈ K 2, y 2 q ∉ spoiled (ν 2) (μ 2)
+      (places (ν 0) (K 0) (y 0) ∪ places (ν 1) (K 1) (y 1)) q) :
+    NoShared ν fun r => (K r).image (y r) := by
+  have mem : ∀ {r a}, a ∈ (K r).image (y r) →
+      a ∈ places (ν r) (K r) (y r) ∧ ν r a ∈ places (ν r) (K r) (y r) := by
+    intro r a ha
+    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 ha
+    exact ⟨Finset.mem_union_left _ (Finset.mem_image_of_mem _ hq),
+      Finset.mem_union_right _ (Finset.mem_image.2 ⟨q, hq, rfl⟩)⟩
+  have late : ∀ r r', r < r' → ∀ a ∈ (K r').image (y r'),
+      a ∉ places (ν r) (K r) (y r) ∧ ν r' a ∉ places (ν r) (K r) (y r) := by
+    intro r r' hr a ha
+    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 ha
+    rcases (by omega : r = 0 ∧ r' = 1 ∨ r' = 2 ∧ (r = 0 ∨ r = 1)) with ⟨rfl, rfl⟩ | ⟨rfl, h⟩
+    · exact not_spoiled (hμ 1) (free1 q hq) (hy 1 q hq)
+    · obtain ⟨n1, n2⟩ := not_spoiled (hμ 2) (free2 q hq) (hy 2 q hq)
+      rcases h with rfl | rfl
+      · exact ⟨fun h => n1 (Finset.mem_union_left _ h), fun h => n2 (Finset.mem_union_left _ h)⟩
+      · exact ⟨fun h => n1 (Finset.mem_union_right _ h), fun h => n2 (Finset.mem_union_right _ h)⟩
+  intro r r' a ha b hb
+  rcases lt_trichotomy r r' with h | rfl | h
+  · obtain ⟨n1, n2⟩ := late r r' h b hb
+    obtain ⟨m1, m2⟩ := mem ha
+    exact ⟨fun e => absurd (e ▸ m1) n1, fun e => n2 (e ▸ m1), fun e => absurd (e ▸ m2) n2⟩
+  · exact ⟨fun _ => rfl, fun e => touch r b hb (e ▸ ha), fun _ => rfl⟩
+  · obtain ⟨n1, n2⟩ := late r' r h a ha
+    obtain ⟨m1, m2⟩ := mem hb
+    exact ⟨fun e => absurd (e ▸ m1) n1, fun e => n1 (e ▸ m2), fun e => absurd (e ▸ m2) n2⟩
+
 /-- **Heights for given columns.** The bundle 0 has at least as many columns as tours but one, with
 the right parity. The bundles 1 and 2 have one column less than they have tours, and room for their
 squares, with `j` places for each label. -/
@@ -208,32 +245,7 @@ theorem exists_column_heights [Finite A] [DecidableEq A]
     split_ifs with h
     exacts [hy r q h, Quotient.out_eq q]
   simp only [im]
-  have mem : ∀ {r a}, a ∈ (K r).image (y r) →
-      a ∈ places (ν r) (K r) (y r) ∧ ν r a ∈ places (ν r) (K r) (y r) := by
-    intro r a ha
-    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 ha
-    exact ⟨Finset.mem_union_left _ (Finset.mem_image_of_mem _ hq),
-      Finset.mem_union_right _ (Finset.mem_image.2 ⟨q, hq, rfl⟩)⟩
-  -- the later squares are away from the earlier ones
-  have late : ∀ r r', r < r' → ∀ a ∈ (K r').image (y r'),
-      a ∉ places (ν r) (K r) (y r) ∧ ν r' a ∉ places (ν r) (K r) (y r) := by
-    intro r r' hr a ha
-    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 ha
-    rcases (by omega : r = 0 ∧ r' = 1 ∨ r' = 2 ∧ (r = 0 ∨ r = 1)) with ⟨rfl, rfl⟩ | ⟨rfl, h⟩
-    · exact not_spoiled (hμ 1) (a1.free q hq) (a1.cls q hq)
-    · obtain ⟨n1, n2⟩ := not_spoiled (hμ 2) (a2.free q hq) (a2.cls q hq)
-      rcases h with rfl | rfl
-      · exact ⟨fun h => n1 (Finset.mem_union_left _ h), fun h => n2 (Finset.mem_union_left _ h)⟩
-      · exact ⟨fun h => n1 (Finset.mem_union_right _ h), fun h => n2 (Finset.mem_union_right _ h)⟩
-  intro r r' a ha b hb
-  rcases lt_trichotomy r r' with h | rfl | h
-  · obtain ⟨n1, n2⟩ := late r r' h b hb
-    obtain ⟨m1, m2⟩ := mem ha
-    exact ⟨fun e => absurd (e ▸ m1) n1, fun e => n2 (e ▸ m1), fun e => absurd (e ▸ m2) n2⟩
-  · exact ⟨fun _ => rfl, fun e => (oy r).no_touch (H r).comm ((sep_image (hy r)).free s0) (far r)
-      hb (e ▸ ha), fun _ => rfl⟩
-  · obtain ⟨n1, n2⟩ := late r' r h a ha
-    obtain ⟨m1, m2⟩ := mem hb
-    exact ⟨fun e => absurd (e ▸ m1) n1, fun e => n1 (e ▸ m2), fun e => absurd (e ▸ m2) n2⟩
+  exact noShared_of_places hμ hy (fun r a ha h => (oy r).no_touch (H r).comm
+    ((sep_image (hy r)).free s0) (far r) ha h) a1.free a2.free
 
 end LiftedTours
