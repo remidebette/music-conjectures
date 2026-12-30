@@ -341,6 +341,23 @@ Mathlib has `SimpleGraph.Walk.IsHamiltonian` and the site's statement uses it.
    tables found by search (section "One line outside N") and tested by the kernel;
    `TurningOrderTable.lean` proves that the test is enough.
 
+8. **Done**: `MusicConjectures/Paths/FairOrderPQConj.lean`, theorems `fair_order_pq_of_conj_all` and
+   `fair_order_pq_of_conj`: the same for every order pq, q < p odd primes, with no bound and no
+   turning order, when S holds with each of its elements c of order q a step n of order p and cnc⁻¹
+   or its inverse (section "One line outside N", "A step of N together with its conjugate").
+
+9. **Done**: `MusicConjectures/Paths/FairOrderPQArc.lean`, theorem `fair_order_pq_of_conj_pow`: the
+   same when S holds a step n of order p, a step c of order q, any conjugate of n by a power of c
+   other than n itself (or its inverse), and no other step in the subgroup of c (section "One line
+   outside N", "Two levels whose steps are in a good ratio").
+
+10. **Done**: `MusicConjectures/Paths/FairOrderPQLine.lean`, theorems `fair_order_pq_of_ratio`: the
+   same when S holds n and c^j n^κ c^-j or its inverse, κ = 1, 2, 3, 5 or 7 and κ ≠ p, whatever its
+   other steps in the subgroup of c; and `fair_order_pq_of_power`: every generating set, {n, c}
+   included, when 2, 3, 5 or 7 is a power of r modulo p up to sign (section "One line outside N",
+   "Two levels whose steps are in a good ratio"). The walks through the levels are in
+   `Paths/IntervalDetours.lean`, the orders of ℤ/p for 5 and 7 in `Paths/RatioOrder.lean`.
+
 None of these proves the site's target, which is for all vertex-transitive graphs. Offering
 anything to the site or to Gillibert needs the maintainer's go-ahead.
 
@@ -395,7 +412,10 @@ turning order below.
 in N: the smallest is S = {n, c} with n of order p and c of order q, of degree 4. When S holds
 every class of that line, the case is settled on paper for q = 5, and for every q from some p
 on ("Polygons along a progression" below); it stays open when S holds only some of them, and
-for q ≥ 7 below that p.
+for q ≥ 7 below that p. For these, tours are found case by case over long ranges of p, with
+no proof for every p ("Straight sites in a run along a progression" below). For q = 5, Lean has
+every generating set for the primes p < 5000, for q = 7 those below 3000, and for q = 11 and 13
+those below 2000 ("Joins that need no count").
 
 *Proof.* Checked by `scripts/fair_pq.py` (the cycles and paths are built and tested, the counts
 are compared in exact fractions, and for orders 21, 39, 55 and 57 the cover is counted edge by edge).
@@ -485,6 +505,161 @@ For q = 3 the line holds one class (a = 1), so with the lemma every generating s
 *For q ≥ 5, what was tried.* The construction above needs three step sizes with one the
 difference of the other two, which three consecutive powers of r give only when r² + r + 1 = 0.
 Two exponents only (steps ±1 and ±r alternately) are not enough: that fails for p = 31, r = 4.
+
+*A step of N together with its conjugate: every p and q, with no turning order.* Let S hold,
+besides c and c⁻¹, two steps of N that conjugation by c carries one to the other: n = (x, 0) and
+cnc⁻¹ = (rx, 0), or its inverse. The step (rx, 0) taken at layer q − 1 leads from the coset y to
+the coset y + x, exactly as the step (x, 0) does at layer 0. So take the cosets in the order
+0, x, 2x, …, walk each whole, by c and by c⁻¹ in turn, and cross at layer q − 1 by (rx, 0) and at
+layer 0 by (x, 0): the **snake**. It is a path through the line first, with p − 1 edges in N,
+(p − 1)/2 of each of the two classes, and p(q − 1) edges of the class of c. (With one step of N
+the same walk would need the two crossings to have one size, r^(q−1) = 1.)
+
+Let N hold m classes of S and the line the class of c alone, so that each class has to get
+f = (pq − 1)/(m + 1). The path through N first by a class y has q(p − 1) edges of that class and
+q − 1 of the class of c. Give the snake the weight λ = (f − (q − 1))/((p − 1)(q − 1)), the path
+of each of the two classes of the snake the weight (f − λ(p − 1)/2)/(q(p − 1)), and that of every
+other class of N the weight f/(q(p − 1)). Each class then gets f, and the weights sum to 1
+because every path has pq − 1 edges. None is negative: f ≥ q − 1 since m ≤ (p − 1)/2, and
+λ(p − 1)/2 = (f − q + 1)/(2(q − 1)) ≤ f.
+
+> **Proposition (in Lean: `fair_order_pq_of_conj_all`, `Paths/FairOrderPQConj.lean`).** Let G be
+> non-abelian of order pq, with q < p odd primes, and S a generating set. If for every c in S
+> outside N the set S holds a step n ≠ 1 of N and also cnc⁻¹ or its inverse, the Cayley graph of S
+> has a fair traversal.
+
+When the elements of S outside N are c and c⁻¹, one such n is enough: for c⁻¹ take cnc⁻¹ and n
+(`fair_order_pq_of_conj`, which asks for one c and that S has no other element of ⟨c⟩ but 1).
+When they do not all lie in one subgroup of order q, `fair_order_pq` needs no such n.
+
+*The Lean proof, and several classes on the line.* The snake is `IsPQ.exists_path_snake`. The
+mixture (`IsPQ.fair_of_pair_sums`) is by `fair_of_dual`, so the weights above are not in it. Let F
+be a weighting of the classes whose sum along every Hamiltonian path is at most 0, X its total over
+the m classes of N and Y over the a classes of the line. The paths through N first, summed, give
+a q(p − 1) X + m(q − 1) Y ≤ 0, so X + Y ≤ 0 when Y ≤ 0. When Y > 0 they make F negative at every
+class of N, so F ≥ X at each of the two classes of a snake, and the snake of c gives
+(p − 1) X + p(q − 1) F(c) ≤ 0, hence 2X + (q − 1) F(c) ≤ 0. The sum over the a ≤ (q − 1)/2 classes
+of the line is 2a X + (q − 1) Y ≤ 0, and X + Y ≤ 0 again. One snake for each class of the line is
+thus enough, each with its own n, and no other walks of the cosets are needed.
+
+[`scripts/fair_pq_snake.py`](../../scripts/fair_pq_snake.py) builds the snake and the mixture for
+every p ≤ 2000 and 3 ≤ q ≤ 13 (1,406 cases, and 9,624 with a third class in N), and counts the
+use of every edge over all left translates in three small cases (order 21: 756 paths, each of
+the 63 edges 240 times). Not covered: the generating sets with one line in which some class c of
+the line has no step of N in S whose conjugate by c is in S up to inverse, the pair {n, c} first.
+A line with several classes of which only some have such a step is among them, for the snake
+alone: the next paragraph settles it on paper. For these sets and q ≥ 5 the rest of this section says what is known.
+
+*Two levels whose steps are in a good ratio.* The snake uses two neighbouring layers. Any two layers
+do. Call κ in ℤ/p, κ ≠ 0, a **good ratio** when ℤ/p has an order whose steps are ±1 and ±κ in turn.
+
+> **Theorem (on paper; in Lean for the ratios ±1, ±2, ±3, ±5, ±7 and their inverses:
+> `fair_order_pq_of_ratio`).**
+> Let G be non-abelian of order pq, q < p odd primes, and S a generating set whose elements outside
+> N lie on one line. If S∩N has steps (x, 0) and (x′, 0), possibly the same, and some J ≢ 0 mod q
+> has r^J x′/x good, then S has a fair traversal, whatever the classes on the line.
+
+*Proof.* The step (x, 0) taken at layer 0 changes the coset by x, and (x′, 0) taken at layer J by
+r^J x′. So there is an order of the cosets whose steps can be made at these two layers in turn; call
+B the layer of the first step and A the other.
+
+- *One class d of the line.* The cycle of the layers k → k + d joins A to B by two arcs, of j and
+  q − j edges; take the one with j ≥ (q + 1)/2. Walk it in the first coset from A to B, step at B,
+  walk it back in the second, step at A, and so on. As p is odd the walk ends at B. The q − 1 − j
+  layers left follow B along the cycle: go to each by one step d and walk it whole by the class of
+  x. This is a Hamiltonian path with (q − j)(p − 1) edges in N and pj + q − 1 − j of the class d.
+- *Two classes d₁, d₂ of the line.* Walk whole cosets, each along one Hamiltonian path from A to B of
+  the graph of ℤ/q with steps ±d₁, ±d₂, with at least one step d₁. It exists: the graph is
+  connected, of degree 4 and of odd order, so any two vertices are joined by a Hamiltonian path
+  (C. C. Chen, N. F. Quimpo, *On strongly hamiltonian abelian group graphs*, LNM 884 (1981) 23–34,
+  Theorem 4, p. 33). If B − A ≠ ±d₂ it has a step d₁, since the steps d₂ alone make a cycle. If
+  B − A = ±d₂, scale to d₂ = 1, d₁ = i, A = 0, B = 1, and in the cycle 0, 1, …, q − 1 replace the edges
+  {t, t+1}, {t+i, t+i+1} by {t, t+i}, {t+1, t+i+1}, with t and t + i not 0; then drop {0, 1}.
+- *Mixture.* Let F be a weighting of the classes, at most 0 along each of these paths and of the
+  paths through N first, X its total over N and Y over the line. As for the snake, X + Y ≤ 0 when
+  Y ≤ 0, and otherwise F < 0 at each class of N; put T = −X, so −F ≤ T there. Let F₁ ≥ F₂ ≥ … be the
+  positive values of F on the line, b of them. If b = 1, the first path gives
+  (pj + q − 1 − j) F₁ ≤ (q − j)(p − 1) T, and q − j < j, so Y ≤ F₁ ≤ T. If b ≥ 2, the second path for
+  the two largest gives T ≥ F₁ + (q − 2) F₂ ≥ F₁ + (b − 1) F₂ ≥ Y. So X + Y ≤ 0, and
+  `fair_of_dual` ends the proof. ∎
+
+The Lean proof does not use the theorem of Chen and Quimpo. For two classes it walks all the levels,
+or all but one, by an explicit path (`IntervalDetours.exists_interval_path`): scale to d₁ = 1, d₂ = i
+with 2 ≤ i < q/2 and B − A = j > q/2, walk 0, 1, …, j, and put in the levels after j two at a time by
+detours a, a + i, a + i + 1, a + 1. If one level is left, it is walked whole in N, and the inequality
+still gives Y ≤ T as long as some class of the line is not positive. When all (q − 1)/2 classes are
+positive, the walk 0, g, −g, 2g, −2g, … with g = 2(B − A) uses each of them twice, so 2Y ≤ T.
+
+*Good ratios.* 1, 2, 3, 5 and 7 are good for every p, when not 0 modulo p, with their negatives and
+inverses. For k odd and p = 2km + 1 take the block 1, 2, k+2, k+3, 3, 4, k+4, k+5, …, k−2, k−1, 2k−1,
+2k, k, k+1, its translates by 2k, 4k, …, 2k(m − 1), then 0; for p = 2km − 1 the block k, k+1, then i,
+i+1, k+i+1, k+i+2 for i = 1, 3, …, k − 2, its translates, the last without its last two terms, then 0.
+This settles 3, since p is ±1 modulo 6, and 2, since p = 2k ± 1 with k odd and then 2 = ∓1/k. For
+5 and 7 the other classes of p modulo 10 and 14 have similar blocks with a fixed beginning and a
+fixed end ([`scripts/fair_pq_two_levels.py`](../../scripts/fair_pq_two_levels.py)). That such a table
+holds for every p follows from one large p: the difference between its list and ℤ/p, counted with
+signs, is a fixed sum of fixed integers taken modulo p. In Lean this is
+`RatioOrder.exists_order_of_table`: the difference is written as two short lists of integers, and the
+kernel tests ten tables for all p at once (p = 5 and p = 11 apart for 7). The other ratios a/b with a, b ≤ 13 fail for
+many p; 4 is good only for p ≡ ±3 mod 8 in the cases tried.
+
+*What follows.*
+1. If S holds n and c^j n^(±1) c^(−j), j ≢ 0 mod q, it is fair, for every p and q and every set of
+   classes on the line (κ = 1; the snake is j = 1).
+2. The same for n and c^j n^(±k) c^(−j), k = 2, 3, 5, 7.
+3. If 2, 3, 5 or 7 is ± a power of r modulo p, and is not ±1, **every** generating set is fair, {n, c}
+   included (x = x′). For each prime q this holds for every prime p > 3 dividing 2^q − 1 or 2^q + 1,
+   so for infinitely many orders pq; for a given q it reaches finitely many p only (q = 5 and
+   p < 20000: 11, 31, 61, 71, 191, 521, 2801).
+
+*Many steps in N: every p, with one class on the line.*
+
+> **Theorem (on paper, with a finite check by program).** Let q ≥ 5 and q < p be odd primes
+> and G non-abelian of order pq. If a generating set S has at least 54 classes in N and one
+> class outside N, it has a fair traversal. (54 does not depend on p, q or S.)
+
+*Boards.* Fix a Hamiltonian path in which each level is walked by the steps ±s_k of one class of
+N. A *board* at the levels k, k + 1 is a set of 4 × 5 different cosets b + x s_k r^k + y s_(k+1)
+r^(k+1), 0 ≤ x < 4, 0 ≤ y < 5, such that at these cosets the path has both edges of N at both
+levels. It crosses the board in 5 rows at the level k and 4 columns at the level k + 1. A
+*switching* is a non-empty set of cells which each row and each column cuts into pairs of
+neighbours: drop the edge of N of each pair and add at each cell the edge of c between the two
+levels. The degrees do not change, at least 4 edges of c are gained, and nothing changes outside
+the board. **Lemma**: some switching leaves one path. Join the two ends of the path to make it a
+loop; what lies outside the board then only says how the 18 ends of the rows and columns are
+joined, in one of 8!·2⁸ = 10,321,920 ways, and
+[`scripts/fair_pq_boards.cpp`](../../scripts/fair_pq_boards.cpp) finds a switching for each.
+Neither p nor q nor r enters.
+
+The lemma is also in Lean (`Paths/BoardLoop.lean`, `exists_switched_loop`), by a shorter walk through
+the cases. Whether a switching leaves one loop depends only on the lines it touches and on the order
+in which the loop meets those. So the 9 lines are put in one at a time, and a partial order is
+dropped as soon as some switching works for it: at most 448 are left at each step and none at the
+end, after 13,562 tests in place of 10,321,920, with 46 of the 94 switchings
+([`scripts/fair_pq_board_tree.py`](../../scripts/fair_pq_board_tree.py)). The kernel makes these
+tests (`Paths/BoardSwitching.lean`). The rest of the proof of the theorem, which finds enough boards
+without a common coset and switches them one after the other, is on paper.
+
+*Proof of the theorem.* Let S have A ≥ 54 classes in N, of steps s_1, …, s_A. If two of them are
+conjugate by c, the snake applies. If not, A < (p − 1)/4, since multiplication by r moves the
+pairs ±x in cycles of length q, and S has at most (q − 1)/2 of each; so p > 217. Take two
+classes u, v, the same or not, such that r v/u is not ± x/y with 1 ≤ x ≤ 3, 1 ≤ y ≤ 4 (nine
+ratios up to sign). Take the path through N first with u at the even levels and v at the odd
+ones. For each pair of levels 2i, 2i + 1 there are p sets of 4 × 5 cosets, all different by the
+choice of u and v; at most three cosets miss an edge of N there and spoil at most 60 of them;
+and each meets at most 63, itself included. So at least (p − 60)/63 boards of the pair are
+disjoint. Switch them one after the other: a board stays one while others, disjoint from it, are
+switched. The path ends with β ≥ (q − 1) + 4·(q − 1)/2·(p − 60)/63 = (q − 1)(2p − 57)/63 edges
+of c.
+
+Let F be a weighting of the classes, at most 0 along every Hamiltonian path, X its total over N
+and Y = F(c). As before X + Y ≤ 0 if Y ≤ 0, and otherwise F < 0 on N. The ten classes of N with
+the smallest |F| have |F| ≤ |X|/(A − 9). Take u among them; one of the ten is an allowed v. The
+path gives β Y ≤ (pq − 1 − β)|X|/(A − 9), and (pq − 1)/β ≤ 63 pq/((q − 1)(2p − 57)) ≤ 78.75
+p/(2p − 57) < 46 for p > 217. So Y ≤ 45 |X|/(A − 9) ≤ |X|. ∎
+
+*Large p.* For each q ≥ 5, **every** generating set is fair when p ≥ 10^(24(q − 1)): the proof
+on paper is in [`gillibert-large-p.md`](gillibert-large-p.md).
 
 *Turning orders found by search: every order pq below 2000.* For q ≥ 5 a turning order is found,
 and then tested from the definition alone, for every residue t of order q modulo p, for each of
@@ -600,7 +775,140 @@ blocks at once, which is what a cut in another direction of the grid amounts to)
 cases that do shrink, no property of the smaller order is known yet that both allows the block
 to be put back and holds again afterwards.
 
-*A weaker target for q ≥ 5 (on paper and by script, not in Lean; no construction yet).* A turning
+*Linked pieces in place of one path (the joining rule is published; orders by search, not proved).*
+The tiling above has to make one path with the first dominoes. Less is enough. Allow as pieces,
+besides the dominoes along t and along 1/t, the **squares** {x, x + t, x + 1/t, x + t + 1/t}, and
+call a cut of ℤ/p less the hole into such pieces **linked** when the pieces are connected, two
+pieces being joined whenever a first domino has a residue in each (the hole's partner in its
+first domino counts as paired with 0). In a linked cut, one of the two pairs of opposite sides of
+each square can be chosen so that the chosen sides, the dominoes and the first dominoes make one
+path from the hole to 0:
+
+> ℤ/p has an alternating order for t and 1/t as soon as ℤ/p less one residue has a linked cut.
+
+This is the rule by which a pairing of the vertices of a hypercube is completed to a Hamiltonian
+cycle by edges of the cube (Fink; Sources). Take away a piece that leaves the others connected,
+pair with each other the far ends of the first dominoes that leave it, complete the rest, and
+read on the piece the pairing that the paths through the rest give: a single edge and a 4-cycle
+complete every pairing of their own vertices to a cycle. For two pieces, single edges allowed,
+it is Lemma 1(i) of Fon-Der-Flaass; for any number of pieces of at least four vertices it is
+Lemma 2.1 of Romaniello, whose condition is exactly that the pieces be connected through the
+pairing, and for pieces that are subcubes of a hypercube, as edges and 4-cycles are, the
+condition is Gregor's (Sources). [`scripts/fair_pq_linked.py`](../../scripts/fair_pq_linked.py)
+follows it (`join`), and tests every order it builds from the definition.
+
+A search for a linked cut (loops exchanged between the tiling and the tiling by one jump alone,
+two parallel dominoes made a square when they lie in different classes; `search`) finds an order
+for every t and every prime 7 ≤ p ≤ 449 (4,347 residues up to t → −t and t → 1/t; from 200 on
+after a quicker first attempt with the pattern below), and in seconds for the six residues left
+undecided above (`one`). Of 18 residues of order 5 tried for primes just above 5000 it found 16,
+and left (5021, 3703) and (5051, 1134), which decides nothing. For t of order q the order gives
+the Hamiltonian path of the Cayley graph of {n, c} with p − 1 steps n, which `graph` builds and
+checks on all pq vertices.
+
+What decides whether a fixed pattern works is the parity of the smallest jump. Let m be the
+smallest of the representatives of ±t and ±1/t in (0, p/2), and wind the line 0, …, p − 1 in
+rows of m. When m is odd, two residues one above the other have opposite parities: the first
+dominoes of consecutive rows are shifted like bricks, and the dominoes {x, x + m} chain along a
+pair of rows. When m is even they are stacked, and the same dominoes close into loops of two;
+the odd residues then pair the rows (0, 1), (2, 3), … and the even ones the rows (1, 2),
+(3, 4), …. For the primes from 150 to 260 (996 residues): the tiling by one jump alone with
+squares put greedily, the hole among 1, …, 8, is linked for 490 of the 496 residues with m odd
+and for 364 of the 500 with m even; the pattern by rows just described, completed at the two
+ends of the line by a matching of largest weight, for 960 of 976 (t = ±2, ±1/2 set aside), the
+same in all parities. Neither is a rule for every p. With the tiling by the smaller jump alone,
+m odd, and every hole tried (primes 61 to 109, 151 to 167, 233 and 239), 20 of 258 residues
+have no hole that gives a linked cut, 14 of them with fewer than five rows. Two ways
+round do not help: re-cutting a small class with its neighbours inside windows of 28 residues
+links 2 of 143 failures of the first pattern; and the arguments for vertex-transitive graphs
+that rest on fast growth ("Lovász's question" below) have nothing to hold here, because the
+graph of ℤ/p with the jumps 1, t, 1/t is the Cayley graph of a commutative group and grows like
+a grid of dimension 3 at every scale.
+
+*Two families with no search: bricks (proved on paper, tested by script; not in Lean).* Let μ be
+an odd integer, 3 ≤ μ < p/2. For a even, the **brick** at a is the 2μ residues a, …, a + 2μ − 1
+with the μ dominoes {x, x + μ}, a ≤ x < a + μ. For k = 0, …, μ − 1 put (w_2k, w_2k+1) =
+(a + k, a + k + μ) when k is even and (a + k + μ, a + k) when k is odd.
+
+> **Lemma (brick).** w_0, …, w_(2μ−1) lists the brick once; each {w_2k, w_2k+1} is one of its
+> dominoes; each {w_2k+1, w_2k+2} is a first domino; w_0 = a and w_(2μ−1) = a + 2μ − 1, whose
+> first domino is {a + 2μ − 1, a + 2μ}.
+
+*Proof.* The first two claims are read on the definition, and w_(2μ−1) = a + 2μ − 1 because
+μ − 1 is even. For k even, w_2k+1 = a + k + μ is odd (a and k even, μ odd) and
+w_2k+2 = a + k + 1 + μ is the next residue; for k odd, w_2k+1 = a + k is odd and
+w_2k+2 = a + k + 1. Last, a + 2μ − 1 is odd. ∎
+
+So bricks laid one after the other from 0 make one path, with no square: the end of one is
+joined by a first domino to the start of the next. If p ≡ 1 modulo 2μ, the (p − 1)/(2μ) bricks
+followed by p − 1 are an order of ℤ/p with steps alternately ±μ and ±1 (the alternating order
+with hole p − 1, read backwards). If p ≡ −1 modulo 2μ, lay the bricks up to a = p + 1 − 2μ and
+stop the last one after k = μ − 2: its last column would be a + μ − 1 = p − μ, which becomes
+the hole, and a + 2μ − 1 = p, which is 0 again, where the order began. So
+
+> for μ odd dividing (p − 1)/2 or (p + 1)/2, 3 ≤ μ < p/2, ℤ/p has an alternating order with
+> the single jump μ, written by a formula: a turning order whenever t or 1/t is ±μ.
+
+`bricks` writes the 327 orders for the primes below 400 and tests them from the definition. In
+the walk on the places j above these are the moves +Ā and −(Ā − 1) taken in turn, which sweep
+μ = 2Ā − 1 places at a time. The family is thin (μ = (p ∓ 1)/(2J)). In general
+(p − 1)/2 = μB + U with 0 < U < μ: the bricks leave U first dominoes between them, which cannot
+be paired with each other by the jumps. Pairing them two by two through an even jump, with
+dominoes alone, gave one path in 11 of 91 cases tried (two pairs that cross split off a loop),
+and no rule for them is known.
+
+*Growing a linked cut by one block (proved on paper, tested by script; not in Lean).* A linked
+cut can be lengthened as the walks are in "growing by two rows", for a length of either parity
+and with no condition on the way the path runs. Take the line 0, …, n − 1 with n odd, two jumps,
+each with its two lengths ℓ and n − ℓ, and a linked cut. An edge (a domino, or a side of a
+square) **crosses** a when its lower end is below a and its upper end is not. Call a a **seam**
+for a length ℓ of one jump when every edge of the other length n − ℓ of that jump crosses a, one
+of the two lengths of the other jump always crosses a and the other, k, never does, and
+
+- for ℓ odd: a is even, the hole is not a − 1 or a, and no edge of length ℓ crosses a;
+- for ℓ even: a is odd, and the edges of length ℓ that cross a are the dominoes {x, x + ℓ} for
+  all the x of one parity in [a − ℓ, a).
+
+Insert 2ℓ cells at a, the cells from a on moving up by 2ℓ. For ℓ odd, cut the new cells as a
+brick. For ℓ even, replace each crossing domino, whose upper end is now x + 3ℓ, by {x, x + ℓ} and
+{x + 2ℓ, x + 3ℓ}, and add {y, y + ℓ} for the y of the other parity in [a, a + ℓ).
+
+> **Lemma (growth).** The result is a linked cut of the line of n + 2ℓ cells for the jumps of
+> lengths ℓ and k, and a is still a seam for ℓ.
+
+*Proof.* The new cells are a, …, a + 2ℓ − 1. For ℓ odd the brick covers them once; for ℓ even
+the first new row holds the upper ends x + ℓ of the dominoes that crossed and the lower ends y,
+and the second row the ends y + ℓ and x + 2ℓ, so each new cell is in one piece. An edge that
+crosses a gains 2ℓ and the others keep their lengths (when ℓ is even the dominoes of length ℓ
+that crossed are replaced, as said). Whether a side of a square crosses a depends only on its
+length (a side of length ℓ never does), so two parallel sides cross together or not at all, and
+a moved square is a square. So
+the lengths are ℓ and (n − ℓ) + 2ℓ for the first jump, k and (n − k) + 2ℓ for the other: in
+both the two lengths add to n + 2ℓ. As 2ℓ is even, the first dominoes away from a are moved
+whole. The hole and its partner are on the same side of a (for ℓ odd by the condition on the
+hole, for ℓ even because a − 1 and a are not partners), so the partner of the moved hole is the
+moved partner, and it is paired with 0 as before. For ℓ odd the
+seam separates the first domino {a − 1, a}; by the brick lemma the dominoes of the brick and
+the first dominoes inside it make one path from its first cell, now the partner of a − 1, to
+its last, the partner of the cell that was a: the two cells are joined as before, through the
+brick. For ℓ even no first domino is separated, each of the two new rows is made of whole first
+dominoes, and the ends x and x + 3ℓ of a domino that crossed are joined through x + ℓ, its
+partner y in a first domino (of the other parity, in the same row), y + ℓ and the partner
+x + 2ℓ of y + ℓ. So every new piece is joined to an old one, and old pieces that were joined
+still are. The edges that cross a are the same as before, with the first row of the new
+dominoes when ℓ is even, so a is a seam again. ∎
+
+So a cut with a seam gives a linked cut of every line of n + 2ℓi cells, i ≥ 0. `grow` takes
+linked cuts found by the search for the primes below 80 (531 cuts), inserts a block at every
+seam they have (352 bricks, 468 pairs of rows) and tests the order of each longer line from the
+definition: all pass. As for the growth by two rows above, this is a step in the problem with
+any two jumps: the longer line has the jumps ℓ and k as integers, which are not t and 1/t for
+its length. An induction on n in that problem would need, in each line, a cut with a seam
+of the right kind; the lemma keeps a seam but does not make one for another length, and what
+property of the smaller cut would give it is not known.
+
+*A weaker target for q ≥ 5 (the mixing is in Lean, `Paths/FairLineMix.lean`; no construction for
+every p yet).* A turning
 order asks for far more than the mixture needs. With a classes of generators in N and m classes
 on the line (m ≤ (q − 1)/2), mixing the paths through N first with other Hamiltonian paths of
 Cay(G; n, c) balances the colours as soon as those paths have a share of n-edges at most
@@ -623,6 +931,503 @@ q = 11, each path checked ([`scripts/fair_pq_squares.py`](../../scripts/fair_pq_
 nothing blocks the method there, and nothing is proved by it. Periodic choices (the same
 pattern of squares repeated along one direction) do not work in general: they need 1, r and
 r² in a special position modulo p. 
+
+*The same graphs as one crystal folded by a lattice (on paper; the growth by script).* The
+conjugates of n by the powers of c are the translations by rᵏ: they commute, and their product
+is 1 because the powers of r add up to 0. So G is a quotient of Γ = A ⋊ ℤ/q, where
+A = ℤ^q/(1, …, 1) is a free abelian group of rank q − 1 with q generators e₀, …, e_(q−1) of sum
+0, shifted by c; the kernel is the lattice K of the x in A with ∑ xₖrᵏ ≡ 0 (mod p), of index p
+in A and kept by the shift. The Cayley graph of G for n and c is therefore the Cayley graph of
+Γ, which depends on q only (call it the *crystal*: at level k the edges of n go along eₖ),
+folded by K, and the cosets of ⟨c⟩ are the points of A/K = ℤ/p. Measure a class of A by the
+usual length of its representative of sum 0. The shifts of a shortest vector v ≠ 0 of K are
+vectors of K of the same length, q − 1 of them independent (the argument of the existence
+proof of "Polygons along a progression"), so |v|^(q−1) is at least the determinant p/√q of K,
+and Minkowski's theorem bounds |v| above by a constant times the same power of p:
+
+  (p/√q)^(1/(q−1)) ≤ |v| ≤ C(q) · p^(1/(q−1)).
+
+Two points of A closer than |v| lie in different classes, so around each coset the graph is
+the crystal itself as far as about p^(1/(q−1)) steps of n, for every p and every r: the short
+closed walks (the squares above, the polygons) and the way they meet are those of the crystal,
+and p and r only enter through the way a cell of K closes on itself.
+[`scripts/fair_pq_crystal.py`](../../scripts/fair_pq_crystal.py) finds |v|/p^(1/4) between 0.89
+and 0.94 in the 206 cases with q = 5 and p < 3000.
+
+A tree of squares can be followed from one coset to the next, so it lifts to the crystal, and
+its cosets are then points of A in different classes of K. So a tree of squares through every
+coset is the same thing as a set of p points of the crystal, one in each class of K, that is a
+tree of squares there (two squares at one point being of different levels): a cell of K of
+that shape.
+The plainest rule, growing the tree outwards from one coset (the cosets in the order of their
+distance in steps of n; a coset not yet in takes, among the squares through it that meet the
+tree in exactly one coset, the one nearest to the start), leaves out 5.3% of the cosets on
+average for q = 5 and p < 1000 (9.9% at most, 80 cases) and 6.1% for q = 7 and p < 700 (14.1%
+at most, 60 cases). Taking then any square that lowers the number of loops, until none does,
+ends with one loop in 53 of the 80 cases and in 41 of the 60, each a Hamiltonian cycle with at
+most 1.58p edges of n, within the bound; the other cases end with 2 or 3 loops. So nothing in
+the crystal stands in the way, and what a proof must control is the place where the growth
+meets itself, the only place where K is seen: a rule that fills a cell of K exactly, for every
+K. None is known here.
+
+*A surface whose boundary is the loops (on paper; checked by script).* Take squares that can
+be exchanged together: no edge of c is given up twice and no edge of n is taken twice. Glue a
+disc on every coset of ⟨c⟩, along its cycle of c, and a disc on every square, along its closed
+walk of 8 edges. A disc of a coset and a disc of a square meet along the edges of c given up.
+An edge lies on at most two discs, and around an element the discs follow one another (the
+coset, and at most one square on each side), so the result is a surface, and its boundary is
+made of the edges that lie on one disc only: the edges of c kept and the edges of n taken.
+*The loops are the boundary circles of this surface.* So whether a connected piece of it has
+one loop can be read on the piece alone:
+
+- *A tree of squares is a disc*: one loop, as above. A connected piece with s squares and m
+  cosets has m − 3s ≤ 1, and it is a tree when m − 3s = 1.
+- *One square too many closes a band.* When m = 3s there is one ring of squares, and the two
+  edges of the band, followed around the ring, either close into two loops or change places
+  and close into one. Which one is told by colours: the walk of a square passes its four edges
+  of c upwards and downwards in turn, so colour the cosets of a tree with two colours that
+  change along every side of a square (two opposite corners have the same colour). A square
+  that meets the tree in two cosets, the other two being new, gives one loop exactly when it
+  is *twisted*: it disagrees with the colours (two corners on one side with the same colour,
+  or two opposite corners with different colours). The count of loops agrees with this for the
+  429 such squares of the trees grown for q = 5, p < 400, and the 466 for q = 7, p < 300.
+- *Pieces join like a tree.* Let two sets of squares have one loop each on their cosets, and
+  exactly one coset a in common, where the edges of c of a given up by the first all lie
+  between two given up by the second that follow one another (always so when one of them
+  gives up one edge of a only). Then together they have one loop. Proof: let J be the stretch
+  of the cycle of a that holds the edges given up by the second set and none given up by the
+  first, from u to w. The loop of the first set
+  alone is J and a path R₁ from u to w; the loop of the second alone is the rest of the cycle
+  of a and a path R₂ from u to w, through J. The edges of the two sets together are those of
+  R₁ and R₂, which meet at u and w only.
+- *A twisted ring exists in the crystal*, because the q directions add up to 0 and q is odd:
+  the squares of the levels 0, 2, …, q − 3 from the cosets b, b + e₀ + e₁, b + e₀ + … + e₃, …,
+  each joined to the next by opposite corners, and the square of the level q − 2 through
+  b − e_(q−1) and b, which are on one side of it. For q = 5 it has 3 squares and 9 cosets.
+  It is one loop, it can be joined to squares at any of its cosets, and it adds 3(q + 1)/2 − 1
+  cosets, a number that is 2 modulo 3, where a square adds 3.
+
+So a Hamiltonian cycle is no longer asked to be a tree of squares: any pieces with one loop
+each, joined like a tree, will do, and a coset left out can be taken in by a square that
+closes a twisted band. [`scripts/fair_pq_surface.py`](../../scripts/fair_pq_surface.py) checks
+the two rules (random trees of squares and twisted rings: one loop in all 171), and looks at
+the cases where the plain rule of the paragraph before ends with several loops: changes of
+one square, or of two squares that share a coset, bring every one of them to one loop (64 of
+64 for q = 5 and p < 2000, 19 of 19 for q = 7 and p < 700, 8 of 8 for q = 11 and p < 700), within
+(pq − 1)/2 edges of n, and within 2(pq − 1)/(q + 1) but for p = 23, q = 11. That is a search.
+What is missing for a proof is a rule: a cell of K covered by pieces whose joining can be
+followed, with a twisted piece ready wherever cosets are left out along the place where the
+growth meets itself.
+
+*Taking in one coset (by script, in the crystal).* A coset left out alone is taken in where
+the squares next to it can be laid again: call *absorber* a pair of pieces with one loop each,
+one on a set V of cosets and one on V with one more coset. By the joining of pieces above,
+whatever is joined to V at single cosets, giving up one edge of c there, stays one loop when
+the first piece is replaced by the second, as long as the edges the second uses are free. An absorber lives in the crystal,
+so it serves every p for which its cosets are different, and its translates serve every
+coset. [`scripts/fair_pq_absorb.py`](../../scripts/fair_pq_absorb.py) lists the pieces of at
+most 4 squares for q = 5, up to translation (120 of 2 squares, 4510 of 3, 204170 of 4): no
+absorber has fewer than 4 squares, and 460 have 4, each a twisted band of 4 squares on 12
+cosets that becomes a tree of 4 squares on 13. Put in ℤ/p with squares joined around it at
+random, the first of them takes in its coset, in one loop, in the 38 cases of 70 (p < 1000)
+where the squares of the tree were free. A tree as it comes is seldom an absorber: of 2000
+trees of 4 squares drawn at random, 51 can take in some coset next to them, by 5 squares on
+the same cosets (65 of 1000 trees of 5 squares, 63 of 500 trees of 6). So the twisted bands
+have to be laid on purpose, where the cosets will be left: along the place where the growth
+meets itself. That layout is the part still missing.
+
+*Holes that move (by script).* Call *hole* a coset in no square, and *end square* a square
+with three cosets in no other square. Taking off an end square and putting in a square through
+a hole, two of the three cosets set free and a covered coset, moves the hole to the third
+coset set free and changes nothing else: both squares hang on by one coset. Two holes that
+come to lie on one square with two covered corners are taken in together when the square is
+twisted, and three holes on a square with one covered corner are taken in by it. The number of
+holes has the parity of the number of squares that hang on by one coset, so it is made even by
+one end square more or less, and no hole has to be taken in alone.
+`scripts/fair_pq_surface.py walk` grows the tree outwards and then uses these steps only, the
+moves drawn at random: within 2000 of them it ends with one loop in 76 of the 80 cases with
+q = 5 and p < 1000, and in 58 of the 60 with q = 7 and p < 700. So the holes are not held where
+the growth leaves them. A proof could then fix one repeating tree of squares in the crystal,
+show there that a hole can be led anywhere (a check of finitely many moves, the same for
+every p), and bring the holes together two by two; what the fold by K changes is only where
+the holes start. This is not done.
+
+*Joins that need no count (on paper; the first join in Lean; the rule by script).* What a square does to the loops
+can be read off its four cosets alone. Let the square have level k and the cosets c₀, c₁, c₂,
+c₃ in order around it, and write Lᵢ and Uᵢ for the elements of cᵢ at the levels k and k + 1.
+It gives up the four edges LᵢUᵢ and takes L₀L₁, U₁U₂, L₂L₃ and U₃U₀. Without the four edges
+given up, the loops through them are four paths that pair up the eight elements, and the loops
+afterwards are the cycles of that pairing with the four new edges. If the four edges lie on
+four different loops the paths are Lᵢ to Uᵢ and there is one cycle: this is the join used so
+far. If two of the edges lie on one loop, the two paths left of that loop are Uᵢ to Lⱼ and Uⱼ
+to Lᵢ when the loop passes the two edges in the same direction, and Lᵢ to Lⱼ and Uᵢ to Uⱼ when
+it passes them in opposite directions. Following the eight elements round in each case gives:
+
+- two opposite cosets on one loop and the other two on two more loops: one loop when the first
+  loop passes its two edges in opposite directions, two when in the same direction;
+- two neighbouring cosets on one loop and the other two on two more loops: one loop when the
+  first loop passes its two edges in the same direction, two when in opposite directions;
+- c₀, c₂ on one loop and c₁, c₃ on another: one loop, unless both loops pass their two edges
+  in opposite directions; then two.
+
+The loop around a tree of squares passes the edges of c of a coset all upwards or all
+downwards, and the two colours of the paragraph on surfaces are these two directions. So for a
+tree the direction is known from the colours, and in the third case a tree with the same
+colour at c₀ and c₂ is joined to *any* loop through c₁ and c₃, whatever that loop is made of.
+A set of squares put in one by one, each of them a join of one of these kinds with the tree
+it needs still a tree, therefore ends with one loop for each piece, and nothing has to be
+counted. In particular: if the cosets are shared out among trees of squares D₁, ..., D_N, and
+squares Q₂, ..., Q_N are added, Q_i with two opposite cosets in D_i of the same colour and
+the other two anywhere in D₁, ..., D_(i−1), all of them fitting together, the result is a
+Hamiltonian cycle with 4((p − N)/3 + N − 1) edges of n. For q ≥ 5 that is within the half
+share (pq − 1)/2 as soon as 16N ≤ 7p + 21, which always holds, since each of D₂, ..., D_N has
+a square and so at least four cosets; for q = 5 it is within the bound of the line when
+8N ≤ p + 11.
+
+`scripts/fair_pq_join.py` uses these joins only, and always takes the one that involves the
+smallest piece. `check` compares every join with a count of the loops (646 joins, q = 5,
+p < 200: all as said). `join` ends with one loop in 79 of the 80 cases with q = 5 and p < 1000
+(not for p = 11, r = 3; in 73 at the first try, in the others after a change in the order of
+equal choices), and at the first try in all 60 cases with q = 7 and p < 700, all 60 with
+q = 11 and p < 700 and all 30 with q = 13 and p < 400. In every one of them the cycle is a
+tree of squares over all the cosets when p ≡ 1 (mod 3), and two trees joined by one square of
+the third kind when p ≡ 2 (mod 3), so it has 4(p − 1)/3 or 4(p + 1)/3 edges of n, within the
+bound of the line. Growing outwards from one coset, as above, left one coset in twenty out;
+joining the smallest pieces first leaves none, and no hole has to be moved. Why it leaves none
+is not proved. Joined in this order the pieces are, in the crystal, a square, then four squares
+around a fifth (16 cosets), then four of those around a square, and so on. A tree of squares
+in the crystal cannot repeat in two independent directions: the shifts that keep it would act
+freely on a tree (cosets and squares as its points), a group that acts freely on a tree is
+free (J.-P. Serre, *Trees*, Springer, 1980, I §3.3, Theorem 4, p. 27), and two independent
+shifts commute. So a proof cannot lay one repeating tree over the crystal; it has to follow
+this nesting to the place where the fold by K cuts it, and that is open.
+
+*Trees of squares in Lean.* The first join, four different loops, is proved, with what it gives:
+
+- `Paths/FairSquares.lean`: a tree of squares over all the cosets is a Hamiltonian cycle of
+  `mulCayley {n, c}` with four edges of n for each square
+  (`IsSquareLoop.exists_isHamiltonianCycle`). A tree is built square by square, each new one with
+  its four cosets in four different loops (`IsSquareLoop.square`). The only condition is that no edge of c is given up
+  twice: an edge of n taken twice would have both ends in one loop already.
+- `Paths/FairLineMix.lean`, `Paths/FairFewSteps.lean`: if for every r ≠ 1 with r^q = 1 there is
+  such a tree for r or for 1/r, every generating set of G is fair, not only {n, c}
+  (`fair_order_pq_of_squareLoops`). A tree has (p − 1)/3 squares, so p ≡ 1 (mod 3) and the share
+  of n is always small enough. The mixing is the one used for the turning orders.
+- `Paths/FairSquaresCheck.lean`: a test of a list of squares by the kernel, in one pass. A tree that
+  the map (a, k) ↦ (ra, k + 1) leaves unchanged is stored by its squares of level 0 only, q times
+  fewer. `scripts/fair_pq_join.py symmetric` finds one for nearly every p ≡ 1 (mod 3) tried; where
+  it does not and pq > 2000 (q = 11, p = 199, two of the residues r) the whole tree is stored.
+
+For p ≡ 2 (mod 3) no tree of squares covers the cosets: s squares put in as a tree have 3s + 1 of
+them. The third kind of join is not needed in Lean, because a tree need not start from one coset.
+Any loop made of s squares on 3s − 1 cosets will do as a start, and each square put on it by the
+first join adds three cosets, so it ends with (p + 1)/3 squares and 4(p + 1)/3 edges of n.
+
+- *The start.* A search through sets of squares that hang together, for one large p, finds such loops
+  of five squares on 14 cosets for q = 5, 7, 11 and 13 (for q = 5, where the search was complete,
+  none with fewer squares, and 1458 with five, counted up to translation). For each q one of them is
+  written as a word of 14q letters in c and n (`START` in `scripts/fair_pq_join.py`). The same word is
+  a loop on 14 cosets for every prime p ≡ 2 (mod 3) below 20000 and every r, but for p = 11, 41
+  (q = 5), 29 (q = 7), 23, 419 (q = 11) and 53, 131, 521 (q = 13), where some r fail. That it is one
+  for every large p is not proved here, only tested for each p.
+- `Paths/FairSquaresStart.lean`: a word that passes the test of the kernel is a loop made of
+  squares, and with a list of squares put on it, a loop over all the cosets
+  (`hasSquareLoop_of_grownOk`).
+
+With tables of both kinds for the primes with pq > 2000, printed by `scripts/fair_pq_join.py lean`
+(`Data/SquareLoop*.lean`), and the orders below 2000, **every generating set of every non-abelian
+group of order qp is fair for these primes p > q** (`Paths/FairSquaresTables.lean`):
+
+| q | range | new orders | theorem | kernel check |
+|---|---|---|---|---|
+| 5 | p < 5000 | 146 | `fair_order_five_mul_prime_of_lt` | 192 s, 5.2 GB |
+| 7 | p < 3000 | 61 | `fair_order_seven_mul_prime_of_lt` | 86 s, 4.7 GB |
+| 11 | p < 2000 | 23 | `fair_order_eleven_mul_prime_of_lt` | 45 s, 4.8 GB |
+| 13 | p < 2000 | 21 | `fair_order_thirteen_mul_prime_of_lt` | 53 s, 5.2 GB |
+
+The bounds are a choice, to keep the check light (time on the maintainer's machine, memory of one
+process); for q = 11 and 13 the kernel also accepted the tables up to 3000, with 8 GB. This is a list of
+cases: that the squares can always be put on, for every p, is not proved.
+
+*A search for a repeating pattern (by script; nothing that fills the crystal).* Three things
+were tried to turn the rule into a pattern laid down in advance.
+
+- *A cell with a free edge.* A set of points of the crystal, one in each class of K, with a
+  set of squares of the crystal on it that gives one loop, is a Hamiltonian cycle as it
+  stands: nothing has to fit across the fold. `fair_pq_join.py cell` takes as cell the points
+  reached first from 0 and allows only the squares inside it. For q = 5 and 200 ≤ p < 700 less
+  than half of the squares are inside, and between 8 and 93 pieces are left in each of the 40
+  cases. In dimension 4 a cell of a few hundred points is mostly edge, so at these sizes the
+  squares across the fold cannot be left out.
+- *One tile and its copies.* Take a tree of squares as a tile, a lattice M of the crystal
+  under which its copies cover the crystal once, and ask for a *connector*: a square with two
+  opposite cosets in the tile, of the same colour, that fits with all the copies. By the
+  paragraph above it joins the tile to whatever holds its two other cosets.
+  `scripts/fair_pq_tiles.py` goes through every tile of at most four squares for q = 5 and
+  every such lattice with cyclic quotient (the only kind for the indices 7, 10 and 13). No tile
+  of two or three squares has a connector to its copies. Of the 200480 trees of four squares,
+  17390 repeat and have a connector, in 26340 pairs of a tile and a lattice; 14540 of the pairs
+  have a connector to the copies, at most four. For 240 of them one connector has both other
+  cosets in a single copy, at d: the copies at 0, d, 2d, ... are then joined one after the
+  other, and a row of any length is one loop by the assembly above (counted for six copies, all
+  240). No pair has two such connectors, and a pair with one has at most one other connector,
+  so one tile of at most four squares gives rows, and nothing that spreads in all four
+  directions.
+- *Blocks of copies.* Joining the copies of a tile inside a block (2 × 2 × 2 × 2 to
+  3 × 3 × 3 × 3 copies along a basis of M) with the rule above and a free edge ended with one
+  loop for 2 to 6 of 30 tiles tried, not the same ones for each block. (Scratch runs, not in
+  the scripts.)
+
+So the search found rows, and no tile that repeats in every direction with joins known in
+advance. What the rule does near the fold is still the part that no pattern describes.
+
+*One tile laid in a cell, and the rest repaired (by script; the answer is no at these sizes).* The
+bound leaves room beside a tree of squares: 5p/3 edges of n for q = 5, where a tree takes 4p/3. So
+one can ask for less than a pattern that fills the cell: lay a pattern that does not depend on p
+where it fits, and join what is left by search. `scripts/fair_pq_bulk.py` gives each coset its
+shortest representative in the crystal, lays the copies of one tile of four squares that lie
+wholly among these, with its fixed joins from copy to copy, and then adds squares that fit and
+make one loop of the loops they meet, the smallest loop first. The tile is one of those above
+that has a row connector and one more: up to the symmetries of the crystal there are 24 pairs of
+a tile and a lattice with a row connector, and 8 have a second one. In these 8 the steps to the
+three copies that the two connectors reach span a plane, not the whole crystal. (Counted by a
+scratch run, not in the scripts, and not proved.) The repair is a free search, not a fixed list of
+moves.
+
+- *The cell is mostly edge.* Near p = 1000, 71% of the cosets have a neighbour outside the cell and
+  the copies cover 19%; near 10000 it is 49% and 46%, near 10⁵ 30% and 65%, near 10⁶ 18% and 80%.
+- *The repair.* For the 80 cases with p < 1000 one loop is reached in 79 (not p = 11, r = 3), as
+  with nothing laid. For 21 cases spread over 1000 < p < 5000 it is reached in 16; the other five,
+  all above 3000 where there are ten, stop at 3 to 18 loops after five orders. With nothing laid
+  the same search reaches one loop in all 21, at the first order.
+- *The bound is not the obstacle*: at most 0.84 of it is used above p = 1000. What is missing at
+  the end is a square that still fits.
+
+So the room left by the bound does not by itself make a repair possible, and a rigid pattern
+makes it harder at these sizes than joining the smallest loops first everywhere. This says
+nothing on p much larger, where the fold is a smaller part, nor on other tiles or another repair.
+
+*Primes of the form 1 + r + r² + r³ + r⁴ (by script; no rule found).* For q = 5, take a prime
+p = 1 + r + r² + r³ + r⁴ and the multiplier r itself (r = 2, 7, 12, 13, 17, 22, ... give
+p = 31, 2801, 22621, 30941, 88741, 245411, ...; whether there are infinitely many is not
+known). The lattice K of the crystal is then generated by the five vectors r·e_k − e_(k+1), so
+a residue is a number written in base r and a step of level k adds one to its digit k: the
+fold, the part that no pattern above describes, has a known and simple shape. The same holds
+for any modulus m = 1 + r + r² + r³ + r⁴, prime or not, and a rule in r could be tested for
+every r. Four kinds of explicit set were tried in the setting where every step goes forwards
+("Every step forwards" below), and none gives a rule.
+
+- *Runs.* Name the sites so that a straight step of level k adds rᵏ to the name, and take as
+  straight sites the names 0, 1, ..., u − 1. For r = 2, ..., 10 no u up to m/2 gives one loop.
+  With names in which the step adds rᵏ(r − 1), only r = 3 has such a u (r = 2, ..., 13). The
+  names 0, d, 2d, ..., (u − 1)d give one loop for other d and some u (for r = 3 and r = 4,
+  d = 1 + 2r and d = r² − 1 among them), with no pattern in the values of u.
+- *Digits.* Straight sites whose name has its digit j in base r in a given interval: for
+  r = 4, ..., 9 no such set of at most about half of the sites leaves fewer than five loops.
+- *Powers.* For every prime p < 700 with q = 5 (not only these primes) and e = 2, ..., 8 with
+  5e dividing p − 1, the e-th powers, or their multiples by one residue, as straight sites
+  (these sets are closed under multiplication by r): one loop only for the squares when
+  p = 41, and the number of loops grows with p.
+- *Trees of sites and cosets.* ("When the count is reached" below.) An exact search,
+  [`scripts/fair_pq_site_trees.cpp`](../../scripts/fair_pq_site_trees.cpp), roots the tree at
+  one coset, so that each site has one coset nearest to the root and q − 1 others, and every
+  coset but the root is one of those others exactly once. It finds no tree for p = 41, 61 and
+  101 (every case tried), and does not decide m = 121 within 100,000,000 steps. A count that
+  proves nothing says why: there are about e^(0.56 m) sets of (m − 1)/4 sites, and (m − 1)/4
+  random sets of five residues form a tree with probability about e^(−0.60 m). With three
+  levels in place of five the same count gives about e^(0.24 m) trees, and there a tree is
+  easy to write down: for m = 1 + r + r², r odd, the blocks {v, v + 1, v + r + 1} with
+  v = i + (r − 2)(r + 1) for 0 ≤ i < r (a row), v = i + j(r + 1) for even i < r and
+  0 ≤ j ≤ r − 3 (the teeth of a comb under the row), and v = m − 2 (which takes in the two
+  residues left) are (m − 1)/2 blocks, connected, over every residue (checked for r ≤ 39).
+  So for five levels the sites alone are too few for a tree, and a comb of this kind would
+  have to be made of the squares above, which are twenty at each coset.
+
+For squares the simple fold does not remove the earlier difficulty: a comb needs a piece that
+repeats along a row and joins from row to row, and the search above found rows only. The rule
+"smallest piece first" does end with one loop for p = 2801 and r = 7 (the order 0: two trees
+and one square of the kind "two", 3736 edges of n). No proof for these primes was found.
+
+*What the literature gives for such trees.* A spanning tree of a hypergraph (connected, no
+closed chain, every vertex reached) is decided in polynomial time when the edges have three
+vertices and is NP-complete when they have four or more (Lovász; Andersen and Fleischner;
+Caracciolo, Masbaum, Sokal and Sportiello; "Sources"). The existence theorems found all ask
+for more than these hypergraphs have, in which a coset lies in twenty squares whatever p is:
+every pair of vertices in an edge (Goodall and de Mier, for three vertices), a random regular
+hypergraph of degree above log n (Dudek, Frieze, Ruciński and Šileikis), or the right number
+of edges inside every large set of vertices (Hàn, Han and Morris). The partition condition of
+Frank, Király and Kriesell is for a weaker notion (|V| − 1 edges, each cut down to two of its
+vertices, forming a tree). No statement was found for the translates of a fixed set in ℤ/p, so
+a proof has to be a construction.
+
+*Trees that multiplication by r carries to themselves (on paper; the trees by script; no rule
+found).* Multiplying on the left by c, (a, k) ↦ (r a, k + 1) in these coordinates, sends the
+square of level k and base b to the square of level k + 1 and base r b. On the cosets it is
+multiplication by r: the coset 0 stays, and the others fall into (p − 1)/q orbits of q cosets. A
+tree of squares over all the cosets that this map carries to itself is the q images of each
+square of a set B of (p − 1)/(3q) squares of level 0, so p ≡ 1 (mod 3q). In the other direction,
+B gives such a tree when no coset lies in two squares of B, and the squares of B, each read as
+the four orbits of its cosets, form a tree on the orbits and {0} (four different orbits in each
+square, and all of them joined). For then no two squares of one level meet; the squares of B can
+be put in an order where each has one orbit already reached and three new ones; and the q images
+of a square, taken one after the other, each have one coset already reached and three new ones,
+which is a tree of squares in the sense of "Joins that need no count". Its cycle is a pair tour
+of "One class on the line, in the same way" below, with 4(p − 1)/(3q) steps ± 1 in a round.
+`scripts/fair_pq_symmetric.py` looks for B with the rule that joins the smallest piece first,
+on the orbits, and tests each tree on the graph itself. For q = 5 it finds one in 303 of the
+304 cases with p < 10000 (not p = 31, r = 2); for q = 7, 11 and 13 and p < 5000 in 157 of 159,
+161 of 165 and 154 of 156 cases. In the nine cases left (p = 31; 43 and 127; 67 and 199; 79) a
+search through every set B finds none, so trees with this symmetry do not exist for every p.
+Where one exists it is q times shorter to write down. No rule was seen in the sets B.
+
+The method of difference families, a few base blocks carried around by a group of
+multiplications, with existence for every large prime by a count of residues in prescribed
+classes, does not apply as it stands. Its counts are for the classes of a subgroup of index e
+of the units: t residues with prescribed classes for all their differences exist once the prime
+is above e^(t(t−1)) (Wilson, Theorem 3), and a residue x with prescribed classes for x − b₁, …,
+x − b_t exists once it is above t²e^(2t) (Buratti and Pasotti, Theorem 2.2 and formula (2);
+"Sources"). Here the classes that matter are the orbits, of index (p − 1)/q, far outside both
+bounds; and a unit other than ± a power of r does not send squares to squares, so no larger
+group of multiplications can carry the base blocks.
+
+*Squares at random, and how the choice grows with q (by script; nothing proved).* A coset lies
+in 4q squares whatever p is, and a set of s squares that fit, with one loop at the end, is inside
+the bound of the line when s ≤ pq/(2(q + 1)): for large q that is nearly half as many squares
+again as the (p − 1)/3 of a tree. So a tree is not needed, and for large q there is more choice
+at every coset. `scripts/fair_pq_random.cpp` measures it with no rule at all. First every square
+is tried once, in a random order, and put in when it fits and its four cosets lie on four
+different loops; then, while two loops or more are left, squares are tried in a random order and
+the first that fits and lowers the number of loops is put in. The first phase leaves 8% of the
+cosets alone for q = 5 and 3% for q = 47, and little else. The finish ends with one loop, inside
+the bound, in every run for q = 7, 11, 13, 17, 23, 31 and 47 (1,533 runs, p up to 10000, at most
+0.95 of the bound used, and 0.75 for q = 47), and stops with several loops in 35 of 286 runs for q = 5
+(p < 3000), more often as p grows. About half of the squares through a coset left alone fit and
+take it in, so about 2q of them: 5 of 20 for q = 5, 32 of 68 for q = 17, 96 of 188 for q = 47.
+Whether such a square gives one loop or more depends on the directions in which the large loop
+passes the three edges of c given up on it and on the order in which it meets them, which is not
+read off the cosets nearby ("One square and a coset left alone"). And for one q the least number of such squares over the cosets of a
+run falls as p grows (for q = 7: 4.9 on average for p < 1000, 2.6 near p = 5500), so for p large
+enough against q some coset has none. A proof for every p, even for large q only, therefore
+cannot rest on chance alone: it needs a change nearby that gives such a coset a square, or a
+first phase that leaves no coset alone.
+
+*One square and a coset left alone (the count on paper; the rest by script).* Give every loop
+a direction. A loop that is a tree of squares passes all the edges of c it keeps at one coset
+the same way, up or down, and at the four cosets of each of its squares in turn one way and the
+other ("Joins that need no count"). Call the *tail* of an edge of c the element it leaves in
+that direction. Let a square fit, and let its four cosets, in their order round the square, go
+one way and the other in turn. Then each of its four edges of n joins the tail of one edge given
+up to the head of the next one round the square, so the new loops have directions too, and the
+element that follows a tail is now the one that followed the next tail: the map "the element
+that follows" is the old one after the four tails are moved one step round, a cyclic permutation
+of four things. Such a permutation is odd, so the number of loops changes by an odd number. Two
+consequences. For a set of s squares that fit, and one choice of a direction for every coset
+that goes one way and the other in turn round each of them, the tails of different squares are
+different elements, so the number of loops has the parity of p + s. And for a coset x left alone
+beside one large loop, with a square through x whose three other cosets lie on the large loop
+and go one way, the other, and the first again (x takes the direction of the middle one): the
+two loops become one or three, never two, and one exactly for one of the two orders in which the
+large loop can meet the three edges given up. So no single square of this kind is sure, and
+an even number of them never makes one loop of two: a change that is sure needs the order, or
+three squares, or directions that do not go in turn. `scripts/fair_pq_order.py square` measures
+it after the first phase above (q = 7, four p between 400 and 900, and q = 17, two p between 400
+and 1200; 267 cosets left alone). With directions in turn: one loop for 729 squares, three for
+733, two for none. With the other directions: one loop for 2,197, two for 2,171, three for none.
+The order is fixed by the tree, by where the paths from the three cosets meet in it, and that
+is far: of the 2,926 squares that give one loop, 17 have their three other cosets joined by at
+most 5 squares of the tree, and 2,586 by 12 or more. So nothing within a few squares of a coset
+left alone says which square takes it in, and a change of a fixed small size that is sure for
+every such coset was not found; what stays true is that each such square is one of two equally
+frequent cases, about 2q times over.
+
+*Parents given by an order (the tree on paper; the test by script; no rule found).* In the
+constructions of de Bruijn sequences by joining the cycles of necklaces, every cycle but one has
+a *parent* given by a formula (flip the last 0 of the necklace, or its first 1), a join
+exchanges what follows two words, one on each cycle, and so always makes one cycle of two; since
+no word serves two joins, the joins can be done in any order, and the rule gives a tree because
+each step brings the necklace nearer to the root (Sawada, Sears, Trautrim, Williams, Theorem 1
+and the four rules, p. 4). The proof that Kneser graphs are Hamiltonian joins two cycles by a
+cycle of four edges that has two opposite edges on them, and its work is to choose such joins
+that share nothing and that link all the cycles (Merino, Mütze, Namrata, Section 1.6.3, p. 9,
+and Theorem 41, p. 54). Both rest on a join of two. The graph here has none for q ≥ 5: a cycle
+of four edges would be a word of four letters n, 1/n, c, 1/c equal to 1, and the only candidates,
+c n^j c^(-1) n^i with i, j = ±1, would need r = ±1. The smallest exchange is the square, which
+takes four cosets at once (the first paper has joins of several cycles at one place for larger
+alphabets, with a condition on the tree, its Chain Property, p. 6). What does carry over is the
+order. Number the cosets 0 to p − 1 in any way and call the smallest coset of a square its
+*parent* and the three others its *children*. If every coset but 0 is a child of exactly one
+chosen square, and the squares fit, then every coset leads to 0 by parents, there are (p − 1)/3
+squares, and they form a tree of squares: one loop, with no count. So a parent rule here is a
+way to split the cosets other than 0 into the triples of children of squares that fit. The
+difference with the necklaces is that the three children must agree on their square, where a
+join of two asks nothing of the other children of a parent. `scripts/fair_pq_order.py sweep`
+tries the plainest rule, with the cosets in their order as integers: each coset in turn that is
+no child yet takes a square through it whose three children are no children yet, by one of four
+ways to choose. It leaves 9% to 12% of the cosets without a square for q = 5, 7% to 10% for
+q = 7 and 6% to 7% for q = 17 (p up to 2500), no fewer than squares drawn at random, and they
+gather at the end of the order (for q = 17 and the choice of the square whose largest coset is
+smallest, all of them in the last three tenths): the last cosets of any order find their
+squares used up. No formula for the triples was found.
+
+*Maps with one face (the count on paper; the tests by script; no rule).* When every coset has a
+direction and the squares go one way and the other in turn round each of them, the picture of
+"A surface whose boundary is the loops" is a *hypermap*: two permutations of the pq elements,
+the cycles of c (the cosets, in their directions) and the cyclic permutations of the four tails
+of the squares, whose *faces*, the cycles of the product, are the loops. The genus g of a
+connected hypermap is given by the numbers of cycles (Cori and Hetyei, formula (1.1), p. 4);
+here it reads
+
+    loops = 2 − 2g − p + 3s
+
+for s squares that join all the p cosets. So such a set is one loop exactly when
+3s = p − 1 + 2g: a tree of squares (g = 0), or two squares more for every three handles,
+and g ≡ 1 modulo 3 when p ≡ 2 modulo 3. It also says what one square does to a coset left
+alone beside a tree over the p − 1 others: with s = (p + 1)/3 squares there is one loop on a
+torus or three on a sphere. With other directions the surface has no consistent
+direction, so it is not a sphere, and three loops do not occur, as measured.
+
+*What the literature on such maps gives.* A hypermap with one face is called unicellular, and
+a hypertree when its genus is 0; every hypermap has spanning unicellular ones of its own genus,
+reached by taking its faces together two by two (Cori and Hetyei, Lemma 3.8 and Proposition
+3.9, p. 13). But *spanning* there lets each
+hyperedge be cut into smaller ones (pp. 4–5), and a square cut in part is not an exchange of
+edges of our graph: a square is taken whole or left. One-face maps of any genus are the plane
+trees with their vertices glued in groups of odd size (Chapuy, Féray and Fusy, Theorem 5,
+p. 7); the vertices here are the cosets, which cannot be glued. For ribbon graphs, where every
+edge touches two discs, the spanning subgraphs with one boundary circle are the feasible sets
+of a delta-matroid, with twisted edges allowed (Chun, Moffatt, Noble and Rueckriemen,
+Theorem 4.4, p. 15, and the exchange axiom, p. 4): of two such sets, one can be moved towards
+the other one or two edges at a time. `scripts/fair_pq_maps.py exchange` asks the same of
+squares for p = 11, q = 5, r = 3: there are 4,180 sets of 4 squares that fit and give one
+loop, and for 3,000 pairs of them the rule fails 17,584 of the 22,320 times it is asked. So
+none of the three gives a way to choose squares; what they give is the count.
+
+*Joins that keep the colours (the joins on paper; the test by script).* Call a piece
+*coloured* when its loop passes the edges of c of each coset one way and the colours change
+along each side of each of its squares. A join "four" of coloured pieces is coloured, after
+turning some of them round. So is a join "two" when c₀ and c₂ have the same colour in their
+piece and c₁ and c₃ the same colour in theirs: by "Joins that need no count" it is one loop,
+the two loops pass their edges in the same direction, and after turning one of them round the
+four directions go in turn. So, unlike a mixed piece, a coloured piece can be joined again and
+again, and each join asks only which pieces the four cosets lie in and their colours: a forest
+of parents with one bit each, no loop followed. This is the form of the proof for Kneser graphs
+("Parents given by an order"): pieces, joins that share nothing, and then only that the pieces
+be linked, by any choice of joins that links them. `scripts/fair_pq_maps.py colours` builds
+loops with these two joins alone (the count at the end is the number of pieces in every run).
+Taking first a join "four" for every coset still alone, the one that makes the smallest piece,
+leaves no coset alone (36 runs, q = 5, 7, 17, p from 400 to 1500). But the joins then stop at 3
+to 22 loops and never at one: a join "two" of this kind is almost never there by chance (13 in
+the 36 runs), because two cosets of one piece that are opposite corners of a square must be
+joined in the piece by a path of squares that goes round that square. Such *seats* can be laid
+on purpose. For q = 5 take the square of level 0 at b + r² and the squares of level 2 at b,
+b + 1 + r, b + 1 + r² and b + r + r²: a tree of 5 squares on 16 cosets, whose shifts by 2 in
+each of the directions 1, r, r², r³ are disjoint and cover the crystal, and the square of
+level 0 at b + 2r² is a join "two" of the piece of b and the piece of b + 2r². Laid in
+columns as far as they fit (they cover 0.48 to 0.82 of the cosets for p from 400 to 1500),
+they give 139 joins "two" in 14 runs, and the joins still stop at 4 to 15 loops. Columns of
+such pieces are not trees, so the argument above against a repeating tree does not rule them
+out; what is missing is the same as before: joins between the columns that can be followed,
+and what to lay where the fold by K cuts the pattern.
 
 *Where the bound is tight.* The share a/(a + m) is 1/2 or more when S has one class on the line
 (m = 1), so the bound 2/(q + 1) only binds when S has many classes there. For m = 1 the runs
@@ -817,8 +1622,9 @@ paths of the group (`IsPQ.exists_path_web`), and the mixture with the paths thro
 > traversal.
 
 The existence of the webs is a hypothesis there. The polygon webs below give them under conditions
-that Lean can check for a given p (`Paths/FairPolygons.lean`); that the conditions can be met for
-every large p is not in Lean.
+that Lean can check for a given p (`Paths/FairPolygons.lean`), and Lean also has that the
+conditions can be met for every p from some P(q) on (`Paths/FairPolygonsExistence.lean`), without
+a value for P(q).
 
 So for the whole line, **only the first obstacle remains**: proving that for every odd primes
 p, q (q ≥ 5, q ∣ p − 1) and r of order q, ℤ/p has a web with degrees in {2, 4} and at most
@@ -1001,6 +1807,19 @@ that is a large p. For q = 5 take α = 0.13, β = 0.17, B = 0.7/3: for p ≥ 10�
 and the four lines read 0.04 > 0.0329, 0.3329 < 0.3333, 0.3294 < 0.3333 and
 0.3401 ≥ 0.3333. ∎
 
+*In Lean* (`Paths/FairPolygonsExistence.lean`): the first sentence of this statement, for every
+prime q ≥ 5 (`exists_polygonChoice_of_large`: some P, and for every prime p ≥ P and every s ≠ 1
+with s^q = 1, a τ and an L with `PolygonChoice p q s τ L` and L (q + 1) ≤ 2p), and with it the
+fair traversal for the whole line from P on (`fair_order_pq_full_line_of_large`). The proof there
+is cruder than the one above and gives no value of P: Minkowski's theorem (Mathlib,
+`MeasureTheory.exists_ne_zero_mem_lattice_of_measure_mul_two_pow_lt_measure`) is applied to a box
+in place of a ball, in the lattice of the first q − 1 coordinates, of covolume p^(q−2); the q − 1
+shifts of the short vector are independent because the q-th cyclotomic polynomial is irreducible
+over ℚ (`Polynomial.cyclotomic.irreducible_rat`); and a target is reached by rounding its
+coordinates in that basis, in place of the Gram–Schmidt directions. The distance to the lattice
+is then still at most a constant times p^(1 − 1/(q−1)), with a larger constant, which is all the
+statement needs. The value P(5) = 10⁸ is on paper only.
+
 With the lemma on webs and the equal class use above, this gives:
 
 > **Theorem (on paper).** Let q ≥ 5 be prime. For every prime p ≡ 1 (mod q) with p ≥ P(q),
@@ -1017,9 +1836,11 @@ definition (2,339 webs), and its cycle followed element by element. For q = 7 it
 every prime with 84407 < p < 10⁷ (258 primes without, at most 84407; 2,724 webs below 200000
 built and checked), but there the proof starts near 10¹⁵, far above what was run, and for
 larger q farther still: between the computed range and P(q) nothing is proved. Lean has the step
-from the conditions to a fair traversal (`fair_order_pq_of_polygons`) and the case p = 601; it has
-neither the existence for large p nor the computation for q = 5. A second reading of the proof, with the runs done again and the webs rebuilt by
-separate code, found no gap.
+from the conditions to a fair traversal (`fair_order_pq_of_polygons`), the case p = 601 and the
+existence from some P(q) on; it has neither a value for P(q) nor the computation for q = 5, so
+"every p for q = 5" rests on the value 10⁸ proved above and on the program's run. A second
+reading of the paper proof, with the runs done again and the webs rebuilt by separate code, found
+no gap.
 
 *Orbit tours with every step +1 (by script).* The orbit tours above take steps ±1 between
 orbits. With steps +1 only they do not always exist: `fair_pq_web.py forward` counts none for
@@ -1169,6 +1990,129 @@ all the same (one set of residues, and a product of q cyclic orders of it), and 
 settle {n, c}, the smallest open generating set, if one loop with at most (pq + 1)/(2q)
 straight sites were proved for every p and r. That is not proved.
 
+*When the count is reached: trees of sites and cosets (on paper; the two cases by script).*
+Join each straight site to the q cosets of ⟨c⟩ that it meets (the site z holds one element
+(z, k) for each k, in q different cosets). A loop stays inside one connected part of this
+picture: a step by c stays in a coset, and a step by n leaves an element of a straight site for
+the coset of another element of the same site, because (z, k)n = (z, k − 1)c. The same
+equality says what one more straight site does: making z straight multiplies the permutation
+by the cycle (z, k) → (z, k − 1) of its q elements. So when the picture has no closed chain (it
+is a forest), every site added finds its q elements in q different loops and joins them, the
+loops are the connected parts, and there are exactly p − (q − 1)|U| of them. One loop with
+(p − 1)/(q − 1) straight sites, the least number possible, is therefore the same thing as a
+spanning tree of sites and cosets (one loop makes the picture connected, and it then has
+p + |U| points and q|U| = p + |U| − 1 joins). It needs p ≡ 1 modulo q(q − 1). Trying every set,
+there is none for p = 41, q = 5, r = 10 (the least numbers of loops are 37, 33, 29, 25, 21, 17,
+13, 9, 5, 3 for u = 1, …, 10) and none for p = 43, q = 7, r = 4 (37, 31, 25, 19, 13, 9, 5 for
+u = 1, …, 7). Whether such a tree exists for some larger p is not known here. The sets that do
+give one loop within the bounds have closed chains, and the forest count says nothing about
+them.
+
+*Straight sites in a run along a progression (by script; no rule is proved).* Take
+U = {0, d, 2d, …, (u − 1)d}: a case is then answered by two numbers, u and d. A coset whose
+sites are all turn sites is a loop of its own, so every coset must meet U, and for a run that
+is a condition on q points of ℤ/p: the points rᵏ⁺¹/((r − 1)d), taken around the circle, are
+never more than u apart. For each prime p ≡ 1 modulo q and each r of order q (one of r and
+1/r), `fair_pq_directed runs` takes u from the largest number that the bound
+2(pq − 1)/(q + 1) allows down to the least possible, then from there up to the half share, and
+for each u the steps d = 1, 2, … that pass this condition; it stops at the first run that gives
+one loop:
+
+| q | primes p | cases | one loop within the bound | within the half share | last p over the bound |
+|---|---|---|---|---|---|
+| 5 | p < 100000 | 4,774 | 4,760 | 4,773 | 241 |
+| 7 | p < 60000 | 3,015 | 2,985 | 3,015 | 953 |
+| 11 | p < 20000 | 1,120 | 989 | 1,118 | 4093 |
+| 13 | p < 20000 | 1,122 | 896 | 1,122 | 11831 |
+| 17 | p < 4000 | 280 | 11 | 280 | not reached (269 cases over it, the last p = 3911) |
+
+So in these ranges a run gives a Hamiltonian cycle within the half share in every case but
+three, which are small (p = 11, q = 5, r = 5 and p = 23, q = 11, both r; their orders 55 and 253
+are below 2000, where the turning orders found by search settle every generating set), and for q
+≤ 13, above the prime of the last column, a run is within the bound 2(pq − 1)/(q + 1) for every
+r. With the mixing of "A weaker target" above, which is on paper, the first gives a fair
+traversal for S = {n, c} and for every generating set with at least as many classes in N as on
+the line, and the second for every generating set of that group. For q = 5 a generating set with
+all its generators outside N on one line has one class on that line or both: with both,
+"Polygons along a progression" applies, and with one the half share is enough.
+
+None of this is a proof for every p. The search follows 41,715 runs for the 4,774 cases with q =
+5 and 33,000 for the 3,015 with q = 7, about ten a case, and 138,526 and 218,103 for q = 11 and
+13, over a hundred a case: a run that passes the condition gives one loop often, less often as q
+grows (the bound 2(pq − 1)/(q + 1) then leaves little room above (p − 1)/(q − 1): for q = 13 the
+last case over it is not far below the end of the range, and for q = 17 nearly every case below
+4000 is over it), and no pattern was found in which runs do. Several ways to a rule were tried
+on paper: trees of sites along one progression, or along one direction; trees of the squares of
+"A weaker target" laid out regularly in two or three directions; and a direct count of the loops
+of a run, which become the cycles of a map of ℤ/p that cuts the circle at the q points above and
+moves the arcs. The first ones are the patterns for which a reason is at hand (the forest
+count), and they need the q points to sit around the circle in an exact fit (gaps equal, or
+multiples of one another), which a prime p and an r of order q do not give. The last one is
+exact but gave no test for one cycle: the answer changes with where the q points sit, with no
+order that we could use. What is missing is the same as for the webs: one construction with a
+reason, for every p and r.
+
+*No placement of the q points makes one run safe (by script).* "Polygons along a progression"
+has a proof for large p because its conditions are inequalities between the gaps of q points
+of the circle, and the lattice argument places the points as near as wanted to any chosen
+figure. The same would work here if some figure of the q points gave one loop for a run
+whatever the exact numbers. The map of the paragraph above can be written out: when the q
+points go round the circle once in the order of the levels, with gaps g₁, …, g_q that add up to
+p, the loops of the run of u sites are the cycles of the map of ℤ/p that turns every gap inside
+itself by −u and then turns the circle by u (a residue at t past the start of a gap of length g
+moves by hg, h the least number with t + hg ≥ u).
+[`scripts/fair_pq_placements.cpp`](../../scripts/fair_pq_placements.cpp) checks this against
+the walk itself (2,000 random cases, no difference) and then draws placements at random, in any
+order of the levels, each tried about 30 times with the points and u moved by at most 0.4% of
+p: for q = 5 the best of 1,500 placements gives one loop in 15 tries of 30, and one loop comes
+in 20% of all tries; for q = 7, 10 of 29 and 16% (800 placements). When every gap divides u the
+map is the turn of the circle by u, one cycle because p is prime; with one gap that does not,
+one loop comes in 1,941 cases of 3,000, and with two in 1,472. So where a run gives one loop is
+decided by the exact numbers, a single gap out of fit is enough for that, and the proof of the
+polygons cannot be repeated with one run: a construction for one class on the line has to keep
+some freedom at the end, as the webs keep the choice of a closed walk.
+
+*Turning one site at a time, and a count of descents (the count on paper; the descents by
+script).* With one turn site the walk is one loop, with p − 1 straight sites. Make a straight
+site z a turn site: the walk then leaves (z, k) for the element that used to follow (z, k + 1).
+If the loop, read at the q elements of z, meets the level τ(k) next after the level k, the
+change keeps one loop exactly when k ↦ τ(k + 1) is one cycle of the q levels. For q = 3 that is
+one of the two cyclic orders, for q = 5 it is 8 of the 24. A *descent* repeats this, with a
+site chosen at random among those that allow it, until no site does.
+[`scripts/fair_pq_descent.py`](../../scripts/fair_pq_descent.py) runs five descents for each
+case. For q = 5 and p < 400 (34 cases) 168 of the 170 descents stop within the half share,
+u ≤ (p − 1)/2, and 36 within the bound 2(pq − 1)/(q + 1); they stop at 0.35p straight sites on
+average. The two others are for p = 31, at 16 and 23 sites against 15. For q = 7 and p < 400
+(33 cases) all 165 stop within the half share, at 0.29p on average, and 4 within the bound. For
+q = 3 and p < 200, 102 of 105 stop at (p − 1)/2, which is a turning order, and 3 stop one site
+above. So a descent is a quick way to the half share in nearly every case, and it is not a
+proof: a Hamiltonian cycle with more than (p − 1)/2 straight sites can have no site that
+allows the change.
+
+What limits it can be counted. Number the elements along the loop, from any one of them, and
+call a step of a cycle a *descent step* when it goes to a smaller number. Take the cycles
+(z, k) → (z, k − 1) of the straight sites and the cycles g → gc of the cosets of ⟨c⟩. Then
+
+  (descent steps of the sites − u) + (descent steps of the cosets − p) = (q − 1)u − p + 1.
+
+*Proof.* The loop is g ↦ (πg)c, π being the product of the site cycles, so for h = πg the
+element hc has the number of g plus one, except for the last g, where it has the first number.
+Leave the last g aside. If g is on a turn site, h = g and the coset step h → hc goes up. If g
+is on a straight site, h and hc are different elements, so hc goes down from h exactly when the
+number of g is below that of h: when the site step g → πg goes up. For the last g the coset
+step h → hc goes down to the first number, where the rule would say up (the site step from the
+last element goes down, and a turn site's element gives up). So the cosets have one descent
+step more than the site cycles have steps up, and the site cycles have qu steps in all: the
+two numbers of descent steps add to qu + 1. ∎
+
+Each cycle has at least one descent step, so both brackets count the ones in excess. This is
+the count of the trisections of a map with one face, twice its genus (Chapuy, Lemma 3;
+Sources), for the map with an edge for each element and a vertex for each coset, each straight
+site and each element of a turn site. For q = 3 a site allows the change exactly when its cycle
+has two descent steps, so a descent stops above (p − 1)/2 exactly when all the excess is at the
+cosets; nothing found here prevents that, and for q ≥ 5 a site with excess need not allow the
+change either.
+
 ### Sources
 
 - Hamiltonian cycles in the Cayley graphs of these groups: D. Marušič, *Hamiltonian circuits in
@@ -1193,6 +2137,14 @@ straight sites were proved for every p and r. That is not proved.
   subgroup of prime order and a quotient cycle through a double edge). The last two are the
   ones for the line ⟨c⟩, which is not normal: a Hamiltonian cycle of the quotient by ⟨c⟩ (the
   graph on ℤ/p with x joined to x + 1 and to rx) lifts when its product generates ⟨c⟩.
+- Maps with one face: G. Chapuy, *A new combinatorial identity for unicellular maps, via a
+  direct bijective approach*, Adv. Appl. Math. 47 (2011) 874–893
+  ([doi:10.1016/j.aam.2011.04.004](https://doi.org/10.1016/j.aam.2011.04.004),
+  [arXiv:1006.5053](https://arxiv.org/abs/1006.5053); pages of the arXiv version). Number the
+  half-edges along the face; a half-edge h is a down-step when the next one round its vertex,
+  σ(h), is not larger, and a down-step is a *trisection* when σ(h) is not the least half-edge of
+  its vertex (Definition 2, p. 6). A map of genus g with one face has exactly 2g trisections
+  (Lemma 3, p. 6). Used above for the count of descent steps.
 - Generators used a prescribed number of times: R. A. Rankin, *A campanological problem in group
   theory*, Proc. Cambridge Philos. Soc. 44 (1948) 17–25, for directed cycles on two generators
   α, β of any finite group. When the elements are split into directed cycles, each coset of
@@ -1244,11 +2196,139 @@ straight sites were proved for every p and r. That is not proved.
   more by an argument of C. Thomassen (there cited as Theorem 4 of L. D. Andersen,
   H. Fleischner, *The NP-completeness of finding A-trails in Eulerian graphs and of finding
   spanning trees in hypergraphs*, Discrete Appl. Math. 59 (1995) 203–214).
+  In Andersen and Fleischner: the definition, pp. 209–210; Theorem 3, p. 210 (NP-complete even
+  for linear hypergraphs regular of degree 3); Theorem 4, p. 211 (for edges of four vertices).
+  L. Lovász, *Matroid matching and some applications*, J. Combin. Theory Ser. B 28 (1980)
+  208–236, p. 220 and Theorem 2.3, pp. 220–221 (the largest forest when the edges have three
+  vertices). A. Goodall, A. de Mier, *Spanning trees of 3-uniform hypergraphs*, Adv. Appl.
+  Math. 47 (2011) ([arXiv:1002.3331](https://arxiv.org/abs/1002.3331)), Theorem 3.3, p. 6, and
+  the necessary condition of Theorem 3.5, p. 8. A. Dudek, A. Frieze, A. Ruciński, M. Šileikis,
+  *Loose Hamilton cycles in regular hypergraphs*, Combin. Probab. Comput. 24 (2015) 179–194
+  ([arXiv:1304.1426](https://arxiv.org/abs/1304.1426)), Corollary 4, p. 3. H. Hàn, J. Han,
+  P. Morris, *Factors and loose Hamilton cycles in sparse pseudo-random hypergraphs*, Random
+  Structures Algorithms 61 (2022) 101–125 ([arXiv:2001.07254](https://arxiv.org/abs/2001.07254)),
+  Theorem 1.5, p. 5. A. Frank, T. Király, M. Kriesell, *On decomposing a hypergraph into k
+  connected sub-hypergraphs*, Discrete Appl. Math. 131 (2003) 373–383 (pages of the report
+  EGRES TR-2001-02: the definitions, pp. 3 and 5; Corollary 2.6, p. 8).
+- Base blocks and residues in prescribed classes: R. M. Wilson, *Cyclotomy and difference
+  families in elementary abelian groups*, J. Number Theory 4 (1972) 17–47
+  ([doi:10.1016/0022-314X(72)90009-1](https://doi.org/10.1016/0022-314X(72)90009-1)), Theorem 3,
+  p. 25, and Theorem 5, p. 25 (difference families for every prime power above a bound).
+  M. Buratti, A. Pasotti, *Combinatorial designs and the theorem of Weil on multiplicative
+  character sums*, Finite Fields Appl. 15 (2009) 332–344
+  ([doi:10.1016/j.ffa.2008.12.007](https://doi.org/10.1016/j.ffa.2008.12.007)), Theorem 2.2 and
+  formula (2), p. 335.
+- Parent rules and joins of two cycles: J. Sawada, J. Sears, A. Trautrim, A. Williams,
+  *Concatenation trees: a framework for efficient universal cycle and de Bruijn sequence
+  constructions*, [arXiv:2308.12405](https://arxiv.org/abs/2308.12405), Theorem 1 and the parent
+  rules, p. 4, the Chain Property, p. 6. A. Merino, T. Mütze, Namrata, *Kneser graphs are
+  Hamiltonian*, [arXiv:2212.03918](https://arxiv.org/abs/2212.03918), Section 1.6.3, p. 9,
+  Lemma 38, p. 50, and Theorem 41, p. 54.
+- Maps with one face: R. Cori, G. Hetyei, *Spanning hypertrees, vertex tours and meanders*,
+  [arXiv:2110.00176](https://arxiv.org/abs/2110.00176), formula (1.1), p. 4, refinements and
+  spanning hypermaps, pp. 4–5, Lemma 3.8 and Proposition 3.9, p. 13. G. Chapuy, V. Féray,
+  É. Fusy, *A simple model of trees for unicellular maps*,
+  [arXiv:1202.3252](https://arxiv.org/abs/1202.3252), Theorem 5, p. 7. C. Chun, I. Moffatt,
+  S. D. Noble, R. Rueckriemen, *Matroids, delta-matroids and embedded graphs*,
+  [arXiv:1403.0920](https://arxiv.org/abs/1403.0920), the exchange axiom, p. 4, and Theorem 4.4,
+  p. 15.
 - Steps of prescribed sizes: O. Ağırseven, M. A. Ollis, *A coprime Buratti-Horak-Rosa conjecture
   and grid-based linear realizations* ([arXiv:2412.05750](https://arxiv.org/abs/2412.05750)):
   Buratti's conjecture and its extensions, Conjectures 1.1 to 1.3, p. 2, with the two-size
   theorems of Dinitz and Janiszewski and of Horak and Rosa; three sizes, Theorem 2.1, p. 6, and
   Theorem 3.6, p. 16; the constructions through residue classes, pp. 7–9.
+- Completing a pairing through pieces: J. Fink, *Perfect matchings extend to Hamilton cycles in
+  hypercubes*, J. Combin. Theory Ser. B 97 (2007) 1074–1076, the theorem and its lemma, p. 1075
+  ([doi:10.1016/j.jctb.2007.02.007](https://doi.org/10.1016/j.jctb.2007.02.007)).
+  D. G. Fon-Der-Flaass, *Extending pairings to Hamiltonian cycles*, Sib. Èlektron. Mat. Izv. 7
+  (2010) 115–118, Lemma 1, p. 116. F. Romaniello, *The pairing-Hamiltonian property in Cartesian
+  products of graphs*, [arXiv:2609.21682](https://arxiv.org/abs/2609.21682), Lemma 2.1, pp. 2–3.
+  P. Gregor, *Perfect matchings extending on subcubes to Hamiltonian cycles of hypercubes*,
+  Discrete Math. 309 (2009) 1711–1713, Theorem 2, p. 1712
+  ([doi:10.1016/j.disc.2008.02.013](https://doi.org/10.1016/j.disc.2008.02.013)). The property
+  itself and the graphs known to have it: A. Alahmadi, R. E. L. Aldred, A. Alkenani, R. Hijazi,
+  P. Solé, C. Thomassen, *Extending a perfect matching to a Hamiltonian cycle*, Discrete Math.
+  Theor. Comput. Sci. 17:1 (2015) 241–254, the definition and Theorem 1, p. 243.
+
+## Lovász's question: what is known
+
+Does every connected vertex-transitive graph have a Hamiltonian path? L. Lovász, Problem 11, in:
+R. Guy, H. Hanani, N. Sauer, J. Schönheim (eds.), *Combinatorial Structures and Their
+Applications* (Calgary, 1969), Gordon and Breach, 1970, pp. 243–246. Fair traversals would give
+one, so what is known there bounds what can be hoped for here.
+
+- **No graph without a path is known**, and only four connected ones on at least three vertices
+  without a Hamiltonian cycle: the Petersen graph, the Coxeter graph, and these two with each vertex
+  replaced by a triangle. None is a Cayley graph (K. Kutnar, D. Marušič, *Hamilton cycles and paths
+  in vertex-transitive graphs: current directions*, Discrete Math. 309 (2009) 5491–5500, p. 5491).
+- **Two opposite conjectures.** Thomassen: finitely many connected ones have no Hamiltonian cycle.
+  Babai: infinitely many, with longest cycle at most (1 − ε) times the number of vertices for some
+  ε > 0 (the same survey, p. 5491; L. Babai, *Automorphism groups, isomorphism,
+  reconstruction*, Handbook of Combinatorics, chapter 27, 1995, p. 25 of the
+  [author's version](https://people.cs.uchicago.edu/~laci/papers/hbk94.pdf), where he says that he
+  does not share Lovász's conjecture and includes Cayley graphs in his own).
+- **Cayley graphs of order pq** have Hamiltonian cycles by an older theorem: so does every connected
+  Cayley graph, on at least three vertices, of a group whose commutator subgroup is cyclic of
+  prime-power order (K. Keating, D. Witte, *On Hamilton cycles in Cayley graphs in groups with
+  cyclic commutator subgroup*, in: Cycles in Graphs, North-Holland Math. Stud. 115 (1985) 89–102, Main Theorem, p. 89;
+  for a commutator subgroup of prime order also E. Durnberger, the same page).
+- **Order pq is settled for cycles, Cayley graph or not**: every connected vertex-transitive graph
+  of order pq, p and q primes, has a Hamiltonian cycle, the Petersen graph apart (S. Du, K. Kutnar,
+  D. Marušič, *Hamilton cycles in vertex-transitive graphs of order a product of two primes*,
+  [arXiv:1808.08553](https://arxiv.org/abs/1808.08553), Theorem 1.2, p. 2; published in
+  Combinatorica 41 (2021) 507–543). It says nothing on how often each kind of edge is used, which is
+  what fairness asks. For the graphs of order pq that are not Cayley graphs it is the place to start.
+- **Hamilton decompositions** (all edges shared out among Hamiltonian cycles) give a fair traversal
+  at once: take each cycle once without each of its edges. Alspach asked whether every connected
+  Cayley graph of an abelian group has one (Research Problem 59, Discrete Math. 50 (1984) 115).
+  For other vertex-transitive graphs the answer can be no: infinitely many connected Cayley graphs
+  of valency 6 have none (D. Bryant, M. Dean, *Vertex-transitive graphs that have no Hamilton
+  decomposition*, [arXiv:1408.5211](https://arxiv.org/abs/1408.5211), Theorem 10, p. 7).
+- **For every n, only long cycles**: a connected vertex-transitive graph on n ≥ 4 vertices has a
+  cycle of length more than √(3n) (L. Babai, *Long cycles in vertex-transitive graphs*, J. Graph
+  Theory 3 (1979) 301–304, p. 301); for n ≥ 3, one of length at least (1 − o(1)) n^(3/5) (M. DeVos, *Longer cycles in vertex transitive
+  graphs*, [arXiv:2302.04255](https://arxiv.org/abs/2302.04255), Theorem 4, p. 3), then of length at
+  least a constant times n^(13/21) (C. Groenland, S. Longbrake, R. Steiner, J. Turcotte,
+  L. Yepremyan, *Longest cycles in vertex-transitive and highly connected graphs*,
+  [arXiv:2408.04618](https://arxiv.org/abs/2408.04618), Theorem 1.1, p. 2; Bull. London Math. Soc.
+  57 (2025) 2975–2990). Four preprints go further: a constant times n^(9/14) (S. Norin,
+  R. Steiner, S. Thomassé, P. Wollan, *Small hitting sets for longest paths and cycles*,
+  [arXiv:2505.08634](https://arxiv.org/abs/2505.08634), Corollary 2, p. 3); n^(2/3 − ε)
+  (M. Bucić, M. Christoph, A. Pokrovskiy, R. Steiner, *Towards the Lovász conjecture via sublinear
+  expanders*, [arXiv:2606.09742](https://arxiv.org/abs/2606.09742), Theorem 1.1, p. 2);
+  n^(1 − ε) (B. Li, A. Methuku, *A nearly linear bound for the Lovász conjecture*,
+  [arXiv:2609.38135](https://arxiv.org/abs/2609.38135), Theorem 1.2, p. 2); and a constant times
+  n, for n ≥ 3 (J. Ma, Z. Zhao, *Linear circumference in vertex-transitive graphs*,
+  [arXiv:2610.02053](https://arxiv.org/abs/2610.02053), Theorem 1.1, p. 1). A cycle through a
+  fixed share of the vertices agrees with both conjectures above: it is what Babai's conjecture
+  leaves room for.
+- **With enough neighbours, almost all the vertices**: a connected vertex-transitive graph in
+  which every vertex has d neighbours, d at least a constant times log³ n · log log n, has a cycle
+  of length (1 − o(1)) n (M. Christoph, Z. Hunter, B. Sudakov, *Thinning and sprinkling: from
+  robust sampling to almost Hamiltonicity*, [arXiv:2609.30165](https://arxiv.org/abs/2609.30165),
+  Theorem 1.8, p. 5); the preprint of Ma and Zhao has (1 − d^(−1/100)) n for d above a constant
+  (the same Theorem 1.1).
+- **Many neighbours are enough**: for each α > 0, the connected vertex-transitive graphs in which
+  every vertex has at least αn neighbours have a Hamiltonian cycle once n is large
+  (D. Christofides, J. Hladký, A. Máthé, *Hamilton cycles in dense vertex-transitive graphs*,
+  [arXiv:1008.2193](https://arxiv.org/abs/1008.2193), Theorem 2, p. 1; J. Combin. Theory Ser. B 109
+  (2014) 34–72). For Cayley graphs, and only for them, fewer are enough: there is a constant
+  c ≥ 1/200 such that every connected Cayley graph on n vertices, n large, in which every vertex
+  has more than n^(1 − c) neighbours has a Hamiltonian cycle (B. Bedert, N. Draganić,
+  A. Müyesser, M. Pavez-Signé, *The Lovász conjecture holds for moderately dense Cayley graphs*,
+  [arXiv:2603.08675](https://arxiv.org/abs/2603.08675), Theorem 1.2, p. 2). None of these
+  reaches the graphs of this note, where a vertex has a bounded number of neighbours, and none
+  says how often each kind of edge is used.
+- **Some generating sets, for every group**: a finite group G with at least 3 elements has a
+  generating set of at most log₂ |G| elements whose Cayley graph has a Hamiltonian cycle (I. Pak,
+  R. Radoičić, *Hamiltonian paths in Cayley graphs*, Discrete Math. 309 (2009) 5501–5508, Theorem 1,
+  p. 1 of the [author's version](https://www.math.ucla.edu/~pak/papers/hamcayley9.pdf)). They
+  conjectured (Conjecture 1, p. 9) that c log |G| random elements do too, with probability tending
+  to 1; N. Draganić, R. Montgomery, D. Munhá Correia, A. Pokrovskiy, B. Sudakov proved it
+  (*Hamiltonicity of expanders: optimal bounds and applications*,
+  [arXiv:2402.06603](https://arxiv.org/abs/2402.06603), Theorem 1.8, p. 4; Forum Math. Pi 14 (2026)
+  e23).
+- Surveys: D. Witte, J. A. Gallian (1984) and S. J. Curran, J. A. Gallian (1996), "Sources" above.
 
 ## What could be done next
 
@@ -1256,6 +2336,9 @@ straight sites were proved for every p and r. That is not proved.
   n odd, have an alternating order for jumps a, b whenever a, b and n have no common factor? A
   yes for n prime, a = t and b = 1/t would settle every group of order pq. We did not find it in
   the literature; it has not been asked anywhere outside this repository.
+- Lean: the joining rule for pieces that are single edges and 4-cycles, and "a linked cut gives a
+  fair traversal of {n, c}" ("Linked pieces in place of one path"). A cut would then be a
+  certificate that is checked by connectedness alone, shorter than a tour.
 - Graphs that are not Cayley graphs. The conjecture is about every connected vertex-transitive
   graph (one whose symmetries carry any vertex to any other), and everything proved here is for
   Cayley graphs. On pq vertices there are vertex-transitive graphs that are not Cayley graphs

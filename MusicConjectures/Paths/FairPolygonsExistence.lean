@@ -720,7 +720,7 @@ end Minkowski
 
 /-! ### Existence of `PolygonChoice` for all large primes `p` -/
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 1400000 in
 /-- **Existence of polygon webs for every large prime.** For every prime `q ≥ 5`, there exists
 `P : ℕ` such that for every prime `p ≥ P` and every `s : ZMod p` with `s ≠ 1` and `s ^ q = 1`,
 there exist `τ : ZMod p` and `L : ℕ` satisfying `PolygonChoice p q s τ L` and

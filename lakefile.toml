@@ -1,5 +1,5 @@
 name = "music-conjectures"
-defaultTargets = ["MusicConjectures", "KnownResults", "KnownResultsPaperLib", "KnownResultsCslib", "CFSG", "PaperLibDropped"]
+defaultTargets = ["MusicConjectures", "KnownResults", "KnownResultsPaperLib", "KnownResultsCslib", "CFSG", "Maroti", "PaperLibDropped"]
 
 [leanOptions]
 autoImplicit = false
@@ -32,12 +32,19 @@ rev = "96b06e67e8a5dcd1771cd5309f6c91213673b139"
 [[lean_lib]]
 name = "MusicConjectures"
 
-# A slice of Axiom Math's CFSG formalisation (Apache-2.0), copied unchanged at the commit with our
-# pins: the Burnside–Schur theorem, Mathlib imports only (CFSG/README.md). The whole repository
+# Two slices of Axiom Math's CFSG formalisation (Apache-2.0), copied unchanged: the Burnside–Schur
+# theorem and the automorphisms of the alternating groups, Mathlib imports only (CFSG/README.md). The whole repository
 # is about 12 GB to clone, so it is not a [[require]].
 [[lean_lib]]
 name = "CFSG"
-globs = ["CFSG.Permutation.BurnsideSchur.+"]
+globs = ["CFSG.Permutation.BurnsideSchur.+", "CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating", "CFSG.Mathlib.+", "CFSG.Shared.+"]
+
+# Bochert's theorem on the index of a primitive group, one file from Mahdi JafariRaviz's
+# formalisation of the orders of primitive groups (Apache-2.0), ported to our Lean version,
+# Mathlib imports only (Maroti/README.md).
+[[lean_lib]]
+name = "Maroti"
+globs = ["Maroti.Alternating.Bochert"]
 
 # Declarations this repository uses that PaperLib dropped at release v4.37.0 (it keeps only what
 # its papers import): credited copies from its v4.36.0 tag (Apache-2.0), trimmed to what we use,
@@ -77,12 +84,6 @@ name = "KnownResultsCslib"
 [[lean_lib]]
 name = "TwelveNotes"
 roots = ["MusicConjectures.Regions.TwelveNotes"]
-
-# The note clock of 15 notes is BCI, by computation: kernel checks of about 2.5 min in all, so out
-# of the default target. Build it with `lake build BCIFifteen`.
-[[lean_lib]]
-name = "BCIFifteen"
-roots = ["MusicConjectures.Chords.BCIFifteen"]
 
 # Cross-checks: statements the default target proves in general, checked again by enumeration
 # or through another definition, so out of the default target. Build them with

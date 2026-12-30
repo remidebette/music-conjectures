@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Id on Left to Solve | `alspach-hamilton-decomposition-abelian-cayley` (open, Lean statement `OMA.S_alspach_hamilton_decomposition_abelian_cayley.main`; open batch PR #223471 covers k = 2, k ≥ 3 remains open) |
-| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`); nothing sent |
+| Id on Left to Solve | `alspach-hamilton-decomposition-abelian-cayley` (open, Lean statement `OMA.S_alspach_hamilton_decomposition_abelian_cayley.main`) |
+| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`). Four neighbours in every finite commutative group, and six when one step goes all round, proved in Lean (`KnownResultsPaperLib/Combinatorics/Graph/FourNeighboursAll.lean`, `DeanSix.lean`). Six neighbours on a note clock proved in Lean for every number of notes (`MusicConjectures/Paths/EvenNoteClock.lean`), and in every finite commutative group, steps equal to their own opposite included (`SixNeighboursAll.lean`, `AlspachSix.isHamiltonDecomposableInto`). Eight neighbours: only when the steps split into two parts that each generate the group, or when one step goes all round and the six others generate a subgroup of 19 elements or more, or of index 2 with 13 or more (`EightNeighbours.lean`); any even number when the number of elements is prime (`HamiltonUnion.lean`). Nothing sent |
 
 ## The question (our words; the site's brief)
 
@@ -19,9 +19,10 @@ M. Maheo, "Hamiltonian decomposition of Cayley graphs of degree 4", J. Combin. T
 
 On the site: the Lean statement asks, for a finite abelian group, a symmetric set
 S of 2k elements without 0 and a connected Cayley graph, for k Hamiltonian cycles (Mathlib
-walks) with no edge in two of them and every edge in one. Another contributor's notes there say
-a reduction was sent that proves the case of 2 neighbours and isolates the case of 4 (the 1989
-theorem, not formalized) and the open case of 6 and more. Not checked by us. Our hexagonal pads have 6 neighbours, the first case not settled in general.
+walks) with no edge in two of them and every edge in one. In the repository
+that collects its answers (lefttosolve2/open-math-agents), the merged PR #262949 has a Lean 4.33.1
+proof for 4 neighbours, steps equal to their own opposite included (not compiled here). Our
+hexagonal pads have 6 neighbours, the first case that the journals do not settle in general.
 
 ### What is known
 
@@ -31,7 +32,9 @@ theorem, not formalized) and the open case of 6 and more. Not checked by us. Our
   cases of 6 (J. Liu, extended by E. Westlund). Their own theorem is for infinite graphs.
 - D. Bryant and M. Dean, J. Combin. Theory Ser. B 114 (2015),
   [doi](https://doi.org/10.1016/j.jctb.2015.05.007), arXiv:1408.5211, pp. 2-3: settled up to 5
-  neighbours; many cases of 6 (M. Dean 2006, 2007; Westlund 2012, 2014; Westlund, Liu and
+  neighbours (4: also C. Fan, D. R. Lick and J. Liu, Discrete Math. 158 (1996) 49-62, Theorem 3.6
+  p. 56, with the cases where a step is its own opposite); many cases of 6 (M. Dean 2006, 2007;
+  Westlund 2012, 2014; Westlund, Liu and
   Kreher 2009); groups of order p and p². Their main result: without commutativity it fails,
   for infinitely many Cayley graphs with 6 neighbours. They also report S. Wagon's check, which
   they repeated, that every connected vertex-transitive graph up to 31 vertices has a Hamilton
@@ -41,6 +44,24 @@ theorem, not formalized) and the open case of 6 and more. Not checked by us. Our
   circulant with 6 neighbours on an **odd** number of vertices; extended to every abelian group
   of odd order by E. E. Westlund, J. Liu and D. L. Kreher, Discrete Math. 309 (2009) 5106-5110.
   Not our 12.
+- **Three preprints of December 2026 claim more; they are not refereed, and we know of no confirmation.**
+  - Q. Peng and P. Wu, "Hamilton decompositions of six-regular abelian Cayley graphs" (14 December
+    2026), Theorem 1: every connected case with 6 neighbours. Their Lean package (repository
+    `zxcipo753/alspach-six-regular-abelian-cayley`) proves this statement from five published
+    theorems taken as hypotheses (4 neighbours; odd order; Dean 2006; Westlund 2012 and 2014). We
+    did not compile it or check its proofs.
+  - P. Wu and Q. Peng, "Hamilton decompositions of abelian Cayley graphs in all even valencies"
+    (13 December 2026), Theorem A: every even number of neighbours from 4 on, when at most one step
+    (counted with its opposite) can be left out with the rest still generating the group. It takes
+    the cases of 6 and 8 neighbours from the two other preprints.
+  - Q. Peng and P. Wu, "Hamilton decompositions of eight-regular abelian Cayley graphs"
+    (zenodo.25152780), Theorem A p. 1: every connected case with 8 neighbours, with a proof that uses a
+    computer. Its Lean package derives that statement from hypotheses that hold the finite lists and the
+    constructions (p. 55).
+
+  Below, "not covered" means: by no published theorem in this list. If the first preprint is right,
+  nothing with 6 neighbours is left open. Lean here proves that same statement, with no theorem taken as a
+  hypothesis (`SixNeighboursAll.lean`, below).
 - **Our graph is covered, twice**:
   - M. Dean, "On Hamilton cycle decomposition of 6-regular circulant graphs", Graphs Combin. 22
     (2006) 331-340,
@@ -59,7 +80,939 @@ So the existence of a splitting for the hexagonal pads is a known theorem (Dean 
 ours is the instance, its counts and the reading in music. A separate search found another
 splitting (0 3 6 1 4 7 10 2 11 8 5 9, 0 4 8 1 5 2 9 6 10 3 11 7,
 0 5 10 1 9 4 11 6 2 7 3 8; checked here: three tours, 36 different edges). PaperLib's
-`HamiltonDecomposition` and `AlspachCycle/CirculantHamiltonian` are related and not used here.
+`AlspachCycle/CirculantHamiltonian` has the case of 4 neighbours on an odd number of notes; it is not
+used here.
+
+**Tonnetz steps are always covered.** With steps `a`, `b`, `a + b` that generate the note clock, any two
+of them give the third. An odd number of notes is Dean 2007; a step that goes all round is Dean
+2006; otherwise the three steps reach parts of the note clock whose indices are at least 2 and have
+no common factor two by two, so one of them is at least 5 and Westlund 2014, Theorem 3.4, applies to it.
+
+## Proved in Lean here
+
+- **Six neighbours, in every finite commutative group** (`MusicConjectures/Paths/SixNeighboursAll.lean`,
+  `AlspachSix.isHamiltonDecomposableInto`). Any set of six elements, without 0, that holds the opposite of each of its
+  elements and generates the group: three Hamilton cycles, with no other condition. This is the case `k = 3` of Alspach's
+  question. The unconfirmed preprint claims it, from published theorems; here every step is checked by Lean.
+  - *Three ordinary steps* (`..._of_three_steps`). Draw an arrow from a step to another when the double of the second is a
+    multiple of the first. A step without an arrow serves by itself (`IndexThree.lean`, `LiftedIndexFive.lean`), and so
+    does one of index 1 or 2 (`DeanSix.lean`, `IndexTwoOutside.lean`). Otherwise there are two arrows in a row,
+    `a → c → b`; each divides the index by 1 or 2, so `a` has index 4, and `IndexFour.lean` settles it.
+  - *Steps equal to their own opposite*: two, four or six (`SquareBundleAll.lean`, `FourOwnOpposites.lean`,
+    `SixOwnOpposites.lean`).
+  - The items below are the theorems it rests on, the ones that came before it, and the counts made on the way.
+- **Four neighbours** (`FourNeighbours.lean`, `isHamiltonDecomposableInto_two`): any finite commutative
+  group, any `a`, `b` that generate it with `a`, `-a`, `b`, `-b` different. This is Bermond, Favaron and
+  Maheo's theorem without the steps equal to their own opposite. The proof is our own: lay the
+  group out in columns, exchange the two colours on one square per gap between columns, at heights
+  0, 1, 0, 1, … then 0, 1, 2, …, and follow the ends (`SwitchedTorus.lean`).
+- **Four neighbours, steps equal to their own opposite included** (`FourNeighboursAll.lean`,
+  `FourSteps.isHamiltonDecomposableInto`): any set of four elements, without 0, that holds the opposite of each of its
+  elements and generates the group. This is Theorem 3.6, p. 56, of Fan, Lick and Liu 1996.
+  - *Two such steps `a`, `b`, outside the group of the others*: `0`, `a`, `a + b`, `b` is a circle of four. One ordinary step
+    round it gives the same graph in another group, and the theorem above applies (their idea).
+  - *One of them a multiple of the ordinary step `s`* (`MoebiusLadder.lean`): `a = n s` cuts the group into `n` layers of four
+    places. One gap has no switch and the others one each, at two places in turn, so two layers can be added as a block.
+    Their paper gives the switches by a figure; ours are our own.
+  - *Four such steps*: the first item again, with the two steps chosen so that neither is the sum of the others.
+- **Eight neighbours in two parts** (`EightNeighbours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_parts`): the steps split into two parts, of 2 and 6 or of
+  4 and 4 elements, that each generate the group. Each part gives its own Hamilton cycles by the
+  theorems on this page, and they have no common edge (`HamiltonUnion.lean`). In the same way, any
+  even number of neighbours splits when the number of elements is prime. Many sets have no such
+  parts: on 14 notes, the steps 1, 2, 4 and 6.
+- **Eight neighbours, one step all round** (`EightNeighbours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_generator`): the multiples of `y` are the whole group, and
+  nothing is asked of the six other steps. Let `H` be the subgroup that they generate. If `H` has 18 elements or fewer, the
+  theorem on small subgroups below does it; the items here are for 19 or more. Examples: steps 1, 3, 6, 9 on 63 notes;
+  steps 1, 2, 4, 6 on 14 notes.
+  - *How*: `H` splits into three cycles (six neighbours), copied in each class of `H`. Each cycle gives two edges in
+    a row, in turn from gap to gap, and one of the two orders keeps the steps `y` in one piece (`Strands.lean`). `ManyTours.lean`
+    does this for any number of cycles; `LayerStages.State` now takes any number too.
+  - *An even number of classes* (`EvenManyTours.lean`, `ThreeChords.lean`): one gap is left over, and each cycle gives one
+    edge there. Draw `H` on a circle in the order of the multiples of `index · y`. The steps `y` stay in one piece if the
+    three edges share no place and cross an even number of times. On 13 places or more there are always three such edges:
+    without them, two edges of different cycles that do not cross cut the circle into parts of about the same size, which
+    forces whole steps into one cycle until one cycle has too many edges. No list of cases is used.
+  - *Source*: the third preprint above, Theorem 5.1 pp. 13–16, unconfirmed, joins the layers in the same way, and fills the gap
+    left over with three edges too, for 19 places or more. Our proof does not rest on it.
+  - *The number 19 comes from the proof*: the three pairs of edges must share no place, and choosing them one
+    after the other can lose 18 places. By computer, on random splits of note clocks into three cycles (thousands for each
+    size), there were always three such pairs from 12 notes to 21; none ever on 7 and 8 notes, and
+    some splits had none on 9, 10 and 11. This is a sample, not a proof.
+  - *Reach*: of the 4 120 271 choices of four steps on 9 to 100 notes that generate the note clock, none of them the half,
+    3 490 124 split into two parts as above, and this adds 502 260 when `H` has 19 elements or more (13 if its index is 2).
+    Of the 127 887 left, 112 489 have no step that goes all round, and in the 15 398 others `H` is small.
+- **Eight neighbours, the multiples of one step have index 2, 3 or 4** (`EightNeighbours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_index_le_four`): the six other steps generate a subgroup `H` of even index, with
+  19 elements or more; if its index is 2, then 14, 15 or 20 are enough. Example: steps 2, 3, 4, 6 on 42 notes, with 3 as
+  the step of index 3 and `H` the 21 even notes. Index 2 and 4 occur only in groups that are not note clocks.
+  - *How*: the layers are joined as above, but the step `y` now makes two, three or four tours, one in each class of its
+    multiples, and the three edges of the gap left over, one of each cycle, must join them.
+  - *Three tours* (`ThreeTours.lean`): two of the cycles have edges without a common end that join the three classes. If not,
+    every edge of a step `d` that leaves the class is in one cycle, and then an edge of another cycle does it. The third
+    edge is taken outside the class where the first two meet, away from their ends; whatever it is, one tour is left.
+  - *Four tours* (`FourTours.lean`): the three edges must form a tree on the four classes. Two steps lead round these classes.
+    If there is no such tree, one cycle has nearly all the edges of these steps. The two others have edges without a
+    common end that join different pairs of classes, and an edge of the first cycle completes the tree.
+  - *Two tours* (`TwoTours.lean`): a cycle has as many edges inside the one class as inside the other. So either one edge
+    across and one inside each class do it, or two cycles have only edges across. Then two of these, with an edge across of
+    the third cycle, meet the two circles in opposite orders; otherwise their ends would climb too fast to fit.
+  - *Reach on note clocks*: of the 127 887 choices on 9 to 100 notes that the two theorems above leave, this settles 40 725,
+    and 87 162 are left.
+  - *Reach in the other commutative groups* of 9 to 72 elements, steps equal to their own opposite left out: of 504 682
+    choices of four steps that generate, 132 022 split into two parts, this settles 137 187, and 235 473 are left. In
+    132 501 of these, the step makes too many tours for one edge of each cycle in each gap; in 54 202, any three steps
+    already generate the group, so there are no layers.
+  - *Known already among the choices left*: 189 of them, 21 on 49 notes and 168 in the group Z7 × Z7. B. Alspach, D. Bryant
+    and D. L. Kreher, *Vertex-transitive graphs of prime-squared order are Hamilton-decomposable*, J. Combin. Des. 22
+    (2014) 12–25, Theorem 4.3 p. 24, settle every connected vertex-transitive graph with p² vertices, p prime, for any
+    number of neighbours. It is not in Lean here.
+  - *Source*: Peng and Wu, *Hamilton decompositions of eight-regular abelian Cayley graphs* (zenodo.25152780), unconfirmed, Lemma 10.2
+    pp. 26–27, joins two or four tours by the same plan, by hand from 13 places in each class and by computer below. Our
+    proofs do not rest on it; they start at 7 and 5 places in each class and use no computer search.
+- **Eight neighbours, the multiples of one step have index 3** (`EightNeighbours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_index_three`): the six other steps generate a subgroup `H` with 19 elements or
+  more, of any index but 1. For an even index this is the theorem above; for an odd index it is `OddThreeTours.lean`.
+  - *How, for an odd index*: two gaps are filled together to join the three tours, the others two at a time. If a cycle goes
+    through the three classes in two edges in a row, these two edges join the tours. If none does, each cycle turns
+    somewhere: it comes into a class from a second one, stays inside for some edges, and leaves for the third. Not all
+    turns are in one class, since some edge joins the two others. Two cycles that turn in different classes give four
+    edges, two inside classes, that change nothing, and two to the third class, that join the tours. The cycles that are
+    left take a path away from these places. No counting and no list of cases is used.
+  - *Several tours at once* (`JoinTours.lean`): what one more exchange does when the steps up make several tours.
+  - *Reach*: of the 235 473 choices left in the groups of 9 to 72 elements that are not note clocks, this settles 15 024, and
+    220 449 are left. The smallest have 63 elements. On note clocks of 9 to 100 notes it settles none of the 87 162 left.
+- **Eight neighbours, one cycle of the layers joins all the tours** (`EightNeighbours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_index_le`): the six other steps generate a subgroup `H` of odd index `m`, with 24
+  elements or more, and the multiples of `y` have index `n`, not larger than `m`; if `n` is even, one of the six is a
+  multiple of `y`. For `n = 2`, 19 elements are enough. Example: steps 2, 3, 6, 9 on 60 notes, with `y = 2`.
+  - *How* (`OneJoins.lean`): each cycle meets every class of the multiples of `index · y`, so one cycle has edges enough to join all
+    the tours, one in each gap. An edge between two tours always makes one of them. The two other cycles fill the same
+    gaps two at a time. The number of gaps used must then be even; if `n` is even, the cycle starts with an edge inside a
+    class, which changes nothing.
+  - *A limit of this way*: if every step of the six leaves a subgroup of index 2 of `H` that contains `index · y`, each
+    edge changes the number of tours by one. Then `n` and `m` must be both even or both odd.
+  - *Reach*: 7 914 more choices on note clocks of 9 to 100 notes, 79 248 left; 1 524 more in the other groups of 9 to 72
+    elements, 218 925 left.
+- **Eight neighbours, the others generate a small subgroup** (`EightNeighbours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_small`): the six other steps generate a subgroup `H` with 18 elements or fewer, of
+  index `m ≥ 2`, none of the six is its own opposite, and the multiples of `y` have index `n`, at most `3 m - 2`. Left out: `m`
+  odd, and a subgroup of index 2 that holds `y` and none of the six. Examples: steps 2, 3, 6, 9 on 24 notes, with `y = 2`; steps
+  1, 2, 4, 6 on 14; steps (0, 1), (0, 2), (1, 0), (1, 2) in the pairs modulo 3 and 6, with `y = (0, 1)`.
+  - *A finite list for any number of layers* (`LayerBasesMany.lean`): cut the steps `y` open along the first gaps. What is left are
+    strands, with their ends below and above. Two gaps put on top may leave the ends joined in the same pairs. Then they can be
+    put on again, as often as we like. This is the method of `LayerBases.lean`, for three cycles in a layer.
+  - *The list* (`ThreeLayers1.lean` to `ThreeLayers4.lean`, by `scripts/alspach_three_layers.py`): 1 101 certificates, for 7 to 18
+    places, every three steps that generate the layer, every shift and both parities. Each starts with as few gaps as can be.
+  - *The groups that are not cyclic* (`ThreeLayersGroup.lean`, `ThreeLayersPair.lean`, by `scripts/alspach_three_layers_group.py`):
+    194 certificates more, for the pairs modulo 3 and 3, 2 and 6, 4 and 4, 2 and 8, 3 and 6, and the triples modulo 2, 2 and 4.
+    The kernel checks that the automorphisms of the group take every choice to one of them. The other groups with 18 elements
+    or fewer that are not cyclic have fewer than six elements that are not their own opposite (`ThreeLayersSmall.lean`).
+  - *Both limits belong to this way of joining*: `m - 1` gaps with three exchanges each join at most `3 m - 2` tours, and in the
+    case left out each exchange changes the number of tours by one, so that it never ends at one.
+  - *Reach*: 20 413 more choices on note clocks of 9 to 100 notes, 58 835 left; 23 378 more in the other groups of 9 to 72
+    elements, 195 547 left (steps equal to their own opposite are not counted). What is in the way, when each of the four steps is
+    tried as `y`: on note clocks, 49 030 have only steps that make too many tours, or no layers. In the other groups, 54 202 have
+    no layers at all: any three of the four steps generate the group. 132 501 have layers, but always too many tours; 7 160 have
+    a subgroup of 19 elements or more, and 1 684 only the case left out for parity.
+- **Eight neighbours, one step of order 3** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_three`): `y`
+  has order 3, and the six other steps are in six different classes modulo its multiples, none in the class of 0. Some of the
+  six may be their own opposites, and they may generate the whole group. Examples: steps 3, 6, 8, 9 on 24 notes, with `y = 8`;
+  steps (0, 1), (1, 0), (1, 1), (3, 0) in the pairs modulo 9 and 3, with `y = (3, 0)`, where any three steps generate.
+  - *From the classes to the group* (`LiftedOdd.lean`, `exists_tour_of_sep`): there are seven classes or more, and the theorem
+    on six neighbours gives three Hamilton cycles of the classes. Each lifts to one tour or to three.
+  - *Exchanges* (`TripleTours.lean`): two edges of a lifted tour, one `y` apart, for two edges of `y`. With three places
+    in a class, there is an exact rule: a cycle with exchanges lifts to one tour when two exchanges that come one after the
+    other are at different heights. The tours of `y` become one when the exchanges join the classes along a tree.
+  - *The tree* (`TriplePlans.lean`, `OrderThreeStep.lean`): the first cycle less an edge, if the two others lift to one tour each.
+    If not, one or two classes leave that path, and each is joined to its two neighbours in another cycle; one edge of the
+    path is left out for each. No computer search is used.
+  - *Reach*: 4 111 more choices on note clocks of 9 to 100 notes, 54 724 left; 32 191 more in the other groups of 9 to 72
+    elements, 163 356 left. Of these 32 191, 8 821 have no layers: any three of the four steps generate the group.
+- **Eight neighbours, one step of odd order** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_odd_step`): the
+  same for `y` of any odd order `k`, when its multiples have index `3 k - 2` or more. For `k = 3` it is the item above, where the
+  index is always enough. Example: steps 2, 4, 5, 14 on 70 notes, with `y = 14` of order 5.
+  - *One bundle* (`BundleStrands.lean`): a cycle of the classes lifts to `g` tours, `g` a divisor of `k`. Exchanges on `g - 1`
+    different tours make one of them, in any order of the columns. After that, in each free column there is a height where
+    one more exchange keeps one tour: the tour passes the `k` places of a column up or down, and as `k` is odd two places next
+    to each other are passed the same way. For an even `k` this can fail.
+  - *The tree* (`BundleTree.lean`), with `g ≥ g' ≥ g''` tours in the three bundles: a path of `g'` classes in the second cycle,
+    `g'' - 1` classes reached from it along the third, and the rest on the arcs of the first cycle, each hung at one end. The
+    ends are chosen so that at most one arc hangs on each class, but two on one class and none on another.
+  - *The heights* (`BundlePick.lean`, `BundleHeights.lean`): the first bundle, then the second, then the third. The numbers of
+    squares that meet in a class leave a free height each time; for the last two squares of the third bundle, one of the
+    first squares avoids one more height. No computer search is used.
+  - *Reach*: 4 260 more choices on note clocks of 9 to 100 notes, all with `k = 5`, 50 464 left. None in the other groups of
+    9 to 72 elements, which are too small. The order 7 begins at 133 elements.
+  - *What this way does not give*: fewer than `3 k - 2` classes, and an even order, where one more exchange can change the number
+    of tours by one whatever the height. The order 4 is the next item.
+- **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
+  six others are in six different classes modulo `y`, none of them the class of 0, and there are 13 classes or more. With four
+  heights only in each class, the exchanges are chosen in another order.
+  - *Six edges first* (`BundleMates.lean`, `BundleMatching.lean`): the bundles 1 and 2 need 3, 1 or 0 exchanges each. They are
+    put on edges with different ends, twelve classes at most; 13 classes are enough for that. Every second edge of each cycle
+    puts the classes in pairs, but for one class if their number is odd. Going along the pairs of one cycle and of the other in
+    turn, three pairs of the first meet at most four of the second, and three only if the way starts at the class that the
+    second leaves out. It must not stop at the class that the first leaves out: at most 7 starts are bad. Exchanges of the bundle 0 complete these edges to a
+    tree on the classes, and at most five of them have both ends among the twelve.
+  - *Parity* (`BundleSquares.lean`): if every bundle has an even number of tours, a tree works only for an even number of classes.
+    For an odd one, one more exchange is added between two classes of the same colour, when the tree is coloured with two
+    colours. All edges of `y` in classes of one colour are passed the same way, so one tour of `y` is left, at any height.
+  - *The heights of the six* (`BundleLabels.lean`): an exchange blocks one height in each of its two classes. A column of the
+    bundle 0 with both ends blocked is bad when the two heights differ by 2. On average a third of them at most are bad, so
+    some choice leaves at most one bad column, or two with the extra exchange.
+  - *The bundle 0, column by column* (`BundleFill.lean`): four strands have eight ends, joined in one of 21 ways. The kernel
+    checks a list of 311 sets of such pairings: whatever two free heights the next column has, a set of the list is reached.
+  - *Reach*: 6 130 more choices on note clocks of 9 to 100 notes, 44 334 left; 51 320 more in the other groups of 9 to 72
+    elements, all of 56, 64 or 72 elements, 112 036 left.
+  - *Not covered here*: fewer than 13 classes (next item), and the even orders from 6 on.
+- **Eight neighbours, a step of order 4, 5 or 6 with few classes** (`EightNeighboursFew.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_order_four_of_own`, `..._of_order_five_of_own`, `..._of_order_six_of_own`): the six
+  others are in six different classes modulo `y`, none of them the class of 0, and no step is its own opposite. Then the orders 4
+  and 5 are settled for every number of classes, and the order 6 for 12 classes or fewer.
+  - *The group in numbers* (`SmallLifts.lean`): three steps and `y` satisfy three relations with small coefficients. For given
+    order and number of classes there are finitely many such groups, fewer up to the order and the signs of the steps, and the
+    kernel checks that the list has them all.
+  - *The walks* (`FourWalks.lean`): for each group, four closed walks written as numbers. The kernel follows them and checks that
+    each passes every element once and that no edge is used twice. `scripts/alspach_small_lifts.py` finds the walks and writes the
+    lists: 492 groups for the order 4 and 7 to 12 classes, 822 for the order 5, 1464 for the order 6.
+  - *Reach*: 759 more choices on note clocks of 9 to 100 notes, 43 575 left; 33 852 more in the other groups of 9 to 72 elements,
+    78 184 left. Of these, 35 259 and 69 120 have no step with six different classes modulo it: that is the larger part.
+  - *Not covered*: the even orders from 6 on, but for the order 6 with 12 classes or fewer; odd orders `k ≥ 7` with fewer than
+    `3 k - 2` classes; steps that are their own opposites, when there are 12 classes or fewer.
+- **Eight neighbours, a step with two tours when the others generate everything** (`EightNeighboursTwoTours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_two_tours`): the multiples of `y` are a subgroup `E` of index 2; `z` is outside `E`,
+  has odd index `g` and order 6 or more; the two other steps are in `E` and generate it. On 30 notes: steps 2, 4, 5 and 6, with
+  `y = 2` and `z = 5`. There are no layers here: leave out any step but 5, and the others still reach every note.
+  - *Two circles* (`TwoTourStep.lean`): the two other steps split `E` into two Hamilton cycles (four neighbours). Each has its
+    copy in `E` and one, moved by `z`, in the other half. So there are three pairs of circles, `y` being the third, and `z` joins
+    the two halves, in `g` tours.
+  - *Exchanges of squares* (`FreeSquares.lean`): two edges of a pair, one above the other, change places with two edges of `z`.
+    Each pair must become one circle, and the `g` tours of `z` one tour.
+  - *Which squares* (`TwoCircles.lean`, `TwoTourTree.lean`): the tours of `y` take `g - 2` squares in a row, of two kinds in
+    turn; the first cycle takes one, which reaches the one class modulo `z` still missing. These `g - 1` squares lie along a tree
+    on the classes, so `z` has one tour. The second cycle takes one square more, between two classes of the same colour. It starts
+    in the class where the square of the first cycle starts, at another note. If this fails for three notes of the class, each of
+    them asks the two others for edges that they cannot both have. Of three places for the row, one avoids the two notes that are
+    left to avoid. The order 6 is used for the three notes and for the three places.
+  - *Reach*: 24 726 more choices on note clocks of 9 to 100 notes, 18 849 left. None in the other groups: a cyclic subgroup of
+    index 2 and another of odd index make the group cyclic.
+  - *Not covered*: `z` of order 4; the two other steps generating only a part of `E`; no step with two tours.
+- **Eight neighbours, a step with few, long tours** (`EightNeighboursLongTours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_long_tours`): `s` makes `d ≥ 3` tours of `m` notes; each of the three other steps
+  generates the group together with `s`, and they make `g 0`, `g 1`, `g 2` tours. Two of them may be in one class modulo `s`:
+  the earlier theorems on three bundles do not allow that. On 56 notes: steps 7, 2, 4 and 12, with `s = 7`, where 2 and -12 differ
+  by twice 7.
+  - *Counting*: the bundle of the step `r` needs `g r - 1` exchanges of squares to become one tour, and a tree on the `d` classes has
+    `d - 1`. So the sum of the `g r` must be `d + 2`, or a few more with squares that change nothing for `s`.
+  - *Growing the tree* (`PlaceSquares.lean`, `GrowSquares.lean`): each step goes round all classes, so from the classes already
+    joined, each of the three leads to another one. The square can stand at any note of its class, on a tour not used yet; each
+    earlier square of another step takes at most one note away.
+  - *One square more* when `d` is odd: the tree colours the classes with two colours; around an odd circle two neighbours have the
+    same colour, and a square between them keeps one tour.
+  - *Two squares more* (`AbsorbSquares.lean`, `PairOfSquares.lean`): two copies of one square, two notes apart along `s`, and
+    between them a square to a third class. The three act on `s` as the first one alone. This is the relation `e f e = e` of
+    H. N. V. Temperley and E. H. Lieb (Proc. Roy. Soc. London A 322 (1971) 251–280).
+  - *When there is room* (`FewTours.lean`, `LongTours`): a condition on the numbers `d`, `m`, `g r` alone. It holds if the sum is
+    `d + 2` or `d + 4`, or, for odd `d`, `d + 3` or `d + 5`, and `m ≥ (d + 3) g r` for each `r`.
+  - *Reach*: 2 856 more choices on note clocks of 9 to 100 notes, 15 993 left, the first ones on 56 notes. None in the other groups
+    of 9 to 72 elements.
+  - *Not covered*: a sum less than `d + 2` or more than `d + 5`; an even `d` with an odd excess, where parity stands in the way of
+    this method; short tours; a step that generates only a part of the group together with `s`.
+- **Eight neighbours, a step with long tours, any number of tours for the others** (`EightNeighboursStacks.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_stacks` and `..._of_many_tours`): as above, `s` makes `d ≥ 3` tours of `m` notes and
+  each of the three others generates the group together with `s`. Their numbers of tours `g r` add up to `d + 2` or more, without
+  an upper bound; `d` is odd or the sum is even. On 270 notes: steps 5, 3, 6 and 9, with `s = 5`.
+  - *Stacks* (`StackSquares.lean`): take three classes in a row along one step. Squares at an even number of heights in a row
+    start in the first class and in the second, in turn. One of the two orders keeps one tour of `s`: for two squares by
+    `Strands.one_or_one`, then two at a time by `e f e = e`. A stack of `k` squares joins `k + 1` tours of its step.
+  - *Room* (`StackRoom.lean`, `StackTours.lean`, `Stacked`): the three stacks keep apart, and the squares of the tree are put
+    around them, each on a tour chosen first. A condition on numbers alone; it holds if `m ≥ (d + 12) g r` for each `r`.
+  - *Reach*: little. Nothing on up to 100 notes. Of 60 000 choices drawn at random on 201 to 400 notes, the other theorems left
+    0.55 % and now 0.53 %; on 401 to 600 notes, 0.36 % and now 0.34 %. Most choices with room for stacks also have room for the
+    theorem on two steps that generate the group, below.
+  - *Not covered*: an even `d` with an odd sum; a sum less than `d + 2`; short tours.
+- **Eight neighbours, two steps that generate the group, in a large group** (`EightNeighboursHost.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_large`): each step makes at most `t` tours, two of them generate the group, and the
+  group has more than `t (12 t + 52)` elements. Nothing else is asked. So for given numbers of tours, only finitely many groups are
+  left, if two steps generate. `EightSteps.isHamiltonDecomposableInto_of_room` has finer bounds: `a` and `b` generate the group,
+  `c` and `d` generate a subgroup `K`. Its classes lie in `m₂` rows of `m₁`: `a` goes along a row, `b` from row to row. The
+  subgroup must be large enough for the numbers of tours (the module has the bounds). Examples the earlier theorems leave: steps 2,
+  4, 5 and 16 on 240 notes, one row of two classes; 4, 9, 6 and 30 on 900 notes, two rows of three classes, where only 4 and 9
+  generate together and neither meets all the classes.
+  - *Hosts*: `a` and `b` give two Hamilton cycles, `c` and `d` two cycles in each class of `K` (four neighbours, known). The cycle
+    with most of the edges of step `a` trades some of them with the cycles of the classes, a square at a time, and so joins them.
+    Only `2 (m₁ m₂ - 1)` squares are needed.
+  - *A trade* (`EdgeColours.lean`): each colour keeps two edges at every note, and two tours of one colour become one. Without
+    one of its edges a closed tour still joins the two ends of that edge.
+  - *Two trades at once* (`HostLayers.lean`): one trade can cut the host in two. Of two trades in a row, taken in one order or in the
+    other, one order keeps it in one piece (`Strands.one_or_one`). At a note `x`, each cycle of the class has two neighbours, and
+    they give the two orders. Two gaps between classes are closed together.
+  - *An odd number of gaps*: with an even number of classes, one gap is left for each of the two cycles. The other classes are joined
+    first, and one class last: one cycle joins it from below, the other from above (`HostWrap.lean`). These are again two trades in a
+    row. The cycles must share a step at the two ends of a turn, which fails near the switched squares of `c` and `d` only. The other
+    way (`HostTurn.lean`) closes the first gap for both cycles, near `x` and near `x + m₁ a`, by moving an exchange along whole
+    strands.
+  - *Rows* (`HostGrid.lean`): the cycle of `a` joins the classes of each row, one row after the other. Then the cycle of `b` joins
+    the rows. The trades of the first cycle do not cut the strands of the second.
+  - *Room*: each pair of trades changes the colours at seven notes in three classes, so what is asked of `K` does not grow with
+    `m₁` or `m₂`. A strand that is cut spoils three places: its own and those of its two neighbours in the cycle that is joined.
+  - *Reach*: nothing on up to 100 notes, nor in the other groups up to 72 elements. Above that it settles most of what the other
+    theorems leave, and more on larger note clocks. Of 12 000 choices of four steps drawn at random, none of which goes all round,
+    the other theorems (but for `EightNeighboursStacks.lean`) leave 22 % on 300 notes, 25 % on 600 and 34 % on 2 520; with this one
+    8 %, 4 % and 2 % are left.
+  - *Not covered*: no two steps that generate (steps with 6, 10, 15 and 30 tours, on any multiple of 30); steps so short that they
+    make more tours as the group grows.
+  - *Not covered*: a small `K`; no two steps that generate the group, as always when three are needed; an even number of classes or
+    rows with one of these differences.
+- **Eight neighbours, two pairs with two classes each** (`PairedSteps.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_index_two`): `a` and `b` generate a subgroup `H` with two classes, `c` and `d` a
+  subgroup `L` with two classes, and the four steps generate the group. Nothing is asked of the size. The smallest example has
+  16 elements: triples modulo 4, 2 and 2, steps (1, 0, 0), (1, 0, 1), (1, 1, 0), (1, 1, 1).
+  - *One trade for both pairs* (`PairedLayers.lean`): `a` and `b` give two cycles in each class of `H`, `c` and `d` two in each class
+    of `L`. A trade on a square of one edge of each pair joins two classes of `H` for one colour, and two classes of `L` for the
+    other. With as many classes on both sides, two trades for each new class are enough. No long cycle is needed at the start.
+  - *Crossing* (`SwitchedCrossing.lean`): with two classes, either some step has both colours on its way out of `H ∩ L`, or each
+    colour has all the edges of one step. If two colours of each pair share the same step, one of the two ways to match the colours
+    gives both trades. If not, going along `b` or along `-b` does.
+  - *Reach*: 24 543 more choices in the other groups of 9 to 72 elements, 53 641 left. No two steps generate the group in 24 829 of
+    those left before, and this settles 14 047 of them. None on note clocks, which have only one subgroup with two classes.
+  - *More classes*: the same steps work for any equal number of classes when both colours cross between enough classes. By
+    computer, such cycles were found in all but 9 of the 318 pieces needed up to 72 elements, which would settle 6 842 more.
+    There is no proof for every size.
+- **Eight neighbours, two generating steps with two tours each** (`PairedGenerators.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_tours`): `a` and `b` generate the group, the multiples of each have two classes, `c` and
+  `d` generate a subgroup `L` with two classes, and neither `a` nor `b` is in `L`. Nothing is asked of the size. The smallest example
+  has 12 elements: pairs modulo 6 and 2, steps (1, 0), (1, 1), (2, 0), (2, 1).
+  - *Start*: one colour has all the edges of step `a`, another all those of step `b`, so two tours each; `c` and `d` give two cycles
+    in each class of `L`. Each long colour trades once, with one colour of `L`, and both become one tour
+    (`exists_one_of_squares`). The trades exist by the crossing argument of the previous theorem.
+  - *Reach*: 10 349 more choices in the other groups of 9 to 72 elements, 43 292 left. None on note clocks, for the same reason.
+  - *Not covered*: the same shape when `a` or `b` makes four tours or more; the next theorem takes a part of it.
+- **Eight neighbours, two generating steps with as many tours each** (`EqualTours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_equal_tours`): `a` and `b` generate the group, the multiples of each have `m` classes,
+  `m ≥ 4`, `c` and `d` generate a subgroup `L` with two classes, `b` is not in `L`, and `4 b ≠ 0`. If `a` is not in `L` either, `c` or
+  `d` must join two classes of the multiples of `a` that are not neighbours along `b`. The smallest example has 32 elements: pairs
+  modulo 8 and 4, steps (1, 1), (1, 0), (0, 1), (2, 0).
+  - *First exchanges* (`TwoParts.lean`): `m - 2` squares of `a` and `b`, each in its own gap between classes, for `a` and for `b`.
+    Each of the two colours is then in two parts.
+  - *Last two*: each of these colours trades once with a colour of `L`, along the step `b`.
+  - *Two chosen edges* (`TwoEdges.lean`, `ColourSwitch.splits_cross`, `ColourSwitch.splits_of_not_plain`): two different edges of
+    the graph of two steps can be put in different cycles of a split into two Hamilton cycles. This is proved except for two edges
+    of the same step when each step generates the group alone. The pattern of the four-neighbour theorem does not repeat itself, so a move of it
+    does this.
+  - *Reach*: 9 476 more choices in the other groups of 9 to 72 elements, 33 816 left. None on note clocks, where two steps that
+    generate have numbers of tours without a common divisor.
+  - *Not covered*: different numbers of tours for `a` and `b`; the next theorem takes a part of it.
+- **Eight neighbours, two generating steps with even numbers of tours** (`EvenTours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_even_tours`): `a` and `b` generate the group, the multiples of each have an even number
+  of classes, `c` and `d` generate a subgroup `L` with two classes, neither `a` nor `b` is in `L`, and `c` is made of `2 a` and `2 b`.
+  The smallest example has 24 elements: pairs modulo 12 and 2, steps (1, 0), (2, 1), (4, 0), (1, 1).
+  - *Start*: the two Hamilton cycles of `a` and `b` (four neighbours), and two cycles in each class of `L`.
+  - *Two trades that keep a tour whole* (`SameWay.lean`, `ColourSwitch.keep_switched`): each long cycle trades once with a colour of
+    `L`. The colour of `L` becomes one tour. The long cycle stays one tour because it runs along the two edges it gives in the same
+    way: with an even number of classes, its edges of step `a` go forward in every other class of the multiples of `a`, and backward
+    in the others.
+  - *Reach*: 6 446 more choices in the other groups of 9 to 72 elements, 27 370 left. None on note clocks, where two steps that
+    generate cannot both make an even number of tours.
+  - *Not covered*: `a` or `b` in `L`; an odd number of tours, where the direction of the edges depends on the switches.
+- **Eight neighbours on every note clock of at most 100 notes** (`EightNeighboursClocks.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_note_clock`; `..._of_small_cyclic_group` for cyclic groups): nothing is asked of the
+  steps, only that they reach all notes. This is a finite check, not a proof for every size.
+  - *What is checked* (`ClockSquares.lean`): multiplication by a unit brings one step to a divisor `d` of the number of notes, with
+    `d` smallest. The kernel goes through the three other steps. It leaves out those that split into two pairs which each reach all
+    notes, since a theorem for every size settles them. For the others it reads a list.
+  - *A list is short*: start with one colour for each step, and exchange two colours on some squares, about 17 for one choice. The
+    kernel follows the four walks that come out and checks that each meets all notes once and that no edge is used twice.
+  - *How the lists were found*: by a random search (`scripts/alspach_note_clocks.py`, `.c`). With squares that never share an edge
+    the search always succeeded, on 9 821 choices; 11 873 others are multiples of these by a unit.
+  - *Reach*: the 15 993 choices on 9 to 100 notes that the theorems above left. None is left there.
+  - *Not covered*: note clocks of more than 100 notes, when no theorem above applies.
+- **The small groups**, by computer: the theorems above except the last nine leave 19 choices in 5 groups up to 16 elements, 7 up to
+  symmetry of the group; 450 in 14 groups up to 24 elements, 97 up to symmetry; 3 356 in 26 groups up to 32 elements, 223 up to
+  symmetry. Steps equal to their own opposite are not counted. A list of small groups alone would not finish the
+  problem: sets where any three steps generate are left too, and steps that make many tours of few layers, in groups of any size.
+- **What the choices left have in common**, by computer, up to 72 elements. Other ways to use the steps were tried for each
+  choice: (a) layers with enough gaps to join all tours; (b) three steps that still give six different neighbours modulo the
+  multiples of the fourth, so that cycles could be lifted; (c) a step whose multiples meet the subgroup of the others only
+  in 0; (d) two pairs of steps whose subgroups meet only in 0. None of these is a theorem here for eight neighbours; they
+  say where one could work. They were counted before the theorem on index 3 and the ones after it.
+  - *Note clocks*: of 21 360 left, 5 330 fit none of the four. The smallest are on 20 notes: steps 2, 4, 5, 6; 2, 4, 5, 8;
+    2, 5, 6, 8; 4, 5, 6, 8.
+  - *Other groups*: of 235 473 left, 59 654 fit none. The smallest is in the group of pairs `(i, j)`, `i` modulo 6 and `j`
+    modulo 2: steps (1, 0), (1, 1), (2, 0), (2, 1), now settled by `PairedGenerators.lean`.
+- **Six neighbours, one step all round** (`DeanSix.lean`, `isHamiltonDecomposableInto_of_generator`):
+  `c` generates the group; nothing is asked of `a` and `b` together. This is Dean 2006, Main Theorem
+  p. 331, by his construction: the multiples of `a` and `b` cut the group into layers, each split into
+  two tours (four neighbours), and the layers are joined by exchanges along a W-path, a path
+  of four edges that uses both colours (`WPath.lean`, `Layers.lean`). The easier case where `a` and `b`
+  generate the group together is `SixNeighbours.lean`, `isHamiltonDecomposableInto_three`.
+- **Tonnetz steps** (`isHamiltonDecomposableInto_tonnetz`): `a`, `b`, `a + b`, one of them going all
+  round. So on every note clock with a prime number of notes (19 or 31, say), and for steps 3, 4 and 7 on
+  the 12 notes and on every note clock of at least 15 notes that is not a multiple of 42.
+- **Two families with no step that goes all round** (`MusicConjectures/Paths/WindowTours.lean`): steps 2,
+  3, 6 on `6m` notes for `m ≥ 3`, and steps 3, 4, 6 on `12m` notes for `m ≥ 2`. Colour each edge by
+  its step and change the colour of a few edges that start in a window of the first places;
+  `Pattern.isHamiltonDecomposableInto` proves that one check on `n` notes settles every longer note clock
+  whose extra notes are a common multiple of the steps. On up to 60 notes, neither family is covered by
+  the refereed theorems compared here. Up to 31 notes there is the computation reported by Bryant and
+  Dean, and the first preprint above, unconfirmed, claims every case with 6 neighbours.
+- **54 more such families, by computer** (`scripts/alspach_families.py`, patterns in
+  `scripts/alspach_patterns.json`): together they contain, up to multiplication of the steps by a unit,
+  all 79 cases of the table below. Lean has no file for them: `EvenNoteClock.lean` proves every choice of
+  three steps on every note clock.
+
+- **Every layout on up to 36 notes** (`MusicConjectures/Paths/AllLayouts.lean`,
+  `layouts_le_thirtySix`): any three steps with six different neighbours that together reach every
+  note. `layouts_12` and `layouts_24` are the cases of 12 and 24 notes. A step going all round is Dean's
+  theorem; for the 77 other choices, up to a unit, the kernel checks three tours each
+  (`Layouts1.lean` to `6`, `scripts/alspach_layouts.py`). The same up to 48 notes would take 200
+  certificates, up to 60 notes 440.
+- **Steps `a`, `b`, `2b` with `b` of order 6, on any number of notes** (`SixLayers.lean`,
+  `isHamiltonDecomposableInto_of_order_six`; on a note clock, steps `a`, `x`, `2x` on `6x` notes with `a`
+  and `x` without a common factor). The multiples of `b` make layers of 6 notes; the exchanges
+  between layers repeat every second layer. No step needs to go all round.
+- **Layers of any size** (`AnyLayers.lean`, `isHamiltonDecomposableInto_of_layers`, for any finite
+  commutative group). Two of the steps, `b` and `c`, reach a subgroup `H` of 17 elements or more with
+  `x ≥ 3` classes, the layers. The steps `a` alone make `g` tours, one for each
+  class of `x a` in `H`. If `g` is odd and `g ≤ x`, or if `g < x` and no homomorphism from `H` to `ZMod 2` sends `b`, `c` to
+  1 and `x a` to 0, there are three tours. On a note clock of `x N` notes with steps `a`, `x p`, `x q`:
+  `g = gcd(a, N)`, and it is enough that `p` or `q` is even (`isHamiltonDecomposableInto_clock`).
+  - The proof is ours, on top of Dean's layers: exchanges first merge the tours of `a`; then the gaps
+    are filled two at a time, because for three notes in a row on a tour one of the two orders of
+    exchange always keeps one tour (`Strands.one_or_one`). Any two tours of a layer serve.
+- **An exchange in the last gap** (`WrapLayers.lean`, `isHamiltonDecomposableInto_of_layers_wrap`, for
+  any finite commutative group). An odd number `x ≥ 3` of layers of 17 elements or more, where parity
+  stops the exchanges above: one exchange more, from the last layer back to the first, gives three
+  tours. It needs `b` and `c` to have odd index in `H`, and `g ≤ x + 1` even. `ColumnTours.lean` and
+  `TourDirection.lean` build the tour of a layer that runs two edges, `x a` apart, the same way.
+- **More tours than layers** (`DoubleLayers.lean`, `isHamiltonDecomposableInto_of_layers_double`, for any
+  finite commutative group). Two merges in one gap: `g ≤ 2x - 1` odd with `x a` of order 3 or more, or
+  `g ≤ 2x - 2` even, without the parity obstruction, with `x a` of order 5 or more.
+- **Small layers** (`SmallLayers.lean`, `isHamiltonDecomposableInto_clock_small`, note clocks only). Layers
+  of 5 to 16 notes, `x ≥ 3` of them, and `g ≤ 2x - 1`. Cut open, the steps `a` have `2N` ends joined in
+  pairs. A block of two gaps that leaves the pairs as they are can be repeated without end, so one
+  certificate serves all numbers of layers of the same parity (`LayerBases.lean`). The kernel checks
+  233 certificates (`SmallLayers1.lean` to `4`, `scripts/alspach_small_layers.py`).
+- **As many layers as tours** (`isHamiltonDecomposableInto_clock_le`): steps `a`, `x p`, `x q` on `x N` notes,
+  any `N`, `x ≥ 3`, `gcd(a, N) ≤ x`.
+- **Six neighbours on any note clock** (`EvenNoteClock.lean`, `isHamiltonDecomposableInto_of_six`). For
+  natural numbers `n`, `a`, `b`, `c` with `a`, `b`, `c` all different, `0 < a`, `2a < n` and the same for `b` and `c`, and
+  `gcd(a, b, c, n) = 1`: `circulantGraph {a, b, c}` on `ZMod n` splits into three Hamilton cycles.
+  `isHamiltonDecomposableInto_of_sixSteps` says it for elements of `ZMod n`: `±a`, `±b`, `±c` six different
+  elements that generate. No other hypothesis; axioms `propext`, `Classical.choice`, `Quot.sound`.
+  `exists_three_hamiltonian_cycles` (`SixWalks.lean`) states it with Mathlib's notions only: three
+  Hamiltonian cycles as closed walks, no edge on two of them, every edge on one.
+  - *An independent check.* `scripts/alspach_audit.py` follows the cases of the proof without reading Lean: up to 160 notes
+    each of the 2 945 074 choices falls in one. For examples of each case it builds three tours, by lifting and exchanges
+    where the proof does (places searched at random), and checks them from scratch.
+  - *What is known.* For an odd `n` this is Dean 2007. For an even `n` the published pieces are Dean 2006 and
+    Westlund 2012 and 2014 (the join is in the item on `NoteClockSix.lean` below, and for the rest the
+    theorems on layers here). The preprint of Peng and Wu above claims the wider statement, for every finite
+    commutative group, and is unconfirmed; Bryant and Dean report the computation up to 31 vertices. The
+    proof here is ours.
+  - *An even `n` and a step `s` with `d ≥ 4` tours*, `d` dividing neither `2r` nor `2t`. The parities decide which
+    exchanges join the two bundles of the item below.
+    - `s` odd: `LiftedEven.lean` (`r` and `t` even, `d ≥ 3`), `LiftedParity.lean` (one of them even, `d ≥ 5`; none,
+      `d ≥ 7`).
+    - `s` even, so `d` even. On the notes, a labelling modulo 2 that goes up by one with `s` shows that the
+      shifts of the two bundles add up to `r + t` modulo 2, however the edges are shared
+      (`ShiftParity.lean`). So with tours of `s` of even length, one bundle has an odd number of tours if `r` and
+      `t` have different parities (`LiftedLong.lean`, `d ≥ 6`). If both are odd, the sharing can be chosen so that
+      both bundles have an odd number (`OddSplit.lean`); then the gaps to fill are odd in number, and one exchange
+      stands alone, the first or the last (`LiftedTwoOdd.lean`, `d ≥ 8`; the lone exchange is Liu's, 2003, as
+      quoted by Westlund 2014, Theorem 4.8 p. 121). `LiftedEvenIndex.lean` puts these together.
+    - `d` divides `r - t` or `r + t`: both steps go through the classes in the same order (`LiftedSameClass.lean`,
+      `d ≥ 6`).
+    - What is left has `d` = 4, 5 or 6. Then another step carries the exchanges, or `r` and `t` have a common factor
+      `x ≥ 3` with `n` and the theorems on layers apply, but for steps 5, 6 and 10, 20 or 40 on 90 notes (up to a unit):
+      three tours each, checked by the kernel (`NinetyLayouts.lean`).
+- **Six neighbours on any note clock with an odd number of notes** (`OddNoteClock.lean`,
+  `isHamiltonDecomposableInto_of_odd`). Three steps `a`, `b`, `c`, all different, with `0 < a`, `2a < n` and
+  the same for `b` and `c`, and `gcd(a, b, c, n) = 1`, `n` odd: three tours. This is Dean 2007, p. 92, with a
+  proof of our own. `isHamiltonDecomposableInto_of_not_even` puts it together with the next item: only `h4`
+  with an even `n` is left out, and the item above settles it.
+  - *The new part* (`LiftedOdd.lean`, `isHamiltonDecomposableInto_of_odd_index`), in any finite commutative
+    group: `s` has odd order, its multiples have odd index `d ≥ 7`, `r` and `t` are not among them, `r ≠ ±t`,
+    and the three generate the group. For `d ≥ 9` it is a case of Fan, Lick and Liu 1996, Theorem 3.15 p. 60;
+    for groups of odd order, of Westlund, Liu and Kreher 2009.
+  - *Why.* Modulo `s`, the edges of `r` and `t` make two Hamilton cycles of `d` classes (`FourNeighbours.lean`;
+    one tour walked twice when `r = ±t` there). Each lifts to a bundle of `2k + 1` tours. If a bundle is one
+    tour, the other and `s` have four neighbours, and the same theorem splits them. If not, exchange edges
+    with those of `s` (`LiftedTours.lean`): in two gaps next to each other at the heights 0, 2, … and 1, 3, …,
+    which joins the bundle, then in the other gaps in pairs, one undoing what the other does
+    (`LiftedRows.lean`). The second bundle needs only its two gaps. The `d` tours of `s` become one
+    (`LiftedColumns.lean`) when three classes in a row of one cycle lie well in the other. Since `d` is odd,
+    the steps of one cycle read in the other cannot be even and odd in turn all the way round, and that gives
+    the three classes (`LiftedChoice.lean`).
+  - *The rest.* When no step has `d ≥ 7` as above, two steps have a common factor `x ≥ 3` with `n` and the third
+    makes at most `2x - 1` tours: the theorems on layers.
+- **Six neighbours on any note clock, but for one case** (`IndexTwoNoteClock.lean`,
+  `isHamiltonDecomposableInto_of_not_index_four`). The statement of the next item without `h2`: if a step
+  alone reaches every second note and the two others together reach every note, there are three tours
+  (`IndexTwo.isHamiltonDecomposableInto_natCast`). This is Westlund 2012 on note clocks, with our own proof.
+  Two tours share the edges of `r` and `t`. In one of them, find an edge from an even to an odd note that
+  `s` moves to an edge passed the same way round, and exchange these two edges with the two edges `s`
+  between them: the two tours of `s` become one, and the other stays one. If there were no such edge, `s`
+  would turn the direction of every edge, and going on by `s` leads back after an odd number of turns
+  (`IndexTwoColumns.lean`). When that count does not apply, a direct look at the tour finds the edge
+  (`IndexTwoRows.lean`). In a finite commutative group, `IndexTwo.isHamiltonDecomposableInto` asks more than
+  Westlund 2012: a step `r` or `t` that is not a multiple of `s` must make an odd number of tours, and
+  the group must not have 12 elements. On note clocks the first always holds, and 12 notes are in
+  `AllLayouts.lean`. The item below drops both conditions.
+- **A step of index 2 in any finite commutative group** (`IndexTwoGroups.lean`,
+  `IndexTwo.isHamiltonDecomposableInto_of_index_two`). `±s`, `±a`, `±b` are six different elements, `s`
+  alone makes two tours, `a` and `b` generate the group: three Hamilton cycles, unless `a` alone and `b`
+  alone make two tours each as well (then `IndexTwoAll.lean` settles it, below). This is Westlund 2012, Main result p. 3229, but for the case left
+  out, with our own proof; the preprint of Peng and Wu above claims all of it, and is unconfirmed.
+  - *What was missing* (`IndexTwoEven.lean`, `hasCross_of_even`): `a` and `b` both make an even number of
+    tours, one of them 4 or more. Then the switches of `FourNeighbours.lean` never give the exchange.
+    Each of the two tours that share out the edges of `a` and `b` runs along its step where a
+    homomorphism to `ZMod 2` is 0 and against it where it is 1, whatever squares are switched
+    (`IndexTwoPairs.lean`, `dir_of_next`), and with those switches `s` turns every edge.
+  - *What works.* Two switched squares `s` apart, if only one of `a` and `b` leaves the multiples of `s`;
+    `s + b` or `s - b` apart, if both do. Zigzags and a staircase fill all gaps between the columns but
+    two. A switch at the height that this asks for cuts the tour across the columns in two parts, and a
+    switch in the last gap, where the parts meet, joins them again (`exists_two_switches`).
+  - *Count* (`scripts/alspach_index_two.py 72`). Of the 48 648 choices of three steps on products of two
+    note clocks up to 72 elements, 4 235 are in the case that was missing; the script builds the two
+    tours and finds the exchange for each.
+- **Three steps of index 2, in any finite commutative group** (`IndexTwoAll.lean`,
+  `IndexTwo.isHamiltonDecomposableInto_of_three`). Each of `s`, `a`, `b` alone makes two tours, `b` is not a multiple of
+  `a`, and the six neighbours are different: three Hamilton cycles. This is the case that the item above leaves out, so with it all of
+  Westlund 2012, Main result p. 3229, is in Lean, with our own proof. The colours of `a` and `b` are exchanged on three
+  squares, and one exchange with `s` joins its two tours.
+- **A step of odd order, in any finite commutative group** (`LiftedOddOrder.lean`,
+  `LiftedTours.isHamiltonDecomposableInto_of_step_odd_order` and `..._same`). `s ≠ 0` has odd order; its index is 7 or more and
+  `r`, `-r`, `t`, `-t` are different modulo `s`, or its index is 6 or more and `r = ±t` modulo `s`. Three Hamilton cycles. Each
+  bundle then has an odd number of tours, so no parity stands in the way. For a group of even order the first is a case of
+  Westlund 2014, Theorem 3.4 p. 119, with our own proof. The unconfirmed preprint claims both items.
+- **A step of even order and even index beside a step of odd index, in any finite commutative group**
+  (`LiftedOddStep.lean`, `LiftedTours.isHamiltonDecomposableInto_of_even_order`). `s` has even order and its
+  multiples have even index 8 or more, the multiples of `r` have odd index, `r`, `-r`, `t`, `-t` are
+  different modulo `s`, and the three generate the group: three Hamilton cycles. This is a case of
+  Westlund 2014, Theorem 3.4 p. 119, with our own proof; the preprint of Peng and Wu above claims all of it,
+  and is unconfirmed.
+  - *Why.* The exchanges of the two items on even `n` need one bundle whose shift is odd. The bundle of the
+    colour of `r` always has one, whatever squares are switched: with an even shift, a labelling modulo 2 that
+    goes up with `s` could be constant on it, and its changes along `r` would add up to 0; but they add up
+    to 1 round each of an odd number of cosets.
+  - *What it covers.* With `s` as above, some step has odd index exactly when the elements whose order is a
+    power of 2 form a cyclic group.
+  - *Count* (`scripts/alspach_even_order.py 72`): 1 476 of the same 48 648 choices, none of them covered by
+    the theorem on a step of index 2, or by those on a step of odd order or a step that generates.
+- **A step of even order and even index, by one straight zigzag** (`LiftedStraight.lean`,
+  `LiftedTours.isHamiltonDecomposableInto_of_straight`), in any finite commutative group, with no step of odd
+  index needed. `s` is as in the item above, and `r`, `-r`, `t`, `-t` are different modulo `s`. Let `g = r + t`,
+  and let `k` be the index of the subgroup `D` of `s` and `g`. If `k r - g` with `s`, and `k t - g` with `s`,
+  give all of `D`, and the first tour below has an odd shift: three Hamilton cycles. Also a case of Westlund
+  2014, Theorem 3.4 p. 119, with our own proof, and also claimed by the unconfirmed preprint.
+  - *Why.* Switching squares, as in `FourNeighbours.lean`, cannot give an odd shift when no step has odd
+    index: round a square the changes of a labelling modulo 2 add up to 0, so no switch changes the parity of
+    a shift, and it stays that of the multiples of `r`, which is even. Exchange the two colours along the
+    zigzag `r`, `t`, `r`, `t`, … through `D` instead. The two bundles then have a formula: the place `i` is
+    `(i + 1) r - ⌊i/k⌋ g` in one and `i t - ⌊i/k⌋ g` in the other.
+  - *Count* (the same script): no step of odd index and none of the theorems named above, 10 564 choices. For
+    3 766 of them an odd shift is not excluded, and the straight zigzag settles 2 014; the script walks both
+    tours.
+- **A step of even order and even index, the classes not bipartite** (`LiftedOddRing.lean`,
+  `LiftedTours.isHamiltonDecomposableInto_of_not_bipartite`), in any finite commutative group. `s` has even
+  order 6 or more and even index 8 or more, `r`, `-r`, `t`, `-t` are different modulo `s`, the three generate
+  the group, and no homomorphism to `ZMod 2` sends `s` to 0 and both `r` and `t` to 1: three Hamilton cycles.
+  Nothing is asked of the shifts, which can both be even. Also a case of Westlund 2014, Theorem 3.4 p. 119,
+  with our own proof, and also claimed by the unconfirmed preprint.
+  - *Why it was missing.* When both shifts are even and the graph of the classes modulo `s` is bipartite, all the
+    closed tours can be directed so that every exchange with `s` keeps the directions, and the count of tours
+    then has the wrong parity (as in "Parity, and one exchange more" below). When that graph is not bipartite, some
+    edge of the second tour joins two places of the first an even number of steps apart, and the directions
+    do not fit there.
+  - *What works.* Each tour gives away one whole gap, as for an odd number of classes (`LiftedZigzag.lean`). The
+    first also makes one exchange in every other gap but one. The columns of `s` are then joined in a ring with
+    an odd number of columns. Each is two arcs, which trade places from one column to the next, so an odd
+    ring makes one tour (`OddRingRows.lean`). The heights are 0 and 1 in turn, but 0, 2, 1, 3 at the place
+    where the second tour comes in; this is where the order 6 is used.
+  - *Count* (`scripts/alspach_even_order.py 72`): 4 848 of the 10 564 choices of the item above, 4 032 of them
+    not settled by the straight zigzag. The script also draws the exchanges on 150 small grids.
+- **A step of even order and even index, the classes bipartite too** (`LiftedParallel.lean`,
+  `LiftedTours.isHamiltonDecomposableInto_of_even_order_index`), in any finite commutative group. `s` has even order and
+  even index 8 or more, `r`, `-r`, `t`, `-t` are different modulo `s`, and the three generate the group. Three Hamilton
+  cycles, whatever the size, when the order of `s` is 6 or more; and when it is 4, if a homomorphism to `ZMod 2` sends `s`
+  to 0 and both `r` and `t` to 1. Nothing is asked of the shifts. A case of Westlund 2014, Theorem 3.4 p. 119, with our own
+  proof, and also claimed by the unconfirmed preprint.
+  - *Why it was missing.* Both shifts even and the classes bipartite: exchanges of squares with `s` alone have the wrong
+    parity (on paper).
+  - *What works.* **One** whole gap, given by the first tour only. It is not made of squares, so the parity does not hold any
+    more. The exchange of a whole gap, and an exchange between two columns that run the same way, are the method of Liu 2003,
+    Lemma 3.18, as quoted by Westlund (Theorem 5.9 p. 123). The choice of the other exchanges is ours: pairs of them on the
+    first tour, and on the second a block about one class and a lone one that joins the class after it.
+  - *Why it is one tour of `s`.* Label the places so that the label is kept along the edges. The changes of the label up each
+    column, added with signs, give zero at the lone exchange, and then no label changes (`ParallelRows.lean`, `ParallelColumns.lean`).
+  - *Count* (`scripts/alspach_lattices.py 8 160`): with this theorem, the choices settled by patterns alone went from 124 to 18.
+- **The same with a step of order 4** (`LiftedOrderFour.lean`, `LiftedTours.isHamiltonDecomposableInto_of_even_order_even_index`), in any
+  finite commutative group. `s` has even order 4 or more and even index 8 or more, `r`, `-r`, `t`, `-t` are different modulo
+  `s`, and the three generate the group: three Hamilton cycles. Nothing is asked of the shifts, nor of the graph of the classes.
+  A case of Westlund 2014, Theorem 3.4 p. 119, with our own proof, and also claimed by the unconfirmed preprint.
+  - *A picture for the tour of `s`.* Take the columns as points, the column 0 being also the last one, and the exchanges as
+    lines between them. If the lines join all the points and make one cycle, of odd length, the columns are one tour: the changes of
+    a label at the two exchanges of a column are opposite, so round an odd cycle each is its own opposite, and is 0.
+  - *The rule.* The first tour gives its last gap away whole and makes pairs of exchanges. The second makes one exchange from the
+    column 0 to a column of odd number, which closes the odd cycle. When its shift is 0 modulo 4 it needs two more: from the columns 1
+    and 2, which hang by one line each. An edge of odd length always exists, so the classes need not be bipartite.
+  - *Heights.* With 4 heights there is little room. That they can be chosen is a finite check, on heights modulo 4 and on which columns are
+    next to which, done by the kernel (`fits_check`).
+  - *Count*: with this theorem no choice in a product of two note clocks up to 240 elements rests on a pattern alone.
+- **A step of index 6, of any order** (`LiftedIndexSix.lean`, `LiftedTours.isHamiltonDecomposableInto_of_index_six`), in any finite commutative
+  group, with `r`, `-r`, `t`, `-t` different modulo `s`: three Hamilton cycles. A case of Westlund 2014, Theorem 3.4 p. 119, with our own proof, and
+  also claimed by the unconfirmed preprint.
+  - The classes modulo `s` are `ZMod 6`, and up to signs and order `r` is 1 and `t` is 2. So `6 r = a s`, `t = 2 r + b s`: the order of `s`, `a` and `b` say all.
+  - The cycles `0 2 3 4 5 1` and `0 5 3 1 2 4` share out the edges between classes. The first climbs `a + 2 b`, the second 0.
+  - `s` of even order: if `a` is odd, one shift is odd and the other even, and `LiftedLong.lean` ends the proof. If `a` is even, one square is enough
+    (`LiftedOneSide.lean`, `LiftedOddLines.lean`).
+  - `s` of odd order: the second tour goes through three given columns in two ways, whose ends are `b` and `-b` apart. Modulo an odd number one of the
+    two is even, and then the exchanges fit.
+  - **Together** (`isHamiltonDecomposableInto_of_even_index_six_le`): every step of even index 6 or more serves, of any order, when neither `2 r` nor `2 t` is a
+    multiple of `s`.
+- **A step of index 4, of any order** (`LiftedIndexFour.lean`, `LiftedTours.isHamiltonDecomposableInto_of_same_class_four` and
+  `..._of_opposite_class_four`), in any finite commutative group, with `r - t` or `r + t` a multiple of `s`, `s` of order 3 or more, and `±s`, `±r`, `±t`
+  six different elements that generate the group: three Hamilton cycles. The unconfirmed preprint claims it too.
+  - `4 r = a s` and `t = r + b s`. The first tour takes `t` in every second gap, or in one gap of four, and the second takes the others. The shifts are
+    `a + 2 b` twice, or `a + b` and `a + 3 b`. If the order `m` of `s` is odd, or `a` and `b` are not both even, one of the two ways gives shifts that are not
+    multiples of `m`, with an odd greatest common divisor. If `m`, `a` and `b` are even, `LiftedSameClassEven.lean` ends the proof.
+  - *One rule for the exchanges.* The larger bundle makes a block in the gaps 0 and 1, from the height 0, and one exchange more in the gap 3. The other
+    makes a block in the gaps 2 and 3, from the height 0 too. The single exchange arrives in the column 0 just below the block of the second
+    tour. Exchanging the two tours or starting one gap later changes the sign of `b`, and one of the two signs always leaves room.
+  - *Why it is one tour of `s`.* The two blocks alone leave two pieces. The single exchange has an end in each piece, on both sides of one cut
+    (`four_columns`).
+  - **Together** (`isHamiltonDecomposableInto_of_even_index_four_le`): every step of even index 4 or more serves, of any order, when neither `2 r` nor `2 t`
+    is a multiple of `s`.
+  - *Count* (non-cyclic groups up to 200 elements): of the choices that in print rest on Westlund 2014 alone, those that Lean had only under conditions
+    on numbers go from 378 to 39, all with steps of index 5. `LiftedIndexFive.lean`, next, proves these too.
+- **A step of index 5, of any order** (`LiftedIndexFive.lean`, `LiftedTours.isHamiltonDecomposableInto_of_index_five`), in any finite commutative group,
+  with `2 s ≠ 0`, `r` and `t` not multiples of `s`, `r ≠ t` and `r + t ≠ 0`: three Hamilton cycles. The unconfirmed preprint claims it too.
+  - `5 r = a s` and `t = l r + w s`, where `l` is 1 or 2 up to signs. When `l = 1`, or when the tours of `t` can be chosen freely, the rule of `LiftedOdd.lean` for
+    index 7 or more works at index 5 as it is.
+  - *Otherwise the second tour goes two columns at a time.* Two blocks share their middle column, and their windows of heights do not meet, because each number
+    of tours is at most half the order of `s` when neither shift is a multiple of that order.
+  - *When `5 r = 0` and `s` has odd order*, tours through the classes in the orders 0, 1, 2, 4, 3 and 0, 2, 3, 1, 4 have the shifts `2 w` and `-w`. If `w s = 0`, the
+    graph is that of a cycle times the complete graph on five elements, which `SmallLayersGroup.lean` settles.
+  - *Check by computer before the proof*: the rule gives three single tours in the 15 655 cases tried, for orders 3 to 33, but in the 16 of the last kind.
+  - **Together** (`isHamiltonDecomposableInto_of_index_four_le`): **every step of index 4 or more serves, even or odd, of any order, when `2 s ≠ 0`, neither `2 r` nor `2 t` is a
+    multiple of `s`, `r ≠ t`, `r + t ≠ 0`, and the three generate the group.** For an odd index 5 or more (`..._of_odd_index_five_le`), it is enough that `r` and `t` are not multiples of `s`.
+  - *Count* (non-cyclic groups up to 200 elements): 9 862 choices rest in print on Westlund 2014 alone, and 697 on the 2009 paper of Westlund, Liu and Kreher alone (Discrete
+    Math. 309, 5106–5110, Main Theorem p. 5107: every group of odd order). Lean now proves all of them with no condition on numbers.
+- **A step of index 2 with another among its multiples** (`IndexTwoBeside.lean`, `IndexTwo.isHamiltonDecomposableInto_of_mem`), in any finite commutative group: `±a`, `±b`, `±c` are six
+  different elements that generate it, `a` has index 2 and `c` is a multiple of `a`. Three Hamilton cycles, with no other condition.
+  - The classes of the subgroup of `b` and `c` are layers. In a layer the multiples of `a` are one half, so `a` makes two tours, and `c` is in that half, so no parity stands in the way. The
+    theorems on layers then apply, whatever the size. For two layers of 6 to 18 places, the group is `ZMod 2 × ZMod (2 r)` with `r` from 3 to 9: 46 patterns
+    (`TwoLayerSheets.lean`, `scripts/alspach_two_layers.py`).
+  - *Count* (non-cyclic groups up to 200 elements): 6 500 choices were proved only under conditions on numbers. This theorem takes 4 504 of them; 1 996 are left. In those, by the
+    constructions of the unconfirmed preprint: 824 have a step of index 2 with neither of the others among its multiples, 571 a step of index 3, 449 a step of index 4, and 152 only
+    a layer of 16 places or fewer.
+  - *Index 3, by the switching of the 2009 paper* (p. 5109, for odd order with both others of index 3): two pairs of exchanges on the same three classes, at heights that do not meet. Tried by
+    computer on the choices left that have a step of index 3 and the two others outside its multiples: with longer blocks it gives three single tours in all 417 where both others make an
+    odd number of tours, of odd or even order. In the 160 where one of them makes an even number, no place for the second block works; one exchange more is needed. The proof below
+    goes another way and needs none of this.
+- **A step of index 3, and every group of odd order** (`IndexThree.lean`), `±s`, `±r`, `±t` being six different elements that generate a finite commutative group:
+  - `isHamiltonDecomposableInto_of_index_three`: `s` has index 3, and neither `r` nor `t` is a multiple of `s`. Three Hamilton cycles, with no other condition.
+  - `isHamiltonDecomposableInto_of_cyclic_layer`: `r` is a multiple of `t`, and `s` has odd index, 3 or more and at most the index of `t`. The same, with no other condition.
+  - `isHamiltonDecomposableInto_of_odd_card`: any group of odd order. This is the Main Theorem (p. 5107) of the 2009 paper of Westlund, Liu and Kreher; the proof is ours.
+  - *Another step serves instead.* When neither of `r`, `t` is a multiple of the other, one of them of index 4 or more has neither `2 s` nor twice the third among its multiples, so
+    `LiftedIndexFive.lean` applies to it. It could fail for both only if `2 r` were a multiple of `t` and `2 t` of `r`; the multiples of `s`, modulo those common to `r` and `t`, would then have
+    two elements of order 2, and a cyclic group has one at most. When `r` is a multiple of `t`, the classes modulo `t` are cyclic layers, and `s` makes 3 tours, an odd number.
+  - *Odd order*: a step with neither of the others among its multiples has index 3, or 5 or more, and serves. If there is none, one step has both others among its multiples and generates.
+  - *Count* (non-cyclic groups up to 200 elements): 1 996 choices were left with conditions on numbers, 1 419 are now. All have even order: 904 have a step of index 2 with neither of
+    the others among its multiples, and in the other 515 every step has even index 4 or more and twice another step among its multiples.
+- **Every step of index 2** (`IndexTwoOutside.lean`, `IndexTwo.isHamiltonDecomposableInto_of_half`), in any finite commutative group: `±a`, `±b`, `±c` are six different elements that generate
+  it and `a` has index 2. Three Hamilton cycles, with no other condition. The new part is when neither `b` nor `c` is a multiple of `a` (`..._of_outside`).
+  - Let `H` be the subgroup of `b` and `c`, of index `x`. If one of them has three classes or more in `H`, `LiftedIndexFive.lean` applies to it. Otherwise both generate `H`, or each
+    generates a half of it, and `a` makes two tours.
+  - *An even number of layers*: `EvenLayers.lean`. *An odd number*: one exchange more is needed, on two edges of a layer that `x a` takes to one another. When each step generates a half, `x a`
+    is in neither, and three switched squares give the two edges (`ColumnTours.hasPair_of_third_half`), with the third square of `ThreeSquares.lean`.
+  - *A trap in the search*: asking that no two squares share a corner leaves out `c = ±b + j` with `2 j = 0`. Two squares may share a corner when it lies on the first step of one and on the
+    second of the other, and `Valid` allows it.
+  - *Count* (non-cyclic groups up to 200 elements): 515 choices are left with conditions on numbers, the last kind above.
+- **A step of index 4 with the double of another among its multiples** (`IndexFour.lean`), in any finite commutative group: `±a`, `±b`, `±c` are six different elements that
+  generate it, `a` has index 4 and `2 c` is a multiple of `a`. Three Hamilton cycles in both cases:
+  - *`2 b` is a multiple of `a` too* (`IndexFour.isHamiltonDecomposableInto_of_klein`). If no other step serves by itself, `2 b` is a multiple of `c` and `2 c` one of `b`: in the layers of
+    `b` and `c` each generates a half, and `x a` is in both halves. `ThreeSquares.lean` serves for an even number of layers, `WrapDouble.lean` for an odd number, and layers of
+    8 places have the blocks of `BesideNoteClock.lean` and a pattern on 8 classes.
+  - *`2 b - c` is a multiple of `a`* (`IndexFour.isHamiltonDecomposableInto_of_cyclic`). If no other step serves by itself, `c` is an even multiple of `b`. The layers are cyclic, `a` makes four
+    tours, and no homomorphism to `ZMod 2` sends both `b` and `c` to 1, so parity does not stand in the way.
+  - *Count* (non-cyclic groups up to 200 elements): the 515 choices left are all of these two kinds. Of the 27 867 choices of three steps, none is left with conditions on numbers.
+- **One square at a single height** (`LiftedSwitchGroup.lean`, `LiftedOddLines.lean`, `LiftedOneSide.lean`), in any finite
+  commutative group. The multiples of `s` have even index 6 or more, `2 s ≠ 0`, `r`, `-r`, `t`, `-t` are
+  different modulo `s`, and the three generate the group. Let `a` be the index of the subgroup of `s, r` and `b`
+  that of `s, t`. Three Hamilton cycles when `b` is odd, `b ≤ a`, and one of these holds:
+  - a homomorphism to `ZMod 2` sends the three steps to 1, and `a` is odd or the order of `r` modulo `s` is even
+    (`isHamiltonDecomposableInto_of_even_lines`; with `a` and `b` odd, `..._of_odd_lines` needs no order between
+    them);
+  - the same homomorphism exists, and the order `o` of `r` modulo `s` is odd, with `b < o`, or `o = 3` and `a ≥ 6`
+    (`isHamiltonDecomposableInto_of_odd_order`);
+  - a homomorphism to `ZMod 2` sends `s` to 1 and `r`, `t` to 0, and `a ≥ 2`
+    (`isHamiltonDecomposableInto_of_one_side`).
+
+  The order of `s` can be 4. Also cases of Westlund 2014, Theorem 3.4 p. 119, when the index is 8 or more, with
+  our own proof, and also claimed by the unconfirmed preprint.
+  - *Why it was missing.* Both shifts are always even here, and when the graph of the classes is bipartite no exchange of squares with `s`
+    alone can leave three closed tours, by parity. (The two items above, with a whole gap, came later, for an index of 8 or more.)
+  - *What works.* The two bundles also exchange the edges of **one** square of steps `r` and `t`, at one height
+    only (`LiftedSwitch.lean`). If the second tour passes its two edges of the square the same way, it stays one
+    tour, and the first can then take one exchange with `s` that has no partner. That exchange, put
+    beside the square, cuts off a closed tour of four places, and the square joins it to the rest.
+  - *Why there is such a square.* Lay the classes out in lines of the step `r`, with one switch between each line
+    and the next, and none between the last and the first. If the three steps change side, the tour of the colour
+    of `r` works: it runs through the lines in turn, one up and the next down, and one step `s` higher the other
+    way. On lines of odd length it also changes its way once on each line, at a switch, and the switches are
+    chosen so that the ways agree at some square. If only `s` does, the tour of the colour of `t` works: it crosses from the last line to the first at each
+    place, and two crossings next to each other go the same way. They cannot alternate on a line of odd length.
+    On a line of even length some place is touched by no switch, and following `t` from there shows the same.
+  - *Count* (`scripts/alspach_even_order.py 72`): 3 994 and 4 712 of the 10 564 choices of the items above, 3 150
+    of them not settled by those.
+- **Two steps in the same class modulo the third, in any finite commutative group** (`LiftedSameClassAll.lean`,
+  `LiftedTours.isHamiltonDecomposableInto_of_same_class_modulo` and `..._of_opposite_class_modulo`). The multiples of
+  `s` have even index `d ≥ 6`, `s` has order 3 or more, `r - t` or `r + t` is a multiple of `s`, `±s`, `±r`, `±t`
+  are six different elements that generate the group. Three Hamilton cycles. The unconfirmed preprint claims it too. The two
+  tours go through the classes in the same order. If the order of `s` is odd, any shift does. If it is even, write `d r = c s` and
+  `r - t = z s`:
+  - *`c` odd* (`LiftedSameClass.lean`): the tours `0, r, 2 r, …` and `0, t, 2 t, …`, by the same proof as on note clocks.
+  - *`c` and `z` even* (`LiftedSameClassEven.lean`): the same tours. The first exchanges with `s` in the gaps 2 to
+    `d - 2`, an odd number of them; the first exchange cuts off a closed tour of six places. One square of `r` and
+    `t`, at one height, joins it again, and the second tour passes the two edges of that square the same way since `z` is even.
+    This part needs only `d ≥ 4`: at index 4 there is one exchange, and `LiftedIndexFour.lean` uses it for that index.
+  - *`c` even, `z` odd* (`LiftedSameClassAll.lean`): one square always cuts the second tour in two, so that pattern
+    fails. Instead the first tour takes `r` everywhere but `t` in one gap, and the second the others. With `d t = c' s`, the
+    shifts are `c - z` and `c' + z`, both odd, and the first proof applies. Here the three steps are of different parity types (three different
+    nonzero classes modulo the doubles), so an odd shift does help in that kind of choice.
+  - *Count* (`scripts/alspach_groups.py 72`): 5 180 choices, 724 of them settled by no other theorem here.
+- **Small index: one bundle that is a single tour, in any finite commutative group** (`LiftedWhole.lean`). If `r` and
+  `t` make two bundles of tours modulo `s`, and the shift of one generates the multiples of `s`, that bundle is one
+  Hamilton cycle and the other splits with `s` into two (`of_whole`, in the library before). No exchange is needed, so the
+  index can be small. `s` has order `m ≥ 3`; `±s`, `±r`, `±t` are six different elements that generate the group.
+  - *Same class* (`LiftedTours.isHamiltonDecomposableInto_of_whole_same_class`, `..._of_whole_opposite_class`): `r - t` or
+    `r + t` is a multiple of `s`, of any index `d ≥ 3`. The first tour takes `t` (or `-t`) from `j` classes and `r` from the
+    others; `(d - j) r ± j t = c s` with `c` prime to `m`, for some `j` from 0 to `d`.
+  - *A step of order 2* (`LiftedTours.isHamiltonDecomposableInto_of_whole_zigzag`): `2 t` is a multiple of `s` but `t` is
+    not, and `s` and `t` generate a subgroup of index `e ≥ 2`. The classes make `e` lines of two. The first tour takes `t`
+    and `r` in turn, with `-t` for `t` on `j` of the lines, and the second takes `r` where the first takes `t`.
+    `e r + (e - 2 j) t = c s` with `c` prime to `m`, for some `j` from 0 to `e`. The index is `2 e`.
+  - The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 8 467 and 10 087 choices, 1 260 and 364
+    settled by no other theorem here.
+  - *What it does not reach.* When `c` always has a common factor with `m`, or `r` or `t` is a multiple of `s`, or none of the
+    steps is in a special place modulo another. In 148 choices more, of index 12 or 16, a search found one whole tour of
+    another shape.
+- **Small cyclic layers, in any finite commutative group** (`SmallLayersGroup.lean`,
+  `LayerStages.isHamiltonDecomposableInto_of_small_layers`). The certificates of `SmallLayers.lean` speak of one layer,
+  so they serve in any group when the layer is cyclic. The steps are `a`, `p e` and `q e`; `e` has order `N` from 5 to 16;
+  the multiples of `e` are one layer of `x ≥ 3`; `x a = r e`, and the steps `a` make `gcd(r, N)` tours, from 2 to `2 x - 1`.
+  Three Hamilton cycles, unless `N`, `r`, `x` are even and `p`, `q` odd. The unconfirmed preprint claims these cases too.
+  *Count* (`scripts/alspach_groups.py 72`): 5 195 choices, 398 of them settled by no other theorem here.
+- **Three whole tours kept by one translation, in any finite commutative group** (`LiftedThree.lean`,
+  `LiftedTours.isHamiltonDecomposableInto_of_three_steps`). The three steps, up to sign, are in one class modulo an element
+  `g` of index `d ≥ 3`, and this class generates the others; `g` does not need to be a step. The classes make a ring of `d`
+  places, and each gap is crossed three times. Share out the three steps of each gap among three tours. If the three
+  shifts are `c g` with `c` prime to the order of `g`, they are three Hamilton cycles. For `d = 3`, one share gives
+  every tour the shift `s + r + t`. The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`, index 3
+  only): 6 414 choices, 783 of them settled by no other theorem here. They include all the choices left before it with a
+  step of index 3.
+- **Fixed patterns on a finite quotient, in any finite commutative group** (`LiftedPattern.lean`,
+  `LiftedTours.Pattern.isHamiltonDecomposableInto`). A pattern is three closed walks on a finite group `Q` that share out its
+  edges; the kernel checks it once. It serves every finite commutative group that maps onto `Q` with the multiples of
+  one element `g` as kernel, if each walk comes back `c g` higher with `c` prime to the order of `g`. Three
+  patterns on `ZMod 2 × ZMod 4`, found by a search, are in the file, with the three elements that must generate the
+  multiples of `g`. A fourth one, on `ZMod 2 × ZMod 12`, has the steps `(0, 1)`, `(0, 2)`, `(1, 1)` there and asks only that
+  `2 r - 4 t` generate the multiples of `g`; `(0, 1)`, `(2, 2)`, `(3, 1)` in `ZMod 6 × ZMod 12` are an example. The unconfirmed
+  preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 1 387
+  choices, 57 of them settled by no other theorem here. *What fails*: searches with 8 classes found patterns only for `g`
+  of odd order, and shorter ones on samples with 12, 16 and 24 classes gave the same. The choices with a step of
+  index 2 and only even shifts need another way where the group has no such quotient (next item).
+- **An even number of layers, one exchange more, in any finite commutative group** (`EvenLayers.lean`,
+  `LayerStages.isHamiltonDecomposableInto_of_layers_even`; `SmallLayersGroup.lean`,
+  `isHamiltonDecomposableInto_of_small_layers_even`). `b` and `c` stay in a layer `H`, with `x` layers, and `a` goes from
+  layer to layer. When `x` is even and a homomorphism `H → ZMod 2` sends `b`, `c` to 1 and `x a` to 0, one exchange of
+  each colour in each gap leaves an even number of tours of `a`. One exchange more in the last gap mends that. The
+  first colour stays in one piece if the two edges of this exchange are passed in opposite ways in the layer. If
+  `b` and `c` each go all round `H`, one switched square in the layer gives such edges (`OppositePair.lean`). For
+  layers of 17 places or more, `x a` must have index 2 in `H` and `b`, `c` must each generate `H`; for cyclic layers of 8 to
+  16 places the kernel checks certificates, and only `x a = 0` is left out. The unconfirmed preprint claims these
+  cases too. *Count* (`scripts/alspach_groups.py 72`): 4 612 choices, 3 716 of them settled by no other theorem here,
+  with the next item. *What is left of this kind*: none of the choices counted.
+- **An odd number of layers, steps of even index, in any finite commutative group** (`EvenColumns.lean`,
+  `LayerStages.isHamiltonDecomposableInto_of_layers_wrap_even`). `WrapLayers.lean` needs `b` and `c` with an odd number of classes in
+  the layer `H`. Here both numbers are even, and `x a` is an even multiple of `b` plus an even multiple of `c`. Then `x a` goes
+  an even number of columns to the right, to a column passed the same way round, and the exchange in the last gap works.
+  `H` has 17 places or more, and `a` alone makes an even number of tours, `x + 1` at most. The unconfirmed preprint claims
+  these cases too. *Count* (`scripts/alspach_groups.py 72`): 108 choices, all of them also settled by another theorem here. Its weight is
+  in larger groups (last lines of the count below). *What it does not reach*: `x a` an odd multiple of both, where the two
+  columns are passed in opposite ways.
+- **Two layers, in any finite commutative group.** When `H` has two classes and `a` alone makes two tours, few
+  exchanges are needed, and `H` can be small.
+  - `EvenLayers.lean`, the theorem of the item above, now takes `x = 2` with 8 places or more. It also takes `b` and `c` that make
+    two tours each in `H`: one switched square joins the two tours of `b`, so one is passed upwards and the other downwards
+    (`OppositePair.lean`, `exists_opposite_two`).
+  - `TwoLayers.lean`, `LayerStages.isHamiltonDecomposableInto_of_two_layers`: `b` or `c` is a multiple of `2 a`, and `H` has 19 places or
+    more. One exchange joins the two tours of `a`; a second one, between two places of the same tour, keeps it whole.
+
+  The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 5 959 choices for the second
+  theorem, 496 of them settled by no other theorem here.
+- **One exchange more, and up to twice as many tours as layers, in any finite commutative group** (`WrapDouble.lean`,
+  `ThreeSquares.lean`). `b` and `c` stay in a layer `H`, with `x` layers; a homomorphism `H → ZMod 2` sends `b`, `c` to 1 and
+  `x a` to 0. Each gap but the last can hold two exchanges that both join tours, so `a` alone can make any even number of
+  tours up to `2 x`, not `x + 1`. The multiples of `x a` are three or more, and `H` has 17 places or more, unless there are `2 x` tours.
+  - `x` odd: `isHamiltonDecomposableInto_of_layers_wrap_double`, with the pairs of edges of `ColumnTours.lean` and `EvenColumns.lean`.
+  - `x` even: `isHamiltonDecomposableInto_of_layers_double_even`. The multiples of `b` are half of `H`, those of `c` another half,
+    and `x a` is in both. The last exchange needs two edges, `x a` apart, passed in opposite ways. One switched square never
+    gives them here. Three do: at 0, at `x a + b`, and at an odd multiple of `c`. The third square must stand between the
+    pieces that the second one cuts, for the tours of `b` and for those of `c`. Along the odd multiples of `c`, from one side of
+    the second square to the other, the piece changes, so some place serves (`exists_step`).
+
+  The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py`): 606 choices on products of two note
+  clocks, all settled by another theorem too, and 2 084 on products of three, settled by no other theorem here.
+- **Layers with two steps of different even index, in any finite commutative group** (`SquarePairs.lean`,
+  `LayerStages.isHamiltonDecomposableInto_of_layers_index_ne`). `b` and `c` have even indices in the layer `H`, not the same
+  one. For `x` even, `x a` is an even multiple of `b` plus an even multiple of `c`; for `x` odd, an odd multiple of each. The
+  bounds are those of the item above: `2 x` tours at most, `x a` of order 3 or more. The tour that follows `c` crosses each switched
+  square twice, in opposite ways, so two squares `x a - c` or `x a + c` apart give the pair of edges (`pair_of_squares`).
+  `IndexTwoEven.lean` already puts two squares at a chosen difference. This settles the odd multiples that `EvenColumns.lean`
+  does not reach, but for equal indices. The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72 3`):
+  1 620 choices on products of three note clocks, settled by no other theorem here.
+- **Patterns on a finite quotient, 77 of them** (`QuotientPattern.lean`, `QuotientSheets1.lean` and `3`; 25 are no longer in Lean, see below). The method of
+  `LiftedPattern.lean`, with a check that passes once along each tour. A search exchanges the colours on the sides of a
+  square until each colour is one tour (`scripts/alspach_lattices.py --search`). The three tours of a pattern come back
+  equally high, by the same `v`. So it serves every group above the quotient whose kernel is generated by
+  `v 0 s + v 1 r + v 2 t`, often infinitely many (`Sheet.Good.isHamiltonDecomposableInto`). `FourCubed.lean`: any three steps
+  that generate `ZMod 4 × ZMod 4 × ZMod 4`. The unconfirmed preprint claims these cases too.
+- **Small layers that are not cyclic, in any finite commutative group** (`SmallLayersGroup.lean`,
+  `LayerStages.isHamiltonDecomposableInto_of_pair_layers`). The layer `H` is `ZMod k × ZMod M` with `(k, M)` one of (2, 4), (2, 6),
+  (2, 8), (4, 4), (2, 10), and there are `x ≥ 3` layers. Any two steps that generate `H` serve, unless `2 x a = 0`; there the search
+  found nothing. The kernel checks 52 certificates, up to automorphisms of `H` (`LayerTablePair.lean`,
+  `scripts/alspach_pair_layers.py`). The checker of `LayerBases.lean` now works for any finite commutative group with
+  numbered places (`Coding`). The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72`): 1 092
+  choices, 199 of them settled by no other theorem here.
+- **All the theorems together, on products of two note clocks** (`scripts/alspach_groups.py 72`, computation of the
+  hypotheses, not proof). Of the 48 648 choices of three steps, the other theorems settle 47 060, and `LiftedOddOrder.lean` and `IndexTwoAll.lean` the
+  1 588 others. None is left:
+  - The count is for three steps with six different neighbours in products of two note clocks. Steps equal to their own
+    opposite are not in it.
+  - *Products of three note clocks* (`scripts/alspach_groups.py 72 3`): all 11 488 choices are settled (5 180 were left before
+    `LiftedParallel.lean`, 100 before the second theorem of `BesideNoteClock.lean`).
+- **Every group of up to 160 elements, up to symmetry** (`scripts/alspach_lattices.py 8 160`, computation of the hypotheses, not
+  proof). The choice of `s`, `r`, `t` is known up to isomorphism by the lattice of the relations `x s + y r + z t = 0`. So the count is
+  exact, over all groups that are not cyclic, with six different neighbours: 14 251 choices up to the order and the signs of the steps.
+  The theorems settle all of them.
+  - *From 161 to 200 elements*, 13 616 choices, and *from 201 to 240*, 19 635. The theorems settle all of them too.
+- **Walks that close at different heights** (`WalkSheet.lean`, `LiftedTours.Sheet.Each.isHamiltonDecomposableInto`). The patterns above are three closed
+  walks on a finite quotient, and they ask that the three walks close with the same sum of steps. Nothing needs this: each sum must generate the
+  kernel, and the three can differ. Smaller quotients then serve.
+  - *A parity rule tells which quotients can serve.* Each step is taken once from each class, forwards or backwards. So the sum of the three heights
+    has the parity of the number of classes in each step. When the kernel has even order, each height is an odd multiple of its generator, and so is
+    their sum. This excludes most small quotients (`even` in `scripts/alspach_own_patterns.py`; used in the search, not proved in Lean).
+  - The 30 patterns (`WalkSheets1.lean` and `2`, and one no longer in Lean, see below; `scripts/alspach_walk_patterns.py`) serve the 35 choices that were left from 161 to 240 elements. 29 of
+    them have 16 to 80 classes and serve infinitely many groups each. For `(1, 0, 7), (0, 8, 14), (0, 0, 28)`, with 224 elements, the pattern is on
+    the group itself, and proves nothing above.
+- **Blocks of layers that can be inserted, for every length** (`StepBlocks.lean`, `StepBlockCheck.lean`,
+  `StepBlockStocks1.lean`). The group is cut into layers, copies of a group `H`; each step stays in its layer or climbs by one. A *start* is three tours on `n`
+  layers. A *block* of `d` layers ends with the same colours as the start, and leads each strand to the place above the one where it
+  enters. Then the block can be inserted any number of times, so `n + k d` layers have three tours for every `k`
+  (`StepBlocks.isHamiltonDecomposableInto_of_block`). The number of tours of a step does not matter.
+  - The kernel checked 30 such pairs, 18 of them still in Lean, with 8 to 44 places in a layer, a start of 2, 4 or 5 layers and a block of 2
+    (`scripts/alspach_blocks.py`). Each serves an infinite family.
+  - `BesideNoteClock.lean`: `ZMod 2 × ZMod 4 × ZMod n` for every even `n ≥ 4`, with `r` round the note clock of `n` notes, `4 s = 0` and
+    `2 s + 2 t = 0`. And `ZMod 2 × ZMod 2 × ZMod (4 k)` for every `k ≥ 1`, with `r` of index 4 and `s`, `t` of order 4, where `2 k r = 2 s`: the start has
+    2 layers.
+  - *Why the exchanges of `LayerStages.lean` do not reach these.* When `x a` is 0 or its own opposite and `x` is even, parity stands in the way if
+    each layer holds the same two tours. And `x a = 0` gives as many tours of `a` as places in a layer, while one exchange for each colour in
+    each gap joins `2 x` tours at most.
+  - *What is left.* The search is quick when the layers close where they start, and often fails otherwise. No argument here finds a start and a
+    block for every `H`: a proof for all groups needs one that grows with `H` too.
+  - The unconfirmed preprint claims all these cases.
+- **Patterns no longer in Lean, because a theorem covers them.** Seven files were removed: `QuotientSheets2.lean`, `4` and `5`, `WalkSheets3.lean`, `StepBlockStocks2.lean`, `3` and `4`. For
+  each of their 25 sheets, their walk and their 12 stocks, Lean checked that `isHamiltonDecomposableInto_of_index_four_le` gives three Hamilton cycles on every group it serves: one
+  step has index 4 or more, and twice each other step is not a multiple of it, in the quotient and so above it. The files are in the git history just before the commit "Remove the
+  patterns that the theorem on index 4 or more covers", and the patterns stay in the `.json` files of `scripts/`.
+  - *Kept*: `QuotientSheets3.lean`, `WalkSheets1.lean` and `WalkSheets2.lean`, as this check fails for the sheet 55 and the walks 3, 4, 6, 8, 10, 21 and 23, where no step meets that
+    condition in the quotient. Other theorems serve every group above them with a kernel of 11 elements at most (computation, not proof). `QuotientSheets1.lean` and
+    `StepBlockStocks1.lean` are used by `FourCubed.lean` and `BesideNoteClock.lean`.
+- **Insertions in two directions** (`GridBlocks.lean`, `GridCheck.lean`, `GridQuads.lean`). The layer grows too. The places are a row, a column
+  and a place of a fixed group `K`. Four pieces fit together: a start, columns to insert beside it, rows to insert above it, and a tile
+  where the two cross. In the tile each strand goes straight across, upwards or to the side. Then any number of rows and of
+  columns can be inserted (`GridBlocks.Pieces.isHamiltonDecomposableInto`), if rows and columns close where they start and no step goes up and to
+  the side at once.
+  - `ThreeNoteClocks.lean`: `ZMod k × ZMod n × ZMod m` with one step round each note clock, `k` from 3 to 6, `n` and `m` even, 4 or more. This is
+    known in print, a case of Aubert and Schneider (Discrete Math. 38 (1982) 7–16, Théorème Principal B, pp. 8–9); the proof is our own.
+  - `scripts/alspach_grid.py` finds the pieces from the tile, repeated. It has found none yet when `r` and `t` are free and `s + t` has order 2, 3
+    or 4: for 2 and 3 tiles exist, but not the columns to go with them.
+- **What stops the exchanges in 23 choices from 161 to 200 elements.** The walks above now serve them. *Layers*: for each step that gives 3 layers or more, the number of layers
+  and the number of tours it makes. The exchanges of `LayerStages.lean` join `2 x` tours at most in `x` layers. *Closes*: the smallest layers,
+  in 4 or more, that close where they start for some direction `z`, so that a block alone could serve (steps that climb 0 or 1).
+  In 15 there are too many tours, in 5 too few layers, and in 1 parity stops the exchanges; 2 have none of these reasons. 19 close, 18 of
+  them only in layers of 24 places or more, where the search reached its time limit with no start and block.
+
+  | Group | Relations of `s`, `r`, `t` | Layers | What stops the exchanges | Closes |
+  |---|---|---|---|---|
+  | `8 × 24` | `(1, 0, 4), (0, 8, 8), (0, 0, 24)` | 4 layers, 8 tours; 8 layers, 8 tours | another reason | 8 layers of 24 |
+  | `4 × 48` | `(1, 0, 6), (0, 8, 12), (0, 0, 24)` | 6 layers, 8 tours; 8 layers, 12 tours | another reason | none |
+  | `4 × 48` | `(1, 2, 6), (0, 4, 28), (0, 0, 48)` | no step gives 3 layers | too few layers | none |
+  | `4 × 48` | `(1, 2, 6), (0, 4, 44), (0, 0, 48)` | no step gives 3 layers | too few layers | none |
+  | `4 × 48` | `(1, 2, 10), (0, 4, 44), (0, 0, 48)` | no step gives 3 layers | too few layers | none |
+  | `4 × 48` | `(1, 3, 3), (0, 8, 12), (0, 0, 24)` | 3 layers, 8 tours | too many tours | 4 layers of 48 |
+  | `8 × 24` | `(1, 3, 3), (0, 8, 16), (0, 0, 24)` | no step gives 3 layers | too few layers | 8 layers of 24 |
+  | `4 × 48` | `(1, 3, 3), (0, 12, 0), (0, 0, 16)` | 3 layers, 16 tours | too many tours | 4 layers of 48 |
+  | `4 × 48` | `(1, 3, 5), (0, 12, 8), (0, 0, 16)` | 3 layers, 8 tours | too many tours | 4 layers of 48 |
+  | `4 × 48` | `(1, 3, 7), (0, 12, 0), (0, 0, 16)` | 3 layers, 16 tours | too many tours | 4 layers of 48 |
+  | `2 × 2 × 48` | `(2, 0, 2), (0, 4, 6), (0, 0, 24)` | 4 layers, 12 tours | too many tours | 6 layers of 32 |
+  | `2 × 4 × 24` | `(2, 0, 2), (0, 4, 12), (0, 0, 24)` | 4 layers, 24 tours | too many tours | 12 layers of 16 |
+  | `2 × 2 × 48` | `(2, 0, 2), (0, 6, 8), (0, 0, 16)` | 6 layers, 16 tours | too many tours | 6 layers of 32 |
+  | `2 × 2 × 48` | `(2, 0, 4), (0, 4, 6), (0, 0, 24)` | 4 layers, 12 tours | too many tours | 6 layers of 32 |
+  | `2 × 2 × 48` | `(2, 0, 4), (0, 6, 8), (0, 0, 16)` | 4 layers, 12 tours; 6 layers, 16 tours | too many tours | 6 layers of 32 |
+  | `2 × 2 × 48` | `(2, 0, 4), (0, 8, 6), (0, 0, 12)` | 8 layers, 12 tours | parity, `x a` its own opposite | 6 layers of 32 |
+  | `2 × 2 × 48` | `(2, 0, 6), (0, 6, 8), (0, 0, 16)` | 6 layers, 16 tours | too many tours | 6 layers of 32 |
+  | `2 × 2 × 48` | `(2, 0, 8), (0, 4, 6), (0, 0, 24)` | 4 layers, 12 tours | too many tours | 6 layers of 32 |
+  | `2 × 2 × 48` | `(2, 0, 10), (0, 4, 6), (0, 0, 24)` | 4 layers, 12 tours | too many tours | 6 layers of 32 |
+  | `2 × 4 × 24` | `(2, 2, 10), (0, 4, 0), (0, 0, 24)` | no step gives 3 layers | too few layers | 8 layers of 24 |
+  | `2 × 4 × 24` | `(4, 0, 4), (0, 6, 4), (0, 0, 8)` | 4 layers, 24 tours; 6 layers, 16 tours | too many tours | 6 layers of 32 |
+  | `10 × 20` | `(2, 0, 2), (0, 5, 10), (0, 0, 20)` | 5 layers, 20 tours | too many tours | 5 layers of 40 |
+  | `10 × 20` | `(2, 0, 6), (0, 5, 10), (0, 0, 20)` | 5 layers, 20 tours | too many tours | 5 layers of 40 |
+- **Six neighbours on any note clock, but for two published theorems** (`NoteClockSix.lean`,
+  `isHamiltonDecomposableInto_of_not_westlund`). Three steps with six different neighbours that reach
+  every note, on any number of notes, odd or even: three tours, unless
+  - a step reaches every second note and the two others together reach every note
+    (Westlund 2012, Main result p. 3229), or
+  - a step reaches one note in `d ≥ 4`, and twice each of the two others is not among those
+    (part of Westlund 2014, Theorem 3.4 p. 119).
+
+  Why: let `x` be the common factor of two of the steps and `n`, and `d` that of the third with `n`. When
+  neither case holds, some choice of the two has `x ≥ 3` and `d ≤ 4` (`exists_few_tours`). Then `d ≤ x`,
+  or there are 3 layers and 4 tours, and the theorems above apply. Checked apart from Lean for all
+  1 956 152 choices up to 400 notes with no step going all round and one step a divisor of `n`.
+
+  **The statement in Lean.** For natural numbers `a`, `b`, `c`, all different, with `0 < a`, `2a < n` and
+  the same for `b` and `c`, and `gcd(a, b, c, n) = 1`: `circulantGraph {a, b, c}` on `ZMod n` splits into
+  three Hamilton cycles, if for each step `s` and the two others `r`, `t`
+  - `h2`: not (`gcd(s, n) = 2` and `gcd(r, t, n) = 1`), and
+  - `h4`: not (`4 ≤ gcd(s, n)`, `gcd(s, n)` does not divide `2r`, and does not divide `2t`).
+
+  **The join with the papers**, hypothesis by hypothesis. `gcd(s, n)` is the index of the subgroup `⟨s⟩`.
+
+  | Ours | As printed |
+  |---|---|
+  | `0 < s`, `2s < n`, all different | no step is 0, its own opposite, or the opposite of another |
+  | `gcd(a, b, c, n) = 1` | the steps generate the group |
+  | `gcd(s, n) = 2` | 2012: `⟨s⟩` has index two (so the order is even) |
+  | `gcd(r, t, n) = 1` | 2012: `r` and `t` generate the group |
+  | `4 ≤ gcd(s, n)` | 2014, Theorem 3.4 (1): `⟨s⟩` has index at least four |
+  | `gcd(s, n)` divides neither `2r` nor `2t` | 2014: neither `2r` nor `2t` is in `⟨s⟩` |
+
+  Each row says the same thing twice, so no excepted choice falls outside the printed hypotheses. Theorem
+  3.4 is printed for an abelian group, but from Remark 5.14 on the paper takes an even order; for an odd
+  number of notes the theorem to cite is Dean 2007. The index 3 part of Theorem 3.4 is not needed.
+  `scripts/alspach_westlund.py 400` compares each row on every note clock up to 400 notes, with subgroups
+  walked note by note: no difference. Of the 119 898 422 choices of three steps that reach every note
+  (all counted, multiples of one another too), 32 707 899 are in the 2012 case, 33 656 236 in
+  the 2014 case, 7 221 396 of them in both; 60 755 683 are in neither. A step goes all round in 113 818 175.
+
+  **What follows.** Both exceptions are proved here on note clocks (the items above), so the theorem without
+  them no longer rests on the papers.
 
 ## In music (our reading)
 
@@ -86,6 +1039,34 @@ as three melodies with no interval between two given notes repeated.
 - To try on the pads (not yet heard): play the three rows one after the other; every pair of
   neighbouring pads is crossed once in all.
 
+### Six neighbours on every note clock of 7 to 60 notes
+
+`scripts/alspach_six.py` takes every choice of three steps, none its own opposite, that generates the
+note clock (up to multiplication by a unit), says which published theorem covers it, and looks for three
+tours by random colour switches; each answer is checked again from scratch.
+
+- **Note clocks**: 4 504 step sets, all split into three tours. 79 of them are not covered.
+- **Products of two note clocks**, up to 48 elements: 7 890 step sets, all split; 1 425 not covered
+  (some are the same graph in other names: symmetries are only partly removed).
+- The 79 cases not covered:
+
+| Notes | Steps |
+|---|---|
+| 18 | 2, 3, 6 |
+| 24 | 2, 3, 6; 2, 3, 9; 3, 4, 6 |
+| 30 | 2, 3, 6; 2, 3, 9; 2, 3, 12; 2, 5, 10; 2, 6, 9; 2, 9, 12; 3, 5, 10 |
+| 36 | 2, 3, 6; 2, 3, 15; 3, 4, 6 |
+| 40 | 2, 5, 10; 2, 5, 15; 4, 5, 10 |
+| 42 | 2, 3, 6; 2, 3, 9; 2, 3, 12; 2, 3, 15; 2, 3, 18; 2, 6, 9; 2, 6, 15; 2, 7, 14; 2, 9, 12; 2, 9, 15; 2, 9, 18; 2, 12, 15; 2, 15, 18; 3, 7, 14 |
+| 48 | 2, 3, 6; 2, 3, 9; 2, 3, 15; 2, 3, 18; 2, 3, 21; 2, 6, 9; 2, 9, 15; 2, 9, 18; 3, 4, 6; 3, 4, 18 |
+| 50 | 2, 5, 10; 2, 5, 15; 2, 5, 20; 2, 10, 15; 2, 15, 20 |
+| 54 | 2, 3, 6; 2, 3, 12; 2, 3, 15; 2, 3, 21; 2, 3, 24; 2, 6, 15; 2, 6, 21; 2, 9, 18; 2, 12, 15; 2, 12, 21; 2, 15, 21; 2, 15, 24; 2, 21, 24 |
+| 56 | 2, 7, 14; 2, 7, 21; 4, 7, 14 |
+| 60 | 2, 3, 6; 2, 3, 9; 2, 3, 18; 2, 3, 21; 2, 3, 27; 2, 5, 10; 2, 5, 25; 2, 6, 9; 2, 9, 18; 2, 9, 21; 3, 4, 6; 3, 4, 18; 3, 5, 10; 3, 5, 25; 3, 6, 8; 3, 8, 18; 4, 5, 10 |
+
+The cases on 18, 24 and 30 notes are settled by the computation up to 31 vertices that Bryant and Dean
+report; the first beyond it are on 36 notes. Steps 2, 3, 6 on `6m` notes look like one family.
+
 ## What could be done here
 
 - ~~**A checked instance in Lean**~~: **done** (`MusicConjectures/Paths/HexTours.lean`).
@@ -99,8 +1080,207 @@ as three melodies with no interval between two given notes repeated.
   (`BackbiteCycles.lean`, `card_hamCycles_thirds`).
 - The counts 24 and 171 888 by certificate: not done (not cheap: 14 306 tours to list and
   their triples to check).
-- **Other note clocks**: 24 notes with the steps of the quarter-tone pads; which step sets of small
-  note clocks have a decomposition containing a one-step tour.
+- ~~**One construction for a family not covered**~~: **done** for two families (`WindowTours.lean`, see
+  "Proved in Lean here").
+- ~~**More patterns for `WindowTours.lean`**~~: **done** by computer for the 79 cases of the table; in Lean
+  they are cases of `EvenNoteClock.lean`.
+  - A limit of any fixed pattern: when a step `s` has `gcd(s, n) > 1`, its colour starts as `gcd(s, n)`
+    closed tours, and each must lose an edge. So a fixed list of changes can only serve step sets
+    whose gcds with `n` stay bounded; a theorem for all steps needs a block of changes that repeats.
+- ~~**A theorem in Lean for all note clocks**~~: **done** (`EvenNoteClock.lean`, see "Proved in Lean here").
+  The counts from 37 to 150 notes, with no step going all round and one step a divisor of `n`
+  (`scripts/alspach_exchanges.py --left 37 150`):
+
+  | Notes | All | In Lean without `h4` | By the theorems on layers | By the lifted tours |
+  |---|---|---|---|---|
+  | odd | 7 285 | 481 | 3 458 | 3 346 |
+  | even | 67 053 | 15 834 | 21 228 | 29 991 |
+
+  The 29 991 are 26 204 by an odd step, 3 568 by a step with an even number of tours, 186 where the two
+  other steps are in the same class, and 33 on 90 notes.
+
+  - ~~*Odd number of notes*~~: **done** (`OddNoteClock.lean`). Dean's own proof (2007) rests on Dean 2006, which is in Lean (`DeanSix.lean`), on a theorem of Aubert and Schneider
+    (Discrete Math. 38 (1982) 7–16, Théorème Principal B, pp. 8–9) on the product of a cycle with a graph that splits into two cycles, and
+    on Fan, Lick and Liu 1996 for a step of smallest order. Westlund, Liu and Kreher (Discrete Math. 309
+    (2009)) add the odd groups that are not cyclic, and quotients of 5 and 7 elements. The common idea,
+    due to Liu: split the graph of `r` and `t` modulo `s` into two cycles (`FourNeighbours.lean` gives
+    this), lift them, and join the tours of `s` along a path that uses both. Ours needs
+    only three places in a row of one cycle, so `d = 7` is not apart, and the layers do `d = 5`.
+  - ~~*Even number of notes*~~: **done**. Westlund's proof (2014, about ten pages) is the same lifting, with two
+    numbers of tours that can each be even or odd, on top of Liu 1994 (the lifting, Theorem 5.4), Liu 2003 (even orders, with
+    a longer path for `d ≥ 13`) and Fan, Lick and Liu 1996; then small and odd `d` apart, and 76 graphs by
+    computer. The cyclic ones among those have 32 notes at most. Ours needs three graphs of
+    90 notes by computer.
+  - *Exchanges alone.* When `r` and `t` together reach every note, the exchange of `IndexTwo.lean` can be
+    made `d - 1` times in a row. `scripts/alspach_exchanges.py` finds it for all 532 such choices among the
+    odd ones left up to 117 notes, and for 921 of 934 among the even ones from 38 to 72 notes (exchanges
+    drawn at random: the 13 others prove nothing). There is no proof of it, and the theorem does not
+    need it.
+  - Of the layers with `x ≥ 3` and `g ≤ 2x - 1` themselves, some are not in Lean when a layer has 17 notes or
+    more, `g > x`, and the order `N / g` is small, or parity is in the way with `g > x + 1`
+    (`scripts/alspach_layers.py --rule 40` lists them). Each choice of steps with such layers is settled by
+    another pair of its steps, or by the lifted tours.
+- **Three ordinary steps: proved at every size, or resting on patterns.** The steps `s`, `r`, `t` are none their own opposite, have six different
+  neighbours and generate the group. The *index* of a step is the number of classes modulo its multiples.
+  - *Proved at every size*, in any finite commutative group unless said:
+    - every note clock (`EvenNoteClock.lean`, `OddNoteClock.lean`), and every group where one step generates (`DeanSix.lean`);
+    - **every step of index 2** (`IndexTwoOutside.lean`, with `IndexTwoGroups.lean`, `IndexTwoAll.lean` and `IndexTwoBeside.lean`);
+    - **a step of index 4 or more, when neither `2 r` nor `2 t` is a multiple of it** (`LiftedIndexFive.lean`; it holds the four items after the next one);
+    - **a step of index 3 with neither of the others among its multiples, and every group of odd order** (`IndexThree.lean`);
+    - a step of odd order and index 7 or more, `±r`, `±t` different modulo it, or index 6 or more and `r = ±t` modulo it (`LiftedOddOrder.lean`);
+    - a step of even index 4 or more and `r = ±t` modulo it (`LiftedSameClassAll.lean`, `LiftedIndexFour.lean`);
+    - a step of even order and even index 8 or more, `±r`, `±t` different modulo it, when another step has odd index (`LiftedOddStep.lean`), or when no
+      homomorphism to `ZMod 2` sends `s` to 0 and `r`, `t` to 1, the order being 6 or more (`LiftedOddRing.lean`);
+    - a step of even order 4 or more and even index 8 or more, `±r`, `±t` different modulo it (`LiftedParallel.lean`, `LiftedOrderFour.lean`);
+    - `ZMod k × ZMod n × ZMod m` with one step round each, `k` from 3 to 6, `n` and `m` even (`ThreeNoteClocks.lean`).
+    - `ZMod 2 × ZMod 4 × ZMod n`, `n ≥ 4` even, and `ZMod 2 × ZMod 2 × ZMod (4 k)`, with two steps of order 4 in a group of 8 (`BesideNoteClock.lean`);
+    - three steps of index 3, none a multiple of another (`ThreeOfIndexThree.lean`, on the exchanges of `SquareSwitches.lean`): three squares, one for
+      each pair of steps, at the places of Theorem 8, p. 9, of the unconfirmed preprint of Peng and Wu; the formal proof is our own.
+      It asks no condition on the numbers. In every group tried, `LiftedWhole.lean` or `LiftedThree.lean` settles the same steps, under such a
+      condition (`LiftedWhole.lean` alone up to 135 elements; it first fails at 3465): no group is known to need this theorem. `IndexThree.lean` rests on it, to ask no condition.
+  - *Proved at every size under a condition on numbers*, to be tested for each choice: the theorems on layers (a bound on the number of tours, and parity), the
+    straight zigzag and the single square (`LiftedStraight.lean`, `LiftedSwitchGroup.lean`, `LiftedOddLines.lean`, `LiftedOneSide.lean`), and the whole tours (`LiftedWhole.lean`, `LiftedThree.lean`: a shift
+    prime to an order). Each serves infinitely many groups. That together they reach every choice of a kind is a count up to a size, not a theorem.
+  - *Resting on finite patterns.* None of the 47 502 choices up to symmetry from 8 to 240 elements rests on the patterns on a finite quotient or the
+    walks alone. `LiftedPattern.lean`, counted with the theorems, is a pattern on 8 or 24 classes that serves infinitely many groups.
+  - *So*: up to 240 elements no choice is left, and above that, a choice outside the first list needs its conditions tested.
+- **What other finite commutative groups still need.** The theorems for layers of 17 elements or more
+  hold in any of them. Missing:
+  - *Small layers that are not cyclic*, such as 3 × 3 or 2 × 8 elements. The certificates would work the same
+    way; only cyclic layers are in the table. `SmallLayersGroup.lean` states it for any group.
+  - *Parity with an even number of layers.* On a note clock `x` is then always odd. In a product it can be
+    even; the first and the last layer are then run in opposite directions, and the exchange in the last
+    gap cuts the tour instead of turning it.
+  - *Parity with `b` or `c` of even index in `H`*: our tour of a layer with the pair of edges needs
+    both odd.
+  - *A step `s` of even order and even index, no step of odd index.* For an index of 8 or more and an order of 4 or more, `LiftedOrderFour.lean` settles it when
+    `±r`, `±t` are different modulo `s`. Before it, `LiftedStraight.lean`,
+    `LiftedOddRing.lean`, `LiftedSwitchGroup.lean`, `LiftedOddLines.lean` and `LiftedOneSide.lean` leave 1 368 choices up to 72 elements
+    (`scripts/alspach_even_order.py 72`; the theorems on layers may settle some).
+    - In 1 044, `s`, `r` and `t` are three different elements, none 0, of the group modulo its doubles. No square
+      passed the same way was found by computer in any choice tried, so an odd shift seemed needed; one whole gap does instead (`LiftedParallel.lean`).
+      When `r - t` or `r + t` is a multiple of one of the steps, of index 6 or more, `LiftedSameClassAll.lean` gives one: 468 of
+      the 1 044 are left, and 48 after `LiftedWhole.lean` (`scripts/alspach_groups.py 72`).
+    - In the other 324, one square at a single height was found by computer in the choices tried. In 260 no
+      homomorphism to `ZMod 2` sends `s` to 1. In 56, `b` above is larger than `a`. In 8 the three steps change
+      side, and `r` and `t` give 4 lines of length 3.
+  - *Which sharings have an odd shift.* On paper (not in Lean): when `s` has even order and even index, no sharing of the classes
+    modulo `s` has an odd shift if a map to `ZMod 2` takes `s` to 1 and `r` and `t` to the same value. By search, up to 40 elements,
+    there is one in every other case.
+  - *Steps equal to their own opposite*. On a note clock six neighbours never include one (it would
+    make their number odd), but a product can have two, `a` and `b`, beside `s`, `-s`, `r`, `-r`. The edges of `a` and `b` form
+    cycles of length 4, as those of a step `t` with `4 t = 0`, where `2 t` takes the place of `a + b`. When `s` and `r` reach neither `a`
+    nor `b`, the graph is that of the three steps `s`, `r`, `t` of another group (`OwnOpposites.lean`,
+    `isHamiltonDecomposableInto_iff_of_own_opposites`), so every theorem here applies. Example:
+    `ZMod n × ZMod m × ZMod 2 × ZMod 2` with one step round each, `n` and `m` even, 4 or more (known in print, as a product of three cycles).
+    - **Every finite commutative group** (`SquareBundleAll.lean`, `FibreSwitches.isHamiltonDecomposableInto_of_two_own_opposites`): **`±s`, `±r`, `a`, `b`, six
+      different elements, none 0, that generate the group, with `2 a = 0` and `2 b = 0`, give three Hamilton cycles, with no condition on the size.** The next items
+      are parts of the proof, then what came before it.
+      - *The main step* follows Lemma 6, pp. 6-8, of the preprint of Q. Peng and P. Wu (December 2026, zenodo.25071137), not refereed, of which we know no confirmation. The
+        formal proof and the numbers in it are our own.
+      - *Four neighbours in the quotient by `K`* (`K` is `0`, `a`, `b`, `a + b`). The quotient splits into two Hamilton cycles `C` and `D` (`FourNeighbours.lean`). Cut `D` at one edge:
+        its lift is four paths, and the edges along `a` at one end and along `b` at the other end make them one tour. The other edges are a *strip* along `C`: a circle of squares and four
+        more edges between two fibres (`SquareBundle.lean`, `SquareBundleGroup.lean`).
+      - *A strip splits into two Hamilton cycles* (`SquareBundle.exists_good`), when its two arcs have 2 fibres or more and not both 2. A gap with both colours can take two more squares: the
+        first one leads the edges of each colour to other places, the second one leads them back. So 128 starts with arcs of 2 to 4 fibres serve for all sizes.
+      - *The classes of `s` and `r` equal or opposite*: `TwoOwnOpposites.lean`, from 12 elements.
+      - *A class that is its own opposite*, that of `r`, say: `r`, `a`, `b` reach 8 elements. `SmallTurnGroups.lean` serves for an index of 3 or more, and the kernel checks the 27 cases of 8 and 16
+        elements.
+    - *`r = s + x`, with `x` one of `a`, `b`, `a + b`* (`TwoOwnOpposites.lean`, `isHamiltonDecomposableInto_of_differ`): three Hamilton
+      cycles in every finite commutative group of 12 elements or more; `-r` can take the place of `r`. The layers are the copies of
+      `0`, `a`, `b`, `a + b`. Going round `0`, `a`, `a + b`, `b` is a permutation of the layer and not a step of the group, so
+      `TurnBlocks.lean` states the insertion of blocks for steps that permute a layer. One block of 2 layers and starts of 3 and 4 layers
+      serve for each `x` and each place where the layers close (`scripts/alspach_turns.py`, `TurnStocks.lean`).
+      The two choices of this kind with 8 elements have 2 layers only: they are among the 27 cases of `SquareBundleAll.lean`.
+    - *Small layers* (`SmallTurnGroups.lean`, `isHamiltonDecomposableInto_of_small_layers`): **`x = r` or `x = r - s`, and `x`, `a`, `b` reach a part `H` of 8, 12
+      or 16 elements, of index 3 or more: three Hamilton cycles, whatever the index.** `H` and its copies are the layers. For each kind of `H`, each place
+      where the layers close and each parity of their number, there is a start of 3 or 4 layers and a block of two: 348 pairs, found in a few minutes by
+      `scripts/alspach_small_turns.py` and checked by the kernel (`SmallTurnStocks1.lean` to `10`).
+      - *Blocks that shift.* When `r = s + x`, the strands of a block of two layers do not come back above the place where they entered, but `x` further:
+        one layer up by `s` and one by `r` come to `2 s + x`. `ShiftBlocks.lean` allows this. A permutation `τ` of the layer that keeps each step, or turns it
+        round, moves the colours of a good word to another good word (`TurnBlocks.Good.shift`). So the strands can leave at `τ`, and `k` blocks
+        change the closing by `τ` as many times (`TurnBlocks.Good.repeat_shift`).
+      - *Why the search failed before.* It counted wrong colours at the joint and tours at the same time. It is quick when it first reaches the wanted colours at the
+        joint, and then only exchanges squares that leave them.
+    - *Before that theorem: partial results, no longer needed.* They were our own arguments, in 27 Lean files, last in the git history just before the commit "Remove the
+      partial theorems on two steps equal to their own opposite". All their results on these six neighbours are special cases of the theorem above.
+      - *Switches along the fibres.* Each Hamilton cycle of the quotient lifts to 2 or 4 cycles, and exchanges of edges inside the fibres join them. This serves for `4 n` elements with `n` odd, 7 or
+        more (`FibreOdd.lean`, kept: the theorem above uses its lifts).
+      - *Why `n` even was hard that way.* On paper: the switches form a tree on the fibres, so there are `n - 1` of them. When every step changes the parity of the place, each switch changes the number
+        of tours of two colours by one, and the count fits only for `n` odd. The strip of `SquareBundle.lean` has no such count: its two cycles are recoloured freely, not joined by switches.
+      - *Families for `n` even*: a step of odd index with `a + b`; a step of even index, by a staircase of squares; one step on some classes and the other step elsewhere; a closed walk with one
+        corner, with conditions on common factors and no rule for the general case.
+      - *Layers of 17 places or more, and 122 patterns on finite quotients.* With the families, they left no choice up to 160 elements, but gave no argument for all sizes. That `±r`, `a`, `b` alone
+        split into two tours stays in `OwnOppositeFour.lean` (known: Fan, Lick and Liu, Theorem 3.6 p. 56, above; the proof is our own), and layers with any steps in `StepSetLayers.lean`.
+      - *The scripts of these searches* (`scripts/alspach_involutions.py`, `alspach_fibre_*.py`, `alspach_corner_*.py`, `alspach_own_patterns.py`) stay as a record.
+    - *Four steps equal to their own opposite* (`FourOwnOpposites.lean`, `isHamiltonDecomposableInto_of_four_own_opposites`): **`±s`, `a`, `b`, `c`, `d`,
+      six different elements that generate a finite commutative group, give three Hamilton cycles, whatever its size.** The four reach a layer of 8
+      or 16 places. Up to the names, their sum is 0, or one is the sum of two others, or they have no relation. Going round the cycles of `a` and `b`,
+      and round those of `c` and `d`, are two permutations of the layer (`FourOwnSteps.lean`). For each of the three kinds, each place where the
+      layers close and each parity of their number, there is a start and a block of two layers: 64 pairs, found by `scripts/alspach_four_turns.py`
+      and checked by the kernel (`FourOwnStocks1.lean` to `5`). The preprint claims this case too.
+    - *Six steps equal to their own opposite* (`SixOwnOpposites.lean`, `isHamiltonDecomposableInto_of_six_own_opposites`): **six different elements, none 0,
+      twice each of them 0, that generate the group, give three Hamilton cycles.** The group has 8, 16, 32 or 64 elements. Some of the six generate it
+      with no relation between them, and the others are sums of these. The kernel has checked three tours for each choice of the others, 86 in all
+      (`SixOwnStocks.lean`, written by `scripts/alspach_six_own.py`). The preprint claims this case too.
+  - *The counting* of `exists_few_tours` uses that common factors describe the parts a step reaches; that is
+    particular to note clocks. Of the products of two note clocks up to 48 elements, 1 425 choices are
+    not covered by the refereed theorems compared; how many our theorems settle was not counted.
+- **How far the site's statement is.** The problem on Left to Solve asks for every finite commutative group and every
+  even number of neighbours. Its smallest open step about six neighbours takes all products of note clocks of prime
+  power size, steps equal to their own opposite included. The theorem here gives the products that are one
+  note clock, so it does not close that step. `exists_walks` (`SixWalks.lean`) turns our decompositions into closed
+  walks, the shape of its conclusion.
+- **A port to Lean 4.33.1**, the site's version, was not tried. The theorem uses 62 modules here (about 25 000 lines),
+  and 4 of PaperLib and 11 of Tau Ceti, which the site does not have, for one equivalence: a Hamiltonian cycle is a
+  connected subgraph where each note has two neighbours. That would be proved apart from them; the rest is a matter of names
+  that changed in Mathlib.
+- **What the kernel checks by computation** for the theorem on six neighbours, with the time to check the whole file on one
+  desktop:
+
+  | File (`MusicConjectures/Paths/` unless said) | `decide +kernel` | Seconds | What is checked |
+  |---|---|---|---|
+  | `Layouts1.lean` to `Layouts6.lean` | 22, 15, 10, 28, 9, 23 | 6, 6, 6, 15, 6, 14 | explicit tours, up to 36 notes |
+  | `SmallLayers1.lean` to `SmallLayers4.lean` | 58, 60, 86, 41 | 7, 17, 26, 16 | layers of 5 to 16 notes |
+  | `NinetyLayouts.lean` | 3 | 14 | explicit tours of three graphs on 90 notes |
+  | `EvenNoteClock.lean` | 1 | 5 | the choices left on 90 notes are those three, up to a unit |
+  | `WPath.lean` (`KnownResultsPaperLib/Combinatorics/Graph/`) | 2 | 6 | W-paths in short columns |
+  | `WindowTours.lean` | 2 | 4 | the patterns of steps 2, 3, 6 and 3, 4, 6 |
+  | `AnyLayers.lean`, `DoubleLayers.lean` | 2, 1 | 5, 5 | identities between truth values |
+
+  The times are for one run of each file, some with other work on the machine, and include loading the imports. No file
+  takes a minute. Small facts proved by a plain `decide` are not listed.
+- **Up to 200 notes** (`scripts/alspach_layers.py --count 200`): the refereed theorems compared leave
+  3 269 choices, and the theorems on layers settle all: 3 090 with `g ≤ x`, 175 by two merges in a gap,
+  4 with small layers. No shape is left, so the window families have nothing to take away.
+- **Parity, and one exchange more** (in Lean: `WrapLayers.lean` for odd `x`, `EvenLayers.lean` for even `x`; why the others fail is on paper). `x` layers of `N` notes, `N`
+  even, both steps odd in the layer, the shift `s` (the sum of `x` steps `a`) even.
+  - *Why the exchanges fail.* Direct every step `a` up from an even place and down from an odd place.
+    This fits across the last gap too, because `s` is even. An exchange takes away the steps `a` at two
+    places `t`, `t'` of a gap and puts in the edge `t t'` in both layers. The edge joins an even place to
+    an odd one, so one of the two steps goes up and the other down, and the new edges can be directed
+    to fit. In a set of closed tours, an exchange that keeps all directions always joins two tours or cuts one: the
+    number changes by exactly one. It starts at `gcd(s, N)`, which is even, and there are `2(x - 1)`
+    exchanges. So it stays even and never reaches 1. More exchanges in the same gaps do not help: the
+    same argument in the two other colours shows that each needs `x - 1` exchanges plus an even number.
+  - *What works.* Let one of the two colours have an exchange in the last gap as well, from layer `x - 1`
+    back to layer 0. That is `2x - 1` exchanges, an odd number, so parity allows 1. That colour is by then
+    one tour, which runs through the layers in alternate directions. If `x` is odd, the first and the
+    last layer are run the same way. If moreover the edges `t t'` and `t + s, t' + s` are
+    run the same way in the tour of the layer, the exchange turns one part around and leaves one tour.
+    On a note clock `x` is always odd here: `a` is even, and shares no factor with `x`.
+  - *Evidence.* `scripts/alspach_wrap.py 200` finds such exchanges for all 1 028 choices up to 200 notes
+    where every pair of steps is stopped by parity (each answer is three tours, checked again). In all
+    of them some pair has `gcd(s, N) ≤ 2x`, the bound for `2x - 1` exchanges.
+  - *Not Westlund's obstacle.* E. E. Westlund (thesis *Hamilton decompositions of 6-regular abelian Cayley
+    graphs*, Michigan Tech 2010, Open Problems 1 and 2, pp. 65-66; 2014, p. 119) divides the group by
+    **one** step `c`, and needs the two others to give four different neighbours in the quotient.
+    Problem 2 is when this fails for each step: twice another step is a multiple of `c`. Problem 1 is
+    when `c` has index three, and stays unsolved if another step has odd index. We divide by **two** steps, so the
+    quotient is a cycle, whatever the steps, and what can fail is the parity above. In the 3 269
+    choices every step `c` has one of the two defects. All 1 028 stopped by parity have only the first; 69
+    others have a step of the second kind.
+- ~~**Dean 2006 in full**~~: **done** (`DeanSix.lean`, see "Proved in Lean here").
 - **A figure for Hearsight**: the three tours drawn in three colours on the pads.
 
 ## Not verified

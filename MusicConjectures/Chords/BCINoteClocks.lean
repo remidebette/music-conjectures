@@ -63,10 +63,14 @@ with a cyclic automorphism", European J. Combin. 8 (1987), 35–43, proves `ZMod
 relational structure then, and the blocks of a chord (`blocks`) are such a structure, kept by the
 translations, which a nerve isomorphism carries onto the blocks of the other chord
 (`NerveIso.blocks_image`). For the other `k`, `2 k`, `4 k` (20, 21, 28, 30, …) it is open as far
-as the papers named here go; it is the cyclic case of Dobson and Robson's Problem 2.13. The "only if" half is proved in `BCISlides`, without
-Muzychuk's theorem, by a pair of chords on each note clock of `p²` or `9 p` notes. Of the "if"
-half, the primes are proved in `BCIPrime` (Babai's argument), and 4, 6, 9, 10, 12, 14 and 15 by
-computation (`BCISmall`, `BCITwelve`, `BCIFifteen`).
+as the papers named here go; it is the cyclic case of Dobson and Robson's Problem 2.13.
+
+The "only if" half is proved in `BCISlides`, without Muzychuk's theorem, by a pair of chords on each
+note clock of `p²` or `9 p` notes. The "if" half is proved for the numbers of `BCINumbers`, for 9 by
+computation (`BCISmall`), and for all of them given a published list of permutation groups
+(`BCIOfSolvable`, `BCIMinimalSolvable`), or the classification of finite simple groups and two facts
+on the sporadic ones (`BCIChevalleyLie`).
+An account of the proof: `notes/problems/bci-cyclic-step.md`.
 
 Musically: on 12 notes the web of shared notes between the transpositions of a chord pins the
 chord down, up to transposition, inversion and the multiplications by 5 and 7 (the circle of
@@ -358,10 +362,11 @@ theorem AffineEquiv.compl {A B : Finset (ZMod n)} (h : AffineEquiv A B) : Affine
 /-- **Which note clocks are BCI (our conjecture).** The shared-note web fixes every chord up to an
 affine map exactly on 9 notes and on `k`, `2 k` and `4 k` notes with `k` odd and squarefree.
 
-`scripts/bci_note_clocks.js` confirms it for every `n ≤ 30`. The "only if" half follows from
-known results (BCI implies CI, and Muzychuk's list of cyclic CI groups, both quoted in the module
-docstring) together with `not_isBCI_of_eight_dvd` and `not_isBCI_eighteen`; neither the known
-results nor the "if" half are in Lean. -/
+`scripts/bci_note_clocks.js` confirms it for every `n ≤ 30`. The "only if" half is proved
+(`IsBCI.eq_nine_or_exists`, `BCISlides`). The "if" half is proved for every `n ≤ 300` with no
+hypothesis (`BCINumbers`, `BCIFourPQ`, `BCITwoTen`), and for every `n` given the classification of
+finite simple groups and two facts on the sporadic ones
+(`bciNoteClockConjecture_of_classification`, `BCIChevalleyLie`). -/
 def BCINoteClockConjecture : Prop :=
   ∀ (n : ℕ) [NeZero n],
     IsBCI n ↔ n = 9 ∨ ∃ k, Odd k ∧ Squarefree k ∧ (n = k ∨ n = 2 * k ∨ n = 4 * k)

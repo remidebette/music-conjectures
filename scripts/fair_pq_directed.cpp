@@ -24,6 +24,13 @@
 //             u = (p - 1)/(Q - 1) upwards. STARTS (20) random sets of u sites, each changed by
 //             MOVES (20000) exchanges of a straight site and a turn site, kept when the number
 //             of loops does not grow.
+//         ./fair_pq_directed runs Q LO HI
+//             the same cases, with the straight sites in a run 0, d, 2d, ..., (u - 1)d along a
+//             progression of sites: the first (u, d) that gives one loop, u going down from
+//             the line allowance to the least number possible, then up to the pair allowance,
+//             and d going up from 1 (d and -d give the same sets up to a translation). A step
+//             d is passed over when some coset of <c> holds no straight site, which leaves
+//             that coset as a loop of its own.
 // Each loop count follows the permutation from the definition above, element by element.
 //
 // Two allowances are printed with it. A Hamiltonian cycle with q u arcs of n, less one of them,
@@ -43,6 +50,15 @@
 //   others have p small against q: p = 11 (q = 5), p = 43 for one r (q = 7), p = 23 (q = 11),
 //   p = 53 for three r (q = 13), p = 103 and 137 for two r each (q = 17). Apart from the two
 //   cases tried in full above, a miss of this search says nothing.
+//   least 41 5 10 (some minutes): 37 33 29 25 21 17 13 9 5 3, and least 43 7 7:
+//   37 31 25 19 13 9 5. Here (p - 1)/(q - 1) is a whole number, 10 and 7, and that many
+//   straight sites do not give one loop: no spanning tree of sites and cosets (the note).
+//   runs 5 11 100000, 7 11 60000, 11 11 20000, 13 11 20000 (a few minutes each): 4774, 3015,
+//   1120 and 1122 cases. A run gives one loop within the pair allowance in all of them but
+//   three (p = 11, q = 5, r = 5; p = 23, q = 11, both r), and within the line allowance in
+//   4760, 2985, 989 and 896 of them: in every case with p > 241 (q = 5), p > 953 (q = 7),
+//   p > 4093 (q = 11) and p > 11831 (q = 13). 41715, 33000, 138526 and 218103 runs followed.
+//   runs 17 11 4000: 280 cases, all within the pair allowance, 11 within the line allowance.
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -127,6 +143,32 @@ static bool one_loop(int u, int starts, int moves, mt19937& rng) {
     return false;
 }
 
+// The straight sites 0, d, ..., (u - 1)d. False when some coset of <c> holds none of them: the
+// sites of the coset a are a + lambda r^k, so in the coordinate z/d the cosets without a
+// straight site fill what the q intervals of length u that end at the points -lambda r^k / d
+// leave free.
+static bool run_covers(int u, int d) {
+    long long lambda = r * power(r - 1, p - 2, p) % p, inv_d = power(d, p - 2, p);
+    vector<long long> at(q);
+    for (int k = 0; k < q; k++) at[k] = lambda * pw[k] % p * inv_d % p;
+    sort(at.begin(), at.end());
+    for (int k = 0; k < q; k++)
+        if ((at[(k + 1) % q] - at[k] + p - 1) % p + 1 > u) return false;
+    return true;
+}
+
+static long long runs_followed = 0;
+static int run_step(int u) {
+    for (int d = 1; d <= (p - 1) / 2; d++) {
+        if (!run_covers(u, d)) continue;
+        fill(straight.begin(), straight.end(), 0);
+        for (int i = 0; i < u; i++) straight[(long long)i * d % p] = 1;
+        runs_followed++;
+        if (loops() == 1) return d;
+    }
+    return 0;
+}
+
 int main(int argc, char** argv) {
     if (argc >= 5 && !strcmp(argv[1], "least")) {
         p = atoi(argv[2]), q = atoi(argv[3]);
@@ -171,6 +213,39 @@ int main(int argc, char** argv) {
                "pair allowance\n", q, lo, hi, cases, in_line, in_pair);
         return 0;
     }
-    fprintf(stderr, "usage: %s least P Q UMAX | tours Q LO HI [STARTS [MOVES]]\n", argv[0]);
+    if (argc >= 5 && !strcmp(argv[1], "runs")) {
+        q = atoi(argv[2]);
+        int lo = atoi(argv[3]), hi = atoi(argv[4]);
+        int cases = 0, in_line = 0, in_pair = 0;
+        for (p = max(lo, q + 1); p < hi; p++) {
+            if (!is_prime(p) || p % q != 1) continue;
+            for (r = 2; r < p; r++) {
+                if (power(r, q, p) != 1 || power(r, p - 2, p) < r) continue;
+                setup();
+                int tree = (p - 1 + q - 2) / (q - 1);
+                int line = (int)((2 * ((long long)p * q - 1) / (q + 1) + 1) / q);
+                int pair = (int)(((long long)p * q + 1) / (2 * q));
+                int u = 0, d = 0;
+                for (int v = line; v >= tree && !d; v--)
+                    if ((d = run_step(v))) u = v;
+                for (int v = line + 1; v <= pair && !d; v++)
+                    if ((d = run_step(v))) u = v;
+                cases++, in_line += d && u <= line, in_pair += d != 0;
+                if (d)
+                    printf("p = %d, r = %d: one loop with the %d straight sites 0, %d, 2 * %d, "
+                           "... (line %d, pair %d)%s\n", p, r, u, d, d, line, pair,
+                           u <= line ? "" : "  over the line allowance");
+                else
+                    printf("p = %d, r = %d: no run within the pair allowance %d\n", p, r, pair);
+                fflush(stdout);
+            }
+        }
+        printf("q = %d, %d <= p < %d: %d cases, %d with a run within the line allowance, %d "
+               "within the pair allowance; %lld runs followed\n", q, lo, hi, cases, in_line,
+               in_pair, runs_followed);
+        return 0;
+    }
+    fprintf(stderr, "usage: %s least P Q UMAX | tours Q LO HI [STARTS [MOVES]] | runs Q LO HI\n",
+            argv[0]);
     return 1;
 }
