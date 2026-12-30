@@ -30,6 +30,7 @@ public import KnownResultsPaperLib.Combinatorics.Additive.SpectralOddSizePow
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralTwoPowOddPrimeSq
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralPairCounts
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralReduction
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralSevenTwentyClasses
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralSharedComplement
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralTwoPrimes
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralUnusedPrime

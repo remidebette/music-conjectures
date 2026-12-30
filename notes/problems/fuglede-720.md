@@ -65,7 +65,9 @@ projection `P_t`, and `P_0 + P_1 + P_2 = 1`. Up to a diagonal change of basis th
 with one `m_s` for the three children. The matrix lemma itself (`eigenvalues_mem` and `trace_eq_third_add_nat`:
 three PSD Hermitian matrices summing to `1` with a common `E_t - E_t²` have eigenvalues in `{0, 1/3, 1}` and trace
 `m / 3 + r`) is now **proved in Lean** in `KnownResults/Analysis/Matrix/ThreeProjections.lean` (pure Mathlib,
-2.2 s, standard axioms). The place 1 is linked when some `m_s` is positive. The same holds with `A` and `B`
+2.2 s, standard axioms), and its application to `720, 60` (`|A_{s,u}| · |B_t| = 20 m + 60 r`, with per-child `m`)
+is **proved in Lean** in `KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyClasses.lean` (2.9 s,
+standard axioms). The place 1 is linked when some `m_s` is positive. The same holds with `A` and `B`
 exchanged, for the place 2. This contains the child cut. Moreover 60 divides `|A_s| · |B_t|`, and a class modulo 45 has at
 most 4 elements, so a class modulo 9 at most 20. `scripts/fuglede_720_classes.py` lists the sizes left when both
 places are linked: 38 patterns, up to the exchange of `A` and `B`.
