@@ -987,6 +987,45 @@ bound beyond counting).
   kept by `ξ³` stop at 211, below `11 · 21 + 1 = 232`, and for `k = 4` those kept by the cubes
   stop at 46, below 56. The set of 936 is in `scripts/sidon_orbit_unions_sets.txt` too. The
   largest sets known for `k = 3, …, 8` are then 21, 46, 94, 218, 395 and 936.
+
+  The description of the set of 936 has one parameter, the unit `u = 1 + 2 ξ ^ a + 4 ξ ^ b`. A
+  complete test of all `(a, b)` (a digit may also be 0), for the shape
+  `{0} ∪ 2 (T* \ C) ∪ 5 C ∪ ⋃ over i < k of σ ^ i (ξ C u)` with `C` the cubes
+  (`scripts/sidon_teichmuller_table.py`, `scripts/sidon_cube_orbits_shape.cpp`): for `k = 8`
+  exactly four pairs give a Sidon set, `(127, 186)`, `(223, 174)`, `(247, 171)`, `(253, 234)`,
+  which are the images of one of them by `σ²` and give the same set; for `k = 6` fifteen pairs do,
+  and the set has 190 elements, as many as the three orbits with 0; for `k = 4` and for
+  `k = 10` (where the set would have 4434 elements) none does. So this shape is special to
+  `k = 8`.
+
+  The search itself goes on for more digits (the program takes `K ≤ 10`; `ξ` and `σ` as above
+  in `(ℤ / 8)[x] / (x⁹ + x⁴ + 1)` and `(ℤ / 8)[x] / (x¹⁰ + x³ + 1)`). In `(ℤ / 8) ^ 9` the count
+  allows 11585 and the three orbits with 0 give 1534: with `ξ⁷` (order 73) and `σ`, a group of
+  order 657, five runs gave 1899, 1971, **2045**, 1899 and 1971; with `ξ⁷` and `σ³` 1826, with
+  `ξ⁷` alone 1680, with `ξ⁷³` and `σ` 1716, with `ξ` and `σ³` 1534. In `(ℤ / 8) ^ 10` the count
+  allows 32768 and the three orbits with 0 give 3070: one run with `ξ¹¹` (order 93) and `σ`, of
+  90 moves only, gave **3814**, and one with `ξ³` and `σ`, stopped early, 3752. The sets of 2045
+  and 3814 are in `scripts/sidon_orbit_unions_sets.txt`. The runs are short for these sizes, so
+  these are not the ends of the search. Divided by `2 ^ k · k ^ (1/3)`, the largest sets known
+  for `k = 6, …, 10` give 1.87, 1.61, 1.83, 1.92 and 1.73: the sizes follow
+  `(n log n) ^ (1/3)`, with a larger constant than random sets (1.6 for `k = 3, 4, 5`), and show
+  no gain in the exponent.
+- **Blocks of a difference family, one per class.** In a Sidon set of `(ℤ / 8) ^ k` the
+  elements of one class modulo `2 G` are `r + 2 b` with `b` in a set `B` of `(ℤ / 4) ^ k`, and
+  the differences inside the classes must all be different: the sets `B` form a family with
+  all differences different (a difference family, relative to the elements of order 2, with
+  `λ = 1`). For a set of about `√n` elements it would have `2 ^ k` blocks of about `2 ^ (k/2)`
+  elements. No such family was found in the literature for `(ℤ / 4) ^ k` or `(ℤ / 8) ^ k`; one
+  with these sizes can be built in the Galois ring `GR(4, 2 m)`: the blocks `u T'`, with `T'`
+  the Teichmüller set of the subring `GR(4, m)` (a relative difference set: C. Kaspers,
+  A. Pott, on disjoint difference families, Proposition 5.8, pp. 15–16) and `u` over the units
+  modulo those of the subring, which gives `2 ^ m (2 ^ m + 1)` blocks of `2 ^ m` elements whose
+  differences are the units, each once (checked by computer for `m = 2`: 20 blocks of 4, 240
+  differences). Test in `(ℤ / 8) ^ 4`: the candidates are all translates `y + 2 u T'`
+  (327680 sets of 4; `scripts/sidon_difference_family_blocks.py`), and the search removes and
+  adds whole candidates as it does orbits. It reaches 32 elements, and 33 when any 3 elements
+  of a block may be taken, against 46 known and 41 for the free search. The condition between
+  different classes, which the family does not see, is what stops it.
 - **The same search in `(ℤ / 2) ^ 4 × (ℤ / 3) ^ 4`.** In this group of 1296 elements, written
   `(ℤ / 6) ^ 4`, a Sidon set has at most 36 elements and 28 are known
   (`green31-mixing-testbed.md`). The search among unions of orbits
@@ -1037,6 +1076,8 @@ Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
 `scripts/sidon_swap_search.cpp`, `scripts/sidon_sat.py`, `scripts/sidon_smooth_search.py`,
 `scripts/sidon_partial_symmetry.cpp`, `scripts/sidon_slice_pattern.cpp`, `scripts/sidon_orbit_unions.cpp`,
 `scripts/sidon_check_words.py`,
+`scripts/sidon_teichmuller_table.py`, `scripts/sidon_cube_orbits_shape.cpp`,
+`scripts/sidon_difference_family_blocks.py`,
 `scripts/sidon_three_orbits_twist.py` (the twists `γ` of the second family) and
 `scripts/sidon_three_orbits_zero.py` (the pairs `(α, b)` of the family with 0).
 
