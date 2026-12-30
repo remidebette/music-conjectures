@@ -766,6 +766,88 @@ blocks at once, which is what a cut in another direction of the grid amounts to)
 cases that do shrink, no property of the smaller order is known yet that both allows the block
 to be put back and holds again afterwards.
 
+*Linked pieces in place of one path (the joining rule is published; orders by search, not proved).*
+The tiling above has to make one path with the first dominoes. Less is enough. Allow as pieces,
+besides the dominoes along t and along 1/t, the **squares** {x, x + t, x + 1/t, x + t + 1/t}, and
+call a cut of ℤ/p less the hole into such pieces **linked** when the pieces are connected, two
+pieces being joined whenever a first domino has a residue in each (the hole's partner in its
+first domino counts as paired with 0). In a linked cut, one of the two pairs of opposite sides of
+each square can be chosen so that the chosen sides, the dominoes and the first dominoes make one
+path from the hole to 0:
+
+> ℤ/p has an alternating order for t and 1/t as soon as ℤ/p less one residue has a linked cut.
+
+This is the rule by which a pairing of the vertices of a hypercube is completed to a Hamiltonian
+cycle by edges of the cube (Fink; Sources). Take away a piece that leaves the others connected,
+pair with each other the far ends of the first dominoes that leave it, complete the rest, and
+read on the piece the pairing that the paths through the rest give: a single edge and a 4-cycle
+complete every pairing of their own vertices to a cycle. For two pieces, single edges allowed,
+it is Lemma 1(i) of Fon-Der-Flaass; for any number of pieces of at least four vertices it is
+Lemma 2.1 of Romaniello, whose condition is exactly that the pieces be connected through the
+pairing, and for pieces that are subcubes of a hypercube, as edges and 4-cycles are, the
+condition is Gregor's (Sources). [`scripts/fair_pq_linked.py`](../../scripts/fair_pq_linked.py)
+follows it (`join`), and tests every order it builds from the definition.
+
+A search for a linked cut (loops exchanged between the tiling and the tiling by one jump alone,
+two parallel dominoes made a square when they lie in different classes; `search`) finds an order
+for every t and every prime 7 ≤ p ≤ 449 (4,347 residues up to t → −t and t → 1/t; from 200 on
+after a quicker first attempt with the pattern below), and in seconds for the six residues left
+undecided above (`one`). Of 18 residues of order 5 tried for primes just above 5000 it found 16,
+and left (5021, 3703) and (5051, 1134), which decides nothing. For t of order q the order gives
+the Hamiltonian path of the Cayley graph of {n, c} with p − 1 steps n, which `graph` builds and
+checks on all pq vertices.
+
+What decides whether a fixed pattern works is the parity of the smallest jump. Let m be the
+smallest of the representatives of ±t and ±1/t in (0, p/2), and wind the line 0, …, p − 1 in
+rows of m. When m is odd, two residues one above the other have opposite parities: the first
+dominoes of consecutive rows are shifted like bricks, and the dominoes {x, x + m} chain along a
+pair of rows. When m is even they are stacked, and the same dominoes close into loops of two;
+the odd residues then pair the rows (0, 1), (2, 3), … and the even ones the rows (1, 2),
+(3, 4), …. For the primes from 150 to 260 (996 residues): the tiling by one jump alone with
+squares put greedily, the hole among 1, …, 8, is linked for 490 of the 496 residues with m odd
+and for 364 of the 500 with m even; the pattern by rows just described, completed at the two
+ends of the line by a matching of largest weight, for 960 of 976 (t = ±2, ±1/2 set aside), the
+same in all parities. Neither is a rule for every p. With the tiling by the smaller jump alone,
+m odd, and every hole tried (primes 61 to 109, 151 to 167, 233 and 239), 20 of 258 residues
+have no hole that gives a linked cut, 14 of them with fewer than five rows. Two ways
+round do not help: re-cutting a small class with its neighbours inside windows of 28 residues
+links 2 of 143 failures of the first pattern; and the arguments for vertex-transitive graphs
+that rest on fast growth ("Lovász's question" below) have nothing to hold here, because the
+graph of ℤ/p with the jumps 1, t, 1/t is the Cayley graph of a commutative group and grows like
+a grid of dimension 3 at every scale.
+
+*Two families with no search: bricks (proved on paper, tested by script; not in Lean).* Let μ be
+an odd integer, 3 ≤ μ < p/2. For a even, the **brick** at a is the 2μ residues a, …, a + 2μ − 1
+with the μ dominoes {x, x + μ}, a ≤ x < a + μ. For k = 0, …, μ − 1 put (w_2k, w_2k+1) =
+(a + k, a + k + μ) when k is even and (a + k + μ, a + k) when k is odd.
+
+> **Lemma (brick).** w_0, …, w_(2μ−1) lists the brick once; each {w_2k, w_2k+1} is one of its
+> dominoes; each {w_2k+1, w_2k+2} is a first domino; w_0 = a and w_(2μ−1) = a + 2μ − 1, whose
+> first domino is {a + 2μ − 1, a + 2μ}.
+
+*Proof.* The first two claims are read on the definition, and w_(2μ−1) = a + 2μ − 1 because
+μ − 1 is even. For k even, w_2k+1 = a + k + μ is odd (a and k even, μ odd) and
+w_2k+2 = a + k + 1 + μ is the next residue; for k odd, w_2k+1 = a + k is odd and
+w_2k+2 = a + k + 1. Last, a + 2μ − 1 is odd. ∎
+
+So bricks laid one after the other from 0 make one path, with no square: the end of one is
+joined by a first domino to the start of the next. If p ≡ 1 modulo 2μ, the (p − 1)/(2μ) bricks
+followed by p − 1 are an order of ℤ/p with steps alternately ±μ and ±1 (the alternating order
+with hole p − 1, read backwards). If p ≡ −1 modulo 2μ, lay the bricks up to a = p + 1 − 2μ and
+stop the last one after k = μ − 2: its last column would be a + μ − 1 = p − μ, which becomes
+the hole, and a + 2μ − 1 = p, which is 0 again, where the order began. So
+
+> for μ odd dividing (p − 1)/2 or (p + 1)/2, 3 ≤ μ < p/2, ℤ/p has an alternating order with
+> the single jump μ, written by a formula: a turning order whenever t or 1/t is ±μ.
+
+`bricks` writes the 327 orders for the primes below 400 and tests them from the definition. In
+the walk on the places j above these are the moves +Ā and −(Ā − 1) taken in turn, which sweep
+μ = 2Ā − 1 places at a time. The family is thin (μ = (p ∓ 1)/(2J)). In general
+(p − 1)/2 = μB + U with 0 < U < μ: the bricks leave U first dominoes between them, which cannot
+be paired with each other by the jumps. Pairing them two by two through an even jump, with
+dominoes alone, gave one path in 11 of 91 cases tried (two pairs that cross split off a loop),
+and no rule for them is known.
+
 *A weaker target for q ≥ 5 (the mixing is in Lean, `Paths/FairLineMix.lean`; no construction for
 every p yet).* A turning
 order asks for far more than the mixture needs. With a classes of generators in N and m classes
@@ -2096,6 +2178,18 @@ change either.
   Buratti's conjecture and its extensions, Conjectures 1.1 to 1.3, p. 2, with the two-size
   theorems of Dinitz and Janiszewski and of Horak and Rosa; three sizes, Theorem 2.1, p. 6, and
   Theorem 3.6, p. 16; the constructions through residue classes, pp. 7–9.
+- Completing a pairing through pieces: J. Fink, *Perfect matchings extend to Hamilton cycles in
+  hypercubes*, J. Combin. Theory Ser. B 97 (2007) 1074–1076, the theorem and its lemma, p. 1075
+  ([doi:10.1016/j.jctb.2007.02.007](https://doi.org/10.1016/j.jctb.2007.02.007)).
+  D. G. Fon-Der-Flaass, *Extending pairings to Hamiltonian cycles*, Sib. Èlektron. Mat. Izv. 7
+  (2010) 115–118, Lemma 1, p. 116. F. Romaniello, *The pairing-Hamiltonian property in Cartesian
+  products of graphs*, [arXiv:2609.21682](https://arxiv.org/abs/2609.21682), Lemma 2.1, pp. 2–3.
+  P. Gregor, *Perfect matchings extending on subcubes to Hamiltonian cycles of hypercubes*,
+  Discrete Math. 309 (2009) 1711–1713, Theorem 2, p. 1712
+  ([doi:10.1016/j.disc.2008.02.013](https://doi.org/10.1016/j.disc.2008.02.013)). The property
+  itself and the graphs known to have it: A. Alahmadi, R. E. L. Aldred, A. Alkenani, R. Hijazi,
+  P. Solé, C. Thomassen, *Extending a perfect matching to a Hamiltonian cycle*, Discrete Math.
+  Theor. Comput. Sci. 17:1 (2015) 241–254, the definition and Theorem 1, p. 243.
 
 ## Lovász's question: what is known
 
@@ -2183,6 +2277,9 @@ one, so what is known there bounds what can be hoped for here.
   n odd, have an alternating order for jumps a, b whenever a, b and n have no common factor? A
   yes for n prime, a = t and b = 1/t would settle every group of order pq. We did not find it in
   the literature; it has not been asked anywhere outside this repository.
+- Lean: the joining rule for pieces that are single edges and 4-cycles, and "a linked cut gives a
+  fair traversal of {n, c}" ("Linked pieces in place of one path"). A cut would then be a
+  certificate that is checked by connectedness alone, shorter than a tour.
 - Graphs that are not Cayley graphs. The conjecture is about every connected vertex-transitive
   graph (one whose symmetries carry any vertex to any other), and everything proved here is for
   Cayley graphs. On pq vertices there are vertex-transitive graphs that are not Cayley graphs
