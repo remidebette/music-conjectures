@@ -15,7 +15,8 @@ neighbours, the paper's conjecture (proved, after an outside proof). Whether a c
 enough is open; it is proved for paths and cycles that differ by few steps, for at most 8 vertices, and
 for graphs of any size under either of two added hypotheses, for wheels of any size and for eight families of
 graphs of any size. On any number of notes they link all rows of
-steps 1 and 3, 1 and 4, 2 and 3, and 3 and 4 (proved), and on at most 33 notes those of any two steps (proved).
+steps 1 and 3, 1 and 4, 2 and 3, and 3 and 4 (proved), on any even number of notes those of two steps that add up to half the octave (proved), and
+on at most 33 notes those of any two steps (proved).
 
 ## The question
 
@@ -278,6 +279,33 @@ ladders (n odd) is known: Hladnik, Marušič and Pisanski, *Cyclic Haar graphs*,
 
 The proof uses the ladder all along: with two steps in general a note has four neighbours and misses two, and much
 less is forced.
+
+### Two steps that add up to half the octave (`BackbitePairs.lean`)
+
+**On n = 2m notes, m ≥ 3, let the steps be a and b with a + b = m or a − b = m: backbites link all rows**
+(`backbiteLinked_zmod_add_half`). No list of cases is used, and n has no upper bound.
+
+- **The graph is a necklace of pairs** (`IsNecklace`). The notes v and v + m, half an octave apart, make a pair. They are
+  not joined and have the same four neighbours, the two pairs next to theirs. When there is a row, a is
+  prime to m, and the m pairs form one ring. The Lean theorem is about such necklaces in general
+  (`IsNecklace.backbiteLinked`).
+- **Which steps.** One of a and b is then prime to n, so up to a unit there is exactly one such pair of steps for each even n: 1 and m − 1.
+  On 6, 8, 10 and 14 notes it is a multiple of steps 1 and 2, 1 and 3, 1 and 4, and 3 and 4. On 12 notes and
+  on every even number from 16 on, it is none of the families proved above (computed to 400 notes). To 33 notes
+  that is 10 pairs, which had their proof one by one; from 34 on the result is new here. It is not the case of the ladders, where one step *is* half the octave.
+- **From any row to a climb.** Number the pairs round the ring. A climb is a stretch of the row that goes up by one pair at each step.
+  Among all rows linked to the given one, take one with a longest climb, and among these one with as few notes as possible after
+  it. If the climb is at an end of the row, a backbite from that end makes it longer, unless it is the whole
+  row. If it is inside, the row turns back on both sides of it, at notes whose pairs are then complete.
+  The first note of the row is joined to nothing after the climb (such a backbite would leave fewer notes after it). From this the climb has
+  exactly four notes, and the notes after it either stop where a pair above would be left with a missing neighbour, or
+  climb by four again with fewer notes after them. Both are impossible.
+- **From climb to climb.** A climb that is a whole row goes twice round. A stretch at the front of a row whose first and last notes are such a pair can be
+  turned round with one backbite, in any graph (`linked_twin_front`). Three such turns, and two turns of closed rows, exchange the two passes
+  from any pair on (`linked_swap`). These exchanges give every climb.
+
+A first proof by hand counted the edges of a row between neighbouring pairs, and removed the places with three such edges one
+at a time. The Lean proof takes the longest climb instead, which needs less counting.
 
 ### Steps 1 and 3, 1 and 4 (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`)
 
@@ -788,7 +816,7 @@ repository's history (commit `eca7a25`).
    (a circulant), and for every connected triad graph (a cubic Cayley graph of a dihedral group by three
    reflections)? Computed for every pair of steps to 33 notes and every triple of moves to 31; proved
    for any two steps to 33 notes (`BackbiteAnySteps.lean`), and
-   for all n when one step is half the octave (`BackbiteLadder.lean`); the paper has steps a and 2a (Corollary 1.2).
+   for all n when one step is half the octave (`BackbiteLadder.lean`) or the two add up to it (`BackbitePairs.lean`); the paper has steps a and 2a (Corollary 1.2).
    Proved for the triads when the three moves are equally spaced (`BackbiteLadderTriads.lean`). Proved
    for all n for steps a and 3a, a and 4a, 2a and 3a (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`,
    `BackbiteTwoThree.lean`), a coprime to n, and for a few pairs on 12 to 18 notes (`BackbiteFew.lean`). Proved for thirds, steps
