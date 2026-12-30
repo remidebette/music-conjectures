@@ -368,9 +368,24 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     in each class of `L`. Each long colour trades once, with one colour of `L`, and both become one tour
     (`exists_one_of_squares`). The trades exist by the crossing argument of the previous theorem.
   - *Reach*: 10 349 more choices in the other groups of 9 to 72 elements, 43 292 left. None on note clocks, for the same reason.
-  - *Not covered*: the same shape when `a` or `b` makes four tours or more. By computer, two trades from cycles of `a` and `b` were
-    enough there in nearly every choice tried, but those cycles are not described for every size.
-- **The small groups**, by computer: the theorems above except the last seven leave 19 choices in 5 groups up to 16 elements, 7 up to
+  - *Not covered*: the same shape when `a` or `b` makes four tours or more; the next theorem takes a part of it.
+- **Eight neighbours, two generating steps with as many tours each** (`EqualTours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_equal_tours`): `a` and `b` generate the group, the multiples of each have `m` classes,
+  `m ≥ 4`, `c` and `d` generate a subgroup `L` with two classes, `b` is not in `L`, and `4 b ≠ 0`. If `a` is not in `L` either, `c` or
+  `d` must join two classes of the multiples of `a` that are not neighbours along `b`. The smallest example has 32 elements: pairs
+  modulo 8 and 4, steps (1, 1), (1, 0), (0, 1), (2, 0).
+  - *First exchanges* (`TwoParts.lean`): `m - 2` squares of `a` and `b`, each in its own gap between classes, for `a` and for `b`.
+    Each of the two colours is then in two parts.
+  - *Last two*: each of these colours trades once with a colour of `L`, along the step `b`.
+  - *Two chosen edges* (`TwoEdges.lean`, `ColourSwitch.splits_cross`, `ColourSwitch.splits_of_not_plain`): two different edges of
+    the graph of two steps can be put in different cycles of a split into two Hamilton cycles. This is proved except for two edges
+    of the same step when each step generates the group alone. The pattern of the four-neighbour theorem does not repeat itself, so a move of it
+    does this.
+  - *Reach*: 9 476 more choices in the other groups of 9 to 72 elements, 33 816 left. None on note clocks, where two steps that
+    generate have numbers of tours without a common divisor.
+  - *Not covered*: different numbers of tours for `a` and `b`. If both are even or both odd, exchanges that only join could still be
+    enough, with more cycles in `L`. If not, as on every note clock, one exchange must leave a tour whole.
+- **The small groups**, by computer: the theorems above except the last eight leave 19 choices in 5 groups up to 16 elements, 7 up to
   symmetry of the group; 450 in 14 groups up to 24 elements, 97 up to symmetry; 3 356 in 26 groups up to 32 elements, 223 up to
   symmetry. Steps equal to their own opposite are not counted. A list of small groups alone would not finish the
   problem: sets where any three steps generate are left too, and steps that make many tours of few layers, in groups of any size.

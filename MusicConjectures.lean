@@ -307,6 +307,9 @@ public import MusicConjectures.Paths.PairedLayers
 public import MusicConjectures.Paths.SwitchedCrossing
 public import MusicConjectures.Paths.PairedSteps
 public import MusicConjectures.Paths.PairedGenerators
+public import MusicConjectures.Paths.TwoEdges
+public import MusicConjectures.Paths.TwoParts
+public import MusicConjectures.Paths.EqualTours
 public import MusicConjectures.Paths.HostSwitches
 public import MusicConjectures.Paths.EightNeighboursHost
 public import MusicConjectures.Paths.BundleLabels
