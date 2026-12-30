@@ -1,6 +1,7 @@
 """Certificates for MusicConjectures/Paths/BackbiteRing.lean: two steps on a given number of notes.
 
     python scripts/backbite_ring_cert.py DIR OUT NAME n:p:q ...    one file OUT/Notes<NAME>.lean for these
+                                                                   (several for one long list)
 
 DIR has the trees of cases n.p.q found by scripts/backbite_thirds.cpp (P=p J=q ... ring n), p being the rail. The reading of the
 trees, the entries of the book and their operations are those of scripts/backbite_thirds_cert.py. Everything is run here before it
@@ -63,6 +64,15 @@ open Backbite.Thirds
 """
 
 
+def write(out, name, where, what, body, imports=()):
+    import textwrap
+    head = HEAD % (where, what); i = head.index('Printed by'); j = head.index('-/\n\n@')
+    head = head[:i] + textwrap.fill(' '.join(head[i:j].split()), 100, break_on_hyphens=False) + '\n' + head[j:]
+    first = 'public import MusicConjectures.Paths.BackbiteRing\n'; assert first in head
+    if imports: head = head.replace(first, ''.join('public import MusicConjectures.Paths.BackbiteRings.Notes%s\n' % f for f in imports))
+    open('%s/Notes%s.lean' % (out, name), 'w', encoding='utf-8', newline='\n').write(head + '\n' + '\n'.join(body + ['end Backbite.Ring', '']))
+
+
 def main(d, out, name, items):
     items = [tuple(map(int, x.split(':'))) for x in items]; notes = sorted({n for n, _, _ in items})
     where = '%d notes' % notes[0] if len(notes) == 1 else '%d to %d notes' % (notes[0], notes[-1])
@@ -71,25 +81,30 @@ def main(d, out, name, items):
         setup(n, p, q); N, K = T.load(open('%s/%d.%d.%d' % (d, n, p, q))); E, num = T.tree(N, K)
         assert N[0][1] == (0, p, None) and N[1][1] == (0, q, None)
         t, m = shift(n); x = T.plain(n)[-1]; P = T.chunks([e[1] for e in E]); b = 'book%dS%dS%d' % (n, p, q); a = 0; at = []
-        print(n, p, q, 'cases', len(N), 'entries', len(E), 'operations', sum(len(e[1]) for e in E), 'shift', t, m, flush=True)
-        o += ['/-- The %d cases for the steps %d and %d on %d notes. -/\nnoncomputable def %s : Lean.RArray ℕ :=' % (len(E), p, q, n, b),
-              T.wrap(T.array([1000 * T.enc(e[0]) for e in E])), '']
+        size = sum(len(e[1]) for e in E); print(name, n, p, q, 'cases', len(N), 'entries', len(E), 'operations', size, 'shift', t, m, flush=True)
+        book = ['/-- The %d cases for the steps %d and %d on %d notes. -/\nnoncomputable def %s : Lean.RArray ℕ :=' % (len(E), p, q, n, b),
+                T.wrap(T.array([1000 * T.enc(e[0]) for e in E])), '']
+        ops, ok = [], []
         for i, c in enumerate(P):
-            o += ['noncomputable def %sOps%d : List (List ℕ) :=' % (b, i), T.wrap('[' + ', '.join(map(str, c)) + ']'), '']
-        for i, c in enumerate(P):
-            o += ['theorem %s_ok%d : ringPasses %d %d %d %s %sOps%d %d = true := by\n  decide +kernel' % (b, i, n, p, q, b, b, i, a),
-                  'theorem %s_len%d : %sOps%d.length = %d := by decide +kernel' % (b, i, b, i, len(c))]
+            ops.append(['noncomputable def %sOps%d : List (List ℕ) :=' % (b, i), T.wrap('[' + ', '.join(map(str, c)) + ']'), ''])
+            ok.append(['theorem %s_ok%d : ringPasses %d %d %d %s %sOps%d %d = true := by\n  decide +kernel' % (b, i, n, p, q, b, b, i, a),
+                       'theorem %s_len%d : %sOps%d.length = %d := by decide +kernel' % (b, i, b, i, len(c)), ''])
             at.append(a); a += len(c)
-        o += ['', '/-- Backbites link all rows of the steps %d and %d on %d notes. -/' % (min(p, q), max(p, q), n),
-              'theorem linked%dS%dS%d : BackbiteLinked (Tree.steps %d %d %d) := by' % (n, p, q, n, p, q),
-              '  refine backbiteLinked_ring (B := %s) (N := %d) (i₀ := %d) (j₀ := %d) (t := %d) (x := %d)' % (b, a, num[0], num[1], t, x),
-              '    (ms := %d) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)' % T.code(m),
-              '    (fun i hi => ?_) (by decide +kernel)']
-        o += T.allok(b, b + '_ok', b + '_len', at + [a]) + ['']
-    import textwrap
-    head = HEAD % (where, what); i = head.index('Printed by'); j = head.index('-/\n\n@')
-    head = head[:i] + textwrap.fill(' '.join(head[i:j].split()), 100, break_on_hyphens=False) + '\n' + head[j:]
-    open('%s/Notes%s.lean' % (out, name), 'w', encoding='utf-8', newline='\n').write(head + '\n' + '\n'.join(o + ['end Backbite.Ring', '']))
+        end = ['/-- Backbites link all rows of the steps %d and %d on %d notes. -/' % (min(p, q), max(p, q), n),
+               'theorem linked%dS%dS%d : BackbiteLinked (Tree.steps %d %d %d) := by' % (n, p, q, n, p, q),
+               '  refine backbiteLinked_ring (B := %s) (N := %d) (i₀ := %d) (j₀ := %d) (t := %d) (x := %d)' % (b, a, num[0], num[1], t, x),
+               '    (ms := %d) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)' % T.code(m),
+               '    (fun i hi => ?_) (by decide +kernel)'] + T.allok(b, b + '_ok', b + '_len', at + [a]) + ['']
+        if len(items) == 1 and size > PART * 1.3:   # a long one: the book, its checks in parts, and the theorem
+            k = -(-size // PART); each = -(-len(P) // k); parts = [range(i, min(i + each, len(P))) for i in range(0, len(P), each)]
+            write(out, name + 'Book', where, what, book)
+            for i, r in enumerate(parts): write(out, '%sPart%d' % (name, i + 1), where, what, [l for j in r for l in ops[j] + ok[j]], [name + 'Book'])
+            write(out, name, where, what, end, ['%sPart%d' % (name, i + 1) for i in range(len(parts))]); return
+        o += book + [l for c in ops for l in c] + [l for c in ok for l in c] + end
+    write(out, name, where, what, o)
+
+
+PART = 30000     # operations checked in one file, when a list is longer than that
 
 
 if __name__ == '__main__': main(*sys.argv[1:4], sys.argv[4:])

@@ -1253,15 +1253,19 @@ noncomputable def book24S1S5Ops4 : List (List ℕ) :=
 theorem book24S1S5_ok0 : ringPasses 24 1 5 book24S1S5 book24S1S5Ops0 0 = true := by
   decide +kernel
 theorem book24S1S5_len0 : book24S1S5Ops0.length = 248 := by decide +kernel
+
 theorem book24S1S5_ok1 : ringPasses 24 1 5 book24S1S5 book24S1S5Ops1 248 = true := by
   decide +kernel
 theorem book24S1S5_len1 : book24S1S5Ops1.length = 177 := by decide +kernel
+
 theorem book24S1S5_ok2 : ringPasses 24 1 5 book24S1S5 book24S1S5Ops2 425 = true := by
   decide +kernel
 theorem book24S1S5_len2 : book24S1S5Ops2.length = 158 := by decide +kernel
+
 theorem book24S1S5_ok3 : ringPasses 24 1 5 book24S1S5 book24S1S5Ops3 583 = true := by
   decide +kernel
 theorem book24S1S5_len3 : book24S1S5Ops3.length = 101 := by decide +kernel
+
 theorem book24S1S5_ok4 : ringPasses 24 1 5 book24S1S5 book24S1S5Ops4 684 = true := by
   decide +kernel
 theorem book24S1S5_len4 : book24S1S5Ops4.length = 9 := by decide +kernel
