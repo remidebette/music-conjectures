@@ -306,6 +306,7 @@ public import MusicConjectures.Paths.EightNeighboursStacks
 public import MusicConjectures.Paths.EdgeColours
 public import MusicConjectures.Paths.HostLayers
 public import MusicConjectures.Paths.HostTurn
+public import MusicConjectures.Paths.HostWrap
 public import MusicConjectures.Paths.HostGrid
 public import MusicConjectures.Paths.PairedLayers
 public import MusicConjectures.Paths.SwitchedCrossing

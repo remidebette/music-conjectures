@@ -165,33 +165,35 @@ theorem exists_layer [Finite A] (K : AddSubgroup A) (a : A) :
   exact nsmul_injOn_Iio_addOrderOf (x := (a : A ⧸ K)) (h x hx').1 hi
     (((mem x _).1 (h x hx').2).trans ((mem x i).1 hx).symm)
 
+/-- What `Room` asks when `K` is the subgroup that `c` and `d` generate. -/
+def RoomOf (K : AddSubgroup A) (a b c d : A) (s t : ℕ) : Prop :=
+  GridRoom a b (addOrderOf (a : A ⧸ K)) (addOrderOf (b : A ⧸ (K ⊔ AddSubgroup.zmultiples a)))
+    {0, c, -c, d, -d} (Nat.card K)
+    (if addOrderOf (b : A ⧸ (K ⊔ AddSubgroup.zmultiples a)) = 1 then 2 * s else s) (2 * s) (2 * t)
+
 /-- **Room.** `K` is the subgroup that `c` and `d` generate. Its classes lie in rows, joined by the
 step `a`, and the rows are joined by the step `b`. The classes are large enough for `s` switched
-squares, and a step that goes round an even number of classes or of rows does not end at the
-difference of two of `0`, `±c`, `±d` (`GridRoom`, in `HostGrid.lean`). A switched square cuts two
+squares. For an even number of classes or of rows, one of two things is asked: a step that goes
+round does not end at the difference of two of `0`, `±c`, `±d`, or the classes are also large enough
+for the `t` switched squares of `c` and `d` (`GridRoom`, in `HostGrid.lean`). A switched square cuts two
 strands of each long cycle. For the cycle of `a` they are in two rows, if there is more than one. -/
-def Room (a b c d : A) (s : ℕ) : Prop :=
-  GridRoom a b (addOrderOf (a : A ⧸ AddSubgroup.closure {c, d}))
-    (addOrderOf (b : A ⧸ (AddSubgroup.closure {c, d} ⊔ AddSubgroup.zmultiples a)))
-    {0, c, -c, d, -d} (Nat.card (AddSubgroup.closure {c, d}))
-    (if addOrderOf (b : A ⧸ (AddSubgroup.closure {c, d} ⊔ AddSubgroup.zmultiples a)) = 1 then 2 * s
-      else s) (2 * s)
+def Room (a b c d : A) (s t : ℕ) : Prop := RoomOf (AddSubgroup.closure {c, d}) a b c d s t
 
 /-- **Two steps that generate carry two others.** -/
 theorem isHamiltonDecomposableInto_of_host [Finite A] (ab : Steps a b) (cd : Steps c d)
     (ac : Steps a c) (ad : Steps a d) (bc : Steps b c) (bd : Steps b d) (hS : Valid a b S)
     (one : (switched a b S).Connected) (two : (switched b a S).Connected)
-    (gen : AddSubgroup.closure {a, b} = ⊤) (room : Room a b c d S.ncard) :
+    (gen : AddSubgroup.closure {a, b} = ⊤) {K : AddSubgroup A}
+    (hK : K = AddSubgroup.closure {c, d}) (cK : c ∈ K) (dK : d ∈ K) {R : Set K}
+    (hR : Valid (⟨c, cK⟩ : K) ⟨d, dK⟩ R) (r1 : (switched (⟨c, cK⟩ : K) ⟨d, dK⟩ R).Connected)
+    (r2 : (switched (⟨d, dK⟩ : K) ⟨c, cK⟩ R).Connected) (room : Room a b c d S.ncard R.ncard) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {a, b, c, d}) 4 := by
   classical
   have := Fintype.ofFinite A
-  rw [Room] at room
-  set K := AddSubgroup.closure {c, d} with hK
+  rw [Room, ← hK, RoomOf] at room
   set K' := K ⊔ AddSubgroup.zmultiples a with hK'
   set m₁ := addOrderOf (a : A ⧸ K) with hm₁
   set m₂ := addOrderOf (b : A ⧸ K') with hm₂
-  have cK : c ∈ K := AddSubgroup.subset_closure (by simp)
-  have dK : d ∈ K := AddSubgroup.subset_closure (by simp)
   have aK : a ∈ K' := AddSubgroup.mem_sup_right (AddSubgroup.mem_zmultiples a)
   have KK : K ≤ K' := le_sup_left
   have top' : ∀ x, x ∈ K' ⊔ AddSubgroup.zmultiples b := fun x => by
@@ -241,9 +243,6 @@ theorem isHamiltonDecomposableInto_of_host [Finite A] (ab : Steps a b) (cd : Ste
   -- the two cycles of the subgroup
   let c' : K := ⟨c, cK⟩
   let d' : K := ⟨d, dK⟩
-  have cd' : Steps c' d' := cd.restrict cK dK
-  have top : AddSubgroup.closure {c', d'} = ⊤ := closure_pair_eq_top c d
-  obtain ⟨R, hR, r1, r2⟩ := cd'.good top
   -- the same in every layer
   let T : Set A := {x | (⟨x - e x, mem x⟩ : K) ∈ R}
   have hT : ∀ (x : A) (k : K), x + k ∈ T ↔ (⟨x - e x, mem x⟩ + k : K) ∈ R := fun x k => by
@@ -459,8 +458,42 @@ theorem isHamiltonDecomposableInto_of_host [Finite A] (ab : Steps a b) (cd : Ste
       fun u _ u' _ h => Subtype.ext (add_left_cancel h)
     simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq]
     exact uniq _ s hs g hg (by simp)
+  -- where the step `c` has not the colour 2
+  let V : Finset A := T.toFinset ∪ T.toFinset.image (· + d)
+  have hV : ∀ v ∉ V, (part (circulantGraph {a, b, c, d}) κ₀ 2).Adj v (v + c) := fun v hv => by
+    simp only [V, Finset.mem_union, Set.mem_toFinset, Finset.mem_image, not_or, not_exists,
+      not_and] at hv
+    rw [k2', switched_adj cd]
+    exact Or.inl ⟨rfl, hv.1, fun h => hv.2 _ h (sub_add_cancel v d)⟩
+  have cT : ∀ s g, (T.toFinset.filter fun v => i v = s ∧ k v = g).card ≤ R.ncard := fun s g => by
+    rw [Set.ncard_eq_toFinset_card']
+    refine Finset.card_le_card_of_injOn (fun x => ⟨x - e x, mem x⟩) (fun x hx => ?_)
+      fun x hx y hy h => ?_
+    · simp only [Finset.coe_filter, Set.mem_toFinset, Set.mem_ofPred_eq] at hx
+      rw [Set.coe_toFinset]
+      exact hx.1
+    · simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hx hy
+      have h := congrArg Subtype.val h
+      simp only [e, hx.2.1, hx.2.2, hy.2.1, hy.2.2] at h
+      exact sub_left_injective h
+  have cV : ∀ s g, (V.filter fun v => i v = s ∧ k v = g).card ≤ 2 * R.ncard := fun s g => by
+    have sub : (V.filter fun v => i v = s ∧ k v = g) ⊆
+        (T.toFinset.filter fun v => i v = s ∧ k v = g) ∪
+          (T.toFinset.filter fun v => i v = s ∧ k v = g).image (· + d) := by
+      intro v hv
+      simp only [V, Finset.mem_filter, Finset.mem_union, Finset.mem_image] at hv ⊢
+      obtain ⟨h | ⟨u, hu, rfl⟩, h'⟩ := hv
+      · exact Or.inl ⟨h, h'⟩
+      · rw [(flat d dK u).1, (flat d dK u).2] at h'
+        exact Or.inr ⟨u, ⟨hu, h'⟩, rfl⟩
+    have h1 := (Finset.card_le_card sub).trans (Finset.card_union_le _ _)
+    have h2 := Finset.card_image_le (s := T.toFinset.filter fun v => i v = s ∧ k v = g)
+      (f := (· + d))
+    have h3 := cT s g
+    omega
   have D : (↑(insert 0 U) : Set A) = {0, c, -c, d, -d} := by simp [U]
-  obtain ⟨κ, f, o⟩ := exists_one_grid B cell (by rw [D]; exact room) hF' (hF a) C
+  obtain ⟨κ, f, o⟩ := exists_one_grid B cell (by rw [D]; exact room)
+    (c := c) (by simp [U]) hV cV hF' (hF a) C
     (strands_one ab one) (strands_joining ab.symm hS.symm)
     (fun e => by rw [k1']; exact strands_link ab.symm e) (strands_shape ab.symm) (wh a)
     (strands_one ab.symm two)
@@ -508,30 +541,102 @@ theorem exists_few_switches [Finite A] (st : Steps a b) (gen : AddSubgroup.closu
     obtain ⟨a', ha, S, h1, h2, h3, h4⟩ := few G' st.symm (by omega)
     exact ⟨a', b, ha, Or.inl rfl, S, h1.symm, h3, h2, h4.trans (le_max_right _ _)⟩
 
-theorem Room.mono {s t : ℕ} (h : Room a b c d t) (st : s ≤ t) : Room a b c d s := by
-  unfold Room at h ⊢
+theorem Room.mono {s s' t t' : ℕ} (h : Room a b c d s' t') (hs : s ≤ s') (ht : t ≤ t') :
+    Room a b c d s t := by
+  unfold Room RoomOf at h ⊢
   obtain ⟨⟨h1, h2⟩, h3, h4⟩ := h
   have w : (if addOrderOf (b : A ⧸ (AddSubgroup.closure {c, d} ⊔ AddSubgroup.zmultiples a)) = 1
       then 2 * s else s) ≤ if addOrderOf (b : A ⧸ (AddSubgroup.closure {c, d} ⊔
-        AddSubgroup.zmultiples a)) = 1 then 2 * t else t := by split_ifs <;> omega
-  exact ⟨⟨h1.imp id fun h => by omega, h2.imp id fun h => ⟨by omega, h.2⟩⟩,
-    h3.imp id fun h => by omega, h4.imp id fun h => ⟨by omega, h.2⟩⟩
+        AddSubgroup.zmultiples a)) = 1 then 2 * s' else s' := by split_ifs <;> omega
+  have v := Nat.mul_le_mul_right (addOrderOf (a : A ⧸ AddSubgroup.closure {c, d}))
+    (Nat.mul_le_mul_left 2 ht)
+  exact ⟨⟨h1.imp id fun h => by omega, h2.imp id (Or.imp (fun h => ⟨by omega, h.2⟩)
+    fun h => by omega)⟩, h3.imp id fun h => by omega, h4.imp id (Or.imp
+      (fun h => ⟨by omega, h.2⟩) fun h => by omega)⟩
 
-theorem Room.neg_left {s : ℕ} (h : Room a b c d s) : Room (-a) b c d s := by
-  unfold Room at h ⊢
+theorem Room.neg_left {s t : ℕ} (h : Room a b c d s t) : Room (-a) b c d s t := by
+  unfold Room RoomOf at h ⊢
   have key : ∀ H H' : AddSubgroup A, H = H' → addOrderOf (b : A ⧸ H) = addOrderOf (b : A ⧸ H') := by
     rintro H _ rfl
     rfl
   rw [key _ (AddSubgroup.closure {c, d} ⊔ AddSubgroup.zmultiples a)
     (by rw [AddSubgroup.zmultiples_neg]), QuotientAddGroup.mk_neg, addOrderOf_neg]
-  exact ⟨⟨h.1.1, h.1.2.imp id fun h => ⟨h.1, fun u hu v hv e =>
-    h.2 v hv u hu (by rw [← e, smul_neg]; abel)⟩⟩, h.2⟩
+  exact ⟨⟨h.1.1, h.1.2.imp id (Or.imp_left fun h => ⟨h.1, fun u hu v hv e =>
+    h.2 v hv u hu (by rw [← e, smul_neg]; abel)⟩)⟩, h.2⟩
 
-theorem Room.neg_right {s : ℕ} (h : Room a b c d s) : Room a (-b) c d s := by
-  unfold Room at h ⊢
+theorem Room.neg_right {s t : ℕ} (h : Room a b c d s t) : Room a (-b) c d s t := by
+  unfold Room RoomOf at h ⊢
   rw [QuotientAddGroup.mk_neg, addOrderOf_neg]
-  exact ⟨h.1, h.2.1, h.2.2.imp id fun h => ⟨h.1, fun u hu v hv e =>
-    h.2 v hv u hu (by rw [← e, smul_neg]; abel)⟩⟩
+  exact ⟨h.1, h.2.1, h.2.2.imp id (Or.imp_left fun h => ⟨h.1, fun u hu v hv e =>
+    h.2 v hv u hu (by rw [← e, smul_neg]; abel)⟩)⟩
+
+/-- The number of tours of a step inside a subgroup. -/
+theorem index_zmultiples {K : AddSubgroup A} {u : A} (hu : u ∈ K) :
+    (AddSubgroup.zmultiples (⟨u, hu⟩ : K)).index = (AddSubgroup.zmultiples u).relIndex K := by
+  rw [AddSubgroup.relIndex]
+  congr 1
+  ext v
+  simp [AddSubgroup.mem_addSubgroupOf, AddSubgroup.mem_zmultiples_iff, Subtype.ext_iff]
+
+/-- The direction of a step does not count. -/
+theorem steps_signs {a' b' : A} (ha : a' = a ∨ a' = -a) (hb : b' = b ∨ b' = -b) (st : Steps a b) :
+    Steps a' b' := by
+  have flip : ∀ {u v : A}, Steps u v → Steps (-u) v := fun h => h.symm.neg.symm
+  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
+  exacts [st, st.neg, flip st, flip st.neg]
+
+theorem closure_signs {a' b' : A} (ha : a' = a ∨ a' = -a) (hb : b' = b ∨ b' = -b) :
+    AddSubgroup.closure {a', b'} = AddSubgroup.closure {a, b} := by
+  have m : ∀ u ∈ ({a, b} : Set A), u ∈ AddSubgroup.closure {a, b} := fun u hu =>
+    AddSubgroup.subset_closure hu
+  have m' : ∀ u ∈ ({a', b'} : Set A), u ∈ AddSubgroup.closure {a', b'} := fun u hu =>
+    AddSubgroup.subset_closure hu
+  have ma := m a (by simp)
+  have mb := m b (by simp)
+  have ma' := m' a' (by simp)
+  have mb' := m' b' (by simp)
+  apply le_antisymm <;> rw [AddSubgroup.closure_le] <;> rintro y (rfl | rfl)
+  · rcases ha with rfl | rfl
+    exacts [ma, neg_mem ma]
+  · rcases hb with rfl | rfl
+    exacts [mb, neg_mem mb]
+  · rcases ha with rfl | rfl
+    exacts [ma', neg_mem_iff.1 ma']
+  · rcases hb with rfl | rfl
+    exacts [mb', neg_mem_iff.1 mb']
+
+theorem circulantGraph_sign {a' : A} (ha : a' = a ∨ a' = -a) (S : Set A) :
+    circulantGraph (insert a' S) = circulantGraph (insert a S) := by
+  ext x y
+  have f : (x - y = -a ↔ y - x = a) ∧ (y - x = -a ↔ x - y = a) := by
+    constructor <;> rw [← neg_inj, neg_sub, neg_neg]
+  simp only [circulantGraph_adj, Set.mem_insert_iff]
+  rcases ha with rfl | rfl
+  · rfl
+  · simp only [f]
+    tauto
+
+theorem circulantGraph_signs {a' b' c' d' : A} (ha : a' = a ∨ a' = -a) (hb : b' = b ∨ b' = -b)
+    (hc : c' = c ∨ c' = -c) (hd : d' = d ∨ d' = -d) :
+    circulantGraph {a, b, c, d} = circulantGraph {a', b', c', d'} := by
+  have p : ∀ u v w z : A, ({u, v, w, z} : Set A) = {w, z, u, v} := fun u v w z => by
+    rw [Set.insert_comm v w, Set.insert_comm u w, Set.pair_comm v z, Set.insert_comm u z]
+  have t : ∀ {a a' b b' : A}, (a' = a ∨ a' = -a) → (b' = b ∨ b' = -b) → ∀ u v,
+      circulantGraph {a', b', u, v} = circulantGraph {a, b, u, v} := fun ha hb u v => by
+    rw [circulantGraph_sign ha, Set.insert_comm, circulantGraph_sign hb, Set.insert_comm]
+  rw [t ha hb, p a b c' d', t hc hd, p c d]
+
+/-- The directions of the two other steps do not count. -/
+theorem Room.neg_layers {s t : ℕ} {c' d' : A} (hc : c' = c ∨ c' = -c) (hd : d' = d ∨ d' = -d)
+    (h : Room a b c d s t) : Room a b c' d' s t := by
+  have e : ({0, c', -c', d', -d'} : Set A) = {0, c, -c, d, -d} := by
+    ext v
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+    rcases hc with rfl | rfl <;> rcases hd with rfl | rfl <;> simp only [neg_neg] <;> tauto
+  have k := closure_signs hc hd
+  rw [Room, k]
+  unfold Room RoomOf at *
+  rwa [e]
 
 /-- **Four steps, two of which generate the group.** The two others generate a subgroup whose
 classes are joined by the step `a`. If this subgroup is large enough for the numbers of tours of `a`
@@ -539,37 +644,25 @@ and `b`, the graph splits into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_pair [Finite A] (ab : Steps a b) (cd : Steps c d)
     (ac : Steps a c) (ad : Steps a d) (bc : Steps b c) (bd : Steps b d)
     (gen : AddSubgroup.closure {a, b} = ⊤)
-    (room : Room a b c d (max (AddSubgroup.zmultiples a).index (AddSubgroup.zmultiples b).index)) :
+    (room : Room a b c d (max (AddSubgroup.zmultiples a).index (AddSubgroup.zmultiples b).index)
+      (max ((AddSubgroup.zmultiples c).relIndex (AddSubgroup.closure {c, d}))
+        ((AddSubgroup.zmultiples d).relIndex (AddSubgroup.closure {c, d})))) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {a, b, c, d}) 4 := by
   obtain ⟨a', b', ha, hb, S, h1, h2, h3, h4⟩ := exists_few_switches ab gen
-  have e : circulantGraph {a, b, c, d} = circulantGraph {a', b', c, d} := by
-    ext x y
-    have f : ∀ u : A, (x - y = -u ↔ y - x = u) ∧ (y - x = -u ↔ x - y = u) := fun u => by
-      constructor <;> rw [← neg_inj, neg_sub, neg_neg]
-    simp only [circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff]
-    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> simp only [f] <;> tauto
-  have flip : ∀ {u v : A}, Steps u v → Steps (-u) v := fun h => h.symm.neg.symm
+  have cK : c ∈ AddSubgroup.closure {c, d} := AddSubgroup.subset_closure (by simp)
+  have dK : d ∈ AddSubgroup.closure {c, d} := AddSubgroup.subset_closure (by simp)
+  obtain ⟨c', d', hc, hd, R, r0, r1, r2, r3⟩ :=
+    exists_few_switches (cd.restrict cK dK) (closure_pair_eq_top c d)
+  have hc : (c' : A) = c ∨ (c' : A) = -c := by rcases hc with rfl | rfl <;> simp
+  have hd : (d' : A) = d ∨ (d' : A) = -d := by rcases hd with rfl | rfl <;> simp
+  rw [index_zmultiples, index_zmultiples] at r3
+  have e : circulantGraph {a, b, c, d} = circulantGraph {a', b', (c' : A), (d' : A)} :=
+    circulantGraph_signs ha hb hc hd
   rw [e]
-  have ab' : Steps a' b' := by
-    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-    exacts [ab, ab.neg, flip ab, flip ab.neg]
-  have side : ∀ {u : A}, Steps a u → Steps a' u := fun h => by
-    rcases ha with rfl | rfl
-    exacts [h, flip h]
-  have side' : ∀ {u : A}, Steps b u → Steps b' u := fun h => by
-    rcases hb with rfl | rfl
-    exacts [h, flip h]
-  have gen' : AddSubgroup.closure {a', b'} = ⊤ := by
-    rw [eq_top_iff, ← gen, AddSubgroup.closure_le]
-    have m : a' ∈ AddSubgroup.closure {a', b'} := AddSubgroup.subset_closure (by simp)
-    have m' : b' ∈ AddSubgroup.closure {a', b'} := AddSubgroup.subset_closure (by simp)
-    rintro y (rfl | rfl)
-    · rcases ha with rfl | rfl
-      exacts [m, neg_mem_iff.1 m]
-    · rcases hb with rfl | rfl
-      exacts [m', neg_mem_iff.1 m']
-  refine isHamiltonDecomposableInto_of_host ab' cd (side ac) (side ad) (side' bc) (side' bd) h1 h2
-    h3 gen' (Room.mono ?_ h4)
+  refine isHamiltonDecomposableInto_of_host (steps_signs ha hb ab) (steps_signs hc hd cd)
+    (steps_signs ha hc ac) (steps_signs ha hd ad) (steps_signs hb hc bc) (steps_signs hb hd bd)
+    h1 h2 h3 ((closure_signs ha hb).trans gen) (closure_signs hc hd).symm c'.2 d'.2 r0 r1 r2
+    (Room.mono (Room.neg_layers hc hd ?_) h4 r3)
   rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
   exacts [room, room.neg_right, room.neg_left, room.neg_left.neg_right]
 

@@ -490,16 +490,16 @@ theorem count_two (T : Finset A) (g : ℕ) : count ℓ T g + count ℓ T (g + 1)
   · rw [Finset.disjoint_left]; grind
 
 /-- **A line of layers**, of any length: the two colours join the layers `0, …, m - 1`, and the host
-stays in one piece. The colours change at no more than 8 points in each of these layers, and nothing
-changes elsewhere. -/
+stays in one piece. The colours change at no more than 8 points in each of these layers, and at no
+more than 4 in the first and in the last one. Nothing changes elsewhere. -/
 theorem Core.line [Fintype A] [DecidableEq ι] (hqr : q ≠ r) (B : Setting G κ₀ p {q, r} a m ℓ U)
     (C : Core G κ₀ X p {q, r} a ℓ κ σ F W fun _ => 0) (one : Strands.One (Equiv.addRight a) σ)
     (hU : U.card ≤ 4) {N : ℕ} (hN : ∀ g < m, N ≤ count ℓ Finset.univ g)
     (h : Line a m ℓ U F W N) :
     ∃ κ' σ' T T' n', Core G κ₀ X p {q, r} a ℓ κ' σ' (F ∪ T) (W ∪ T') n' ∧
       Strands.One (Equiv.addRight a) σ' ∧ n' q + 1 = m ∧ n' r + 1 = m ∧
-      (∀ i, count ℓ T i ≤ if i < m then 8 else 0) ∧
-      ∀ i, count ℓ T' i ≤ if i < m then 8 else 0 := by
+      (∀ i, count ℓ T i ≤ (if i + 1 < m then 4 else 0) + if 0 < i ∧ i < m then 4 else 0) ∧
+      ∀ i, count ℓ T' i ≤ if i + 1 < m then 4 else 0 := by
   -- the gaps from `s` on, for both colours
   have both : ∀ {κ σ F W s t n}, Core G κ₀ X p {q, r} a ℓ κ σ F W n →
       Strands.One (Equiv.addRight a) σ → n q = s → n r = s → m = s + 2 * t + 1 →
@@ -508,8 +508,9 @@ theorem Core.line [Fintype A] [DecidableEq ι] (hqr : q ≠ r) (B : Setting G κ
           (if g = s then 24 else 28) < N) →
       ∃ κ' σ' T T' n', Core G κ₀ X p {q, r} a ℓ κ' σ' (F ∪ T) (W ∪ T') n' ∧
         Strands.One (Equiv.addRight a) σ' ∧ n' q + 1 = m ∧ n' r + 1 = m ∧
-        (∀ i, count ℓ T i ≤ (if s ≤ i ∧ i < m then 4 else 0) + if s < i ∧ i < m then 4 else 0) ∧
-        ∀ i, count ℓ T' i ≤ if s ≤ i ∧ i < m then 4 else 0 := by
+        (∀ i, count ℓ T i ≤ (if s ≤ i ∧ i + 1 < m then 4 else 0) +
+          if s < i ∧ i < m then 4 else 0) ∧
+        ∀ i, count ℓ T' i ≤ if s ≤ i ∧ i + 1 < m then 4 else 0 := by
     intro κ σ F W s t n C one h1 h2 hm room
     obtain ⟨κ₁, σ₁, T₁, S₁, C₁, one₁, c₁, d₁⟩ := C.close B one (q := q) (by simp) h1
       (fun g sg hg => lt_of_lt_of_le (by
