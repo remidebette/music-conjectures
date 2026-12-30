@@ -363,26 +363,26 @@ theorem exists_free [Fintype A] (B : Setting G κ₀ p Q a m ℓ U) (F : Finset 
     (Finset.card_insert_le (0 : A) U)
   exact absurd (this.trans h2) (not_le.2 room)
 
-/-- **All the gaps of one colour**, two at a time. -/
+/-- **All the gaps of one colour from the gap `s` on**, two at a time. -/
 theorem Core.close [Fintype A] [DecidableEq ι] (B : Setting G κ₀ p Q a m ℓ U)
     (C : Core G κ₀ p Q a ℓ κ σ F n) (one : Strands.One (Equiv.addRight a) σ) (hq : q ∈ Q)
-    (hn : n q = 0)
+    {s : ℕ} (hn : n q = s)
     (room : ∀ g, g + 2 < m → (U.card + 1) *
       (count ℓ F g + count ℓ F (g + 1) + count ℓ F (g + 2) + 3) < count ℓ Finset.univ g) :
-    ∀ t, 2 * t < m → ∃ κ' σ' F', Core G κ₀ p Q a ℓ κ' σ' F' (Function.update n q (2 * t)) ∧
-      Strands.One (Equiv.addRight a) σ' ∧
-      ∀ i, count ℓ F' i ≤ count ℓ F i + if i < 2 * t then 6 else if i = 2 * t then 3 else 0
-  | 0, _ => ⟨κ, σ, F, by rw [mul_zero, ← hn, Function.update_eq_self]; exact C, one,
+    ∀ t, s + 2 * t < m → ∃ κ' σ' F', Core G κ₀ p Q a ℓ κ' σ' F' (Function.update n q (s + 2 * t)) ∧
+      Strands.One (Equiv.addRight a) σ' ∧ ∀ i, count ℓ F' i ≤ count ℓ F i +
+        if i < s + 2 * t then 6 else if i = s + 2 * t then 3 else 0
+  | 0, _ => ⟨κ, σ, F, by rw [mul_zero, add_zero, ← hn, Function.update_eq_self]; exact C, one,
       fun _ => Nat.le_add_right _ _⟩
   | t + 1, ht => by
     obtain ⟨κ', σ', F', C', one', h⟩ := Core.close B C one hq hn room t (by omega)
-    have h0 := h (2 * t)
-    have h1 := h (2 * t + 1)
-    have h2 := h (2 * t + 2)
+    have h0 := h (s + 2 * t)
+    have h1 := h (s + 2 * t + 1)
+    have h2 := h (s + 2 * t + 2)
     rw [ite_eq_right (by omega), ite_eq_left (by omega)] at h0
     rw [ite_eq_right (by omega), ite_eq_right (by omega)] at h1 h2
-    obtain ⟨x, hx, free⟩ := exists_free B F' (g := 2 * t) (by omega)
-      ((Nat.mul_le_mul_left _ (by omega)).trans_lt (room (2 * t) (by omega)))
+    obtain ⟨x, hx, free⟩ := exists_free B F' (g := s + 2 * t) (by omega)
+      ((Nat.mul_le_mul_left _ (by omega)).trans_lt (room (s + 2 * t) (by omega)))
     obtain ⟨f, hf, h', hh, κ'', σ'', C'', one''⟩ := C'.pair B one' hq (x := x)
       (by rw [Function.update_self, hx]) (by rw [Function.update_self]; omega) free
     rw [Function.update_self, Function.update_idem] at C''
@@ -419,11 +419,13 @@ theorem Core.all (C : Core G κ₀ p Q a ℓ κ σ F n) (hq : q ∈ Q) (hn : n q
   obtain ⟨z, hz⟩ := ex 0 (by have := lt x; omega)
   exact (key _ (lt x) z x hz rfl).symm.trans (key _ (lt y) z y hz rfl)
 
-/-- **An odd number of layers, two colours in them**: enough room in the layers turns the host and
-the two colours into one cycle each, and leaves the other colours as they are. -/
-theorem exists_one [Fintype A] [DecidableEq ι] {q r : ι} (hqr : q ≠ r)
-    (B : Setting G κ₀ p {q, r} a m ℓ U) (C : Core G κ₀ p {q, r} a ℓ κ₀ σ F fun _ => 0)
-    (one : Strands.One (Equiv.addRight a) σ) (hm : m % 2 = 1) (lt : ∀ x, ℓ x < m)
+/-- **Two colours in the layers**, both with the gaps below `s` closed: enough room in the layers
+turns the host and the two colours into one cycle each, and leaves the other colours as they are,
+if the number of the other gaps is even. -/
+theorem Core.exists_one [Fintype A] [DecidableEq ι] {q r : ι} (hqr : q ≠ r)
+    (B : Setting G κ₀ p {q, r} a m ℓ U) (C : Core G κ₀ p {q, r} a ℓ κ σ F n)
+    (one : Strands.One (Equiv.addRight a) σ) {s t : ℕ} (hs : n q = s ∧ n r = s)
+    (hm : m = s + 2 * t + 1) (lt : ∀ x, ℓ x < m)
     (room : ∀ g < m, (U.card + 1) * (F.card + 21) < count ℓ Finset.univ g) :
     ∃ κ, Fair G κ ∧ EdgeColours.One G κ p ∧ EdgeColours.One G κ q ∧ EdgeColours.One G κ r ∧
       ∀ i, i ≠ p → i ≠ q → i ≠ r → part G κ i = part G κ₀ i := by
@@ -433,12 +435,12 @@ theorem exists_one [Fintype A] [DecidableEq ι] {q r : ι} (hqr : q ≠ r)
     · exact Finset.card_le_card (by grind)
     · rw [Finset.disjoint_left]; grind
     · rw [Finset.disjoint_left]; grind
-  obtain ⟨t, rfl⟩ : ∃ t, m = 2 * t + 1 := ⟨m / 2, by omega⟩
-  obtain ⟨κ₁, σ₁, F₁, C₁, one₁, h₁⟩ := C.close B one (q := q) (by simp) rfl
+  subst hm
+  obtain ⟨κ₁, σ₁, F₁, C₁, one₁, h₁⟩ := C.close B one (q := q) (by simp) hs.1
     (fun g hg => (Nat.mul_le_mul_left _ (by have := three g; omega)).trans_lt (room g (by omega)))
     t (by omega)
   obtain ⟨κ₂, σ₂, F₂, C₂, one₂, -⟩ := C₁.close B one₁ (q := r) (by simp)
-    (by rw [Function.update_of_ne hqr.symm])
+    (by rw [Function.update_of_ne hqr.symm, hs.2])
     (fun g hg => (Nat.mul_le_mul_left _ (by
       have := three g
       have h0 := h₁ g
@@ -446,7 +448,7 @@ theorem exists_one [Fintype A] [DecidableEq ι] {q r : ι} (hqr : q ≠ r)
       have h2 := h₁ (g + 2)
       split_ifs at h0 h1 h2 <;> omega)).trans_lt (room g (by omega)))
     t (by omega)
-  have ex : ∀ g < 2 * t + 1, ∃ x, ℓ x = g := fun g hg => by
+  have ex : ∀ g < s + 2 * t + 1, ∃ x, ℓ x = g := fun g hg => by
     have : 0 < count ℓ Finset.univ g := (Nat.zero_le _).trans_lt (room g hg)
     obtain ⟨x, hx⟩ := Finset.card_pos.1 this
     exact ⟨x, by simpa using hx⟩

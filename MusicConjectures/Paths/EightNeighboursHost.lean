@@ -1,0 +1,90 @@
+module
+
+public import MusicConjectures.Paths.HostSwitches
+
+/-!
+# Eight neighbours: two steps that generate, and room in the layers
+
+`S` is a set of eight elements of a finite commutative group, with the opposite of each element.
+Four of them, `a`, `b`, `c`, `d`, give the others by taking opposites. Two of them, `a` and `b`,
+generate the group. The two others generate a subgroup `K`, and the multiples of `a` meet every
+class of `K`.
+
+**`EightSteps.isHamiltonDecomposableInto_of_room`**: the graph splits into four Hamilton cycles if
+`K` is large enough for the numbers of tours of `a` and of `b` (`HostLayers.Room`). Let `s` be the
+larger of these two numbers, and `m` the index of `K`. If `m` is odd, `K` has more than `10 s + 105`
+elements. If `m` is even, it has more than `20 s + 145`, and `m a` is not the difference of two of
+`0`, `±c`, `±d`. Nothing is asked of `m` otherwise, so for given `s` and `m` only finitely many
+groups are left out by the size.
+
+On 408 notes, and on every larger multiple of 6, the steps 2, 3, 9 and 15 are such a set, with 2 as
+`a` and 3 as `b`: 9 and 15 generate the multiples of 3.
+
+This is part of the case of eight neighbours of a question of B. Alspach (Research problem 59,
+*Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4); `EightNeighbours.lean` says
+what else is claimed. The method is that of `HostLayers.lean`.
+-/
+
+@[expose] public section
+
+namespace EightSteps
+
+open SimpleGraph PaperLib.SimpleGraph ColourSwitch HostLayers
+
+variable {A : Type*} [AddCommGroup A] [Finite A]
+
+/-- **Eight neighbours, two steps that generate, and room.** -/
+theorem isHamiltonDecomposableInto_of_room [DecidableEq A] {S : Finset A} (eight : S.card = 8)
+    (neg : ∀ x ∈ S, -x ∈ S) {a b c d : A} (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S) (hd : d ∈ S)
+    (ab : Steps a b) (cd : Steps c d) (ac : Steps a c) (ad : Steps a d) (bc : Steps b c)
+    (bd : Steps b d) (gen : AddSubgroup.closure {a, b} = ⊤)
+    (join : AddSubgroup.closure {c, d} ⊔ AddSubgroup.zmultiples a = ⊤)
+    (room : Room a c d (max (AddSubgroup.zmultiples a).index (AddSubgroup.zmultiples b).index)) :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  -- the four steps and their opposites are all of `S`
+  let f : Fin 4 → A := ![a, b, c, d]
+  have own : ∀ i, f i ≠ -f i := by
+    have : ∀ {x : A}, x + x ≠ 0 → x ≠ -x := fun h h' => h (eq_neg_iff_add_eq_zero.1 h')
+    intro i
+    fin_cases i
+    exacts [this ab.left, this ab.right, this cd.left, this cd.right]
+  have two : ∀ i j, i ≠ j → f i ≠ f j ∧ f i ≠ -f j := by
+    have : ∀ {x y : A}, Steps x y → (x ≠ y ∧ x ≠ -y) ∧ y ≠ x ∧ y ≠ -x := fun h =>
+      ⟨⟨h.ne, fun h' => h.ne_neg (eq_neg_iff_add_eq_zero.1 h')⟩,
+        h.ne.symm, fun h' => h.symm.ne_neg (eq_neg_iff_add_eq_zero.1 h')⟩
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> first
+      | exact absurd rfl hij
+      | exact (this ‹_›).1
+      | exact (this ‹_›).2
+  have inj : Function.Injective f := fun i j h => by_contra fun hij => (two i j hij).1 h
+  have inj' : Function.Injective fun i => -f i := fun i j h => inj (neg_injective h)
+  have all : Finset.univ.image f ∪ Finset.univ.image (fun i => -f i) = S := by
+    refine Finset.eq_of_subset_of_card_le ?_ ?_
+    · have fS : ∀ i, f i ∈ S := by intro i; fin_cases i <;> assumption
+      intro x hx
+      simp only [Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and] at hx
+      rcases hx with ⟨i, rfl⟩ | ⟨i, rfl⟩
+      exacts [fS i, neg _ (fS i)]
+    · rw [Finset.card_union_of_disjoint, Finset.card_image_of_injective _ inj,
+        Finset.card_image_of_injective _ inj', eight]
+      · simp
+      · simp only [Finset.disjoint_left, Finset.mem_image, Finset.mem_univ, true_and]
+        rintro x ⟨i, rfl⟩ ⟨j, h⟩
+        by_cases hij : i = j
+        · subst hij; exact own i h.symm
+        · exact (two i j hij).2 h.symm
+  have e : circulantGraph (S : Set A) = circulantGraph {a, b, c, d} := by
+    have m : ∀ x, x ∈ (S : Set A) ↔ (x = a ∨ x = b ∨ x = c ∨ x = d) ∨
+        (-x = a ∨ -x = b ∨ -x = c ∨ -x = d) := fun x => by
+      rw [← all]
+      simp only [f, Finset.coe_union, Set.mem_union, Finset.mem_coe, Finset.mem_image,
+        Finset.mem_univ, true_and, Fin.exists_fin_succ, Fin.exists_fin_zero, or_false,
+        Matrix.cons_val_zero, Matrix.cons_val_succ, neg_eq_iff_eq_neg, eq_comm (a := x)]
+    ext x y
+    simp only [circulantGraph_adj, m, neg_sub, Set.mem_insert_iff, Set.mem_singleton_iff]
+    tauto
+  rw [e]
+  exact isHamiltonDecomposableInto_of_pair ab cd ac ad bc bd gen join room
+
+end EightSteps

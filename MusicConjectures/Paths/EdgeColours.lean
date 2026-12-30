@@ -43,6 +43,26 @@ def Fair (G : SimpleGraph V) (κ : Sym2 V → ι) : Prop :=
 def One (G : SimpleGraph V) (κ : Sym2 V → ι) (i : ι) : Prop :=
   ∀ β : V → Bool, (∀ v w, (part G κ i).Adj v w → β v = β w) → ∀ v w, β v = β w
 
+/-- Graphs that share the edges out are the colours of a colouring. -/
+theorem exists_colour (i₀ : ι) {H : ι → SimpleGraph V}
+    (disj : Pairwise fun i j => Disjoint (H i) (H j)) (sup : ⨆ i, H i = G) : ∃ κ : Sym2 V → ι, ∀ i, part G κ i = H i := by
+  classical
+  refine ⟨fun e => if h : ∃ i, e ∈ (H i).edgeSet then h.choose else i₀, fun i => ?_⟩
+  have adj : ∀ v w, G.Adj v w ↔ ∃ i, (H i).Adj v w := fun v w => by rw [← sup, iSup_adj]
+  ext v w
+  simp only [part, adj]
+  constructor
+  · rintro ⟨h, h'⟩
+    have h0 : ∃ i, s(v, w) ∈ (H i).edgeSet := h
+    rw [dite_eq_left h0] at h'
+    exact h' ▸ h0.choose_spec
+  · intro h
+    have h0 : ∃ i, s(v, w) ∈ (H i).edgeSet := ⟨i, h⟩
+    refine ⟨⟨i, h⟩, ?_⟩
+    rw [dite_eq_left h0]
+    by_contra ne
+    exact disjoint_left.1 (disj ne) _ _ h0.choose_spec h
+
 /-- A square: `x y` and `z w` have the colour `p`, `x z` and `y w` the colour `q`. -/
 structure Square (G : SimpleGraph V) (κ : Sym2 V → ι) (p q : ι) (x y z w : V) : Prop where
   xy : (part G κ p).Adj x y
