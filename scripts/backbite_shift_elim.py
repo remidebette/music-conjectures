@@ -2,6 +2,7 @@
 
 usage: python scripts/backbite_shift_elim.py b extra [plain] < row.txt     (one row of 0..n-1 on a line)
        python scripts/backbite_shift_elim.py examples
+       python scripts/backbite_shift_elim.py long         (a row of 240 notes, under a minute)
 
 The even notes are one line and the odd notes the other. A step b from an even note up to an odd one is a plain
 rung, from an odd note up to an even one a shifted rung; the ring without the shifted rungs is a closed ladder. Let
@@ -22,6 +23,15 @@ SLOW = (13, "81 79 77 75 73 60 62 64 66 68 70 72 74 87 85 83 96 94 92 90 88 86 8
             "101 103 105 107 109 111 98 100 113 115 102 104 117 119 106 108 110 112 114 7 5 3 1 14 12 25 27 29 16 "
             "18 31 33 20 22 35 37 24 26 39 52 50 48 46 44 42 55 57 59 61 63 65 67 54 56 69 71 58 45 47 49 51 53 "
             "40 38 36 34 32 30 43 41 28 15 13 11 9 116 118 0 2 4 6 8 10 23 21 19 17")
+LONG = (53, "161 108 106 104 102 155 157 159 212 210 208 206 19 21 23 25 27 214 216 218 220 33 31 29 82 80 133 "
+            "135 137 84 86 139 192 190 188 186 184 237 239 1 3 5 7 194 196 9 11 198 145 143 141 88 90 92 94 147 "
+            "200 13 15 17 204 202 149 151 153 100 98 96 43 45 47 49 236 234 232 230 177 179 181 183 130 128 126 "
+            "73 20 18 16 69 71 124 122 175 173 226 228 41 39 37 35 222 224 171 169 116 114 167 165 163 110 112 59 "
+            "6 4 57 55 53 51 238 0 2 189 191 193 195 142 140 138 136 134 187 185 132 79 81 83 30 28 26 24 77 75 "
+            "22 209 211 158 160 213 215 217 164 162 109 111 113 60 58 56 54 107 105 52 50 103 101 48 235 182 180 "
+            "127 129 131 78 76 74 72 125 178 176 123 70 68 66 64 62 115 117 119 121 174 172 170 168 166 219 221 "
+            "223 225 227 229 231 233 46 44 42 40 38 36 34 32 85 87 89 91 93 95 97 99 152 150 148 146 144 197 199 "
+            "12 10 8 61 63 65 118 120 67 14 201 203 205 207 154 156")
 
 
 def search(row, b, extra, plain=False):
@@ -88,6 +98,9 @@ if __name__ == "__main__":
             for more in (0, 1):
                 report([int(x) for x in text.split()], step, more)
         report([int(x) for x in SLOW[1].split()], SLOW[0], 1, plain=True)
+    elif sys.argv[1:] == ["long"]:
+        for more in (0, 1, 2):
+            report([int(x) for x in LONG[1].split()], LONG[0], more, plain=True)
     elif len(sys.argv) == 3 or sys.argv[3:] == ["plain"]:
         for text in sys.stdin:
             if text.strip():
