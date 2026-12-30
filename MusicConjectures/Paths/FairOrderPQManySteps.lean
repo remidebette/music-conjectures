@@ -33,11 +33,12 @@ theorem IsPQ.fair_of_many_steps_boards (h : IsPQ p q φ) (hp : p.Prime)
     (hA54 : 54 ≤ (kerColours φ S).card)
     (β : ℕ) (hβ : (q - 1) * (2 * p - 57) ≤ 63 * β)
     (hboard : ∀ T : Finset (Finset G), T ⊆ kerColours φ S → T.card = 10 →
-      ∃ u ∈ T, ∃ v ∈ T, u ≠ v ∧ ∃ w : ℕ → G,
+      ∃ u ∈ T, ∃ v ∈ T, ∃ w : ℕ → G,
         IsCosetPath (steps (S : Set G)) ⊤ w ∧
         β ≤ cnt c w (p * q - 1) ∧
         (∀ x ∈ colours S, x ≠ u → x ≠ v → x ≠ c → cnt x w (p * q - 1) = 0) ∧
-        cnt u w (p * q - 1) + cnt v w (p * q - 1) + cnt c w (p * q - 1) = p * q - 1) :
+        (if u = v then cnt u w (p * q - 1) + cnt c w (p * q - 1)
+         else cnt u w (p * q - 1) + cnt v w (p * q - 1) + cnt c w (p * q - 1)) = p * q - 1) :
     ∃ (r k : ℕ), 0 < r ∧ 0 < k ∧ ∃ (a b : Fin r → G)
       (P : ∀ i, (SimpleGraph.mulCayley (S : Set G)).Walk (a i) (b i)),
       (∀ i, (P i).IsHamiltonian) ∧
@@ -96,15 +97,15 @@ theorem IsPQ.fair_of_many_steps_boards (h : IsPQ p q φ) (hp : p.Prime)
       obtain ⟨u, _, rfl⟩ := mem_image.1 hx; exact u.2
     have hTcard : T.card = 10 := by
       rw [card_image_of_injective _ Subtype.val_injective, hS']
-    obtain ⟨u0, hu0T, v0, hv0T, huv, w, hw, hβw, hzero, htot⟩ := hboard T hTsub hTcard
+    obtain ⟨u0, hu0T, v0, hv0T, w, hw, hβw, hzero, htot⟩ := hboard T hTsub hTcard
     obtain ⟨u, huS', rfl⟩ := mem_image.1 hu0T
     obtain ⟨v, hvS', rfl⟩ := mem_image.1 hv0T
     refine ⟨u, huS', v, hvS', ?_⟩
     have hpath := hno w hw
     rw [h.card] at hpath
     have hsum_eq : ∑ x ∈ colours S, (cnt x w (p * q - 1) : ℚ) * F x =
-        (cnt u.1 w (p * q - 1) : ℚ) * F u.1 +
-        (cnt v.1 w (p * q - 1) : ℚ) * F v.1 +
+        (if u.1 = v.1 then (cnt u.1 w (p * q - 1) : ℚ) * F u.1
+         else (cnt u.1 w (p * q - 1) : ℚ) * F u.1 + (cnt v.1 w (p * q - 1) : ℚ) * F v.1) +
         (cnt c w (p * q - 1) : ℚ) * F c := by
       have hsub : ({u.1, v.1, c} : Finset (Finset G)) ⊆ colours S := by
         intro x hx
@@ -120,34 +121,14 @@ theorem IsPQ.fair_of_many_steps_boards (h : IsPQ p q φ) (hp : p.Prime)
       rw [← sum_subset hsub fun x hx hxn => by
         simp only [mem_insert, mem_singleton, not_or] at hxn
         rw [hzero x hx hxn.1 hxn.2.1 hxn.2.2]; simp]
-      rw [sum_insert (by simp [huv, huc]), sum_insert (by simp [hvc]), sum_singleton]
-      ring
+      by_cases huv : u.1 = v.1
+      · simp only [huv, ↓reduceIte, insert_idem]
+        rw [sum_insert (by simp [hvc]), sum_singleton]
+      · simp only [huv, ↓reduceIte]
+        rw [sum_insert (by simp [huv, huc]), sum_insert (by simp [hvc]), sum_singleton]
+        ring
     rw [hsum_eq] at hpath
-    have hR : (cnt u.1 w (p * q - 1) : ℝ) * FR u +
-        (cnt v.1 w (p * q - 1) : ℝ) * FR v +
-        (cnt c w (p * q - 1) : ℝ) * YR ≤ 0 := by
-      have h' : (((cnt u.1 w (p * q - 1) : ℚ) * F u.1 +
-          (cnt v.1 w (p * q - 1) : ℚ) * F v.1 +
-          (cnt c w (p * q - 1) : ℚ) * F c : ℚ) : ℝ) ≤ 0 := by
-        exact_mod_cast hpath
-      push_cast at h'
-      simpa [FR, YR] using h'
-    have hcu_nn : (0 : ℝ) ≤ (cnt u.1 w (p * q - 1) : ℝ) := Nat.cast_nonneg _
-    have hcv_nn : (0 : ℝ) ≤ (cnt v.1 w (p * q - 1) : ℝ) := Nat.cast_nonneg _
     have hcc_ge : (β : ℝ) ≤ (cnt c w (p * q - 1) : ℝ) := by exact_mod_cast hβw
-    have htotR : (cnt u.1 w (p * q - 1) : ℝ) + (cnt v.1 w (p * q - 1) : ℝ) +
-        (cnt c w (p * q - 1) : ℝ) = (p : ℝ) * (q : ℝ) - 1 := by
-      have : ((cnt u.1 w (p * q - 1) + cnt v.1 w (p * q - 1) + cnt c w (p * q - 1) : ℕ) : ℝ) =
-          ((p * q - 1 : ℕ) : ℝ) := by exact_mod_cast htot
-      rw [Nat.cast_sub (by nlinarith : 1 ≤ p * q)] at this
-      push_cast at this; exact this
-    have hmin_le : ((p : ℝ) * (q : ℝ) - 1 - (cnt c w (p * q - 1) : ℝ)) * min (FR u) (FR v) ≤
-        (cnt u.1 w (p * q - 1) : ℝ) * FR u + (cnt v.1 w (p * q - 1) : ℝ) * FR v := by
-      have heq : (p : ℝ) * (q : ℝ) - 1 - (cnt c w (p * q - 1) : ℝ) =
-          (cnt u.1 w (p * q - 1) : ℝ) + (cnt v.1 w (p * q - 1) : ℝ) := by linarith
-      rw [heq, add_mul]
-      exact add_le_add (mul_le_mul_of_nonneg_left (min_le_left _ _) hcu_nn)
-        (mul_le_mul_of_nonneg_left (min_le_right _ _) hcv_nn)
     have hYR_pos : 0 < YR := by
       rw [hc_eq, sum_singleton] at _hY
       simpa [YR] using (Rat.cast_pos (K := ℝ)).mpr _hY
@@ -164,6 +145,54 @@ theorem IsPQ.fair_of_many_steps_boards (h : IsPQ p q φ) (hp : p.Prime)
       have : 0 ≤ ((cnt c w (p * q - 1) : ℝ) - (β : ℝ)) * (YR - min (FR u) (FR v)) :=
         mul_nonneg hdiff_nn (by linarith)
       linarith
+    have hbound_c : ((p : ℝ) * (q : ℝ) - 1 - (cnt c w (p * q - 1) : ℝ)) * min (FR u) (FR v) +
+        (cnt c w (p * q - 1) : ℝ) * YR ≤ 0 := by
+      by_cases huv : u.1 = v.1
+      · have heq_sub : u = v := Subtype.ext huv
+        subst heq_sub
+        simp only [↓reduceIte] at hpath
+        have hR : (cnt u.1 w (p * q - 1) : ℝ) * FR u + (cnt c w (p * q - 1) : ℝ) * YR ≤ 0 := by
+          have h' : (((cnt u.1 w (p * q - 1) : ℚ) * F u.1 +
+              (cnt c w (p * q - 1) : ℚ) * F c : ℚ) : ℝ) ≤ 0 :=
+            (Rat.cast_nonpos (K := ℝ)).mpr hpath
+          push_cast at h'; simpa [FR, YR] using h'
+        have htot_eq : (cnt u.1 w (p * q - 1) : ℝ) + (cnt c w (p * q - 1) : ℝ) =
+            (p : ℝ) * (q : ℝ) - 1 := by
+          simp only [↓reduceIte] at htot
+          have : ((cnt u.1 w (p * q - 1) + cnt c w (p * q - 1) : ℕ) : ℝ) =
+              ((p * q - 1 : ℕ) : ℝ) := by exact_mod_cast htot
+          rw [Nat.cast_sub (by nlinarith : 1 ≤ p * q)] at this
+          push_cast at this; exact this
+        have : (p : ℝ) * (q : ℝ) - 1 - (cnt c w (p * q - 1) : ℝ) =
+            (cnt u.1 w (p * q - 1) : ℝ) := by linarith
+        simpa [this, min_self] using hR
+      · simp only [huv, ↓reduceIte] at hpath
+        have hR : (cnt u.1 w (p * q - 1) : ℝ) * FR u +
+            (cnt v.1 w (p * q - 1) : ℝ) * FR v +
+            (cnt c w (p * q - 1) : ℝ) * YR ≤ 0 := by
+          have h' : (((cnt u.1 w (p * q - 1) : ℚ) * F u.1 +
+              (cnt v.1 w (p * q - 1) : ℚ) * F v.1 +
+              (cnt c w (p * q - 1) : ℚ) * F c : ℚ) : ℝ) ≤ 0 := by
+            exact_mod_cast hpath
+          push_cast at h'
+          simpa [FR, YR] using h'
+        have hcu_nn : (0 : ℝ) ≤ (cnt u.1 w (p * q - 1) : ℝ) := Nat.cast_nonneg _
+        have hcv_nn : (0 : ℝ) ≤ (cnt v.1 w (p * q - 1) : ℝ) := Nat.cast_nonneg _
+        have htotR : (cnt u.1 w (p * q - 1) : ℝ) + (cnt v.1 w (p * q - 1) : ℝ) +
+            (cnt c w (p * q - 1) : ℝ) = (p : ℝ) * (q : ℝ) - 1 := by
+          simp only [huv, ↓reduceIte] at htot
+          have : ((cnt u.1 w (p * q - 1) + cnt v.1 w (p * q - 1) + cnt c w (p * q - 1) : ℕ) : ℝ) =
+              ((p * q - 1 : ℕ) : ℝ) := by exact_mod_cast htot
+          rw [Nat.cast_sub (by nlinarith : 1 ≤ p * q)] at this
+          push_cast at this; exact this
+        have hmin_le : ((p : ℝ) * (q : ℝ) - 1 - (cnt c w (p * q - 1) : ℝ)) * min (FR u) (FR v) ≤
+            (cnt u.1 w (p * q - 1) : ℝ) * FR u + (cnt v.1 w (p * q - 1) : ℝ) * FR v := by
+          have heq : (p : ℝ) * (q : ℝ) - 1 - (cnt c w (p * q - 1) : ℝ) =
+              (cnt u.1 w (p * q - 1) : ℝ) + (cnt v.1 w (p * q - 1) : ℝ) := by linarith
+          rw [heq, add_mul]
+          exact add_le_add (mul_le_mul_of_nonneg_left (min_le_left _ _) hcu_nn)
+            (mul_le_mul_of_nonneg_left (min_le_right _ _) hcv_nn)
+        linarith
     linarith
   have hmainR : (∑ u : M, FR u) + YR ≤ 0 :=
     many_steps_dual_nonpos hpR hqR (by rw [Fintype.card_coe]; exact hA54) hAp hβR FR YR hlevel hbd
