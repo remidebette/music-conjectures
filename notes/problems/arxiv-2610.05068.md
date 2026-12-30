@@ -361,6 +361,51 @@ So one thing is left for all the rows of two steps: that a row with more than d 
 On the way the number may have to go up. By computation, on every row (`scripts/backbite_rungs.cpp`), one more is enough for layers of
 4 notes (6 to 10 layers, but for one ring of 10 layers up to a mirror) and of 5 notes (5 to 8 layers); for 6 layers of 6 notes with turn 0, 16 rows need two.
 
+### Lowering closed rows on rail-and-rung graphs (`BackbiteTight.lean`)
+
+These are steps toward lowering closed rows above the fewest rungs and linking all rows of a graph
+with `d ≥ 2` rail cycles of `N ≥ 3` notes (`Backbite.Rails`); they do **not** link all rows yet.
+The level of a path is `rungs + lineDist`, where `lineDist` is the cyclic distance between the
+lines of its two ends modulo `d`. Adding a rail in a backbite never raises the level (`level_backbite_rail_le`),
+and `BoundedLinked` records sequences of moves that stay at or below a bound `L`.
+
+For a closed row with `L` rungs opened at a rung (`L - 1` rungs, ends one line apart, level `L`),
+all staying at level at most `L`. Each lemma takes its local pattern as a hypothesis; "tight" and
+"box" are not defined in Lean, and it is not proved that every closed row has one of the patterns.
+
+- **Non-tight closed rows:** a parallel rail gap reaches `L - 2` rungs in 1 backbite
+  (`parallel_gap_lowers`); a crossing at a rung reaches `L - 2` rungs in 2 backbites
+  (`crossing_rung_lowers`), both with ends at most 2 lines apart.
+- **Boxes and interlaced boxes:** a box slides one step in 3 backbites (`slide_step`), drops to
+  `L - 2` rungs with ends at most 2 lines apart in 1 backbite when either run beyond it has length
+  1 (`box_end_q`, `box_end_q'`), and two interlaced boxes at a single-note run close to a closed row
+  with `L - 4` rungs in 3 backbites (`box_pair_closes`).
+- **Tight closed rows without a box and smooth-for-smooth prefixes:** three local escape lemmas
+  (`three_move_tight_no_box`, `four_move_rail_then_gap`, `rail_flip_step`), together with
+  `RailWalk` lemmas allowing any finite sequence of rail-for-rail backbites and reversals before
+  the final step (`railWalk_preserves`, `railWalk_then_rm_rung`, `railWalk_then_rung_close_line`,
+  `railWalk_then_flip`, `railWalk_then_rung_and_gap`, `railWalk_then_rung_rail_gap`).
+- **Level-preserving `ZipWalk` prefixes:** extends `RailWalk` with end-distance-preserving
+  rung-for-rung steps and two-move bounces (`J → R` onto the opposite end's line, temporarily raising
+  `rungs` by 1 and dropping `lineDist` to 0, followed by `R → J` at either end, restoring `rungs`
+  and `lineDist = 1`), preserving `rungs`, `level`, and end-line distance (`railWalk_to_zipWalk`,
+  `zipWalk_preserves`). The five endings of `RailWalk` hold after a `ZipWalk` too
+  (`zipWalk_then_rm_rung`, `zipWalk_then_rung_close_line`, `zipWalk_then_flip`,
+  `zipWalk_then_rung_and_gap`, `zipWalk_then_rung_rail_gap`), all through
+  `zipWalk_then_of_railWalk`.
+
+Why the bounces, by computation only (not in Lean, and no script for it is kept here): a `RailWalk`,
+even together with rung-for-rung steps at `lineDist = 1`, does not lead out of every tight closed
+row without a box. On `d = 3`, `N = 21`, `L = 12`, such a row (nine runs of 5 notes and three of 6)
+reaches only 48 paths with `L - 1` rungs and ends one line apart, and none of them has an ending;
+the way out passes through paths with `L` rungs and both ends on one line. On `d = 3`, `N = 12j`,
+`L = 12`, the rows that wind forward with every run of `3j` notes need 2, 4 and 5 bounces for
+`j = 2, 3, 4`.
+
+Still open: showing that every tight closed row without a box above the fewest rungs admits a
+`ZipWalk` prefix and ending, returning to a closed row at level at most `L`, and reaching some closed
+row from an arbitrary open row.
+
 ### Steps 1 and 3, 1 and 4 (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`)
 
 **On any number n of notes, backbites link all rows of steps 1 and 3** (`backbiteLinked_one_three`), **and all rows of steps 1 and
