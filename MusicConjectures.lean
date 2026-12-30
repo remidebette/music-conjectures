@@ -300,6 +300,7 @@ public import MusicConjectures.Paths.EightNeighboursLongTours
 public import MusicConjectures.Paths.EdgeColours
 public import MusicConjectures.Paths.HostLayers
 public import MusicConjectures.Paths.HostTurn
+public import MusicConjectures.Paths.HostGrid
 public import MusicConjectures.Paths.HostSwitches
 public import MusicConjectures.Paths.EightNeighboursHost
 public import MusicConjectures.Paths.BundleLabels

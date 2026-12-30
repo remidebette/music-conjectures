@@ -321,25 +321,30 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Not covered*: a sum less than `d + 2` or more than `d + 5`; an even `d` with an odd excess, where parity stands in the way of
     this method; short tours; a step that generates only a part of the group together with `s`.
 - **Eight neighbours, two steps that generate the group, and room** (`EightNeighboursHost.lean`,
-  `EightSteps.isHamiltonDecomposableInto_of_room`): `a` and `b` generate the group; `c` and `d` generate a subgroup `K` of index
-  `m`, and the multiples of `a` meet all its classes. With `s` the larger number of tours of `a` and `b`: `K` has more than
-  `10 s + 105` elements if `m` is odd; more than `20 s + 145` if `m` is even, and then `m a` is not the difference of two of
-  `0`, `±c`, `±d`. Example: steps 2, 3, 9 and 15 on 408 notes and on every larger multiple of 6.
+  `EightSteps.isHamiltonDecomposableInto_of_room`): `a` and `b` generate the group; `c` and `d` generate a subgroup `K`. Its
+  classes lie in `m₂` rows of `m₁`: `a` goes along a row, `b` from row to row. The subgroup must be large enough for the numbers of
+  tours of `a` and `b` (the module has the bounds), and a step that goes round an even number of classes or rows must not end at the
+  difference of two of `0`, `±c`, `±d`. Examples the earlier theorems leave: steps 2, 4, 5 and 16 on 240 notes, one row of two
+  classes; 8, 9, 60 and 234 on 1800 notes, two rows of three classes, where only 8 and 9 generate together and neither meets all
+  the classes.
   - *Hosts*: `a` and `b` give two Hamilton cycles, `c` and `d` two cycles in each class of `K` (four neighbours, known). The cycle
     with most of the edges of step `a` trades some of them with the cycles of the classes, a square at a time, and so joins them.
-    Only `2 (m - 1)` squares are needed.
+    Only `2 (m₁ m₂ - 1)` squares are needed.
   - *A trade* (`EdgeColours.lean`): each colour keeps two edges at every note, and two tours of one colour become one. Without
     one of its edges a closed tour still joins the two ends of that edge.
   - *Two trades at once* (`HostLayers.lean`): one trade can cut the host in two. Of two trades in a row, taken in one order or in the
     other, one order keeps it in one piece (`Strands.one_or_one`). At a note `x`, each cycle of the class has two neighbours, and
     they give the two orders. Two gaps between classes are closed together.
-  - *An odd number of gaps* (`HostTurn.lean`): the first gap is closed for both cycles, near `x` and near `x + m a`. An exchange can
+  - *An odd number of gaps* (`HostTurn.lean`): the first gap is closed for both cycles, near `x` and near `x + m₁ a`. An exchange can
     be moved along whole strands, so this is the same argument.
-  - *Room*: each pair of trades touches nine notes in three classes, so what is asked of `K` does not grow with `m`.
-  - *Reach*: nothing on up to 300 notes. Of 3 000 choices of four steps drawn at random on 600, 1 000 and 2 310 notes, the earlier
-    theorems leave 142, 71 and 171, and this one settles 72, 52 and 146 of them.
-  - *Not covered*: small layers; no two steps that generate the group; neither of them meeting all classes; `m` even with `m a`
-    one of these differences.
+  - *Rows* (`HostGrid.lean`): the cycle of `a` joins the classes of each row, one row after the other. Then the cycle of `b` joins
+    the rows. The trades of the first cycle do not cut the strands of the second.
+  - *Room*: each pair of trades touches nine notes in three classes, so what is asked of `K` does not grow with `m₁` or `m₂`.
+  - *Reach*: nothing on up to 100 notes, nor in the other groups up to 72 elements. Of 3 000 choices of four steps drawn at random on
+    300, 600, 1 000 and 2 310 notes, the earlier theorems leave 131, 142, 71 and 171, and this one settles 20, 79, 56 and 150 of
+    them. With pairs `(i, j)`, `i` modulo 2 and `j` modulo 300, it settles 80 of the 148 left of 600.
+  - *Not covered*: a small `K`; no two steps that generate the group, as always when three are needed; an even number of classes or
+    rows with one of these differences.
 - **The small groups**, by computer: the theorems above except the last five leave 19 choices in 5 groups up to 16 elements, 7 up to
   symmetry of the group; 450 in 14 groups up to 24 elements, 97 up to symmetry; 3 356 in 26 groups up to 32 elements, 223 up to
   symmetry. Steps equal to their own opposite are not counted. A list of small groups alone would not finish the
