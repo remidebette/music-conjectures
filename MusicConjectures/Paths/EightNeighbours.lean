@@ -102,17 +102,19 @@ Two pairs of steps that each generate a subgroup with two classes are in `Paired
 steps that generate the group and make two tours each, with two others that generate a subgroup with
 two classes, are in `PairedGenerators.lean`. The same with four tours or more, as many for each of
 the two steps, is in `EqualTours.lean`. Two even numbers of tours, which may differ, are in
-`EvenTours.lean`.
+`EvenTours.lean`. Every note clock of at most 100 notes is settled in `EightNeighboursClocks.lean`,
+by a finite check.
 
-These are parts of the case of eight neighbours of a question of B. Alspach (Research problem
-59, *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4). Many sets of steps are
-in none of these: on 20 notes, the steps 2, 4, 5 and 6, since only 5 leaves the even notes,
-there are two layers, and the multiples of 5 make five tours. Two preprints of December 2026 claim
-more, and we know of no confirmation of either; neither is refereed. Q. Peng and P. Wu, *Hamilton
-decompositions of eight-regular abelian Cayley graphs* (zenodo.25152780), Theorem A p. 1, claims
-every case with eight neighbours. P. Wu and Q. Peng, *Hamilton decompositions of abelian Cayley
-graphs in all even valencies*, Theorem A p. 1, takes that case from it; the second family, for 19
-elements or more, is a part of its Theorem 5.1 p. 13, where the layers are joined in the same way.
+These are parts of the case of eight neighbours of a question of B. Alspach (Research problem 59,
+*Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4). Many sets of steps are in no
+theorem that holds for every size: the steps 2, 4, 5 and 6 on 20 notes are only in that check, since
+only 5 leaves the even notes, there are two layers, and the multiples of 5 make five tours. Two
+preprints of December 2026 claim more, and we know of no confirmation of either; neither is
+refereed. Q. Peng and P. Wu, *Hamilton decompositions of eight-regular abelian Cayley graphs*
+(zenodo.25152780), Theorem A p. 1, claims every case with eight neighbours. P. Wu and Q. Peng,
+*Hamilton decompositions of abelian Cayley graphs in all even valencies*, Theorem A p. 1, takes that
+case from it; the second family, for 19 elements or more, is a part of its Theorem 5.1 p. 13, where
+the layers are joined in the same way.
 The proofs here do not rest on either.
 -/
 
