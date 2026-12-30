@@ -105,8 +105,12 @@ misses an order modulo 80, and one modulo 144; and so does its spectrum. The mod
 (`dvd_card_class_of_cyclotomic_dvd`), the class-size bound mod 80 (`card_class_80_le_three`), and the
 missing-order implications from non-full classes (`exists_missing_order_80_of_not_full`,
 `exists_missing_order_144_of_not_full`) are now **proved in Lean** in
-`KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyFullClasses.lean` (2.4 s, standard axioms);
-what remains here is showing that full classes mod 80 or 144 imply `A` tiles.
+`KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyFullClasses.lean` (2.4 s, standard axioms).
+The full-class tiling lemmas for order `p` (`isTiling_of_full_B_ord_p`, `isTiling_of_full_A_ord_p`),
+all of modulo `144` (`isTiling_of_full_144_720`), and the resulting missing order mod `144` for a non-tiling
+set (`exists_missing_order_144_of_not_tiling`) are now **proved in Lean** in
+`KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyTiling.lean` (3.4 s, standard axioms);
+what remains here is the order-`9` case modulo `80` (for both `A` and `B`).
 
 ## Together, no case is left (computed)
 
