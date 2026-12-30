@@ -363,7 +363,8 @@ lines of its two ends modulo `d`. Adding a rail in a backbite never raises the l
 and `BoundedLinked` records sequences of moves that stay at or below a bound `L`.
 
 For a closed row with `L` rungs opened at a rung (`L - 1` rungs, ends one line apart, level `L`),
-all staying at level at most `L`:
+all staying at level at most `L`. Each lemma takes its local pattern as a hypothesis; "tight" and
+"box" are not defined in Lean, and it is not proved that every closed row has one of the patterns.
 
 - **Non-tight closed rows:** a parallel rail gap reaches `L - 2` rungs in 1 backbite
   (`parallel_gap_lowers`); a crossing at a rung reaches `L - 2` rungs in 2 backbites
@@ -381,12 +382,18 @@ all staying at level at most `L`:
   rung-for-rung steps and two-move bounces (`J → R` onto the opposite end's line, temporarily raising
   `rungs` by 1 and dropping `lineDist` to 0, followed by `R → J` at either end, restoring `rungs`
   and `lineDist = 1`), preserving `rungs`, `level`, and end-line distance (`railWalk_to_zipWalk`,
-  `zipWalk_preserves`, `zipWalk_then_rm_rung`, `zipWalk_then_rung_close_line`). Note: pure
-  `RailWalk` (even together with rung-for-rung steps at `lineDist = 1`) cannot escape every tight
-  box-free closed row — a `d = 3, N = 21, L = 12` box-free row (run lengths `{5: 9, 6: 3}`) has a
-  closed 48-state `r = L - 1, h = 1` component with no escape without visiting `r = L, h = 0`, and
-  uniform forward spiral rows on `d = 3, N = 12j, L = 12` (run length `3j`) need 2, 4, and 5
-  two-move bounces for `j = 2, 3, 4`.
+  `zipWalk_preserves`). The five endings of `RailWalk` hold after a `ZipWalk` too
+  (`zipWalk_then_rm_rung`, `zipWalk_then_rung_close_line`, `zipWalk_then_flip`,
+  `zipWalk_then_rung_and_gap`, `zipWalk_then_rung_rail_gap`), all through
+  `zipWalk_then_of_railWalk`.
+
+Why the bounces, by computation only (not in Lean, and no script for it is kept here): a `RailWalk`,
+even together with rung-for-rung steps at `lineDist = 1`, does not lead out of every tight closed
+row without a box. On `d = 3`, `N = 21`, `L = 12`, such a row (nine runs of 5 notes and three of 6)
+reaches only 48 paths with `L - 1` rungs and ends one line apart, and none of them has an ending;
+the way out passes through paths with `L` rungs and both ends on one line. On `d = 3`, `N = 12j`,
+`L = 12`, the rows that wind forward with every run of `3j` notes need 2, 4 and 5 bounces for
+`j = 2, 3, 4`.
 
 Still open: showing that every tight closed row without a box above the fewest rungs admits a
 `ZipWalk` prefix and ending, returning to a closed row at level at most `L`, and reaching some closed

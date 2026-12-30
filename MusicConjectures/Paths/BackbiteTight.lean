@@ -12,7 +12,7 @@ joining adjacent cycles `i` and `i ± 1`), a Hamiltonian path `l` has:
 * `lineDist d i j`: the cyclic distance between lines `i` and `j` modulo `d`;
 * `level R l`: `rungs D l + lineDist d (line l[0]) (line l.getLast)`.
 
-Adding a rail edge in a backbite never raises `level`; removing a rung lowers `rungs` by `1`.
+Adding a rail in a backbite never raises `level`, and lowers `rungs` by `1` if it removes a rung.
 We formalize bounded-level reachability `BoundedLinked` (backbites and reversals staying at
 `level ≤ B`) and prove the following reduction lemmas for closed rows with `L` rungs
 (opened at a rung `p → p'`, where `rungs = L - 1`, `lineDist = 1`, `level = L`):
@@ -33,7 +33,9 @@ We formalize bounded-level reachability `BoundedLinked` (backbites and reversals
    and `p'` (cutting rail `rm - y`), then `2` rail backbites (`x - y`, then `p' - q`) staying at
    `level ≤ L` yield `L - 2` rungs and ends at most `2` lines apart.
 
-These formalize:
+Each lemma takes its local pattern as hypotheses on the path. The words "tight" and "box" are not
+defined in Lean, and it is not proved that every closed row has one of the patterns. The lemmas are
+meant for:
 
 * **Non-tight closed rows:** a parallel rail gap drops a closed row with `L` rungs to `L - 2` rungs
   in `1` backbite (`parallel_gap_lowers`); a crossing at a rung drops it to `L - 2` rungs in `2`
@@ -47,11 +49,13 @@ These formalize:
   `RailWalk` lemmas allowing an arbitrary sequence of smooth-for-smooth (rail-for-rail) backbites
   before the final step (`railWalk_preserves`, `railWalk_then_rm_rung`,
   `railWalk_then_rung_close_line`, `railWalk_then_flip`, `railWalk_then_rung_and_gap`,
-  `railWalk_then_rung_rail_gap`), and the strictly stronger `ZipWalk` framework allowing
-  rail-for-rail steps, end-distance-preserving rung-for-rung steps, and two-move bounces
-  (`J → R` onto the opposite end's line followed by `R → J` at either end, staying at the same
-  level while temporarily raising `rungs` by `1`) before the final step (`zipWalk_preserves`,
-  `zipWalk_then_rm_rung`, `zipWalk_then_rung_close_line`).
+  `railWalk_then_rung_rail_gap`), and the same endings after a wider prefix, a `ZipWalk`, which
+  also allows rung-for-rung steps that keep the distance between the end lines, and two-move
+  bounces: add a rung and remove a rail so that both ends are on one line, then add a rail and
+  remove a rung at either end. A bounce stays at the same level; between its two moves `rungs` is
+  higher by `1` (`zipWalk_preserves`, `zipWalk_then_of_railWalk`, `zipWalk_then_rm_rung`,
+  `zipWalk_then_rung_close_line`, `zipWalk_then_flip`, `zipWalk_then_rung_and_gap`,
+  `zipWalk_then_rung_rail_gap`).
 
 These are steps toward lowering closed rows and linking all rows of a rail-and-rung graph; they do
 not link all rows yet.
@@ -670,8 +674,8 @@ theorem three_move_tight_no_box (hd : 2 ≤ d)
 /-- **Four-move escape for tight-no-box rows.**
 Same setup as `three_move_tight_no_box`, except `w - w'` is a rail (so after Move 2 we have
 `L` rungs on `line(p')`, `level = L`, and after Move 3 we have `L - 1` rungs, `level = L`). If
-`w'` has a rail gap `w' - w''` sitting in the arc after `u` (before `p'`) with its `w'`-side
-neighbour `z` joined to `w''` by a rung, then Move 4 (`w' - w''`, cutting `z - w''`) yields
+`w'` has a rail gap `w' - w''` such that, on the path after Move 3 read from `w'`, the note `z` just
+before `w''` is joined to it by a rung, then Move 4 (`w' - w''`, cutting `z - w''`) yields
 `L - 2` rungs and ends at most `2` lines apart (`level ≤ L`). -/
 theorem four_move_rail_then_gap (hd : 2 ≤ d)
     {p p' q q₀ u e e₂ w w' w'' z : V} {M₁ M₂ M₃ M₄ : List V} {L : ℕ}
@@ -1269,8 +1273,8 @@ theorem railWalk_then_rm_rung
     exact bounded_backbite_rev R.level_reverse hb (le_of_eq hlev_l) hlev'
 
 /-- **Ending E0 after an arbitrary `RailWalk` prefix:** one rung-for-rung backbite whose new end
-lands on the same line as the opposite end drops `lineDist` from `1` to `0`, reaching `level = L - 1`
-(this covers the long-run `(24,3,3)` tight-no-box rows that fail pure-rail and 3-move escapes). -/
+lands on the same line as the opposite end drops `lineDist` from `1` to `0`, reaching
+`level = L - 1`. -/
 theorem railWalk_then_rung_close_line
     {l₀ l : List V} {A B : List V} {x : V} {L : ℕ}
     (hw : RailWalk D l₀ l)
@@ -1764,6 +1768,17 @@ theorem zipWalk_preserves {l₀ l : List V} (hw : ZipWalk R l₀ l) :
       obtain ⟨hb, hdb⟩ := hdist h0
       refine ⟨hstep.ne_nil R hb, (hstep.endLineDist R hb (hstep.ne_nil R hb)).trans hdb⟩
 
+/-- Whatever can be reached after a `RailWalk` can be reached after a `ZipWalk`: apply the ending
+to the last path of the walk, which has the same `rungs` and `level` as the first. -/
+theorem zipWalk_then_of_railWalk {l₀ l : List V} {L : ℕ} {P : List V → Prop}
+    (hw : ZipWalk R l₀ l) (hr₀ : rungs D l₀ = L - 1) (hl₀_lev : R.level l₀ = L)
+    (hend : RailWalk D l l → rungs D l = L - 1 → R.level l = L →
+      ∃ l', BoundedLinked G R.level L l l' ∧ P l') :
+    ∃ l', BoundedLinked G R.level L l₀ l' ∧ P l' := by
+  obtain ⟨hr, hl, hbl, _⟩ := zipWalk_preserves R hw
+  obtain ⟨l', hbl', hP⟩ := hend .refl (hr.trans hr₀) (hl.trans hl₀_lev)
+  exact ⟨l', (hbl L (le_of_eq hl₀_lev)).trans hbl', hP⟩
+
 /-- **Ending E1 after an arbitrary `ZipWalk` prefix:** one smooth-for-rung backbite reaches
 `L - 2` rungs and ends at most `2` lines apart (`level ≤ L`). -/
 theorem zipWalk_then_rm_rung
@@ -1777,57 +1792,9 @@ theorem zipWalk_then_rm_rung
     (hrung_nr : ¬ D.Adj (A.getLast (ne_nil_of_length_pos (by omega))) x) :
     ∃ l', BoundedLinked G R.level L l₀ l' ∧
       rungs D l' = L - 2 ∧
-      (∃ hne : l' ≠ [], lineDist d (R.line (l'.head hne)) (R.line (l'.getLast hne)) ≤ 2) := by
-  obtain ⟨hr, hl, hbl, _⟩ := zipWalk_preserves R hw
-  have hr_l : rungs D l = L - 1 := hr.trans hr₀
-  have hlev_l : R.level l = L := hl.trans hl₀_lev
-  have hl_ne : l ≠ [] := by
-    rcases hsplit with h | h <;> intro hn <;> simp [hn] at h
-  have hAne : A ≠ [] := ne_nil_of_length_pos (by omega)
-  have hAr : A.reverse ≠ [] := by simpa using hAne
-  have hdist_l : lineDist d (R.line (l.head hl_ne)) (R.line (l.getLast hl_ne)) = 1 := by
-    have := hlev_l
-    rw [R.level_eq_head_last hl_ne, hr_l] at this; omega
-  set l' : List V := A.reverse ++ x :: B
-  have hhead_A : A.head hAne = A[0]'(by omega) := head_eq_getElem hAne
-  have hr' : rungs D l' = L - 2 := by
-    have heq_r : rungs D (A ++ x :: B) = L - 1 := by
-      rcases hsplit with h | h
-      · rw [← h, hr_l]
-      · rw [← h, rungs_reverse, hr_l]
-    have := rungs_backbite_rail_rm_rung (D := D) (B := B) (x := x) hAne
-      (by rwa [hhead_A]) hrung_nr
-    change rungs D l' + 1 = rungs D (A ++ x :: B) at this
-    omega
-  have hd_last : lineDist d (R.line (A[0]'(by omega)))
-      (R.line ((x :: B).getLast (cons_ne_nil x B))) = 1 := by
-    have hsplit_d : lineDist d (R.line ((A ++ x :: B).head (by simp [hAne])))
-        (R.line ((A ++ x :: B).getLast (by simp [hAne]))) = 1 := by
-      rcases hsplit with h | h
-      · subst h; exact hdist_l
-      · have hnr : l.reverse ≠ [] := by simpa using hl_ne
-        have h1 : lineDist d (R.line (l.reverse.head hnr)) (R.line (l.reverse.getLast hnr)) = 1 := by
-          rw [head_reverse hnr, getLast_reverse, lineDist_comm]; exact hdist_l
-        have heq_h : (A ++ x :: B).head (by simp [hAne]) = l.reverse.head hnr := by simp [h]
-        have heq_l : (A ++ x :: B).getLast (by simp [hAne]) = l.reverse.getLast hnr := by simp [h]
-        rw [heq_h, heq_l]; exact h1
-    rw [head_append_of_ne_nil hAne, hhead_A, getLast_append_of_ne_nil _ (cons_ne_nil x B)] at hsplit_d
-    exact hsplit_d
-  have hdist' : lineDist d (R.line (l'.head (by simp [l', hAr])))
-      (R.line (l'.getLast (by simp [l', hAr]))) ≤ 2 := by
-    rw [head_append_of_ne_nil hAr, head_reverse, getLast_append_of_ne_nil _ (cons_ne_nil x B)]
-    have ht := R.lineDist_step_le_of_adj hrung_g.symm ((x :: B).getLast (cons_ne_nil x B))
-    have hxd : lineDist d (R.line ((x :: B).getLast (cons_ne_nil x B))) (R.line x) = 1 := by
-      rw [lineDist_comm, R.lineDist_rail_eq hrail.symm, hd_last]
-    rw [hxd, lineDist_comm] at ht; exact ht
-  have hlev' : R.level l' ≤ L := by
-    rw [R.level_eq_head_last (by simp [l', hAr]), hr']; omega
-  refine ⟨l', (hbl L (le_of_eq hl₀_lev)).trans ?_, hr', ⟨by simp [l', hAr], hdist'⟩⟩
-  rcases hsplit with h | h
-  · have hb : BackbiteAt G l l' := by rw [h]; exact backbiteAt_append hA (R.sub hrail)
-    exact BoundedLinked.backbite hb (le_of_eq hlev_l) hlev'
-  · have hb : BackbiteAt G l.reverse l' := by rw [h]; exact backbiteAt_append hA (R.sub hrail)
-    exact bounded_backbite_rev R.level_reverse hb (le_of_eq hlev_l) hlev'
+      (∃ hne : l' ≠ [], lineDist d (R.line (l'.head hne)) (R.line (l'.getLast hne)) ≤ 2) :=
+  zipWalk_then_of_railWalk R hw hr₀ hl₀_lev fun h hr hl =>
+    railWalk_then_rm_rung R h hr hl hLpos hsplit hA hrail hrung_g hrung_nr
 
 /-- **Ending E0 after an arbitrary `ZipWalk` prefix:** one rung-for-rung backbite whose new end
 lands on the same line as the opposite end drops `lineDist` from `1` to `0`, reaching
@@ -1843,33 +1810,61 @@ theorem zipWalk_then_rung_close_line
     (hsame : (d : ℤ) ∣ R.line (A.getLast (ne_nil_of_length_pos (by omega))) -
       R.line ((x :: B).getLast (cons_ne_nil x B))) :
     ∃ l', BoundedLinked G R.level L l₀ l' ∧
-      rungs D l' = L - 1 ∧ R.level l' = L - 1 := by
-  obtain ⟨hr, hl, hbl, _⟩ := zipWalk_preserves R hw
-  have hr_l : rungs D l = L - 1 := hr.trans hr₀
-  have hlev_l : R.level l = L := hl.trans hl₀_lev
-  have hAne : A ≠ [] := ne_nil_of_length_pos (by omega)
-  have hAr : A.reverse ≠ [] := by simpa using hAne
-  set l' : List V := A.reverse ++ x :: B
-  have hr' : rungs D l' = L - 1 := by
-    have heq_r : rungs D (A ++ x :: B) = L - 1 := by
-      rcases hsplit with h | h
-      · rw [← h, hr_l]
-      · rw [← h, rungs_reverse, hr_l]
-    have := rungs_backbite_rung_rm_rung (D := D) (B := B) (x := x) hAne
-      (by rwa [head_eq_getElem hAne]) hrm_nr
-    change rungs D l' = rungs D (A ++ x :: B) at this
-    omega
-  have hlev' : R.level l' = L - 1 := by
-    rw [R.level_eq_head_last (by simp [l', hAr]),
-        head_append_of_ne_nil hAr, head_reverse,
-        getLast_append_of_ne_nil _ (cons_ne_nil x B),
-        hr', lineDist_of_dvd hsame, add_zero]
-  refine ⟨l', (hbl L (le_of_eq hl₀_lev)).trans ?_, hr', hlev'⟩
-  rcases hsplit with h | h
-  · have hb : BackbiteAt G l l' := by rw [h]; exact backbiteAt_append hA hadd_g
-    exact BoundedLinked.backbite hb (le_of_eq hlev_l) (by omega)
-  · have hb : BackbiteAt G l.reverse l' := by rw [h]; exact backbiteAt_append hA hadd_g
-    exact bounded_backbite_rev R.level_reverse hb (le_of_eq hlev_l) (by omega)
+      rungs D l' = L - 1 ∧ R.level l' = L - 1 :=
+  zipWalk_then_of_railWalk R hw hr₀ hl₀_lev fun h hr hl =>
+    railWalk_then_rung_close_line R h hr hl hLpos hsplit hA hadd_g hadd_nr hrm_nr hsame
+
+/-- **Arbitrary `ZipWalk` prefix followed by `rail_flip_step`.** -/
+theorem zipWalk_then_flip
+    {l₀ : List V} {x y rm p' q u : V} {A M B : List V} {L : ℕ}
+    (hw : ZipWalk R l₀ (x :: A ++ [u, q] ++ M ++ [rm, y] ++ B ++ [p']))
+    (hr₀ : rungs D l₀ = L - 1) (hl₀_lev : R.level l₀ = L) (hLpos : 2 ≤ L)
+    (hxy : D.Adj x y) (hrmy : D.Adj rm y)
+    (hp'q : D.Adj p' q) (huq_g : G.Adj u q) (huq_nr : ¬ D.Adj u q) :
+    ∃ l', BoundedLinked G R.level L l₀ l' ∧
+      rungs D l' = L - 2 ∧
+      (∃ hne : l' ≠ [], lineDist d (R.line (l'.head hne)) (R.line (l'.getLast hne)) ≤ 2) :=
+  zipWalk_then_of_railWalk R hw hr₀ hl₀_lev fun h hr hl =>
+    railWalk_then_flip R h hr hl hLpos hxy hrmy hp'q huq_g huq_nr
+
+/-- **Ending E2 after an arbitrary `ZipWalk` prefix:** `railWalk_then_rung_and_gap` with the wider
+prefix (the rung `e₂ - w` cutting the rung `w - w'`, then the rail gap `p' - q`). -/
+theorem zipWalk_then_rung_and_gap (hd : 2 ≤ d)
+    {l₀ : List V} {e₂ w w' u q p' : V} {S₁ S₂ S₃ : List V} {L : ℕ}
+    (hw : ZipWalk R l₀ (e₂ :: S₁ ++ [u, q] ++ S₂ ++ [w', w] ++ S₃ ++ [p']))
+    (hr₀ : rungs D l₀ = L - 1) (hl₀_lev : R.level l₀ = L) (hLpos : 2 ≤ L)
+    (he₂w_g : G.Adj e₂ w) (he₂w_nr : ¬ D.Adj e₂ w)
+    (hww'_g : G.Adj w w') (hww'_nr : ¬ D.Adj w w')
+    (hw_line : (d : ℤ) ∣ R.line w - R.line p')
+    (hp'q : D.Adj p' q) (hqu_g : G.Adj q u) (hqu_nr : ¬ D.Adj q u) :
+    ∃ l', BoundedLinked G R.level L l₀ l' ∧
+      rungs D l' = L - 2 ∧
+      (∃ hne : l' ≠ [], lineDist d (R.line (l'.head hne)) (R.line (l'.getLast hne)) ≤ 2) :=
+  zipWalk_then_of_railWalk R hw hr₀ hl₀_lev fun h hr hl =>
+    railWalk_then_rung_and_gap R hd h hr hl hLpos he₂w_g he₂w_nr hww'_g hww'_nr hw_line
+      hp'q hqu_g hqu_nr
+
+/-- **Ending E3 after an arbitrary `ZipWalk` prefix:** `railWalk_then_rung_rail_gap` with the wider
+prefix (the rung `e₂ - w` cutting the rail `w - w'`, then the rail gaps `p' - q` and
+`w' - w''`). -/
+theorem zipWalk_then_rung_rail_gap (hd : 2 ≤ d)
+    {l₀ : List V} {e₂ w w' w'' z u q p' : V} {S₁ S₂ S₃ : List V} {L : ℕ}
+    (hw : ZipWalk R l₀ (e₂ :: S₁ ++ [u, q] ++ S₂ ++ [w', w] ++ S₃ ++ [p']))
+    (hr₀ : rungs D l₀ = L - 1) (hl₀_lev : R.level l₀ = L) (hLpos : 2 ≤ L)
+    (he₂w_g : G.Adj e₂ w) (he₂w_nr : ¬ D.Adj e₂ w)
+    (hww'_r : D.Adj w w')
+    (hw_line : (d : ℤ) ∣ R.line w - R.line p')
+    (hp'q : D.Adj p' q) (hqu_g : G.Adj q u) (hqu_nr : ¬ D.Adj q u)
+    (hw'w'' : D.Adj w' w'') (hzw''_g : G.Adj z w'') (hzw''_nr : ¬ D.Adj z w'')
+    (hsplit : ∃ X Y : List V,
+      w' :: S₂.reverse ++ [q, p'] ++ S₃.reverse ++ [w, e₂] ++ S₁ ++ [u] =
+        X ++ [z, w''] ++ Y) :
+    ∃ l', BoundedLinked G R.level L l₀ l' ∧
+      rungs D l' = L - 2 ∧
+      (∃ hne : l' ≠ [], lineDist d (R.line (l'.head hne)) (R.line (l'.getLast hne)) ≤ 2) :=
+  zipWalk_then_of_railWalk R hw hr₀ hl₀_lev fun h hr hl =>
+    railWalk_then_rung_rail_gap R hd h hr hl hLpos he₂w_g he₂w_nr hww'_r hw_line
+      hp'q hqu_g hqu_nr hw'w'' hzw''_g hzw''_nr hsplit
 
 end Rails
 
