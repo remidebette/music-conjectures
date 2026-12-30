@@ -73,38 +73,49 @@ theorem card_add {r : Fin 3} {x : A} (h : x ∉ C r) :
   · subst e; simp [add, h]
   · simp [add, e]
 
-/-- **One more class.** -/
-theorem Grown.exists_attach [Finite A] (G : Grown s ν L U D X₀ C X)
-    (H : ∀ r, Bundle s (ν r) (g r) (L r)) (hμ : ∀ r a, cls s (ν r a) = μ r (cls s a))
-    (nofix : ∀ r q, μ r q ≠ q) (round : ∀ r, Round (μ r))
-    (clear : ∀ r q, ¬ (q ∈ X₀ ∧ μ r q ∈ X₀) → ∃ W : Finset A, W.card ≤ w ∧
-      ∀ x, cls s x = q → x ∈ D ∨ ν r x ∈ D → x ∈ W) (hX : ∃ q, q ∉ X) {r : Fin 3}
-    (room : Room g (addOrderOf s) w (fun r => (U r).card) (fun r => (C r).card) r) :
-    ∃ x q, x ∉ C r ∧ q ∉ X ∧ Grown s ν L U D X₀ (add C r x) (insert q X) := by
+omit [DecidableEq A] [∀ r, NeZero (g r)] in
+/-- No square, and one class. -/
+theorem grown_empty [Finite A] (q : A ⧸ AddSubgroup.zmultiples s) :
+    Grown s ν L U D {q} (fun _ => ∅) {q} where
+  inj := by simp
+  lab := by simp
+  ns := fun r r' a ha => by simp at ha
+  base := by simp
+  off := by simp
+  one := by simpa using oneOn_empty (ν := ν) q
+  ends := by simp
+  two := ⟨fun _ => true, by simp⟩
+  sub := subset_rfl
+  nonempty := by simp
+
+omit [DecidableEq A] [∀ r, NeZero (g r)] in
+/-- Around each bundle there is a way out of the set of classes. -/
+theorem Grown.exists_out (G : Grown s ν L U D X₀ C X) (round : ∀ r, Round (μ r))
+    (hX : ∃ q, q ∉ X) (r : Fin 3) : ∃ q ∈ X, μ r q ∉ X := by
   obtain ⟨q₁, h1⟩ := hX
   obtain ⟨q₀, h0⟩ := G.nonempty
-  obtain ⟨q, hq, hq'⟩ : ∃ q ∈ X, μ r q ∉ X := by
-    by_contra h
-    push Not at h
-    obtain ⟨i, hi⟩ := round r q₀ q₁
-    have : ∀ i : ℕ, (μ r)^[i] q₀ ∈ X := fun i => by
-      induction i with
-      | zero => exact h0
-      | succ i ih => rw [Function.iterate_succ_apply']; exact h _ ih
-    exact h1 (hi ▸ this i)
-  obtain ⟨W, hW, near⟩ := clear r q fun h => hq' (G.sub h.2)
-  obtain ⟨x, hx, hxC, P⟩ := G.toPlaced.exists_insert H hμ nofix r q
-    (fun y hy e => hq' (by rw [← e, ← hμ]; exact (G.ends r y hy).2))
-    (fun r' b hb => ⟨fun h => hq' (h.2 ▸ (G.ends r' b hb).2),
-      fun h => hq' (h.1 ▸ (G.ends r' b hb).1)⟩) hW near room
-  subst hx
+  by_contra h
+  push Not at h
+  obtain ⟨i, hi⟩ := round r q₀ q₁
+  have : ∀ i : ℕ, (μ r)^[i] q₀ ∈ X := fun i => by
+    induction i with
+    | zero => exact h0
+    | succ i ih => rw [Function.iterate_succ_apply']; exact h _ ih
+  exact h1 (hi ▸ this i)
+
+omit [∀ r, NeZero (g r)] in
+/-- **One more class**, from a square out of the set of classes. -/
+theorem Grown.attach [Finite A] (G : Grown s ν L U D X₀ C X)
+    (hμ : ∀ r a, cls s (ν r a) = μ r (cls s a)) {r : Fin 3} {x : A} (hq : cls s x ∈ X)
+    (hq' : μ r (cls s x) ∉ X) (P : Placed s ν L U D (add C r x)) :
+    Grown s ν L U D X₀ (add C r x) (insert (μ r (cls s x)) X) := by
   have one := G.one.attach (B' := add C r x) (r₀ := r) (x := x)
     (fun r' a ha => G.ends r' a ha) (fun r' y hy => mem_add.2 (Or.inl hy))
     (fun r' y hy => mem_add.1 hy) (mem_add.2 (Or.inr ⟨rfl, rfl⟩)) hq
     (by rw [hμ]; exact fun h => hq' (Finset.mem_coe.1 h))
   obtain ⟨κ, two⟩ := G.two
   have old : ∀ {q}, q ∈ X → q ≠ μ r (cls s x) := fun h e => hq' (e ▸ h)
-  refine ⟨x, μ r (cls s x), hxC, hq', P, ?_, fun r' y hy => ?_,
+  refine ⟨P, ?_, fun r' y hy => ?_,
     ⟨Function.update κ (μ r (cls s x)) (!κ (cls s x)), fun r' y hy => ?_⟩,
     G.sub.trans (Finset.subset_insert _ _), Finset.insert_nonempty _ _⟩
   · rw [Finset.coe_insert, ← hμ]; exact one
@@ -116,6 +127,23 @@ theorem Grown.exists_attach [Finite A] (G : Grown s ν L U D X₀ C X)
         (G.ends r' y h).2)]
       exact two r' y h
     · rw [Function.update_of_ne (old hq), hμ, Function.update_self]; simp
+
+/-- **One more class.** -/
+theorem Grown.exists_attach [Finite A] (G : Grown s ν L U D X₀ C X)
+    (H : ∀ r, Bundle s (ν r) (g r) (L r)) (hμ : ∀ r a, cls s (ν r a) = μ r (cls s a))
+    (nofix : ∀ r q, μ r q ≠ q) (round : ∀ r, Round (μ r))
+    (clear : ∀ r q, ¬ (q ∈ X₀ ∧ μ r q ∈ X₀) → ∃ W : Finset A, W.card ≤ w ∧
+      ∀ x, cls s x = q → x ∈ D ∨ ν r x ∈ D → x ∈ W) (hX : ∃ q, q ∉ X) {r : Fin 3}
+    (room : Room g (addOrderOf s) w (fun r => (U r).card) (fun r => (C r).card) r) :
+    ∃ x q, x ∉ C r ∧ q ∉ X ∧ Grown s ν L U D X₀ (add C r x) (insert q X) := by
+  obtain ⟨q, hq, hq'⟩ := G.exists_out round hX r
+  obtain ⟨W, hW, near⟩ := clear r q fun h => hq' (G.sub h.2)
+  obtain ⟨x, hx, hxC, P⟩ := G.toPlaced.exists_insert H hμ nofix r q
+    (fun y hy e => hq' (by rw [← e, ← hμ]; exact (G.ends r y hy).2))
+    (fun r' b hb => ⟨fun h => hq' (h.2 ▸ (G.ends r' b hb).2),
+      fun h => hq' (h.1 ▸ (G.ends r' b hb).1)⟩) hW (fun x hx _ _ => near x hx) room
+  subst hx
+  exact ⟨x, μ r (cls s x), hxC, hq', G.attach hμ hq hq' P⟩
 
 /-- **All classes are joined**, if there is room for the squares of the list. -/
 theorem Grown.exists_all [Fintype (A ⧸ AddSubgroup.zmultiples s)] [Finite A]
@@ -170,7 +198,7 @@ theorem Grown.exists_neutral [Fintype (A ⧸ AddSubgroup.zmultiples s)] [Finite 
   obtain ⟨x, hx, hxC, P⟩ := G.toPlaced.exists_insert H hμ nofix r q
     (fun y hy e => two r y hy (by rw [hμ, e, hq]))
     (fun r' b hb => ⟨fun h => two r' b hb (by rw [h.1, h.2, hq]),
-      fun h => two r' b hb (by rw [h.1, h.2, hq])⟩) hW near room
+      fun h => two r' b hb (by rw [h.1, h.2, hq])⟩) hW (fun x hx _ _ => near x hx) room
   refine ⟨x, hxC, P, StepOne.insert (r₀ := r) (a₀ := x) (κ := κ)
     (fun r' y hy => mem_add.2 (Or.inl hy)) (fun r' y hy => mem_add.1 hy)
     (mem_add.2 (Or.inr ⟨rfl, rfl⟩)) hxC two (by rw [hμ, hx, hq]) P.ns ?_⟩
