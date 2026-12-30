@@ -951,6 +951,52 @@ bound beyond counting).
   `(ℤ / 8) ^ 5` four more runs of the same length gave 93 each. The sets of 218 and 395 are in
   `scripts/sidon_orbit_unions_sets.txt`, and `scripts/sidon_check_words.py` checks them. So for
   `k = 6, 7` the largest sets known are 218 and 395, that is `3.41 · 2 ^ 6` and `3.09 · 2 ^ 7`.
+
+  A faster version of the program (a bit for each sum that is taken, and for each orbit the
+  element that blocked it at its last test) makes about 13 times more moves at `k = 7` and
+  reaches `k = 8`. In `(ℤ / 8) ^ 7` two more starts with the Frobenius map, with about 68000
+  moves each, gave 395 again, each time a different set. In `(ℤ / 8) ^ 8` the count allows 4096
+  and the three orbits with 0 give 766. Write `R = (ℤ / 8)[x] / (x⁸ + x⁴ + x³ + x² + 1)`, `ξ` for
+  the unit of order 255 that is a power of `x`, `σ` for the Frobenius map (`σ ξ = ξ²`). The sets
+  kept by a power of `ξ` and by `σ`, in runs of the same length:
+
+  | kept by | order of the group | largest set found |
+  |---|---|---|
+  | `ξ` and `σ⁴` | 510 | 766 |
+  | `ξ³` and `σ` | 680 | **936** (three runs of three) |
+  | `ξ³` and `σ²` | 340 | 936 |
+  | `ξ³` alone | 85 | 851 (two runs) |
+  | `ξ⁵` and `σ` | 408 | 919 (two runs) |
+  | `ξ⁵` and `σ²` | 204 | 868 |
+  | `ξ¹⁵` and `σ` | 136 | 834 |
+  | `ξ¹⁷` and `σ` | 120 | 870, 871 |
+  | `ξ⁵¹` and `σ` | 40 | 826 |
+  | `ξ⁸⁵` and `σ` | 24 | 823 |
+
+  So for `k = 8` the largest set known has 936 elements, `3.66 · 2 ^ 8`. One of the sets of 936
+  has a short description. Let `C` be the group of the 85 cubes `ξ ^ (3 j)` and
+  `u = 1 + 2 ξ¹²⁷ + 4 ξ¹⁸⁶`. The set is
+
+      {0}  ∪  2 (T* \ C)  ∪  5 C  ∪  ⋃ over i = 0..7 of σ ^ i (ξ C u),
+
+  that is 0 and eleven orbits of `C`, where the three orbits with 0 are 0 and nine orbits of
+  `C`. It has 171 elements in `2 G`, 4 in each of the 170 classes of the units that are not
+  cubes, and 1 in each of the 85 classes of the cubes, and its doubles are different. The sets
+  of 919 are 0 and eighteen orbits of the group of the 51 fifth powers (the three orbits with 0
+  are fifteen of them). The analogous sets do not exist for smaller `k`: for `k = 6` the sets
+  kept by `ξ³` stop at 211, below `11 · 21 + 1 = 232`, and for `k = 4` those kept by the cubes
+  stop at 46, below 56. The set of 936 is in `scripts/sidon_orbit_unions_sets.txt` too. The
+  largest sets known for `k = 3, …, 8` are then 21, 46, 94, 218, 395 and 936.
+- **The same search in `(ℤ / 2) ^ 4 × (ℤ / 3) ^ 4`.** In this group of 1296 elements, written
+  `(ℤ / 6) ^ 4`, a Sidon set has at most 36 elements and 28 are known
+  (`green31-mixing-testbed.md`). The search among unions of orbits
+  (`scripts/sidon_orbit_unions_mixed.cpp`) finds 28 again, with the cyclic shift of the four
+  digits, and nothing larger: 26 with no symmetry, 26 with an element of order 5 acting on both
+  parts (the units of the fields of 16 and 81 elements), 24 with order 3 on the part of order
+  16, 21 or less with orders 15 and 25, and 6 as soon as `x → -x` on the part of order 81 is in
+  the group (then `x + (-x) = 0` for every `x`). The set of 28:
+  `5022 0225 2502 4415 2222 4154 2250 1544 5441 3335 3353 1112 1121 1211 2111 5333 3533 1150 0115
+  5011 1501 3333 2110 0211 1021 1102 3030 0303`.
 - **The same search in `(ℤ / 4) ^ k × (ℤ / 2) ^ k`.** There the counting bound is
   `N (N - 1) ≤ n + 4 ^ k - 2`: 9, 24 and 66 for `k = 2, 3, 4`, and the two-orbit set has 7, 15
   and 31 elements. For `k = 2` the maximum is exactly 8 (complete search). A random search
