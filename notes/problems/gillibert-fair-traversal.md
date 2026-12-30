@@ -848,6 +848,47 @@ be paired with each other by the jumps. Pairing them two by two through an even 
 dominoes alone, gave one path in 11 of 91 cases tried (two pairs that cross split off a loop),
 and no rule for them is known.
 
+*Growing a linked cut by one block (proved on paper, tested by script; not in Lean).* A linked
+cut can be lengthened as the walks are in "growing by two rows", for a length of either parity
+and with no condition on the way the path runs. Take the line 0, …, n − 1 with n odd, two jumps,
+each with its two lengths ℓ and n − ℓ, and a linked cut. An edge (a domino, or a side of a
+square) **crosses** a when its lower end is below a and its upper end is not. Call a a **seam**
+for a length ℓ of one jump when every edge of the other length n − ℓ of that jump crosses a, one
+of the two lengths of the other jump always crosses a and the other, k, never does, and
+
+- for ℓ odd: a is even, the hole is not a − 1 or a, and no edge of length ℓ crosses a;
+- for ℓ even: a is odd, and the edges of length ℓ that cross a are the dominoes {x, x + ℓ} for
+  all the x of one parity in [a − ℓ, a).
+
+Insert 2ℓ cells at a, the cells from a on moving up by 2ℓ. For ℓ odd, cut the new cells as a
+brick. For ℓ even, replace each crossing domino, whose upper end is now x + 3ℓ, by {x, x + ℓ} and
+{x + 2ℓ, x + 3ℓ}, and add {y, y + ℓ} for the y of the other parity in [a, a + ℓ).
+
+> **Lemma (growth).** The result is a linked cut of the line of n + 2ℓ cells for the jumps of
+> lengths ℓ and k, and a is still a seam for ℓ.
+
+*Proof.* An edge that crosses a gains 2ℓ and the others keep their lengths, so the lengths are ℓ
+and (n − ℓ) + 2ℓ for the first jump, k and (n − k) + 2ℓ for the other: in both the two lengths
+add to n + 2ℓ. As 2ℓ is even, the first dominoes away from a are moved whole. For ℓ odd the
+seam separates the first domino {a − 1, a}; by the brick lemma the dominoes of the brick and
+the first dominoes inside it make one path from its first cell, now the partner of a − 1, to
+its last, the partner of the cell that was a: the two cells are joined as before, through the
+brick. For ℓ even no first domino is separated, each of the two new rows is made of whole first
+dominoes, and the ends x and x + 3ℓ of a domino that crossed are joined through x + ℓ, its
+partner y in a first domino (of the other parity, in the same row), y + ℓ and the partner
+x + 2ℓ of y + ℓ. So every new piece is joined to an old one, and old pieces that were joined
+still are. The edges that cross a are the same as before, with the first row of the new
+dominoes when ℓ is even, so a is a seam again. ∎
+
+So a cut with a seam gives a linked cut of every line of n + 2ℓi cells, i ≥ 0. `grow` takes
+linked cuts found by the search for the primes below 80 (531 cuts), inserts a block at every
+seam they have (352 bricks, 468 pairs of rows) and tests the order of each longer line from the
+definition: all pass. As for the growth by two rows above, this is a step in the problem with
+any two jumps: the longer line has the jumps ℓ and k as integers, which are not t and 1/t for
+its length. An induction on n in that problem would need, in each line, a cut with a seam
+of the right kind; the lemma keeps a seam but does not make one for another length, and what
+property of the smaller cut would give it is not known.
+
 *A weaker target for q ≥ 5 (the mixing is in Lean, `Paths/FairLineMix.lean`; no construction for
 every p yet).* A turning
 order asks for far more than the mixture needs. With a classes of generators in N and m classes
