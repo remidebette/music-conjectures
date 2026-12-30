@@ -157,7 +157,8 @@ theorem next_next (st : Steps a b) (vS : Valid a b S) (hK : K.index = 2) (ha : a
   have n4 : ∀ v : A, v - b - b ≠ v := fun v => by rw [sub_sub]; simpa using st.right
   have n5 : ∀ v : A, v + a + b ≠ v := fun v => by rw [add_assoc]; simpa using st.ne_neg
   have n6 : ∀ v : A, v - a - b ≠ v := fun v => by rw [sub_sub]; simpa using st.ne_neg
-  have n7 : ∀ v : A, v + a - b ≠ v := fun v => by rw [add_sub_assoc]; simpa [sub_eq_zero] using st.ne
+  have n7 : ∀ v : A, v + a - b ≠ v := fun v => by
+    rw [add_sub_assoc]; simpa [sub_eq_zero] using st.ne
   have n8 : ∀ v : A, v - a + b ≠ v := fun v h => st.ne (by
     have : b - a = 0 := by rw [← sub_eq_zero] at h; rw [← h]; abel
     exact (sub_eq_zero.1 this).symm)
