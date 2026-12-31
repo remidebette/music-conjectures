@@ -1441,14 +1441,47 @@ edge shared with `F`):
 
 - *Stage 1 on random `F ⊔ (⨆ T_j)`:* `1 000 / 1 000` random graphs (`250` each at `n = 12, 16, 20, 24`) dropped all the
   way from a scrambled row to `Φ = 0` staying at `Φ ≤ Φ(r) + 2` (**`0` failures**, `max_depth = 4, 5, 5, 6`,
-  `max_states = 103, 246, 306, 436`), without even requiring a `T`-settled closed row to exist.
-- *Stage 2 reduces to a single tile:* on `C_{4k}(2, b)`, `599 / 599` random `Φ = 0` open rows (`n = 12, 16, 20, 24, 44,
-  48, 60`) dropped `min(Fe, Fo)` at `Φ ≤ 2` using only `F`-edges and **one** tile `T_j` (entered by `(+F, −T)`,
-  `(+T, −F)`, or `(+T, −T)`), leaving all `k − 1` other tiles frozen (**`0` failures**, `max_depth = 30`). The same
-  `1`-tile lemma passed `400 / 400` random `F ⊔ (⨆ T_j)` graphs that admit at least one `T`-settled closed row (`200`
-  each at `n = 12, 16`, **`0` failures**, `max_depth = 7, 10`).
+  `max_states = 103, 246, 306, 436`), without even requiring a `T`-settled closed row to exist. The same holds for
+  other even `2`-factors `H` (single `n`-cycle, disjoint `C₆`s, mixed even cycles, and even when `F` is disconnected
+  or has odd cycles such as `C₃ + C₃ + C₆` or `C₅ + C₇`; `0` failures, `1` cap cut at `n = 24` for a single cycle `H`),
+  and in SA hunts on `H = ⨆ C₄` at `n = 16, 24, 32, 40` (`15 × 50` steps each, `0` failures, `0` cuts, `max_depth = 6`),
+  whereas odd cycles in `H` (`C₃` components) fail immediately because `Φ = 0` is impossible.
+- *Stage 2 on `C_{4k}(2, b)` vs random `F ⊔ (⨆ T_j)`:* on `C_{4k}(2, b)`, `599 / 599` random `Φ = 0` open rows
+  (`n = 12, 16, 20, 24, 44, 48, 60`) dropped `min(Fe, Fo)` at `Φ ≤ 2` using only `F`-edges and **one** tile `T_j`
+  (entered by `(+F, −T)`, `(+T, −F)`, or `(+T, −T)`), leaving all `k − 1` other tiles frozen (**`0` failures**,
+  `max_depth = 30`). On random `F ⊔ (⨆ T_j)` graphs with at least one `T`-settled closed row, the `1`-tile lemma passed
+  at `n = 12, 16` (`400 / 400`, `max_depth = 7, 10`; and `1 621 / 1 621` in a second run), **but fails at `n = 20`**:
+  with `T = [[1, 4, 11, 14], [15, 8, 0, 9], [5, 2, 13, 18], [3, 16, 7, 10], [17, 12, 19, 6]]` and
+  `r = 9 15 14 1 0 8 7 10 11 4 5 18 19 12 13 2 3 16 17 6` (`Fe = 8, Fo = 1`; `6` `T`-settled closed rows in `F_even`
+  and `9` in `F_odd`), every single-tile `Φ ≤ 2` search exhausts with no drop (`1, 109, 256, 123, 21` states), while
+  unrestricted `Φ ≤ 2` reaches closed `T`-settled `(Fe = 9, Fo = 0)` in `7` moves (`262` states) by flipping `T₁` in
+  `4` moves (keeping `Fe = 8, Fo = 1`) and then `T₀` in `3` moves. Unrestricted `Φ ≤ 2` full-chain Stage 2 passed
+  `998 / 1 000` random graphs (`200` each at `n = 12, 16, 20, 24, 28`, **`0` failures**, `2` cap cuts at `n = 28`,
+  `max_depth = 14`).
 - *Necessity of a `T`-settled closed row for Stage 2:* on `n = 12` with `T = [[2, 11, 5, 8], [10, 4, 9, 3], [6, 1, 7, 0]]`,
   the row `7 0 1 6 5 8 9 3 2 11 10 4` (`Fe = 4, Fo = 1`) has `0` `T`-settled closed rows and no `Φ ≤ 6` path to one.
+
+**`F`-end lemma (proved on paper, zero exceptions).** For any simple graph `G` partitioned into `k ≥ 2` vertex-disjoint
+`4`-cycles `T₀, …, T_{k−1}` (`H = ⨆ T_j`) and remaining edges `F = E(G) \ E(H)`, if a row `r = v₀ … v_{n−1}` has an
+endpoint `u = v₀` with `deg_H(u) = 0`, then a **single backbite** from `u` lowers `Φ` by `2` (`Φ(r') = Φ(r) − 2`).
+
+*Proof.* Let `T_j = (u, w₁, x, w₂)` be the `4`-cycle containing `u`. Since `deg_H(u) = 0`, neither `u w₁` nor `u w₂`
+is in `r`, so `v₁` is joined to `u` by an edge of `F`, and the only possible edges of `r` in `T_j` are `w₁ x` and
+`w₂ x`.
+
+- If at least one of `w₁, w₂` (say `w = v_j`) is not joined to `x` in `r`, then `deg_H(w) = 0`. Because `G` is simple
+  and `u v₁ ∈ F`, we have `2 ≤ j ≤ n − 1` (note `j = n − 1` is allowed in a backbite). Biting `u` to `v_j` removes
+  `v_{j−1} v_j ∈ F` (leaving `deg_H(v_{j−1})` unchanged) and adds `u v_j ∈ T_j`, changing `deg_H(u)` and `deg_H(v_j)`
+  from `0` to `1`, so `Φ` drops by `2`.
+- Otherwise both `w₁ x` and `w₂ x` are in `r`, so `w₁, x, w₂` are consecutive along `r` as `v_{j−2}, v_{j−1}, v_j`
+  (in either order) with `v_{j−1} = x`, `deg_H(x) = 2`, `deg_H(v_j) = 1`, and `4 ≤ j ≤ n − 1`. Biting `u` to `v_j`
+  removes `x v_j ∈ T_j` and adds `u v_j ∈ T_j`, changing `deg_H(u)` from `0` to `1`, `deg_H(x)` from `2` to `1`, and
+  leaving `deg_H(v_j) = 1`, so `Φ` again drops by `2`. ∎
+
+Consequently, Stage 1 is fully reduced to showing that every row `r` with `Φ(r) > 0` and **both** endpoints having
+`deg_H = 1` admits a `Φ ≤ Φ(r) + 2` backbite sequence reaching either smaller `Φ` or an endpoint with `deg_H = 0` at
+`Φ = Φ(r)`. (The `F`-end lemma was also sanity-checked on `5 714 / 5 714` random `F`-end rows across `n = 8, 12, 16, 20`
+with `0` failures.)
 
 ### Open rows: what is known, and where proofs break
 
