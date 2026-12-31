@@ -934,6 +934,8 @@ public import MusicConjectures.Metre.SevenTwenty.SpectralSevenTwentyOrd9
 public import MusicConjectures.Metre.SevenTwenty.SpectralSevenTwentyPatterns
 public import MusicConjectures.Metre.SevenTwenty.SpectralSevenTwentyTiling
 public import MusicConjectures.Metre.SevenTwenty.ThreeProjections
+public import MusicConjectures.Metre.SevenTwenty.KProjections
+public import MusicConjectures.Metre.SevenTwenty.SpectralPrimeClasses
 public import MusicConjectures.Metre.FormByOrder.Transfer
 public import MusicConjectures.Metre.FormByOrder
 
