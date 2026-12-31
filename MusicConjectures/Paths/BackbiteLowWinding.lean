@@ -23,6 +23,8 @@ This module proves the reduction moves and the cyclic-interval classification fo
   `b₁ - b₀`, `c₀ - c₁` are rungs and `a₁ - p`, `p' - p`, `a₀ - b₀`, `b₁ - c₁` are rails) reaches
   `L - 3` rungs in `3` backbites staying at `level ≤ L`. For `L = d + 2`, this reaches `d - 1`
   rungs directly (`triple_crossing_unzip_to_min`).
+* `triple_crossing_unzip_short`, `triple_crossing_unzip_short_to_min`: the same three moves when
+  `p' = c₁`, which is the case of lines of exactly four notes.
 * `winding_d_add_two_cases`: on `N ≥ 3` columns, every cyclic-interval partition of the two lines
   of a triple crossing (with distinct columns `a, b, c` and `r = 0`) falls into either a
   same-direction box `(a, c)` (two subcases) or the unique triple-crossing unzip geometry
@@ -113,18 +115,12 @@ theorem same_dir_box_closes_to_min (hd : 2 ≤ d)
       (∃ hne : l₁ ≠ [], D.Adj (l₁.head hne) (l₁.getLast hne)) :=
   R.same_dir_box_closes hd (L := d + 2) (by omega) (by omega) ha_g ha_nr hc_nr hr₁ hr₀
 
-/-- **Three-move unzip of a triple crossing.**
-Open a closed row with `L` rungs at a rung `a₀ → a₁`, yielding
-`l₀ = a₁ :: M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀, c₁] ++ M₃ ++ [p', p] ++ M₄ ++ [a₀]`,
-where `a₀ - a₁`, `b₁ - b₀`, and `c₀ - c₁` are rungs, and `a₁ - p`, `p' - p`, `a₀ - b₀`, and
-`b₁ - c₁` are rails. Three backbites staying at `level ≤ L` yield a path `l₃` with `L - 3` rungs
-and `level = L - 2`:
-1. at `a₁`: add rail `a₁ - p`, remove rail `p' - p` (`L - 1` rungs, `level = L`);
-2. at `a₀`: add rail `a₀ - b₀`, remove rung `b₁ - b₀` (`L - 2` rungs, `level = L - 2`);
-3. at `b₁`: add rail `b₁ - c₁`, remove rung `c₀ - c₁` (`L - 3` rungs, `level = L - 2`). -/
-theorem triple_crossing_unzip (hd : 2 ≤ d)
-    {a₀ a₁ b₀ b₁ c₀ c₁ p' p : V} {M₁ M₂ M₃ M₄ : List V} {L : ℕ}
-    (hL : rungs D (a₁ :: M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀, c₁] ++ M₃ ++ [p', p] ++ M₄ ++ [a₀]) = L - 1)
+/-- The three moves of `triple_crossing_unzip` and `triple_crossing_unzip_short`: the stretch of the
+row from `c₁` to `p'` is `S = c₁ :: T = U ++ [p']`, so `p'` may be `c₁` itself. -/
+private theorem triple_crossing_unzip_aux (hd : 2 ≤ d)
+    {a₀ a₁ b₀ b₁ c₀ c₁ p' p : V} {M₁ M₂ M₄ T U : List V} {L : ℕ}
+    (hS : U ++ [p'] = c₁ :: T)
+    (hL : rungs D (a₁ :: M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀] ++ U ++ [p', p] ++ M₄ ++ [a₀]) = L - 1)
     (hLpos : 3 ≤ L)
     (ha_g : G.Adj a₀ a₁) (ha_nr : ¬ D.Adj a₀ a₁)
     (hc_g : G.Adj c₀ c₁) (hc_nr : ¬ D.Adj c₀ c₁)
@@ -132,18 +128,18 @@ theorem triple_crossing_unzip (hd : 2 ≤ d)
     (hap : D.Adj a₁ p) (hpp' : D.Adj p' p)
     (hab : D.Adj a₀ b₀) (hbc : D.Adj b₁ c₁)
     (hl_b₁ : (d : ℤ) ∣ R.line b₁ - R.line a₁) :
-    let l₀ := a₁ :: M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀, c₁] ++ M₃ ++ [p', p] ++ M₄ ++ [a₀]
+    let l₀ := a₁ :: M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀] ++ U ++ [p', p] ++ M₄ ++ [a₀]
     ∃ l₃, BoundedLinked G R.level L l₀ l₃ ∧
       rungs D l₃ = L - 3 ∧
       R.level l₃ = L - 2 := by
   intro l₀
   have hl_a : lineDist d (R.line a₀) (R.line a₁) = 1 := R.lineDist_adj_rung hd ha_g ha_nr
   have hl0_lev : R.level l₀ = L := by
-    rw [R.level_of_eq (show l₀ = a₁ :: (M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀, c₁] ++ M₃ ++ [p', p] ++ M₄ ++ [a₀]) from rfl),
-        show (a₁ :: (M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀, c₁] ++ M₃ ++ [p', p] ++ M₄ ++ [a₀])).getLast (by simp) = a₀ by simp,
+    rw [R.level_of_eq (show l₀ = a₁ :: (M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀] ++ U ++ [p', p] ++ M₄ ++ [a₀]) from rfl),
+        show (a₁ :: (M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀] ++ U ++ [p', p] ++ M₄ ++ [a₀])).getLast (by simp) = a₀ by simp,
         hL, lineDist_comm, hl_a]; omega
   -- Move 1 (at a₁): add rail a₁-p, remove rail p'-p
-  set A₁ : List V := a₁ :: M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀, c₁] ++ M₃ ++ [p']
+  set A₁ : List V := a₁ :: M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀] ++ U ++ [p']
   set B₁ : List V := M₄ ++ [a₀]
   have hl0_split : l₀ = A₁ ++ p :: B₁ := by simp [l₀, A₁, B₁, append_assoc]
   have hA1_ne : A₁ ≠ [] := by simp [A₁]
@@ -155,17 +151,17 @@ theorem triple_crossing_unzip (hd : 2 ≤ d)
       (by simp [A₁, hap]) (by simp [A₁, hpp'])
     change rungs D l₁ = rungs D (A₁ ++ p :: B₁) at this
     rw [this, ← hl0_split, hL]
-  have hl1_eq : l₁ = p' :: (M₃.reverse ++ [c₁, c₀] ++ M₂.reverse ++ [b₀, b₁] ++ M₁.reverse ++ [a₁, p] ++ M₄ ++ [a₀]) := by
+  have hl1_eq : l₁ = p' :: (U.reverse ++ [c₀] ++ M₂.reverse ++ [b₀, b₁] ++ M₁.reverse ++ [a₁, p] ++ M₄ ++ [a₀]) := by
     simp [l₁, A₁, B₁, reverse_append, append_assoc]
   have hl_p'a₀ : lineDist d (R.line p') (R.line a₀) = 1 := by
     rw [R.lineDist_rail_eq hpp', R.lineDist_rail_eq hap.symm, lineDist_comm, hl_a]
   have hl1_lev : R.level l₁ = L := by
     rw [R.level_of_eq hl1_eq,
-        show (p' :: (M₃.reverse ++ [c₁, c₀] ++ M₂.reverse ++ [b₀, b₁] ++ M₁.reverse ++ [a₁, p] ++ M₄ ++ [a₀])).getLast (by simp) = a₀ by simp,
+        show (p' :: (U.reverse ++ [c₀] ++ M₂.reverse ++ [b₀, b₁] ++ M₁.reverse ++ [a₁, p] ++ M₄ ++ [a₀])).getLast (by simp) = a₀ by simp,
         hr1, hl_p'a₀]; omega
   -- Move 2 (at a₀): add rail a₀-b₀, remove rung b₁-b₀
   set A₂ : List V := a₀ :: M₄.reverse ++ [p, a₁] ++ M₁ ++ [b₁]
-  set B₂ : List V := M₂ ++ [c₀, c₁] ++ M₃ ++ [p']
+  set B₂ : List V := M₂ ++ [c₀] ++ U ++ [p']
   have hl1_rev : l₁.reverse = A₂ ++ b₀ :: B₂ := by simp [hl1_eq, A₂, B₂, reverse_append, append_assoc]
   have hA2_ne : A₂ ≠ [] := by simp [A₂]
   set l₂ : List V := A₂.reverse ++ b₀ :: B₂
@@ -176,19 +172,19 @@ theorem triple_crossing_unzip (hd : 2 ≤ d)
       (by simp [A₂, hab]) (by simp [A₂]; exact hb_nr)
     change rungs D l₂ + 1 = rungs D (A₂ ++ b₀ :: B₂) at this
     rw [← hl1_rev, rungs_reverse, hr1] at this; omega
-  have hl2_eq : l₂ = b₁ :: (M₁.reverse ++ [a₁, p] ++ M₄ ++ [a₀, b₀] ++ M₂ ++ [c₀, c₁] ++ M₃ ++ [p']) := by
+  have hl2_eq : l₂ = b₁ :: (M₁.reverse ++ [a₁, p] ++ M₄ ++ [a₀, b₀] ++ M₂ ++ [c₀] ++ U ++ [p']) := by
     simp [l₂, A₂, B₂, reverse_append, append_assoc]
   have hl_b₁p' : lineDist d (R.line b₁) (R.line p') = 0 := by
     rw [lineDist_comm, R.lineDist_rail_eq hpp', R.lineDist_rail_eq hap.symm, lineDist_comm]
     exact lineDist_of_dvd hl_b₁
   have hl2_lev : R.level l₂ = L - 2 := by
     rw [R.level_of_eq hl2_eq,
-        show (b₁ :: (M₁.reverse ++ [a₁, p] ++ M₄ ++ [a₀, b₀] ++ M₂ ++ [c₀, c₁] ++ M₃ ++ [p'])).getLast (by simp) = p' by simp,
+        show (b₁ :: (M₁.reverse ++ [a₁, p] ++ M₄ ++ [a₀, b₀] ++ M₂ ++ [c₀] ++ U ++ [p'])).getLast (by simp) = p' by simp,
         hr2, hl_b₁p', add_zero]
   -- Move 3 (at b₁): add rail b₁-c₁, remove rung c₀-c₁
   set A₃ : List V := b₁ :: M₁.reverse ++ [a₁, p] ++ M₄ ++ [a₀, b₀] ++ M₂ ++ [c₀]
-  set B₃ : List V := M₃ ++ [p']
-  have hl2_split : l₂ = A₃ ++ c₁ :: B₃ := by simp [hl2_eq, A₃, B₃, append_assoc]
+  set B₃ : List V := T
+  have hl2_split : l₂ = A₃ ++ c₁ :: B₃ := by simp [hl2_eq, A₃, B₃, append_assoc, hS]
   have hA3_ne : A₃ ≠ [] := by simp [A₃]
   set l₃ : List V := A₃.reverse ++ c₁ :: B₃
   have hb3 : BackbiteAt G l₂ l₃ := by
@@ -198,8 +194,8 @@ theorem triple_crossing_unzip (hd : 2 ≤ d)
       (by simp [A₃, hbc]) (by simp [A₃]; exact hc_nr)
     change rungs D l₃ + 1 = rungs D (A₃ ++ c₁ :: B₃) at this
     rw [← hl2_split, hr2] at this; omega
-  have hl3_eq : l₃ = c₀ :: (M₂.reverse ++ [b₀, a₀] ++ M₄.reverse ++ [p, a₁] ++ M₁ ++ [b₁, c₁] ++ M₃ ++ [p']) := by
-    simp [l₃, A₃, B₃, reverse_append, append_assoc]
+  have hl3_eq : l₃ = c₀ :: (M₂.reverse ++ [b₀, a₀] ++ M₄.reverse ++ [p, a₁] ++ M₁ ++ [b₁] ++ U ++ [p']) := by
+    simp [l₃, A₃, B₃, reverse_append, append_assoc, hS]
   have hl_c₀p' : lineDist d (R.line c₀) (R.line p') = 1 := by
     have hd1 : (d : ℤ) ∣ R.line p' - R.line p := dvd_of_lineDist_eq_zero (by omega)
       (by rw [R.lineDist_rail_eq hpp', lineDist_self])
@@ -215,12 +211,65 @@ theorem triple_crossing_unzip (hd : 2 ≤ d)
     exact R.lineDist_adj_rung hd hc_g hc_nr
   have hl3_lev : R.level l₃ = L - 2 := by
     rw [R.level_of_eq hl3_eq,
-        show (c₀ :: (M₂.reverse ++ [b₀, a₀] ++ M₄.reverse ++ [p, a₁] ++ M₁ ++ [b₁, c₁] ++ M₃ ++ [p'])).getLast (by simp) = p' by simp,
+        show (c₀ :: (M₂.reverse ++ [b₀, a₀] ++ M₄.reverse ++ [p, a₁] ++ M₁ ++ [b₁] ++ U ++ [p'])).getLast (by simp) = p' by simp,
         hr3, hl_c₀p']; omega
   refine ⟨l₃, ?_, hr3, hl3_lev⟩
   exact (BoundedLinked.backbite hb1 (le_of_eq hl0_lev) (le_of_eq hl1_lev)).trans
     ((bounded_backbite_rev R.level_reverse hb2 (le_of_eq hl1_lev) (by omega)).trans
       (BoundedLinked.backbite hb3 (by omega) (by omega)))
+
+/-- **Three-move unzip of a triple crossing.**
+Open a closed row with `L` rungs at a rung `a₀ → a₁`, yielding
+`l₀ = a₁ :: M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀, c₁] ++ M₃ ++ [p', p] ++ M₄ ++ [a₀]`,
+where `a₀ - a₁`, `b₁ - b₀`, and `c₀ - c₁` are rungs, and `a₁ - p`, `p' - p`, `a₀ - b₀`, and
+`b₁ - c₁` are rails. Three backbites staying at `level ≤ L` yield a path `l₃` with `L - 3` rungs
+and `level = L - 2`:
+1. at `a₁`: add rail `a₁ - p`, remove rail `p' - p` (`L - 1` rungs, `level = L`);
+2. at `a₀`: add rail `a₀ - b₀`, remove rung `b₁ - b₀` (`L - 2` rungs, `level = L - 2`);
+3. at `b₁`: add rail `b₁ - c₁`, remove rung `c₀ - c₁` (`L - 3` rungs, `level = L - 2`).
+Here `p'` and `c₁` are two different notes of the row; `triple_crossing_unzip_short` is the case
+`p' = c₁`. -/
+theorem triple_crossing_unzip (hd : 2 ≤ d)
+    {a₀ a₁ b₀ b₁ c₀ c₁ p' p : V} {M₁ M₂ M₃ M₄ : List V} {L : ℕ}
+    (hL : rungs D (a₁ :: M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀, c₁] ++ M₃ ++ [p', p] ++ M₄ ++ [a₀]) = L - 1)
+    (hLpos : 3 ≤ L)
+    (ha_g : G.Adj a₀ a₁) (ha_nr : ¬ D.Adj a₀ a₁)
+    (hc_g : G.Adj c₀ c₁) (hc_nr : ¬ D.Adj c₀ c₁)
+    (hb_nr : ¬ D.Adj b₁ b₀)
+    (hap : D.Adj a₁ p) (hpp' : D.Adj p' p)
+    (hab : D.Adj a₀ b₀) (hbc : D.Adj b₁ c₁)
+    (hl_b₁ : (d : ℤ) ∣ R.line b₁ - R.line a₁) :
+    let l₀ := a₁ :: M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀, c₁] ++ M₃ ++ [p', p] ++ M₄ ++ [a₀]
+    ∃ l₃, BoundedLinked G R.level L l₀ l₃ ∧
+      rungs D l₃ = L - 3 ∧
+      R.level l₃ = L - 2 := by
+  have h := R.triple_crossing_unzip_aux hd (T := M₃ ++ [p']) (U := c₁ :: M₃) (M₁ := M₁) (M₂ := M₂)
+    (M₄ := M₄) (L := L) rfl (by simpa [append_assoc] using hL) hLpos ha_g ha_nr hc_g hc_nr hb_nr
+    hap hpp' hab hbc hl_b₁
+  simpa [append_assoc] using h
+
+/-- **The same three moves when the second stretch on the line of `a₁` has two notes only**, `c₁`
+and `p`: the note `p'` before `p` is then `c₁`, and the row is
+`l₀ = a₁ :: M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀, c₁, p] ++ M₄ ++ [a₀]`. This is the case of lines of exactly
+four notes, which `triple_crossing_unzip` leaves out. -/
+theorem triple_crossing_unzip_short (hd : 2 ≤ d)
+    {a₀ a₁ b₀ b₁ c₀ c₁ p : V} {M₁ M₂ M₄ : List V} {L : ℕ}
+    (hL : rungs D (a₁ :: M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀, c₁, p] ++ M₄ ++ [a₀]) = L - 1)
+    (hLpos : 3 ≤ L)
+    (ha_g : G.Adj a₀ a₁) (ha_nr : ¬ D.Adj a₀ a₁)
+    (hc_g : G.Adj c₀ c₁) (hc_nr : ¬ D.Adj c₀ c₁)
+    (hb_nr : ¬ D.Adj b₁ b₀)
+    (hap : D.Adj a₁ p) (hcp : D.Adj c₁ p)
+    (hab : D.Adj a₀ b₀) (hbc : D.Adj b₁ c₁)
+    (hl_b₁ : (d : ℤ) ∣ R.line b₁ - R.line a₁) :
+    let l₀ := a₁ :: M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀, c₁, p] ++ M₄ ++ [a₀]
+    ∃ l₃, BoundedLinked G R.level L l₀ l₃ ∧
+      rungs D l₃ = L - 3 ∧
+      R.level l₃ = L - 2 := by
+  have h := R.triple_crossing_unzip_aux hd (T := []) (U := []) (M₁ := M₁) (M₂ := M₂) (M₄ := M₄)
+    (L := L) rfl (by simpa [append_assoc] using hL) hLpos ha_g ha_nr hc_g hc_nr hb_nr hap hcp hab
+    hbc hl_b₁
+  simpa [append_assoc] using h
 
 /-- For `L = d + 2`, the triple-crossing unzip reaches `d - 1` rungs directly in `3` backbites
 staying at `level ≤ d + 2`. -/
@@ -240,6 +289,24 @@ theorem triple_crossing_unzip_to_min (hd : 2 ≤ d)
   R.triple_crossing_unzip hd (L := d + 2) (by omega) (by omega)
     ha_g ha_nr hc_g hc_nr hb_nr hap hpp' hab hbc hl_b₁
 
+/-- For `L = d + 2`, `triple_crossing_unzip_short` reaches `d - 1` rungs directly in `3` backbites
+staying at `level ≤ d + 2`. -/
+theorem triple_crossing_unzip_short_to_min (hd : 2 ≤ d)
+    {a₀ a₁ b₀ b₁ c₀ c₁ p : V} {M₁ M₂ M₄ : List V}
+    (hL : rungs D (a₁ :: M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀, c₁, p] ++ M₄ ++ [a₀]) = d + 1)
+    (ha_g : G.Adj a₀ a₁) (ha_nr : ¬ D.Adj a₀ a₁)
+    (hc_g : G.Adj c₀ c₁) (hc_nr : ¬ D.Adj c₀ c₁)
+    (hb_nr : ¬ D.Adj b₁ b₀)
+    (hap : D.Adj a₁ p) (hcp : D.Adj c₁ p)
+    (hab : D.Adj a₀ b₀) (hbc : D.Adj b₁ c₁)
+    (hl_b₁ : (d : ℤ) ∣ R.line b₁ - R.line a₁) :
+    let l₀ := a₁ :: M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀, c₁, p] ++ M₄ ++ [a₀]
+    ∃ l₃, BoundedLinked G R.level (d + 2) l₀ l₃ ∧
+      rungs D l₃ = d - 1 ∧
+      R.level l₃ = d :=
+  R.triple_crossing_unzip_short hd (L := d + 2) (by omega) (by omega)
+    ha_g ha_nr hc_g hc_nr hb_nr hap hcp hab hbc hl_b₁
+
 /-- **Cyclic-interval classification for `L = d + 2` winding once around the lines.**
 On `N ≥ 3` columns (represented as `0, 1, …, N - 1`), after fixing `r = 0` and the first interval
 of line `0` as `{0, …, a}` (`a + 2 < N`, leaving at least two distinct columns `b, c` for the
@@ -249,7 +316,9 @@ Then necessarily one of three cases holds:
 1. `(b, c) = (N - 1, a + 1)` and `a, c` are consecutive columns (same-direction box `(a, c)`);
 2. `(a, b, c) = (0, 1, N - 1)` and `a, c` are consecutive modulo `N` (same-direction box `(a, c)`);
 3. `4 ≤ N` and `(a, b, c, p) = (N - 3, N - 2, N - 1, N - 4)` (the triple-crossing unzip geometry,
-   with second line-`1` interval `{N - 1, 0, …, N - 4}` of length `N - 2 ≥ 2`). -/
+   with second line-`1` interval `{N - 1, 0, …, N - 4}` of length `N - 2 ≥ 2`): for `N ≥ 5` its
+   moves are `triple_crossing_unzip`; for `N = 4` that interval is `{c, p} = {3, 0}`, and they are
+   `triple_crossing_unzip_short`. -/
 theorem winding_d_add_two_cases {N a b c p : ℕ}
     (ha_lt : a + 2 < N)
     (hL0 : (b = a + 1 ∧ c = N - 1) ∨ (b = N - 1 ∧ c = a + 1))

@@ -424,13 +424,17 @@ neighbouring lines is crossed `3` times and every other pair once.
   `a₁ :: M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀, c₁] ++ M₃ ++ [p', p] ++ M₄ ++ [a₀]`
   (rungs `a₀ a₁`, `b₁ b₀`, `c₀ c₁`; rails `a₁ p`, `p' p`, `a₀ b₀`, `b₁ c₁`; `b₁` on the line of
   `a₁`) reaches `L - 3` rungs and level `L - 2` in `3` backbites staying at level at most `L`.
-  For `L = d + 2`, this reaches `d - 1` rungs directly.
+  For `L = d + 2`, this reaches `d - 1` rungs directly. Here `p'` and `c₁` are different notes.
+- **`triple_crossing_unzip_short` / `triple_crossing_unzip_short_to_min`:** the same three moves on
+  `a₁ :: M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀, c₁, p] ++ M₄ ++ [a₀]`, that is when `p'` is `c₁`. Lines of
+  exactly four notes need this version.
 - **`winding_d_add_two_cases`:** on `N ≥ 3` columns (with `r = 0`, distinct columns `a, b, c`, and
   the first interval of line `0` being `{0, …, a}` with `a + 2 < N`), every cyclic-interval
   partition of line `1` into an arc from `a` to `b` avoiding `c` and the complement starting at
   `c` falls into either a same-direction box `(a, c)` (`(b, c) = (N - 1, a + 1)` or
   `(a, b, c) = (0, 1, N - 1)`) or the unique triple-crossing unzip geometry
-  `(a, b, c, p) = (N - 3, N - 2, N - 1, N - 4)` with `4 ≤ N`.
+  `(a, b, c, p) = (N - 3, N - 2, N - 1, N - 4)` with `4 ≤ N` (`triple_crossing_unzip` for `N ≥ 5`,
+  `triple_crossing_unzip_short` for `N = 4`).
 
 Still open in Lean: formalizing the bridge from an arbitrary closed row winding once with
 `L = d + 2` to these hypotheses, plus all of `(C)` for `L ≥ d + 4`, `(A)`, and `(B)`.
@@ -650,7 +654,8 @@ rungs `a (0 → 1)`, `b (1 → 0)`, `c (0 → 1)`, and the remaining `d − 1` s
   hit `c = N − 1`), so it is `[a, a + 1]`. If `a = 0`, then `a = 0` and `c = N − 1` are consecutive modulo `N` in
   the same direction (`same_dir_box_closes_to_min`). If `a ≥ 1`, then necessarily `a = N − 3`, `b = N − 2`,
   `c = N − 1`, and `p = N − 4` (`4 ≤ N`, with the remaining arc `{N − 1, 0, …, N − 4}` of length `N − 2 ≥ 2`),
-  and opening at `a` applies `triple_crossing_unzip_to_min`: `3` backbites at level at most `d + 2` reach `d − 1`
+  and opening at `a` applies `triple_crossing_unzip_to_min` (`N ≥ 5`) or, when that arc has only the two notes
+  `c = 3` and `p = 0`, `triple_crossing_unzip_short_to_min` (`N = 4`): `3` backbites at level at most `d + 2` reach `d − 1`
   rungs directly (and `level = d`).
 
 This completely settles case (C) for **`d = 4`** (`L ∈ {4, 6}`) and **`d = 5`** (`L ∈ {5, 7}`), and for `L = d + 2`
@@ -870,9 +875,10 @@ fewer edges of `E`, nor with as many and fewer other rungs, and none closes (`ba
 slowest rows, with over 70 million rows tried on rings of 16 to 80 notes. With one end kept fixed it already stops on
 rings of 28 notes, on 40 to 760 rows. In the 240-note row the two ends form separate nested traps: one end reaches
 616 rows (128 with `m = 28`, 488 with `m = 29`) touching 119 of the 240 notes, and the other reaches 596 rows (64 with
-`m = 28`, 532 with `m = 29`) touching 107 notes. One-end traps already appear on `d = 3` without extra edges: on
-`N = 12, s = 5`, a single end is trapped in 53 rows touching 29 of the 36 notes. **OPEN:** is there a number `b` such that `m + b` is always enough? For `b = 2`
-we found no exception, not even with one end kept fixed.
+`m = 28`, 532 with `m = 29`) touching 107 notes. One-end traps are also reported on 3 lines
+of 12 notes with shift 5, without extra edges: a single end trapped in 53 rows touching 29 of the 36 notes (no starting
+row is given here, so this one cannot be replayed). **OPEN:** is there a number `b` such that `m + b` is always enough?
+For `b = 2` we found no exception, not even with one end kept fixed.
 
 **Counting the plain rungs too.** Let `m₁` be the number of edges of `E` in a row and `m₀` its number of other rungs.
 Call a row **better** if it has fewer edges of `E`, or as many and fewer other rungs; also a closed row with at most
