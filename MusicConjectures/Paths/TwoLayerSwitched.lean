@@ -17,8 +17,9 @@ takes to themselves, and the two layers split into four Hamilton cycles (`TwoLay
 
 * **`isHamiltonDecomposableInto_of_two_layers_switched`**: the four steps split into four
   Hamilton cycles. The classes of `H` modulo `2 y` are an odd number `n`, and `2 y` has order 5 or
-  more. On the product of a note clock of 14 notes and one of 7, the steps `(1, 0)`, `(2, 1)`,
-  `(4, 3)` and `(6, 6)` are such a set, with `y = (1, 0)`, `n = 7`, `u = 2` and `v = 3`.
+  more. On the product of a note clock of 22 notes and one of 11, the steps `(15, 10)`,
+  `(20, 5)`, `(16, 0)` and `(0, 9)` are such a set, in this order, with `n = 11`, `u = 7` and
+  `v = 2`.
 
 The proof does not rest on any preprint.
 -/

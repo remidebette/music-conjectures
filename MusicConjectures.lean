@@ -292,6 +292,7 @@ public import MusicConjectures.Paths.ThreeGaps
 public import MusicConjectures.Paths.MixedLayers
 public import MusicConjectures.Paths.CrossedHalves
 public import MusicConjectures.Paths.SwitchedWalks
+public import MusicConjectures.Paths.TwoLayerSwitched
 public import MusicConjectures.Paths.TwoLayerWalks
 public import MusicConjectures.Paths.WalkSwitch
 public import MusicConjectures.Paths.ZigzagWalks
