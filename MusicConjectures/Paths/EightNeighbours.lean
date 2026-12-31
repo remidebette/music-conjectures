@@ -123,7 +123,8 @@ steps that generate the group and make two tours each, with two others that gene
 two classes, are in `PairedGenerators.lean`. The same with four tours or more, as many for each of
 the two steps, is in `EqualTours.lean`. Two even numbers of tours, which may differ, are in
 `EvenTours.lean`. Two steps with the same multiples, or one with half the multiples of the other,
-are in `TwinSteps.lean` and `HalfSteps.lean`. Every note clock of at most 100 notes is settled in
+are in `TwinSteps.lean` and `HalfSteps.lean`. Two steps that each have half the subgroup of both are
+in `CrossedHalves.lean`. Every note clock of at most 100 notes is settled in
 `EightNeighboursClocks.lean`, by a finite check, and every note clock of more than 1 440 notes in
 `LargeNoteClocks.lean`. Every note clock is settled in `EightNeighboursCyclic.lean`, with a second
 finite check between the two.
