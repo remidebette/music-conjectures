@@ -651,7 +651,7 @@ theorem of_many (h : Four S a b c d) (index : 54 ≤ ix a) (b2 : ¬ ix a ∣ 2 *
     (bd : ¬ SameClass a b d) (cd : ¬ SameClass a c d) : Goal S := by
   classical
   exact (isHamiltonDecomposableInto_or_sharesClass h.eight h.neg h.gen h.own h.ha
-    index).resolve_right (h.not_sharesClass b2 c2 d2 bc bd cd)
+    (.of_le index)).resolve_right (h.not_sharesClass b2 c2 d2 bc bd cd)
 
 theorem of_each (h : Four S a b c d) (index : 54 ≤ ix a) (four : 4 * ix a ≤ Nat.card A)
     (b1 : (ix b).gcd (ix a) = 1) (c1 : (ix c).gcd (ix a) = 1) (d1 : (ix d).gcd (ix a) = 1) :
@@ -662,8 +662,11 @@ theorem of_each (h : Four S a b c d) (index : 54 ≤ ix a) (four : 4 * ix a ≤ 
   have n : ∀ {x y : A}, Steps x y → x ≠ -y := fun st e =>
     st.ne_neg (by rw [e, neg_add_cancel])
   exact isHamiltonDecomposableInto_of_each_generates h.eight h.neg h.ha h.hb h.hc h.hd
-    ((order_le_iff a 4).2 four) index (g b1) (g c1) (g d1) h.bc.ne (n h.bc) h.bd.ne (n h.bd)
-    h.cd.ne (n h.cd)
+    ((order_le_iff a 4).2 four) (.of_le index) (g b1) (g c1) (g d1) h.bc.ne (n h.bc) h.bd.ne
+    (n h.bd) h.cd.ne (n h.cd)
+
+private theorem ix_small {n : ℕ} (h : 54 ≤ n) : n ∉ [14, 15, 25] := by
+  simp only [List.mem_cons, List.not_mem_nil, or_false]; omega
 
 /-- `c` and `d` are in one class modulo `a`, or in opposite ones, and `b` is not. -/
 theorem of_two (h : Four S a b c d) (index : 54 ≤ ix a) (four : 4 * ix a ≤ Nat.card A)
@@ -682,7 +685,8 @@ theorem of_two (h : Four S a b c d) (index : 54 ≤ ix a) (four : 4 * ix a ≤ N
     exact Nat.dvd_one.1 (e ▸ Nat.dvd_gcd k1 (Nat.dvd_gcd (k2.trans (Nat.gcd_dvd_left _ _))
       (Nat.dvd_gcd (k2.trans (Nat.gcd_dvd_right _ _)) (k3.trans (Nat.gcd_dvd_left _ _)))))
   refine isHamiltonDecomposableInto_of_hasTwoInClass h.eight h.neg h.ha
-    ⟨(order_le_iff a 4).2 four, index, b, h.hb, c, h.hc, d, h.hd, top, h.cd.ne, cd', ?_, ?_,
+    ⟨(order_le_iff a 4).2 four, .of_le index, ix_small index, b, h.hb, c, h.hc, d, h.hd, top,
+      h.cd.ne, cd', ?_, ?_,
       fun m => bc (Or.inl m), fun m => bc (Or.inr m), Or.inl ?_⟩
   · rwa [add_self_mem_iff_ix]
   · rwa [add_self_mem_iff_ix]

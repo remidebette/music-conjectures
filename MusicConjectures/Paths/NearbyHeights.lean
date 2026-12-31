@@ -114,14 +114,15 @@ variable [Finite A] [DecidableEq A] [DecidableEq (A ⧸ AddSubgroup.zmultiples s
 
 /-- **Squares at neighbouring heights.** One square in each column of `K`, which holds most of the
 columns, and a stack above `a`, maybe empty, leave one tour. In each class of `R` the squares touch
-at most two places, and these are neighbours. -/
+at most two places, and these are neighbours. If there are as many columns as tours, there is no
+stack. -/
 theorem exists_first_tower_near (H : Bundle s ν g L) (hm : 3 ≤ addOrderOf s)
     (gm : g ≤ addOrderOf s) (hμ : ∀ a, cls s (ν a) = μ (cls s a)) (round : Round μ)
     (move : ∀ q, μ q ≠ q) {K R : Finset (A ⧸ AddSubgroup.zmultiples s)}
     (big : Fintype.card (A ⧸ AddSubgroup.zmultiples s) + R.card + 3 < 2 * K.card)
     (par : 2 ≤ g ∧ Odd (K.card + g) ∨ Odd g ∧ Odd K.card) (p : A ⧸ AddSubgroup.zmultiples s) :
     ∃ (x : A ⧸ AddSubgroup.zmultiples s → A) (a : A) (k : ℕ), cls s a = p ∧
-      2 * k < addOrderOf s ∧ (∀ q, cls s (x q) = q) ∧
+      2 * k < addOrderOf s ∧ (g ≤ K.card → k = 0) ∧ (∀ q, cls s (x q) = q) ∧
       (∀ i < 2 * k, ∀ q ∈ K, L (x q) ≠ L a + i) ∧
       (∀ q ∈ R, ∃ y, ∀ a ∈ places ν K x, cls s a = q → a = y ∨ a = y + s) ∧
       ∀ h : ℕ → Bool, (∀ i, i + 1 < 2 * k → h i ≠ h (i + 1)) →
@@ -252,7 +253,7 @@ theorem exists_first_tower_near (H : Bundle s ν g L) (hm : 3 ≤ addOrderOf s)
       have := rank_lt_card (idx := idx) hq
       have := cast (by omega) (by omega) (add_left_cancel h)
       omega
-    refine ⟨x c, a, k, ha, by omega, x1 c, new, near c c1, fun h alt => ?_⟩
+    refine ⟨x c, a, k, ha, by omega, fun _ => by omega, x1 c, new, near c c1, fun h alt => ?_⟩
     refine H.one_of_tower s0 gm (free_image s0 (x1 c)) (fun y hy y' hy' h => ?_)
       (by rw [hμ]; exact (move _).symm) (fun i hi => ?_) (fun i hi => ?_)
       (fun i _ hi => alt i (mem_all.1 hi)) (fun i hi y hy => ?_) (fun i hi y hy hc => ?_) ?_
@@ -368,7 +369,7 @@ theorem exists_first_tower_near (H : Bundle s ν g L) (hm : 3 ≤ addOrderOf s)
     have all := ones j hj.le
     rw [hj, show S K.card = K from Finset.filter_true_of_mem fun q hq => rank_lt_card hq] at all
     obtain ⟨a, ha⟩ := QuotientAddGroup.mk_surjective p
-    refine ⟨x c, a, 0, ha, by omega, x1 c, by simp, near c c1, fun h _ => ?_⟩
+    refine ⟨x c, a, 0, ha, by omega, fun _ => rfl, x1 c, by simp, near c c1, fun h _ => ?_⟩
     rw [show tower s a (ν a) (twoByTwo 0 (fun _ => true) 0) h = ∅ by simp [tower, twoByTwo],
       Finset.union_empty]
     exact ⟨free_image s0 (x1 c), all⟩

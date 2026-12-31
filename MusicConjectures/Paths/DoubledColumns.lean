@@ -27,7 +27,7 @@ places in each column: it is one cycle if the number of columns is odd.
 
 * `LiftedTours.isHamiltonDecomposableInto_of_doubled_columns`, and
   `EightSteps.isHamiltonDecomposableInto_of_doubled_columns` for a set of eight steps: four Hamilton
-  cycles, if `s` has order 4 or more and 54 classes or more, `G` and `Q` are 3 or more, `Q` is odd,
+  cycles, if `s` has order 4 or more and enough classes, `G` and `Q` are 3 or more, `Q` is odd,
   and `Q b` is `n a` up to a multiple of `s`, for some `n = Q - 2 u` with `u` from 0 to `Q` that is
   prime to `G - 1`.
 * **`EightSteps.isHamiltonDecomposableInto_of_many_columns`**: if `Q` is odd and `2 Q` is at least
@@ -531,13 +531,14 @@ theorem exists_acrossWay (hG : 3 ≤ G) (x : A) {y : A} (hy : y = a ∨ y = b �
 end Columns
 
 /-- **Two steps in one class, in an odd number of columns.** Four steps `s`, `a`, `b`, `c`: `s` has
-order 4 or more and 54 classes or more, and `b - c` is a multiple of `s`. The classes modulo `s`
+order 4 or more and enough classes, and `b - c` is a multiple of `s`. The classes modulo `s`
 make `Q` columns of `G` places along `a`, joined by the step `b`. With `u` columns of one sign and
 `Q - u` of the other, `Q b` is `(Q - 2 u) a` up to a multiple of `s`, `Q - 2 u` is prime to `G - 1`,
 and `Q` is odd. The graph splits into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_doubled_columns {A : Type*} [AddCommGroup A] [Finite A]
     {s a b c : A} {G Q u : ℕ} (four : 4 ≤ addOrderOf s)
-    (index : 54 ≤ (AddSubgroup.zmultiples s).index) (gen : AddSubgroup.closure {s, a, b} = ⊤)
+    (index : LiftedTours.EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
+    (gen : AddSubgroup.closure {s, a, b} = ⊤)
     (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c) (Q3 : 3 ≤ Q) (G3 : 3 ≤ G) (odd : Odd Q)
     (hQ : ∀ n : ℤ, n • b ∈ AddSubgroup.closure {s, a} ↔ (Q : ℤ) ∣ n)
     (hG : ∀ n : ℤ, n • a ∈ AddSubgroup.zmultiples s ↔ (G : ℤ) ∣ n) (hu : u ≤ Q)
@@ -572,13 +573,14 @@ open SimpleGraph ColourSwitch LiftedTours
 variable {A : Type*} [AddCommGroup A] {s a b c : A}
 
 /-- **Eight neighbours, two steps in one class modulo a third, in columns.** `s` has order 4 or more
-and 54 classes or more, `b - c` is a multiple of `s`, `2 a` is not, and `s`, `a` and `b` generate
+and enough classes, `b - c` is a multiple of `s`, `2 a` is not, and `s`, `a` and `b` generate
 the group. The subgroup of `s` and `a` has `Q` classes, an odd number, 3 or more, and `a` has order
 `G` modulo `s`. For some `u` from 0 to `Q`, `Q b` is `(Q - 2 u) a` up to a multiple of `s`, and
 `Q - 2 u` is prime to `G - 1`. The graph splits into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_doubled_columns [Finite A] [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (hs : s ∈ S) (ha : a ∈ S) (hb : b ∈ S)
-    (hc : c ∈ S) (four : 4 ≤ addOrderOf s) (index : 54 ≤ (AddSubgroup.zmultiples s).index)
+    (hc : c ∈ S) (four : 4 ≤ addOrderOf s)
+    (index : EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
     (gen : AddSubgroup.closure {s, a, b} = ⊤) (Q3 : 3 ≤ (AddSubgroup.closure {s, a}).index)
     (odd : Odd (AddSubgroup.closure {s, a}).index)
     (a2 : a + a ∉ AddSubgroup.zmultiples s) (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c)
@@ -662,7 +664,8 @@ modulo `s`, and the subgroup of `s` and `a` has an odd number `Q` of classes, 3 
 multiple of `a`, up to a multiple of `s`. -/
 theorem isHamiltonDecomposableInto_of_many_columns [Finite A] [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (hs : s ∈ S) (ha : a ∈ S) (hb : b ∈ S)
-    (hc : c ∈ S) (four : 4 ≤ addOrderOf s) (index : 54 ≤ (AddSubgroup.zmultiples s).index)
+    (hc : c ∈ S) (four : 4 ≤ addOrderOf s)
+    (index : EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
     (gen : AddSubgroup.closure {s, a, b} = ⊤) (Q3 : 3 ≤ (AddSubgroup.closure {s, a}).index)
     (odd : Odd (AddSubgroup.closure {s, a}).index)
     (many : addOrderOf (cls s a) * (addOrderOf (cls s a) - 1) ≤

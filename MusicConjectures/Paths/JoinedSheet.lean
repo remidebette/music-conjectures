@@ -168,7 +168,8 @@ def JoinsColumns (g : ℕ) {q : ℕ} (T : ℤ) (P Q : ℕ × ZMod q → Prop) : 
 include S in
 /-- **Four cycles from a sheet with squares.** -/
 theorem isHamiltonDecomposableInto [Finite A] (four : 4 ≤ addOrderOf s)
-    (index : 54 ≤ (AddSubgroup.zmultiples s).index) (a2 : a + a ∉ AddSubgroup.zmultiples s)
+    (index : LiftedTours.EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
+    (a2 : a + a ∉ AddSubgroup.zmultiples s)
     (b2 : b + b ∉ AddSubgroup.zmultiples s) (ab : a - b ∉ AddSubgroup.zmultiples s)
     (ab' : a + b ∉ AddSubgroup.zmultiples s) (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c)
     {P Q : ℕ × ZMod q → Prop} (apart : Apart g T P Q) (apart' : Apart g T Q P)

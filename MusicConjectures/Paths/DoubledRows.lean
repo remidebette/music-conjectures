@@ -33,7 +33,7 @@ all the rows. The rows must also close: `g a - n b` is a multiple of `s`.
   Hamilton cycles.
 * **`LiftedTours.isHamiltonDecomposableInto_of_doubled_rows`**, and
   `EightSteps.isHamiltonDecomposableInto_of_doubled_rows` for a set of eight steps: four Hamilton
-  cycles, if `s` has order 4 or more and 54 classes or more, there are 3 rows or more of 3 places or
+  cycles, if `s` has order 4 or more and enough classes, there are 3 rows or more of 3 places or
   more, and `n = g - 2 u` is as above for some `u` from 0 to `g`.
 * `EightSteps.isHamiltonDecomposableInto_of_many_rows`: if `q` is odd and there are `q (q - 2)` rows
   or more, there is always such a `u`.
@@ -856,30 +856,26 @@ theorem exists_sum_signs {g u : ℕ} [NeZero g] (hu : u ≤ g) : ∃ δ : ZMod g
   simp only [Finset.sum_const, Finset.card_range, Nat.card_Ico, nsmul_eq_mul]
   push_cast [hu]; ring
 
-/-- **Three bundles without a common edge**, for a step `s` of order 4 or more with 54 classes or
-more: together with `s` they give four Hamilton cycles. -/
+/-- **Three bundles without a common edge**, for a step `s` of order 4 or more with enough
+classes: together with `s` they give four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_any_order {A : Type*} [AddCommGroup A] [Finite A]
-    {s a b c : A} (four : 4 ≤ addOrderOf s) (index : 54 ≤ (AddSubgroup.zmultiples s).index)
+    {s a b c : A} (four : 4 ≤ addOrderOf s)
+    (index : LiftedTours.EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
     {p : Fin 3 → ℤ → A} {k : Fin 3 → ℤ}
     (T : ∀ r, Tour s (addOrderOf s) (AddSubgroup.zmultiples s).index (p r) (k r))
     (dis : ∀ r r', r ≠ r' → Disjoint (graph s (p r)) (graph s (p r')))
     (hG : ∀ v w, (circulantGraph {s, a, b, c}).Adj v w ↔
       (∃ r, (graph s (p r)).Adj v w) ∨ (circulantGraph {s}).Adj v w) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, a, b, c}) 4 := by
-  have hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = (AddSubgroup.zmultiples s).index := rfl
-  generalize (AddSubgroup.zmultiples s).index = d at *
-  generalize addOrderOf s = m at *
-  rcases (by omega : m = 4 ∨ m = 5 ∨ m = 7 ∨ (m = 6 ∨ 8 ≤ m)) with rfl | rfl | rfl | h
-  · exact isHamiltonDecomposableInto_of_four_bundles hN (by omega) T dis (Or.inl (by omega)) hG
-  · exact isHamiltonDecomposableInto_of_odd_bundles (by decide) (by omega) hN (by omega) T dis hG
-  · exact isHamiltonDecomposableInto_of_odd_bundles (by decide) (by omega) hN (by omega) T dis hG
-  · exact isHamiltonDecomposableInto_of_bundles_many_classes h hN index T dis hG
+  exact isHamiltonDecomposableInto_of_bundles_enough four rfl index T dis hG
 
 /-- **Three ways that share the edges** of `a`, `b` and `c`. Each way `W r` commutes with `s`, and
-its classes modulo `s` make one cycle. If `s` has order 4 or more and 54 classes or more, the graph
+its classes modulo `s` make one cycle. If `s` has order 4 or more and enough classes, the graph
 splits into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_ways {A : Type*} [AddCommGroup A] [Finite A] {s a b c : A}
-    (four : 4 ≤ addOrderOf s) (index : 54 ≤ (AddSubgroup.zmultiples s).index) (W : Fin 3 → A → A)
+    (four : 4 ≤ addOrderOf s)
+    (index : LiftedTours.EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
+    (W : Fin 3 → A → A)
     (inj : ∀ r, Function.Injective (W r)) (add : ∀ r x, W r (x + s) = W r x + s)
     (one : ∀ r, ∀ R : A → A → Prop, Equivalence R → (∀ x y, cls s x = cls s y → R x y) →
       (∀ x, R x (W r x)) → ∀ x y, R x y)
@@ -887,6 +883,7 @@ theorem isHamiltonDecomposableInto_of_ways {A : Type*} [AddCommGroup A] [Finite 
     (step : ∀ r x, W r x - x ∈ ({a, b, c} : Set A) ∨ x - W r x ∈ ({a, b, c} : Set A))
     (all : ∀ x y, y ∈ ({a, b, c} : Set A) → ∃ r, x + y = W r x ∨ x = W r (x + y)) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, a, b, c}) 4 := by
+  have h13 := index.thirteen_le four
   have tours : ∀ r, ∃ p k, Tour s (addOrderOf s) (AddSubgroup.zmultiples s).index p k ∧
       ∀ v w, (graph s p).Adj v w ↔ w = W r v ∨ v = W r w :=
     fun r => exists_tour_of_injective (inj r) (add r) (by omega) (one r)
@@ -933,13 +930,14 @@ theorem isHamiltonDecomposableInto_of_ways {A : Type*} [AddCommGroup A] [Finite 
   exact isHamiltonDecomposableInto_of_any_order four index T dis hG
 
 /-- **Two steps in one class whose rows do not make one circle.** Four steps `s`, `a`, `b`, `c`:
-`s` has order 4 or more and 54 classes or more, and `b - c` is a multiple of `s`. The classes modulo
+`s` has order 4 or more and enough classes, and `b - c` is a multiple of `s`. The classes modulo
 `s` make `g` rows of `q` places, joined by the step `a`. With `u` rows of one sign and `g - u` of
 the other, `g a` is `(g - 2 u) b` up to a multiple of `s`, and `g - 2 u` is prime to `q - 2`. The
 graph splits into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_doubled_rows {A : Type*} [AddCommGroup A] [Finite A]
     {s a b c : A} {g q u : ℕ} (four : 4 ≤ addOrderOf s)
-    (index : 54 ≤ (AddSubgroup.zmultiples s).index) (gen : AddSubgroup.closure {s, a, b} = ⊤)
+    (index : LiftedTours.EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
+    (gen : AddSubgroup.closure {s, a, b} = ⊤)
     (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c) (g3 : 3 ≤ g) (q3 : 3 ≤ q)
     (hg : ∀ n : ℤ, n • a ∈ AddSubgroup.closure {s, b} ↔ (g : ℤ) ∣ n)
     (hq : ∀ n : ℤ, n • b ∈ AddSubgroup.zmultiples s ↔ (q : ℤ) ∣ n) (hu : u ≤ g)
@@ -1006,14 +1004,15 @@ theorem three_le_addOrderOf_cls [Finite A] (b2 : b + b ∉ AddSubgroup.zmultiple
   · exact h2 (by rw [h]; exact dvd_refl _)
 
 /-- **Eight neighbours, two steps in one class modulo a third, in rows.** `s` has order 4 or more
-and 54 classes or more, `b - c` is a multiple of `s`, `2 b` is not, and `s`, `a` and `b` generate
+and enough classes, `b - c` is a multiple of `s`, `2 b` is not, and `s`, `a` and `b` generate
 the group. The subgroup of `s` and `b` has `g` classes, 3 or more, and `b` has order `q` modulo
 `s`. For some `u` from 0 to `g`, `g a` is `(g - 2 u) b` up to a multiple of `s`,
 and `g - 2 u` is prime to
 `q - 2`. The graph splits into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_doubled_rows [Finite A] [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (hs : s ∈ S) (ha : a ∈ S) (hb : b ∈ S)
-    (hc : c ∈ S) (four : 4 ≤ addOrderOf s) (index : 54 ≤ (AddSubgroup.zmultiples s).index)
+    (hc : c ∈ S) (four : 4 ≤ addOrderOf s)
+    (index : EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
     (gen : AddSubgroup.closure {s, a, b} = ⊤) (g3 : 3 ≤ (AddSubgroup.closure {s, b}).index)
     (b2 : b + b ∉ AddSubgroup.zmultiples s) (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c)
     {u : ℕ} (hu : u ≤ (AddSubgroup.closure {s, b}).index)
@@ -1098,7 +1097,8 @@ odd order `q` modulo `s`, and the subgroup of `s` and `b` has `q (q - 2)` classe
 least 3: there is always a good `u`. -/
 theorem isHamiltonDecomposableInto_of_many_rows [Finite A] [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (hs : s ∈ S) (ha : a ∈ S) (hb : b ∈ S)
-    (hc : c ∈ S) (four : 4 ≤ addOrderOf s) (index : 54 ≤ (AddSubgroup.zmultiples s).index)
+    (hc : c ∈ S) (four : 4 ≤ addOrderOf s)
+    (index : EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
     (gen : AddSubgroup.closure {s, a, b} = ⊤) (b1 : b ∉ AddSubgroup.zmultiples s)
     (odd : Odd (addOrderOf (cls s b)))
     (many : addOrderOf (cls s b) * (addOrderOf (cls s b) - 2) ≤ (AddSubgroup.closure {s, b}).index)
