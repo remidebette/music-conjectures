@@ -90,6 +90,9 @@ public import MusicConjectures.Paths.ColumnMarks
 public import MusicConjectures.Paths.ColumnRooms
 public import MusicConjectures.Paths.ColumnTree
 public import MusicConjectures.Paths.EvenOrderAnyIndex
+public import MusicConjectures.Paths.OddStepLayers
+public import MusicConjectures.Paths.OddStepLayers12To24
+public import MusicConjectures.Paths.OddStepLayers26To28
 public import MusicConjectures.Paths.TowerSquares
 public import MusicConjectures.Paths.TowerBundles
 public import MusicConjectures.Paths.ManyClasses

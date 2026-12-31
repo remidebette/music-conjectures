@@ -38,16 +38,24 @@ def SettlesShift {T : Type*} [AddCommGroup T] (s : T) : Prop :=
 /-- The same for any shift. -/
 def SettlesLayer (T : Type*) [AddCommGroup T] : Prop := ∀ s : T, SettlesShift s
 
-theorem SettlesShift.of_addEquiv {T T' : Type*} [AddCommGroup T] [AddCommGroup T'] (f : T ≃+ T')
-    {s : T} (h : SettlesShift (f s)) : SettlesShift s := by
+/-- Six steps of a layer, moved by an isomorphism: they are six steps that generate the other layer,
+the shift makes as many tours, and the layers split if the others do. -/
+theorem exists_steps_of_addEquiv {T T' : Type*} [AddCommGroup T] [AddCommGroup T'] (f : T ≃+ T')
+    (s : T) {L : Finset T} (six : L.card = 6) (neg : ∀ t ∈ L, -t ∈ L) (own : ∀ t ∈ L, t + t ≠ 0)
+    (gen : AddSubgroup.closure (L : Set T) = ⊤) :
+    (AddSubgroup.zmultiples (f s)).index = (AddSubgroup.zmultiples s).index ∧ ∃ L' : Finset T',
+      L'.card = 6 ∧ (∀ t ∈ L', -t ∈ L') ∧ (∀ t ∈ L', t + t ≠ 0) ∧
+      AddSubgroup.closure (L' : Set T') = ⊤ ∧ (∀ t, f t ∈ L' ↔ t ∈ L) ∧
+      ∀ x, PaperLib.SimpleGraph.IsHamiltonDecomposableInto
+          (flat (circulantGraph (L' : Set T')) x ⊔ steep (Equiv.addRight (f s)) x) 4 →
+        PaperLib.SimpleGraph.IsHamiltonDecomposableInto
+          (flat (circulantGraph (L : Set T)) x ⊔ steep (Equiv.addRight s) x) 4 := by
   classical
-  intro L x six neg own gen hx few par
   have mem : ∀ t, f t ∈ L.map f.toEquiv.toEmbedding ↔ t ∈ L := fun t => by simp
-  obtain ⟨ψ⟩ := exists_iso_addEquiv_set (x := x) f (S := (L : Set T))
-    (S' := (L.map f.toEquiv.toEmbedding : Finset T')) (s := s) (s' := f s)
-    (fun d => by simp only [Finset.mem_coe, ← map_neg, mem]) rfl
-  refine (PaperLib.SimpleGraph.Iso.isHamiltonDecomposableInto_iff ψ).2
-    (h _ x (by rw [Finset.card_map, six]) ?_ ?_ ?_ hx ?_ ?_)
+  refine ⟨?_, L.map f.toEquiv.toEmbedding, by rw [Finset.card_map, six], ?_, ?_, ?_, mem,
+    fun x h => ?_⟩
+  · have := AddSubgroup.index_map_equiv (AddSubgroup.zmultiples s) f
+    rwa [AddMonoidHom.map_zmultiples] at this
   · intro t ht
     obtain ⟨t, rfl⟩ := f.surjective t
     rw [← map_neg, mem]; exact neg t ((mem t).1 ht)
@@ -59,13 +67,20 @@ theorem SettlesShift.of_addEquiv {T T' : Type*} [AddCommGroup T] [AddCommGroup T
     rw [AddMonoidHom.map_closure, AddSubgroup.map_top_of_surjective _ f.surjective] at this
     rw [← this, Finset.coe_map]
     rfl
-  · have := AddSubgroup.index_map_equiv (AddSubgroup.zmultiples s) f
-    rw [AddMonoidHom.map_zmultiples] at this
-    exact this.trans_le few
-  · intro ox K K2 sK
-    obtain ⟨t, h1, h2⟩ := par ox (K.comap f.toAddMonoidHom)
-      (by rw [AddSubgroup.index_comap_of_surjective _ f.surjective, K2]) sK
-    exact ⟨f t, (mem t).2 h1, h2⟩
+  · obtain ⟨ψ⟩ := exists_iso_addEquiv_set (x := x) f (S := (L : Set T))
+      (S' := (L.map f.toEquiv.toEmbedding : Finset T')) (s := s) (s' := f s)
+      (fun d => by simp only [Finset.mem_coe, ← map_neg, mem]) rfl
+    exact (PaperLib.SimpleGraph.Iso.isHamiltonDecomposableInto_iff ψ).2 h
+
+theorem SettlesShift.of_addEquiv {T T' : Type*} [AddCommGroup T] [AddCommGroup T'] (f : T ≃+ T')
+    {s : T} (h : SettlesShift (f s)) : SettlesShift s := by
+  intro L x six neg own gen hx few par
+  obtain ⟨index, L', six', neg', own', gen', mem, done⟩ :=
+    exists_steps_of_addEquiv f s six neg own gen
+  refine done x (h L' x six' neg' own' gen' hx (index.trans_le few) fun ox K K2 sK => ?_)
+  obtain ⟨t, h1, h2⟩ := par ox (K.comap f.toAddMonoidHom)
+    (by rw [AddSubgroup.index_comap_of_surjective _ f.surjective, K2]) sK
+  exact ⟨f t, (mem t).2 h1, h2⟩
 
 theorem SettlesLayer.of_addEquiv {T T' : Type*} [AddCommGroup T] [AddCommGroup T'] (f : T ≃+ T')
     (h : SettlesLayer T') : SettlesLayer T := fun s => (h (f s)).of_addEquiv f

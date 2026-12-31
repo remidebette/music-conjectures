@@ -392,14 +392,22 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     This settles the 21 choices of the bullet above; 10 are left in the two samples.
   - *Three steps in a small subgroup* (`EightNeighboursSmallLayers.lean`, `EightSteps.isHamiltonDecomposableInto_of_few_notes`): three
     steps generate a subgroup of 28 notes or fewer, with `m ≥ 2` classes, and the fourth step goes through these classes and makes `k`
-    tours, at most `3 m - 2`. Left out: `m` odd, and the even notes hold the fourth step and none of the three. Up to 18 notes this was
-    known here, with one certificate for each shift. For 19 to 28 notes a certificate serves every shift with the same `k ≥ 2`
+    tours, at most `3 m - 2`. Up to 18 notes this was known here, with one certificate for each shift, but for one case (next bullet).
+    For 19 to 28 notes a certificate serves every shift with the same `k ≥ 2`
     (`LayersAnyShift.lean`): the exchanges of the base join the `k` tours whatever the shift is. A search found one for each of the 283
     choices of three steps up to a unit, each `k` and each parity of `m`, with as few gaps as can be. Example: steps 21, 40, 80 and 120
     on 840 notes. In two new samples, 19 973
     choices on large note clocks (about 60 000 000 notes, a multiple of a small number), older theorems leave 994. A step that is a
     multiple of another settles 296 of them, two steps in one class 257, the rows 211 and the small subgroups 154: 76 are left. A program
     counts this from the conditions of the theorems; it is no proof.
+  - *The same, three odd steps* (`OddStepLayers.lean`, `LayerStages.settlesOdd_of`): `m` is odd, and the even notes of the subgroup hold
+    the shift `m y` and none of the three steps. Then parity forbids one exchange for each tour in each gap between two layers: the
+    steep steps cannot end as one tour. One exchange more, from the last layer back to the first and at an edge that the first tour
+    runs the same way in both, joins the two steep tours that are left. A search found this for all 27 choices of three odd steps on
+    12 to 28 notes up to a unit, and every even `k`. Example: steps 2, 89, 267 and 445 on 1246 notes.
+  - *Another sample.* 311 296 choices on 37 note clocks of 60 to 69 million notes, a small number times one or two large primes; some
+    have one, two or three steps of small order. 5 are not settled. In each of the 5, two steps are in one class modulo a step of
+    order 4 or 6. A program counts this from the conditions of the theorems; it is no proof.
   - *What is left on large note clocks* (`EightNeighboursShared.lean`,
     `EightSteps.isHamiltonDecomposableInto_or_forall_sharesClass`): above 36 785 340 notes, a choice of steps that is not settled has no
     steps of these ten kinds, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,

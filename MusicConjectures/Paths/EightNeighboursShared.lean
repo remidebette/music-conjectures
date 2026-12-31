@@ -84,9 +84,9 @@ at least 8, `2 T` at most `q - 2`, and `T` at least 2, or 1 if `g` is even
 
 **`EightSteps.isHamiltonDecomposableInto_of_smallLayers`** is for a step `y` such that the six
 others generate a subgroup of 28 elements or fewer, with `m ≥ 2` classes. If `y` has `3 m - 2`
-classes or fewer, the graph splits, unless `m` is odd and a subgroup of index 2 holds `y` and none
-of the six (`EightSteps.SmallLayers`). This is `EightNeighboursSmallLayers.lean`. Example: the steps
-21, 40, 80 and 120 on 840 notes, with 21 as `y`: the others generate 21 notes.
+classes or fewer, the graph splits (`EightSteps.SmallLayers`). This is
+`EightNeighboursSmallLayers.lean`. Example: the steps 21, 40, 80 and 120 on 840 notes, with 21 as
+`y`: the others generate 21 notes.
 
 So one kind of case is left:
 
@@ -572,15 +572,12 @@ theorem isHamiltonDecomposableInto_of_hasOneColumn [Finite A] [DecidableEq A] {S
     co g2 q8 T0 T2
 
 /-- `y` **has small layers**: the six other steps generate a subgroup of 28 elements or fewer and
-index `m ≥ 2`, and `y` has `3 m - 2` classes or fewer. Left out: `m` odd, and a subgroup of index 2
-that holds `y` and none of the six. -/
+index `m ≥ 2`, and `y` has `3 m - 2` classes or fewer. -/
 def SmallLayers [DecidableEq A] (S : Finset A) (y : A) : Prop :=
   Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)) ≤ 28 ∧
     AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A) ≠ ⊤ ∧
     (AddSubgroup.zmultiples y).index ≤
-      3 * (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index - 2 ∧
-    (Odd (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index →
-      ∀ K : AddSubgroup A, K.index = 2 → y ∈ K → ∃ t ∈ S \ {y, -y}, t ∈ K)
+      3 * (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index - 2
 
 /-- **Eight neighbours on a note clock, small layers.** A step that has them gives the four
 cycles. -/
@@ -588,10 +585,10 @@ theorem isHamiltonDecomposableInto_of_smallLayers [Finite A] [IsAddCyclic A] [De
     {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
     (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S) (small : SmallLayers S y) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
-  obtain ⟨size, top, few, par⟩ := small
+  obtain ⟨size, top, few⟩ := small
   exact isHamiltonDecomposableInto_of_few_notes eight zero neg gen hy
     (fun h => add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg y hy
-      (eq_neg_iff_add_eq_zero.1 h)) inferInstance size top few par
+      (eq_neg_iff_add_eq_zero.1 h)) inferInstance size top few
 
 /-- **What is left on large note clocks.** The group is cyclic, with more than 36 785 340 elements,
 and the eight steps generate it. Then the graph splits into four Hamilton cycles, or no step has
