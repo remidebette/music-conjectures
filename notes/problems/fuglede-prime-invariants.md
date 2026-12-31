@@ -58,4 +58,15 @@ along with 10 additional equal-thirds patterns (13 total).
 From `scripts/fuglede_next_lengths.py --upto 3000`:
 - **`p = 3, p^2 || n, p || k`**: `1008@84`, `1260@105`, `1440@{60,120}`, `1584@132`, `1800@{60,150}`, `1980@165`, `2016@{84,168}`, `2250@75`, `2520@{105,210}`, `2772@231`, `2880@{60,120,240}`.
 - **`p = 5, p^2 || n, p || k`**: `2400@60`, `2800@105` (directly covered by `exists_card_class_eq_prime` with `p = 5`).
-- **`p = 3, p^3 || n` (needs arbitrary `p^k` level generalization)**: `1080@90`, `1512@126`, `2160@{60,75,90,180}`, `2376@198`, `2700@{60,75,90,225}`, plus `p^4`: `1620@45`, `2268@63`.
+- **`p = 3, p^3 || n`**: `1080@90`, `1512@126`, `2160@{60,75,90,180}`, `2376@198`, `2700@{60,75,90,225}`, plus `p^4`: `1620@45`, `2268@63` — now covered by `TilingCanons.exists_card_class_eq_prime_pow` in `MusicConjectures/Metre/SevenTwenty/SpectralPrimePowClasses.lean`.
+
+### 5. Exact pattern-set equalities and `2`-adic side
+
+Checked directly on the full pattern sets (not just counts):
+- `1440@60 == 720@60` (exact same 38 `(A, B)` pairs)
+- `1800@60 == 720@60` (exact same 38 `(A, B)` pairs, even though `mx = 40` vs `20`)
+- `2 * (720@60) ⊂ 1440@120` (all **38/38** scaled patterns appear among the 295 patterns of `1440@120`; `177` of the 295 are all-even and `16` have both sides divisible by `3`)
+
+On the `2`-adic side:
+- `SpectralSevenTwentyPatterns.card_class_9_le_20` lifts directly to `2^a · 3^2 · 5` for every `a ≥ 4` (since `¬ 2^3 ∣ 60` still caps each class mod `45` at `4`).
+- `SpectralBinaryPlace` (`sum_odd`, `sum_eq_zero`, `rowOrth_drop`) is a pure `2`-adic reduction `2^(e+1) → 2^e` with no dependence on `e = 3` beyond the `decide +kernel` check for `drop_spec` and the final `h360 : HasCommonComplements (2^3 * 45)` call.
