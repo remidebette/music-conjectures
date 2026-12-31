@@ -18,15 +18,18 @@ and a step between its tours are a graph with four neighbours, which splits into
   It is enough that neither `2 r` nor `2 t` is among them, and that their index `d` is 3 or more. On
   102 notes, the steps 30, 42, 17 and 20 are such a set: the multiples of 30 and those of 42 are the
   multiples of 6.
-* **`EightSteps.isHamiltonDecomposableInto_of_half_multiples`**: the multiples of `y` are one half
-  of those of `s`. The classes modulo `y` are twice as many, and a bundle that takes `y` has to go
-  through all of them: its shift has to be odd (`Tour.exists_step`). With `d • r = a • s` and
-  `d • t = b • s`, the two shifts have the sum `a + b` modulo 2 (`ShiftParity.lean`), so one of them
-  is odd when `a + b` is; and both are odd when `d`, `a` and `b` are. On
-  108 notes, the steps 45, 18, 8 and 39 are such a set, with 45 as `s` and 18 as `y`.
+* **`EightSteps.isHamiltonDecomposableInto_of_pow_two_multiples`**: the multiples of `y` are one
+  half of those of `s`, or a quarter, or one part in a larger power of 2. The classes modulo `y` are
+  so many times as many, and a bundle that takes `y` has to go through all of them: its shift has to
+  be odd (`Tour.exists_step`). With `d • r = a • s` and `d • t = b • s`, the two shifts have the sum
+  `a + b` modulo 2 (`ShiftParity.lean`), so one of them is odd when `a + b` is; and both are odd
+  when `d`, `a` and `b` are. On 108 notes, the steps 45, 18, 8 and 39 are such a set, with 45 as `s`
+  and 18 as `y`. So are the steps 8, 32, 5 and 6 on 160 notes, where 32 has a quarter of the
+  multiples of 8.
 
 When `a + b` is even and one of `d`, `a`, `b` is even too, the two shifts may both be even. This is
-in `HalfSteps.lean`, for an index of 9 or more.
+in `HalfSteps.lean` for one half and an index of 9 or more, and in `StepInside.lean` for any part
+and an index large enough.
 -/
 
 @[expose] public section
@@ -205,22 +208,28 @@ theorem isHamiltonDecomposableInto_of_same_multiples [Finite A]
   exact isHamiltonDecomposableInto_of_twins T T' h3 (by rw [one_mul, same]) one_pos hw
     (by simp) y3 n1 n2 D
 
-/-- **A step with half the multiples of another.** Four steps `s`, `y`, `r`, `t`: the multiples of
-`y` are one half of those of `s`, whose index is `d`; `d • r = a • s` and `d • t = b • s`, where
-`a + b` is odd, or `d`, `a` and `b` are odd. -/
-theorem isHamiltonDecomposableInto_of_half_multiples [Finite A]
+/-- **A step with half the multiples of another, or a quarter, an eighth...** Four steps `s`, `y`,
+`r`, `t`: the multiples of `y` are a subgroup of those of `s`, whose index there is a power of 2, 2
+or more. The multiples of `s` have index `d`; `d • r = a • s` and `d • t = b • s`, where `a + b` is
+odd, or `d`, `a` and `b` are odd. -/
+theorem isHamiltonDecomposableInto_of_pow_two_multiples [Finite A]
     (gen : AddSubgroup.closure {s, r, t} = ⊤) (h3 : 3 ≤ (AddSubgroup.zmultiples s).index)
     (hr : r + r ∉ AddSubgroup.zmultiples s) (ht : t + t ∉ AddSubgroup.zmultiples s) (h1 : r ≠ t)
-    (h2 : r + t ≠ 0) (hy : y ∈ AddSubgroup.zmultiples s) (half : addOrderOf s = 2 * addOrderOf y)
-    (y3 : 3 ≤ addOrderOf y) {a b : ℤ} (ha : (AddSubgroup.zmultiples s).index • r = a • s)
+    (h2 : r + t ≠ 0) (hy : y ∈ AddSubgroup.zmultiples s) {k : ℕ}
+    (k1 : 1 ≤ k) (part : addOrderOf s = 2 ^ k * addOrderOf y) (y3 : 3 ≤ addOrderOf y)
+    {a b : ℤ} (ha : (AddSubgroup.zmultiples s).index • r = a • s)
     (hb : (AddSubgroup.zmultiples s).index • t = b • s)
     (odd : Odd (a + b) ∨ Odd (AddSubgroup.zmultiples s).index ∧ Odd a ∧ Odd b) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, y, r, t}) 4 := by
   obtain ⟨p, c, q, c', T, T', D, hG⟩ := exists_tours gen h3 hr ht h1 h2
-  obtain ⟨w, rfl, hw⟩ := exists_gcd hy half
-  have n1 : w • s ≠ s := fun h => by rw [h] at half y3; omega
-  have n2 : w • s ≠ -s := fun h => by rw [h, addOrderOf_neg] at half y3; omega
-  have hm : addOrderOf s % 2 = 0 := by omega
+  obtain ⟨w, rfl, hw⟩ := exists_gcd hy part
+  have big : 2 ≤ 2 ^ k := by simpa using Nat.pow_le_pow_right two_pos k1
+  have less : 2 * addOrderOf (w • s) ≤ addOrderOf s := by
+    rw [part]; exact Nat.mul_le_mul_right _ big
+  have n1 : w • s ≠ s := fun h => by rw [h] at less y3; omega
+  have n2 : w • s ≠ -s := fun h => by rw [h, addOrderOf_neg] at less y3; omega
+  have hm : addOrderOf s % 2 = 0 := Nat.mod_eq_zero_of_dvd (part ▸
+    (dvd_pow_self 2 (show k ≠ 0 by omega)).mul_right _)
   have r2 : r + r ≠ 0 := fun h => hr (h ▸ zero_mem _)
   have t2 : t + t ≠ 0 := fun h => ht (h ▸ zero_mem _)
   rw [← natCast_zsmul] at ha hb
@@ -238,13 +247,13 @@ theorem isHamiltonDecomposableInto_of_half_multiples [Finite A]
         exact Int.odd_iff.1 hk
       exact Or.inl (shift_odd T (Nat.odd_iff.1 hd) h3 φ hs ((hφ _ _ ha).trans (e ha'))
         ((hφ _ _ hb).trans (e hb')) (hG ▸ le_sup_left))
-  have cop : ∀ {c : ℤ}, c % 2 = 1 → Int.gcd c (2 : ℕ) = 1 := fun {c} h => by
-    exact Nat.coprime_two_right.2 (Int.natAbs_odd.2 (Int.odd_iff.2 h))
+  have cop : ∀ {c : ℤ}, c % 2 = 1 → Int.gcd c (2 ^ k : ℕ) = 1 := fun {c} h => by
+    exact (Nat.coprime_two_right.2 (Int.natAbs_odd.2 (Int.odd_iff.2 h))).pow_right k
   rcases one with h | h
   · rw [← circulantGraph_twins hG]
-    exact isHamiltonDecomposableInto_of_twins T T' h3 half two_pos hw (cop h) y3 n1 n2 D
+    exact isHamiltonDecomposableInto_of_twins T T' h3 part (by omega) hw (cop h) y3 n1 n2 D
   · rw [← circulantGraph_twins (by rw [sup_comm, hG])]
-    exact isHamiltonDecomposableInto_of_twins T' T h3 half two_pos hw (cop h) y3 n1 n2 D.symm
+    exact isHamiltonDecomposableInto_of_twins T' T h3 part (by omega) hw (cop h) y3 n1 n2 D.symm
 
 end LiftedTours
 
@@ -336,25 +345,29 @@ theorem isHamiltonDecomposableInto_of_same_multiples [Finite A] [DecidableEq A] 
   rw [h]
   exact LiftedTours.isHamiltonDecomposableInto_of_same_multiples g h3 r2 t2 h1 h2 hy' e y3 n1 n2
 
-/-- **Eight neighbours, a step with half the multiples of another.** The multiples of `y` are one
-half of those of `s`, whose index is `d ≥ 3`. Neither `2 r` nor `2 t` is among the multiples of `s`,
-and `d • r = a • s` and `d • t = b • s`, where `a + b` is odd, or `d`, `a` and `b` are odd. The
-graph splits into four Hamilton cycles. -/
-theorem isHamiltonDecomposableInto_of_half_multiples [Finite A] [DecidableEq A] {S : Finset A}
+/-- **Eight neighbours, a step with half the multiples of another, or a quarter, an eighth...** The
+multiples of `y` are a part of those of `s`, `2 ^ k` times fewer, with `k ≥ 1`. Those of `s` have an
+index `d ≥ 3`. Neither `2 r` nor `2 t` is among them, and `d • r = a • s` and `d • t = b • s`, where
+`a + b` is odd, or `d`, `a` and `b` are odd. The graph splits into four Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_pow_two_multiples [Finite A] [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (gen : AddSubgroup.closure (S : Set A) = ⊤)
     (hs : s ∈ S) (hy : y ∈ S) (hr : r ∈ S) (ht : t ∈ S)
-    (hy' : y ∈ AddSubgroup.zmultiples s) (half : addOrderOf s = 2 * addOrderOf y)
-    (y3 : 3 ≤ addOrderOf y) (h3 : 3 ≤ (AddSubgroup.zmultiples s).index)
+    (hy' : y ∈ AddSubgroup.zmultiples s) {k : ℕ} (k1 : 1 ≤ k)
+    (part : addOrderOf s = 2 ^ k * addOrderOf y) (y3 : 3 ≤ addOrderOf y)
+    (h3 : 3 ≤ (AddSubgroup.zmultiples s).index)
     (r2 : r + r ∉ AddSubgroup.zmultiples s) (t2 : t + t ∉ AddSubgroup.zmultiples s) (h1 : r ≠ t)
     (h2 : r + t ≠ 0) {a b : ℤ} (ha : (AddSubgroup.zmultiples s).index • r = a • s)
     (hb : (AddSubgroup.zmultiples s).index • t = b • s)
     (odd : Odd (a + b) ∨ Odd (AddSubgroup.zmultiples s).index ∧ Odd a ∧ Odd b) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
-  have n1 : y ≠ s := fun h => by rw [h] at half y3; omega
-  have n2 : y ≠ -s := fun h => by rw [h, addOrderOf_neg] at half y3; omega
+  have less : 2 * addOrderOf y ≤ addOrderOf s := by
+    rw [part]
+    exact Nat.mul_le_mul_right _ (by simpa using Nat.pow_le_pow_right two_pos k1)
+  have n1 : y ≠ s := fun h => by rw [h] at less y3; omega
+  have n2 : y ≠ -s := fun h => by rw [h, addOrderOf_neg] at less y3; omega
   obtain ⟨g, h⟩ := four_steps eight neg gen hs hy hr ht hy' y3 (by omega) n1 n2 r2 t2 h1 h2
   rw [h]
-  exact LiftedTours.isHamiltonDecomposableInto_of_half_multiples g h3 r2 t2 h1 h2 hy' half y3 ha hb
-    odd
+  exact LiftedTours.isHamiltonDecomposableInto_of_pow_two_multiples g h3 r2 t2 h1 h2 hy' k1 part y3
+    ha hb odd
 
 end EightSteps
