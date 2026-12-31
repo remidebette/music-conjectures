@@ -21,7 +21,7 @@ and they generate the group.
   `Four.of_side`: if `b`, `c` and `d` leave `M ≥ 25` classes and `a` has at most `3 M - 39`, the
   graph splits into four Hamilton cycles, up to a condition of parity.
 
-`LargeNoteClocks.lean` uses them for every note clock of more than 1 000 000 notes.
+`LargeNoteClocks.lean` uses them for every note clock of more than 61 000 notes.
 -/
 
 @[expose] public section
@@ -367,6 +367,46 @@ theorem of_layers (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (i
       ⟨one, Or.inl ?_, ?_, parity.imp_right half⟩
     · rw [h.closure_rest, index_three, hM]; exact near
     · rw [h.closure_rest]; omega
+
+/-- Three layers or more, their number `M` odd, and long. If `a` has an even number of classes,
+either `M` is 5 or more, or none of the others is a multiple of `a`. -/
+theorem of_odd_layers (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix d)) = M)
+    (h3 : 3 ≤ ix a) (odd : Odd M) (m3 : 3 ≤ M) (size : (6 * ix a + 29) * M ≤ Nat.card A)
+    (parity : Odd (ix a) ∨ Even (ix b) ∧ (5 ≤ M ∨ 3 * ix a * ix a * M ≤ Nat.card A ∧
+      ¬ ix a ∣ ix b ∧ ¬ ix a ∣ ix c ∧ ¬ ix a ∣ ix d)) : Goal S := by
+  classical
+  have card := le_card_rest (x := b) (y := c) (z := d) (hM.symm ▸ size)
+  have iM : (AddSubgroup.closure ((S \ {a, -a} : Finset A) : Set A)).index = M := by
+    rw [h.closure_rest, index_three, hM]
+  have half : Even (ix b) → ∃ x, x + x ∈ S \ {a, -a} := fun even => by
+    obtain ⟨z, hz⟩ := exists_add_self even
+    refine ⟨z, ?_⟩
+    rw [hz, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or]
+    exact ⟨h.hb, h.ab.ne.symm, fun e => h.ab.ne_neg (by rw [e, add_neg_cancel])⟩
+  have ia : (AddSubgroup.zmultiples a).index = ix a := rfl
+  rcases Nat.even_or_odd (ix a) with even | odda
+  · obtain ⟨evenb, par⟩ := parity.resolve_left (Nat.not_odd_iff_even.2 even)
+    have a4 : 4 ≤ ix a := by
+      obtain ⟨j, hj⟩ := even
+      omega
+    rcases par with m5 | ⟨size', nb, nc, nd⟩
+    · refine isHamiltonDecomposableInto_of_longLayers h.eight h.zero h.neg h.gen h.ha ?_
+      rw [LongLayers, iM, h.closure_rest]
+      exact Or.inr (Or.inr ⟨even, odd, m5, a4, half evenb, by omega, by omega⟩)
+    · have card' := le_card_rest (x := b) (y := c) (z := d) (hM.symm ▸ size')
+      refine isHamiltonDecomposableInto_of_leafTour h.eight h.zero h.neg h.gen h.ha even a4
+        (iM ▸ odd) (iM ▸ m3) (half evenb) (by rwa [h.closure_rest]) fun x hx m => ?_
+      have hx := Finset.mem_sdiff.1 hx
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
+      have key : ∀ {y : A}, x = y ∨ -x = y → ¬ ix a ∣ ix y → False := by
+        rintro y (rfl | rfl) n
+        exacts [n (mem_iff_ix.1 m), n (mem_iff_ix.1 (neg_mem m))]
+      rcases (h.mem_iff x).1 hx.1 with (e | e | e | e) | (e | e | e | e)
+      exacts [hx.2.1 e, key (Or.inl e) nb, key (Or.inl e) nc, key (Or.inl e) nd,
+        hx.2.2 (neg_eq_iff_eq_neg.1 e), key (Or.inr e) nb, key (Or.inr e) nc, key (Or.inr e) nd]
+  · refine isHamiltonDecomposableInto_of_longLayers h.eight h.zero h.neg h.gen h.ha ?_
+    rw [LongLayers, iM, h.closure_rest]
+    exact Or.inl ⟨odda, odd, m3, h3, by omega, by omega⟩
 
 /-- `a` and `b` generate the group. No step has more than `t` classes, and the subgroup of `c` and
 `d` has more than `12 t + 52` elements. -/

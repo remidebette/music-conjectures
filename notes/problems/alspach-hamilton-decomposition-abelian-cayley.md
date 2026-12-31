@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Id on Left to Solve | `alspach-hamilton-decomposition-abelian-cayley` (open, Lean statement `OMA.S_alspach_hamilton_decomposition_abelian_cayley.main`) |
-| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`). Four neighbours in every finite commutative group, and six when one step goes all round, proved in Lean (`KnownResultsPaperLib/Combinatorics/Graph/FourNeighboursAll.lean`, `DeanSix.lean`). Six neighbours on a note clock proved in Lean for every number of notes (`MusicConjectures/Paths/EvenNoteClock.lean`), and in every finite commutative group, steps equal to their own opposite included (`SixNeighboursAll.lean`, `AlspachSix.isHamiltonDecomposableInto`). Eight neighbours on every note clock of more than 1 000 000 notes (`LargeNoteClocks.lean`) and of at most 100 (`EightNeighboursClocks.lean`); otherwise only in some cases, for example when the steps split into two parts that each generate the group, or when one step goes all round and the six others generate a subgroup of 19 elements or more, or of index 2 with 13 or more (`EightNeighbours.lean`); any even number when the number of elements is prime (`HamiltonUnion.lean`). Nothing sent |
+| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`). Four neighbours in every finite commutative group, and six when one step goes all round, proved in Lean (`KnownResultsPaperLib/Combinatorics/Graph/FourNeighboursAll.lean`, `DeanSix.lean`). Six neighbours on a note clock proved in Lean for every number of notes (`MusicConjectures/Paths/EvenNoteClock.lean`), and in every finite commutative group, steps equal to their own opposite included (`SixNeighboursAll.lean`, `AlspachSix.isHamiltonDecomposableInto`). Eight neighbours on every note clock of more than 61 000 notes (`LargeNoteClocks.lean`) and of at most 100 (`EightNeighboursClocks.lean`); otherwise only in some cases, for example when the steps split into two parts that each generate the group, or when one step goes all round and the six others generate a subgroup of 19 elements or more, or of index 2 with 13 or more (`EightNeighbours.lean`); any even number when the number of elements is prime (`HamiltonUnion.lean`). Nothing sent |
 
 ## The question (our words; the site's brief)
 
@@ -430,7 +430,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     `s` has order 4 or more and 70 classes or more, and it generates the group with `a`, with `b` and with `c`. The three may be in one
     class. The bundles of tours have no common edge in the group, and this is all that the theorems on bundles ask. Example: steps
     88, 1, 89 and 177 on 1408 notes.
-- **Eight neighbours on every note clock of more than 1 000 000 notes** (`LargeNoteClocks.lean`,
+- **Eight neighbours on every note clock of more than 61 000 notes** (`LargeNoteClocks.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_many_notes`; for any finite cyclic group). Nothing is asked of the steps, only that they
   reach all notes.
   - *How*: take the step `a` with the most classes. If it has 70 or more, look at the three others modulo `a`. A step that is a
@@ -442,16 +442,27 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     all sizes together, but for small ones.
   - *Checked first by program*: the table was run on 14 million choices, many made to meet its rare cases, before it was written in
     Lean.
-  - *All steps with 69 classes or fewer* (`Four.of_few`): if two steps generate the note clock, they carry the two others. If any
-    two steps leave 23 classes at most, the theorem on large note clocks does it. If not, two steps have the same number of classes, or
-    one has twice that of the other, and twin steps, half steps or long layers do it. This is where the bound comes from; the other
-    branches need less than 1 000 000 too, with the constants chosen there.
-  - *A smaller bound*: by a computer count over all choices of four numbers of classes up to 69, the theorems here with conditions on
-    these numbers only leave nothing above 388 608 notes. Below that, other arguments are needed, or a finite check.
+  - *All steps with 69 classes or fewer* (`Four.of_few`): if two steps generate the note clock, they carry the two others. If no two
+    do, some step has an odd number of classes, 69 or less, and a common divisor with each of the three others. Three odd numbers
+    without common divisors, two by two, have a product of 105 or more. So two of the three common divisors have one together, and
+    three steps leave an odd number of layers, 3 or more. The last step has few tours for them.
+  - *Three layers and an even number of tours* (`LeafTour.lean`, `EightSteps.isHamiltonDecomposableInto_of_leafTour`): the last step
+    has `n` classes, `n` even, the three others generate `3 n²` notes or more, one of them has an even number of classes, and none is a
+    multiple of the last step. Three layers have three gaps, one for each cycle, and an even number of tours needs one exchange more. A
+    cycle has room for it, unless all its joins lead from one colour of the tours to the other, for some colouring with two
+    colours. If that happens for the three cycles, a tour that is joined at one end only is joined elsewhere. Example: the steps 10, 6,
+    12 and 15 on 1 800 notes.
+  - *Where the bound comes from*: two steps that generate the note clock, when the two others leave up to 69 classes. The other
+    branches need less than 47 000 notes, with the constants chosen there.
   - *More tours than three cycles can join* (`RoundsThenZigzag.lean`, `EightSteps.isHamiltonDecomposableInto_of_rounds`): three
     cycles join a part of the tours in the last gaps, and one cycle joins the others in a zigzag in the two first gaps. It is not
-    needed above 1 000 000 notes; it settles choices below. Example: the steps 37, 111, 148 and 76 on 16 872 notes.
-  - *Not covered*: note clocks of 101 to 1 000 000 notes, when no theorem above applies, and groups that are not cyclic.
+    needed above 61 000 notes; it settles choices below. Example: the steps 37, 111, 148 and 76 on 16 872 notes.
+  - *Eleven short layers or more* (`ShortLayers.lean`, `EightSteps.isHamiltonDecomposableInto_of_shortLayers`): the six other steps are
+    in six different classes modulo the last step `y`, none of them that of 0, and the layers have 29 notes or more. With `n` tours and
+    `M` layers it is enough that both are odd, `n ≥ 15` and `M ≥ 11`; or that only `M` is even, `n ≥ 21` and `M ≥ 12`; or that only `n`
+    is even, `n ≥ 16`, `M ≥ 13` and one of the six is twice a note. The number of tours has no upper limit, unlike with long layers.
+    It is not needed above 61 000 notes; it settles choices below.
+  - *Not covered*: note clocks of 101 to 61 000 notes, when no theorem above applies, and groups that are not cyclic.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
   six others are in six different classes modulo `y`, none of them the class of 0, and there are 13 classes or more. With four
   heights only in each class, the exchanges are chosen in another order.
@@ -689,7 +700,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *How the lists were found*: by a random search (`scripts/alspach_note_clocks.py`, `.c`). With squares that never share an edge
     the search always succeeded, on 9 821 choices; 11 873 others are multiples of these by a unit.
   - *Reach*: the 15 993 choices on 9 to 100 notes that the theorems above left. None is left there.
-  - *Not covered*: note clocks of 101 to 1 000 000 notes, when no theorem above applies.
+  - *Not covered*: note clocks of 101 to 61 000 notes, when no theorem above applies.
 - **The small groups**, by computer: the theorems above except the last nine leave 19 choices in 5 groups up to 16 elements, 7 up to
   symmetry of the group; 450 in 14 groups up to 24 elements, 97 up to symmetry; 3 356 in 26 groups up to 32 elements, 223 up to
   symmetry. Steps equal to their own opposite are not counted. A list of small groups alone would not finish the
