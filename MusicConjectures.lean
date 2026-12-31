@@ -467,6 +467,7 @@ public import MusicConjectures.Paths.StepIndices
 public import MusicConjectures.Paths.TourTable
 public import MusicConjectures.Paths.LargeNoteClocks
 public import MusicConjectures.Paths.LiftedWalks
+public import MusicConjectures.Paths.DoubledCube
 public import MusicConjectures.Paths.ClockPatterns
 public import MusicConjectures.Paths.ClockPatterns.Choices
 public import MusicConjectures.Paths.ClockPatterns.Notes4To6
@@ -924,6 +925,8 @@ public import MusicConjectures.Metre.MetreGrid
 public import MusicConjectures.Metre.BlockProjections
 public import MusicConjectures.Metre.SpectralSinglePrime
 public import MusicConjectures.Metre.SpectralSinglePrimeBlocks
+public import MusicConjectures.Metre.SpectralRepeating
+public import MusicConjectures.Metre.SpectralDropPrime
 public import MusicConjectures.Metre.SpectralMirror
 public import MusicConjectures.Metre.SpectralMoreLengths
 public import MusicConjectures.Metre.SpectralOneSizeLeft

@@ -18,6 +18,8 @@ they are the same for all `j`, and their diagonal blocks add up to the identity.
   `|A_i| |L_j| = c m + p c r_ij`. The number `r i j` counts the independent functions on `A_i` whose transform lives on
   `L_j` alone (the eigenvalue 1 of a block), and all are `0` exactly when every `A_i` and every `L_j` are a spectral
   pair. If `m = 0`, the whole of `A` and the whole of `L`, read modulo `M`, are a spectral pair.
+* `isSpectralPair_residueClass_of_injective`: every `A_i` and every `L_j` are a spectral pair when no function on an `A_i`,
+  except `0`, has the transform `0` on an `L_j`.
 * `isSpectralPair_residueClass_of_lt`: all the `A_i` and `L_j` are spectral pairs when `|A_i| |L_j| < |A|` for all `i`
   and `j`.
 * `exists_card_residueClass_mul_of_hasCommonComplements`: `m ≠ 0` when the rhythms of `M` pulses with one spectrum tile
@@ -28,6 +30,9 @@ they are the same for all `j`, and their diagonal blocks add up to the identity.
 * `classesShareSpectrum_iff_forall`: the open pieces of `SpectralSinglePrime.lean`, `EqualClasses` and
   `OrthogonalClasses` together, say that for every spectral pair with `p` dividing the size, every `A_i` and every `L_j`
   are a spectral pair.
+
+It is known in two cases: `M` a power of a prime, and some pairs that come from a shorter pulse cycle
+(`SpectralRepeating.lean`, `SpectralDropPrime.lean`).
 
 So one statement is left open: for a spectral pair on `p M` pulses, no function on a class `A_i` has its transform on
 one class `L_j`. The equations give only `|A_i| |L_j| ≥ |A|` for such a function. That the
@@ -69,7 +74,9 @@ private theorem exists_card_mul_card [DecidableEq ι] (hp2 : p ≠ 2) (hrow : Ro
       (∀ u t, (A.filter fun a => z a = u).card * (B.filter fun β => w β = t).card = c * m + p * c * r u t) ∧
       (∀ u, (∀ t, r u t = 0) ↔ ∀ t, ∀ a ∈ A, ∀ a' ∈ A, z a = u → z a' = u →
         ∑ β ∈ B with w β = t, cc x y a a' β = if a = a' then (c : ℂ) else 0) ∧
-      (m = 0 → ∀ t, ∀ a ∈ A, ∀ a' ∈ A, z a ≠ z a' → ∑ β ∈ B with w β = t, cc x y a a' β = 0) := by
+      (m = 0 → ∀ t, ∀ a ∈ A, ∀ a' ∈ A, z a ≠ z a' → ∑ β ∈ B with w β = t, cc x y a a' β = 0) ∧
+      ((∀ u t, ∀ f : ι → ℂ, (∀ β ∈ B, w β = t → ∑ a ∈ A with z a = u, f a * stdAddChar (x a * y β) = 0) →
+        ∀ a ∈ A, z a = u → f a = 0) → ∀ u t, r u t = 0) := by
   have hp0 := hp.out.pos
   have hpC : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hp0.ne'
   have hcC : (c : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hc
@@ -127,7 +134,7 @@ private theorem exists_card_mul_card [DecidableEq ι] (hp2 : p ≠ 2) (hrow : Ro
     congr 1
     ext a
     simp [grp, and_comm]
-  refine ⟨m, r, fun u t => ?_, fun u => ?_, fun hm t a ha a' ha' haa => ?_⟩
+  refine ⟨m, r, fun u t => ?_, fun u => ?_, fun hm t a ha a' ha' haa => ?_, fun hinj u => ?_⟩
   · have h := h1 u t
     rw [Finset.sum_congr rfl fun a _ => hQd t a, Finset.sum_const, nsmul_eq_mul, hcard, hkτ] at h
     have h3 : ((A.filter fun a => z a = u).card * (B.filter fun β => w β = t).card : ℝ) =
@@ -152,6 +159,59 @@ private theorem exists_card_mul_card [DecidableEq ι] (hp2 : p ≠ 2) (hrow : Ro
       (j := ⟨a', ha'⟩) (grp := grp) (by rw [h2, hm]; simp) rfl (Ne.symm haa)
     rw [hQa] at h
     exact (mul_eq_zero.1 h).resolve_left (by simp [hpC, hcC])
+  · refine (Matrix.KProjections.forall_eq_zero_iff hk hsum (h1 u) (h2 u)).2 fun t a a' ha ha' => ?_
+    have h := congrFun (congrFun (Matrix.KProjections.blockPart_eq_of_injective hk hQH hQ2 hoff hsum
+      (fun t v hv => ?_) t) a) a'
+    · rw [Matrix.KProjections.blockPart_apply_of_eq (ha.trans ha'.symm), Matrix.smul_apply, Matrix.one_apply,
+        smul_eq_mul, mul_ite, mul_one, mul_zero] at h
+      exact h
+    -- a vector that a block sends to `0` has the transform `0` on the class `t`
+    ext a₀
+    let f : ι → ℂ := fun a => if ha : a ∈ A then star (v ⟨a, ha⟩) else 0
+    have hf : ∀ a : A, f a = star (v a) := fun a => by simp [f]
+    suffices h : f a₀ = 0 by simpa [hf] using h
+    refine hinj (z a₀) t f (fun β hβ hβt => ?_) a₀ a₀.2 rfl
+    have h3 : ∑ β ∈ B with w β = t, ((Complex.normSq (∑ a ∈ A with z a = z a₀, f a * stdAddChar (x a * y β)) : ℝ) : ℂ)
+        = 0 := by
+      have h4 : ∀ β, ((Complex.normSq (∑ a ∈ A with z a = z a₀, f a * stdAddChar (x a * y β)) : ℝ) : ℂ) =
+          ∑ a : A, if grp a = z a₀ then star (v a) * ∑ a' : A, (if grp a = grp a' then cc x y a a' β else 0) * v a'
+            else 0 := fun β => by
+        rw [← Complex.mul_conj, map_sum, Finset.sum_mul, Finset.sum_filter, ← Finset.sum_coe_sort A]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        by_cases ha : z a = z a₀
+        · rw [ite_eq_left ha, ite_eq_left (show grp a = z a₀ from ha), mul_assoc, hf]
+          congr 1
+          rw [Finset.mul_sum, Finset.sum_filter, ← Finset.sum_coe_sort A]
+          refine Finset.sum_congr rfl fun a' _ => ?_
+          by_cases ha' : z a' = z a₀
+          · rw [ite_eq_left ha', ite_eq_left (show grp a = grp a' from ha.trans ha'.symm), map_mul (starRingEnd ℂ), hf,
+              ← AddChar.map_neg_eq_conj, cc, sub_mul, sub_eq_add_neg, AddChar.map_add_eq_mul, Complex.star_def,
+              Complex.conj_conj]
+            ring
+          · rw [ite_eq_right ha', ite_eq_right fun h : grp a = grp a' => ha' (h.symm.trans ha), zero_mul]
+        · rw [ite_eq_right ha, ite_eq_right (show ¬ grp a = z a₀ from ha)]
+      rw [Finset.sum_congr rfl fun β _ => h4 β, Finset.sum_comm]
+      refine Finset.sum_eq_zero fun a _ => ?_
+      split_ifs with ha
+      · rw [← Finset.mul_sum, Finset.sum_comm]
+        have h5 := congrFun hv a
+        simp only [Matrix.mulVec, dotProduct, Pi.zero_apply] at h5
+        have h6 : ((p : ℂ) * c)⁻¹ * ∑ a' : A, ∑ β ∈ B with w β = t,
+            (if grp a = grp a' then cc x y a a' β else 0) * v a' = 0 := by
+          refine Eq.trans ?_ h5
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun a' _ => ?_
+          rw [← Finset.sum_mul, ← mul_assoc]
+          congr 1
+          by_cases haa : grp a = grp a'
+          · simp only [ite_eq_left haa, Matrix.KProjections.blockPart_apply_of_eq haa, hQa]
+          · simp only [ite_eq_right haa, Matrix.KProjections.blockPart_apply_of_ne haa, Finset.sum_const_zero, mul_zero]
+        rw [(mul_eq_zero.1 h6).resolve_left (by simp [hpC, hcC]), mul_zero]
+      · exact Finset.sum_const_zero
+    have h5 : ∑ β ∈ B with w β = t, Complex.normSq (∑ a ∈ A with z a = z a₀, f a * stdAddChar (x a * y β)) = 0 := by
+      exact_mod_cast h3
+    exact Complex.normSq_eq_zero.1 ((Finset.sum_eq_zero_iff_of_nonneg fun _ _ => Complex.normSq_nonneg _).1 h5 β
+      (Finset.mem_filter.2 ⟨hβ, hβt⟩))
 
 end Coordinates
 
@@ -189,11 +249,14 @@ private theorem exists_card_residueClass_mul_aux {q : ℕ} [Fact p.Prime] [NeZer
       (∀ i, (∀ j, r i j = 0) ↔ ∀ j, ∀ y ∈ residueClass q M i A, ∀ y' ∈ residueClass q M i A,
         ∑ l ∈ residueClass q M j L, stdAddChar (l * (y - y')) = if y = y' then (c : ℂ) else 0) ∧
       (m = 0 → ∀ j, ∀ a ∈ A, ∀ a' ∈ A, modP q M a ≠ modP q M a' →
-        ∑ l ∈ residueClass q M j L, stdAddChar (l * (modB q M a - modB q M a')) = 0) := by
+        ∑ l ∈ residueClass q M j L, stdAddChar (l * (modB q M a - modB q M a')) = 0) ∧
+      ((∀ i j, ∀ f : ZMod M → ℂ, (∀ l ∈ residueClass q M j L, ∑ y ∈ residueClass q M i A,
+        f y * stdAddChar (y * (l * (invP q M : ZMod M))) = 0) →
+        ∀ y ∈ residueClass q M i A, f y = 0) → ∀ i j, r i j = 0) := by
   subst hq
   have hqM : (p ^ (0 + 1)).Coprime M := hpM.pow_left _
   have hrow := (rowOrth_of_isSpectralPair (e := 0 + 1) hpM h).1
-  obtain ⟨m, r, h1, h2, h0⟩ := exists_card_mul_card hp2 hrow h.card_eq hA hc fun a ha a' ha' hz => by
+  obtain ⟨m, r, h1, h2, h0, h7⟩ := exists_card_mul_card hp2 hrow h.card_eq hA hc fun a ha a' ha' hz => by
     by_cases haa : a = a'
     · subst haa
       simp [cc, h.card_eq]
@@ -210,7 +273,8 @@ private theorem exists_card_residueClass_mul_aux {q : ℕ} [Fact p.Prime] [NeZer
   have hu : ((p ^ (0 + 1) : ℕ) : ZMod M) * (invP (p ^ (0 + 1)) M : ZMod M) = 1 := by
     rw [invP, ZMod.natCast_zmod_val]
     exact ZMod.coe_mul_inv_eq_one _ hqM
-  refine ⟨m, fun i j => r i (j * v), fun i j => ?_, fun i => ?_, fun hm j a ha a' ha' haa => ?_⟩
+  refine ⟨m, fun i j => r i (j * v), fun i j => ?_, fun i => ?_, fun hm j a ha a' ha' haa => ?_,
+    fun hinj i j => h7 (fun i t f hf a ha hai => ?_) i _⟩
   · rw [← h1, card_residueClass hqM, card_residueClass hqM]
     simp only [hvj]
   · have h3 : (∀ j, r i (j * v) = 0) ↔ ∀ t, r i t = 0 :=
@@ -257,6 +321,19 @@ private theorem exists_card_residueClass_mul_aux {q : ℕ} [Fact p.Prime] [NeZer
     refine Finset.sum_congr rfl fun β _ => ?_
     congr 1
     ring
+  · -- a function on the class of `ℤ/q M`, read modulo `M`
+    let g : ZMod M → ℂ := fun y => f (Function.invFunOn (modB (p ^ (0 + 1)) M)
+      {a | a ∈ A ∧ modP (p ^ (0 + 1)) M a = i} y)
+    have hg : ∀ a ∈ A, modP (p ^ (0 + 1)) M a = i → g (modB (p ^ (0 + 1)) M a) = f a := fun a ha hai => by
+      have h8 := Function.invFunOn_pos (f := modB (p ^ (0 + 1)) M) (s := {a | a ∈ A ∧ modP (p ^ (0 + 1)) M a = i})
+        ⟨a, ⟨ha, hai⟩, rfl⟩
+      exact congrArg f ((eq_iff_modP_modB hqM).2 ⟨h8.1.2.trans hai.symm, h8.2⟩)
+    rw [← hg a ha hai]
+    refine hinj i (t * M) g (fun l hl => ?_) _ (mem_residueClass.2 ⟨a, ha, hai, rfl⟩)
+    obtain ⟨β, hβ, hβt, rfl⟩ := mem_residueClass.1 hl
+    rw [sum_residueClass hqM, ← hf β hβ (by rw [hβt, mul_assoc, hv, mul_one])]
+    refine Finset.sum_congr rfl fun a ha => ?_
+    rw [hg a (Finset.mem_filter.1 ha).1 (Finset.mem_filter.1 ha).2]
 
 variable [NeZero M] [NeZero (p * M)] {A L : Finset (ZMod (p * M))}
 
@@ -318,20 +395,19 @@ private theorem isSpectralPair_image_of_forall [Fact p.Prime] (hpM : p.Coprime M
     rw [Finset.sum_image hA']
     exact key' l hl l' hl' fun h => hne (h ▸ rfl)
 
-/-- **The sizes of the classes, and when the classes are spectral.** Let `p` be an odd prime that does not divide `M`,
-and `(A, L)` a spectral pair of `p c` elements on `p M` pulses, `c ≠ 0`. There are one number `m` and numbers `r i j`
-with `|A_i| |L_j| = c m + p c r_ij` for the classes modulo `p`. All the `r i j` are `0` exactly when every class of
-`A` and every class of `L`, read modulo `M`, are a spectral pair. -/
-theorem exists_card_residueClass_mul (hp : p.Prime) (hp2 : p ≠ 2) (hpM : p.Coprime M) (h : IsSpectralPair A L)
+private theorem exists_card_residueClass_mul' (hp : p.Prime) (hp2 : p ≠ 2) (hpM : p.Coprime M) (h : IsSpectralPair A L)
     (hA : A.card = p * c) (hc : c ≠ 0) :
     ∃ m : ℕ, ∃ r : ZMod p → ZMod p → ℕ,
       (∀ i j, (residueClass p M i A).card * (residueClass p M j L).card = c * m + p * c * r i j) ∧
       ((∀ i j, r i j = 0) ↔ ∀ i j, IsSpectralPair (residueClass p M i A) (residueClass p M j L)) ∧
-      (m = 0 → (A.image (modB p M)).card = A.card ∧ IsSpectralPair (A.image (modB p M)) (L.image (modB p M))) := by
+      (m = 0 → (A.image (modB p M)).card = A.card ∧ IsSpectralPair (A.image (modB p M)) (L.image (modB p M))) ∧
+      ((∀ i j, ∀ f : ZMod M → ℂ, (∀ l ∈ residueClass p M j L, ∑ y ∈ residueClass p M i A,
+        f y * stdAddChar (y * (l * (invP p M : ZMod M))) = 0) → ∀ y ∈ residueClass p M i A, f y = 0) →
+          ∀ i j, r i j = 0) := by
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
-  obtain ⟨m, r, h1, h2, h0⟩ := exists_card_residueClass_mul_aux (by simp) hp2 hpM h hA hc
-  refine ⟨m, r, h1, ⟨fun hr => ?_, fun hs i => (h2 i).2 fun j y hy y' hy' => ?_⟩, fun hm => ?_⟩
+  obtain ⟨m, r, h1, h2, h0, h7⟩ := exists_card_residueClass_mul_aux (by simp) hp2 hpM h hA hc
+  refine ⟨m, r, h1, ⟨fun hr => ?_, fun hs i => (h2 i).2 fun j y hy y' hy' => ?_⟩, fun hm => ?_, h7⟩
   · have h3 := fun i => (h2 i).1 (hr i)
     -- a class that is not empty gives the sizes of the classes of `L`
     obtain ⟨a, ha⟩ : A.Nonempty := Finset.card_pos.1 (hA ▸ Nat.mul_pos hp.pos (Nat.pos_of_ne_zero hc))
@@ -362,6 +438,34 @@ theorem exists_card_residueClass_mul (hp : p.Prime) (hp2 : p ≠ 2) (hpM : p.Cop
     · exact (isSpectralPair_iff.1 (hs i j).symm).2 y hy y' hy' hyy
   · exact isSpectralPair_image_of_forall hpM h
       (Finset.card_pos.1 (hA ▸ Nat.mul_pos hp.pos (Nat.pos_of_ne_zero hc))) (h0 hm)
+
+/-- **The sizes of the classes, and when the classes are spectral.** Let `p` be an odd prime that does not divide `M`,
+and `(A, L)` a spectral pair of `p c` elements on `p M` pulses, `c ≠ 0`. There are one number `m` and numbers `r i j`
+with `|A_i| |L_j| = c m + p c r_ij` for the classes modulo `p`. All the `r i j` are `0` exactly when every class of
+`A` and every class of `L`, read modulo `M`, are a spectral pair. -/
+theorem exists_card_residueClass_mul (hp : p.Prime) (hp2 : p ≠ 2) (hpM : p.Coprime M) (h : IsSpectralPair A L)
+    (hA : A.card = p * c) (hc : c ≠ 0) :
+    ∃ m : ℕ, ∃ r : ZMod p → ZMod p → ℕ,
+      (∀ i j, (residueClass p M i A).card * (residueClass p M j L).card = c * m + p * c * r i j) ∧
+      ((∀ i j, r i j = 0) ↔ ∀ i j, IsSpectralPair (residueClass p M i A) (residueClass p M j L)) ∧
+      (m = 0 → (A.image (modB p M)).card = A.card ∧ IsSpectralPair (A.image (modB p M)) (L.image (modB p M))) := by
+  obtain ⟨m, r, h1, h2, h3, -⟩ := exists_card_residueClass_mul' hp hp2 hpM h hA hc
+  exact ⟨m, r, h1, h2, h3⟩
+
+/-- **One function for each number.** If `p` divides `|A|`, and no function on a class `A_i`, except `0`, has the transform
+`0` on a class `L_j`, then every class of `A` and every class of `L` are a spectral pair. The frequencies are multiplied
+by the inverse of `p` modulo `M`, `invP p M`. -/
+theorem isSpectralPair_residueClass_of_injective (hp : p.Prime) (hp2 : p ≠ 2) (hpM : p.Coprime M)
+    (h : IsSpectralPair A L) (hA : p ∣ A.card) (hne : A.Nonempty)
+    (hinj : ∀ i j, ∀ f : ZMod M → ℂ, (∀ l ∈ residueClass p M j L, ∑ y ∈ residueClass p M i A,
+      f y * stdAddChar (y * (l * (invP p M : ZMod M))) = 0) → ∀ y ∈ residueClass p M i A, f y = 0) (i j : ZMod p) :
+    IsSpectralPair (residueClass p M i A) (residueClass p M j L) := by
+  obtain ⟨c, hc⟩ := hA
+  have hc0 : c ≠ 0 := by
+    rintro rfl
+    exact hne.card_ne_zero hc
+  obtain ⟨m, r, -, h2, -, h4⟩ := exists_card_residueClass_mul' hp hp2 hpM h hc hc0
+  exact h2.1 (h4 hinj) i j
 
 /-- **Small classes are spectral.** If `|A_i| |L_j| < |A|` for all the classes modulo `p`, then every class of `A` and
 every class of `L` are a spectral pair. -/
