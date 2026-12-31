@@ -666,6 +666,25 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     one half are settled; the others have a step among the multiples of `2 y`, or two steps in the same class modulo them, up to
     sign. The condition was compared with a second program written from the Lean statement, on separate random choices, without a
     difference.
+- **Eight neighbours, one step outside a subgroup of index 2, steps in one class inside** (`ParallelWalks.lean`,
+  `TwoLayerParallel.lean`, `LayerStages.isHamiltonDecomposableInto_of_two_layers_same_class`,
+  `LayerStages.isHamiltonDecomposableInto_of_two_layers_two_same`): as in the entry above, but two of the three steps of `H`, or
+  all three, are in the same class modulo the multiples of `2 y`, where the entry above asks for three different classes up to
+  sign. Examples, on the product of a note clock of 14 notes and one of 7: the steps `(11, 0)`, `(10, 1)`, `(2, 1)` and `(0, 1)`,
+  where the three last are in one class; and the steps `(9, 3)`, `(2, 2)`, `(4, 5)` and `(12, 2)`, where `(2, 2)` and `(4, 5)`
+  are.
+  - *The way.* Two steps `a`, `b` in one class give parallel edges modulo `2 y`: from the same place they lead to the same class.
+    A closed walk that takes one of them can take the other instead, and its move after one round changes by `b - a`
+    (`ClassWalks.Walk.parallel`, a stretch of one edge walked the other way). With three steps in one class, each walk gives its
+    first edge to the next one (`ClassWalks.exists_walks_same_class`). With two, the walks of `a` and `b` exchange their first
+    edges, and the walk of `a` then exchanges a square with the walk of the third step (`ClassWalks.exists_walks_two_same`). The
+    moves are written down, and the theorems ask that each generates the multiples of `2 y`. The two layers then split as in the
+    entry above (`LayerStages.isHamiltonDecomposableInto_of_subgroup_walks`, from any three such walks in `H`).
+  - *Reach*, in the same four random samples, computed by a program from the conditions of the theorems (not proved): 38 of 3 000
+    are left from 9 to 200 elements, 25 of 3 000 from 201 to 500, 16 of 2 500 from 501 to 1 200, and 1 of 1 500 from 1 000 to 4 000.
+    That is 80, where 105 were left before. On the products of a note clock of `2 p` notes and one of `p`, with `p` prime, the
+    choices left have a step among the multiples of `2 y`. The two conditions were compared with a second program written from the Lean
+    statements, on separate random choices, without a difference.
 - **Eight neighbours, a step with two tours when the others generate everything** (`EightNeighboursTwoTours.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_two_tours`): the multiples of `y` are a subgroup `E` of index 2; `z` is outside `E`,
   has odd index `g` and order 6 or more; the two other steps are in `E` and generate it. On 30 notes: steps 2, 4, 5 and 6, with
