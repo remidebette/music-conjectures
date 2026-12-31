@@ -2,7 +2,7 @@ module
 
 public import MusicConjectures.Paths.LiftedPlans
 public import MusicConjectures.Paths.AnyLayers
-public import MusicConjectures.Paths.TourDirection
+public import MusicConjectures.Paths.ClassWalks
 
 /-!
 # Three steps, one of odd order and with an odd number of classes
@@ -262,6 +262,33 @@ theorem cls_eq {x y : A} : cls s x = cls s y ↔ ∃ z : ℤ, y = x + z • s :=
   · rintro ⟨z, rfl⟩
     exact ⟨z, by simp⟩
 
+/-- A bundle of tours is the lift of a walk modulo the multiples of `s` (`ClassWalks.lean`). -/
+theorem Tour.walk (T : Tour s m d p c) :
+    ClassWalks.Walk (AddSubgroup.zmultiples s) d p (c • s) where
+  mem := AddSubgroup.zsmul_mem_zmultiples _ _
+  shift := T.shift
+  surj x := by
+    obtain ⟨i, y, rfl⟩ := T.surj x
+    exact ⟨i, y, by simp [pt]⟩
+  inj {i j} h := by
+    obtain ⟨y, hy⟩ := h
+    exact T.inj (y := 0) (y' := y) (by simp only at hy; simp [pt, hy])
+
+theorem Tour.lift_eq (T : Tour s m d p c) (hd : 3 ≤ d) :
+    ClassWalks.lift (AddSubgroup.zmultiples s) p = graph s p := by
+  ext x x'
+  obtain ⟨i, y, rfl⟩ := T.surj x
+  rw [graph_adj T hd]
+  exact T.walk.lift_adj hd (AddSubgroup.zsmul_mem_zmultiples s y)
+
+theorem exists_of_walk (order : ∀ y : ℤ, y • s = 0 ↔ (m : ℤ) ∣ y) (hd : 3 ≤ d) {t : A}
+    (W : ClassWalks.Walk (AddSubgroup.zmultiples s) d p t) :
+    ∃ c, Tour s m d p c ∧ graph s p = ClassWalks.lift (AddSubgroup.zmultiples s) p := by
+  obtain ⟨c, hc⟩ := W.mem
+  have T : Tour s m d p c := tour_of_classes order (fun i => by rw [W.shift, ← hc]) W.surj
+    fun i j h => W.inj h
+  exact ⟨c, T, (T.lift_eq hd).symm⟩
+
 /-- **A Hamilton cycle modulo `s` lifts to a tour**, for any set `U` of steps with the opposite of
 each, in different classes modulo `s`, none of them the class of 0. Its edges are those of `U` whose
 classes are joined by the cycle. -/
@@ -272,169 +299,9 @@ theorem exists_tour_of_sep (order : ∀ y : ℤ, y • s = 0 ↔ (m : ℤ) ∣ y
     (hC : PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph (circulantGraph (cls s '' U)) C) :
     ∃ p c, Tour s m d p c ∧ ∀ x x', (graph s p).Adj x x' ↔
       (circulantGraph U).Adj x x' ∧ C.Adj (cls s x) (cls s x') := by
-  obtain ⟨f, N, R⟩ := TourDirection.exists_isRun hC
-  have hle : C ≤ circulantGraph (cls s '' U) :=
-    (PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.1 hC).2.2.1.1
-  -- the length of the cycle
-  obtain rfl : N = d := by
-    rw [← hN]
-    have b : Function.Bijective fun i : Fin N => f (i + 1) := by
-      constructor
-      · intro i i' h
-        have := R.inj (by omega) (by omega) (by omega) (by omega) h
-        exact Fin.ext (by omega)
-      · intro x
-        obtain ⟨i, h1, h2, h3⟩ := R.surj x
-        exact ⟨⟨i - 1, by omega⟩, by simpa [show i - 1 + 1 = i by omega] using h3⟩
-    simpa using Nat.card_congr (Equiv.ofBijective _ b)
-  have finj : ∀ {i j}, i < N → j < N → f i = f j → i = j := by
-    intro i j h1 h2 h
-    rcases Nat.eq_zero_or_pos i with rfl | h3 <;> rcases Nat.eq_zero_or_pos j with rfl | h4
-    · rfl
-    · rw [← R.closed] at h
-      have := R.inj (by omega) le_rfl h4 h2.le h; omega
-    · rw [← R.closed] at h
-      have := R.inj h3 h1.le (by omega) le_rfl h; omega
-    · exact R.inj h3 h1.le h4 h2.le h
-  -- the steps
-  have hδ : ∀ i, ∃ δ, i < N → δ ∈ U ∧ cls s δ = f (i + 1) - f i := by
-    intro i
-    by_cases h : i < N
-    · have h1 := hle (R.adj.2 ⟨i, h, rfl⟩)
-      rw [circulantGraph_adj] at h1
-      rcases h1.2 with ⟨u, hu, h2⟩ | ⟨u, hu, h2⟩
-      · exact ⟨-u, fun _ => ⟨neg u hu, by rw [← neg_sub, ← h2]; rfl⟩⟩
-      · exact ⟨u, fun _ => ⟨hu, h2⟩⟩
-    · exact ⟨0, fun h' => absurd h' h⟩
-  choose δ hδ using hδ
-  obtain ⟨a₀, ha₀⟩ := QuotientAddGroup.mk_surjective (f 0)
-  let P : ℕ → A := fun n => a₀ + ∑ i ∈ Finset.range n, δ i
-  have Ps : ∀ n, P (n + 1) = P n + δ n := fun n => by
-    simp only [P, Finset.sum_range_succ, add_assoc]
-  have Pf : ∀ n ≤ N, cls s (P n) = f n := by
-    intro n
-    induction n with
-    | zero => intro _; simpa [P] using ha₀
-    | succ n ih =>
-      intro hn
-      rw [Ps]
-      change cls s (P n) + cls s (δ n) = _
-      rw [ih (by omega), (hδ n (by omega)).2]; abel
-  obtain ⟨c, hc⟩ : ∃ c : ℤ, P N = P 0 + c • s :=
-    cls_eq.1 ((Pf 0 (by omega)).trans (R.closed.symm.trans (Pf N le_rfl).symm))
-  let p : ℤ → A := fun i => P (i % N).toNat + (i / N * c) • s
-  have rem : ∀ i : ℤ, (i % N).toNat < N ∧ ((i % N).toNat : ℤ) = i % N := fun i => by
-    have h1 := Int.emod_nonneg i (show (N : ℤ) ≠ 0 by omega)
-    have h2 := Int.emod_lt_of_pos i (show (0 : ℤ) < N by omega)
-    omega
-  have pf : ∀ i y, cls s (pt s p i y) = f (i % N).toNat := fun i y => by
-    rw [← Pf _ (rem i).1.le, eq_comm, cls_eq]
-    exact ⟨i / N * c + y, by simp only [pt, p]; rw [add_smul, add_assoc]⟩
-  have next : ∀ i, p (i + 1) = p i + δ (i % N).toNat := by
-    intro i
-    obtain ⟨h1, h2⟩ := rem i
-    have h4 := Int.emod_add_mul_ediv i N
-    rcases lt_or_ge ((i % N).toNat + 1) N with h5 | h5
-    · have e : i + 1 = ((i % N).toNat + 1 : ℕ) + N * (i / N) := by push_cast; linarith
-      have e1 : (i + 1) % N = ((i % N).toNat + 1 : ℕ) := by
-        rw [e, Int.add_mul_emod_self_left, Int.emod_eq_of_lt (by omega) (by omega)]
-      have e2 : (i + 1) / N = i / N := by
-        conv_lhs => rw [e]
-        rw [Int.add_mul_ediv_left _ _ (by omega), Int.ediv_eq_zero_of_lt (by omega) (by omega),
-          zero_add]
-      simp only [p]
-      rw [e1, e2, Int.toNat_natCast, Ps]; abel
-    · have h6 : (i % N).toNat + 1 = N := by omega
-      have e : i + 1 = 0 + N * (i / N + 1) := by
-        have : i % N = N - 1 := by omega
-        linarith
-      have e1 : (i + 1) % N = 0 := by rw [e, Int.add_mul_emod_self_left, Int.zero_emod]
-      have e2 : (i + 1) / N = i / N + 1 := by
-        rw [e, Int.add_mul_ediv_left _ _ (by omega), Int.zero_ediv, zero_add]
-      have h7 := Ps (i % N).toNat
-      rw [h6, hc] at h7
-      simp only [p]
-      rw [e1, e2, Int.toNat_zero, add_mul, one_mul, add_smul]
-      calc P 0 + ((i / N * c) • s + c • s) = (P 0 + c • s) + (i / N * c) • s := by abel
-        _ = _ := by rw [h7]; abel
-  have T : Tour s m N p c := by
-    refine tour_of_classes order (fun i => ?_) (fun x => ?_) fun i i' h => ?_
-    · simp only [p]
-      rw [Int.add_emod_right, Int.add_ediv_of_dvd_right (dvd_refl _), Int.ediv_self (by omega),
-        add_mul, one_mul, add_smul, ← add_assoc]
-    · obtain ⟨i, h1, h2, h3⟩ := R.surj (cls s x)
-      rcases eq_or_lt_of_le h2 with rfl | h2
-      · refine ⟨0, ?_⟩
-        rw [R.closed] at h3
-        have h4 := pf 0 0
-        simp only [Int.zero_emod, Int.toNat_zero] at h4
-        obtain ⟨z, hz⟩ := cls_eq.1 (h4.trans h3)
-        exact ⟨z, by rw [hz]; simp [pt]⟩
-      · refine ⟨i, ?_⟩
-        have h4 := pf i 0
-        rw [Int.emod_eq_of_lt (by omega) (by omega), Int.toNat_natCast] at h4
-        obtain ⟨z, hz⟩ := cls_eq.1 (h4.trans h3)
-        exact ⟨z, by rw [hz]; simp [pt]⟩
-    · obtain ⟨z, hz⟩ := h
-      have h1 : cls s (pt s p i' 0) = cls s (pt s p i 0) :=
-        cls_eq.2 ⟨z, by simp only at hz; rw [hz]; simp [pt]⟩
-      rw [pf, pf] at h1
-      have h2 := finj (rem i').1 (rem i).1 h1
-      have h3 := rem i
-      have h4 := rem i'
-      exact Int.ModEq.dvd (show i' % N = i % N by omega)
-  refine ⟨p, c, T, ?_⟩
-  have inU : ∀ {x x' : A}, (circulantGraph U).Adj x x' → x' - x ∈ U := by
-    intro x x' h
-    rw [circulantGraph_adj] at h
-    exact h.2.elim (fun h => by simpa using neg _ h) id
-  have ofU : ∀ {x u : A}, u ∈ U → (circulantGraph U).Adj x (x + u) := by
-    intro x u hu
-    rw [circulantGraph_adj]
-    exact ⟨fun h => zero u hu (by rw [left_eq_add.1 h]; rfl), Or.inr (by simpa using hu)⟩
-  have fwd : ∀ i y, (circulantGraph U).Adj (pt s p i y) (pt s p (i + 1) y) ∧
-      C.Adj (cls s (pt s p i y)) (cls s (pt s p (i + 1) y)) := by
-    intro i y
-    obtain ⟨h1, h2⟩ := hδ _ (rem i).1
-    have e : pt s p (i + 1) y = pt s p i y + δ (i % N).toNat := by
-      simp only [pt]; rw [next]; abel
-    refine ⟨by rw [e]; exact ofU h1, ?_⟩
-    rw [e]
-    change C.Adj _ (cls s (pt s p i y) + cls s (δ _))
-    rw [pf, h2, add_sub_cancel]
-    exact R.adj.2 ⟨_, (rem i).1, rfl⟩
-  have bwd : ∀ {x x' : A} {j : ℕ}, j < N → (circulantGraph U).Adj x x' → cls s x = f j →
-      cls s x' = f (j + 1) → (graph s p).Adj x x' := by
-    intro x x' j hj h h1 h2
-    have h3 := pf j 0
-    have ej : ((j : ℤ) % N).toNat = j := by
-      rw [Int.emod_eq_of_lt (by omega) (by omega), Int.toNat_natCast]
-    rw [ej] at h3
-    obtain ⟨z, rfl⟩ := cls_eq.1 (h3.trans h1.symm)
-    have e : pt s p j 0 + z • s = pt s p j z := by simp [pt]
-    rw [e] at h h1 ⊢
-    refine (graph_adj T hd).2 (Or.inl ?_)
-    have h4 : x' - pt s p j z = δ j := by
-      refine sep (inU h) (hδ j hj).1 ?_
-      rw [(hδ j hj).2, ← h1, ← h2]; rfl
-    rw [sub_eq_iff_eq_add] at h4
-    rw [h4]
-    simp only [pt]
-    rw [next, ej]; abel
-  intro x x'
-  constructor
-  · intro h
-    obtain ⟨i, y, rfl⟩ := T.surj x
-    rcases (graph_adj T hd).1 h with rfl | rfl
-    · exact fwd i y
-    · have := fwd (i - 1) y
-      rw [sub_add_cancel] at this
-      exact ⟨this.1.symm, this.2.symm⟩
-  · rintro ⟨h1, h2⟩
-    obtain ⟨j, hj, h3⟩ := R.adj.1 h2
-    rcases Sym2.eq_iff.1 h3 with ⟨h4, h5⟩ | ⟨h4, h5⟩
-    · exact bwd hj h1 h4 h5
-    · exact (bwd hj h1.symm h5 h4).symm
+  obtain ⟨q, t, W, G⟩ := ClassWalks.exists_walk_of_sep hd hN neg sep zero hC
+  obtain ⟨c, T, e⟩ := exists_of_walk order hd W
+  exact ⟨q, c, T, fun x x' => by rw [e]; exact G x x'⟩
 
 /-- The same for two steps `r` and `t`. -/
 theorem exists_tour (order : ∀ y : ℤ, y • s = 0 ↔ (m : ℤ) ∣ y) (hd : 3 ≤ d)
@@ -443,39 +310,9 @@ theorem exists_tour (order : ∀ y : ℤ, y • s = 0 ↔ (m : ℤ) ∣ y) (hd :
     (hC : PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph (circulantGraph {cls s r, cls s t}) C) :
     ∃ p c, Tour s m d p c ∧ ∀ x x', (graph s p).Adj x x' ↔
       (circulantGraph {r, t}).Adj x x' ∧ C.Adj (cls s x) (cls s x') := by
-  let U : Set A := {r, -r, t, -t}
-  have sep : ∀ {x y : A}, x ∈ U → y ∈ U → cls s x = cls s y → x = y := by
-    have a1 : cls s r ≠ cls s (-r) := fun h => st.left (eq_neg_iff_add_eq_zero.1 h)
-    have a2 : cls s t ≠ cls s (-t) := fun h => st.right (eq_neg_iff_add_eq_zero.1 h)
-    have a3 : cls s r ≠ cls s t := st.ne
-    have a4 : cls s r ≠ cls s (-t) := fun h => st.ne_neg (eq_neg_iff_add_eq_zero.1 h)
-    have a5 : cls s (-r) ≠ cls s t := fun h => st.ne_neg (neg_eq_iff_add_eq_zero.1 h)
-    have a6 : cls s (-r) ≠ cls s (-t) := fun h => st.ne (neg_injective h)
-    rintro x y (rfl | rfl | rfl | rfl) (rfl | rfl | rfl | rfl) h
-    all_goals first | rfl | exact absurd h ‹_› | exact absurd h.symm ‹_›
-  have e1 : circulantGraph U = circulantGraph {r, t} := by
-    ext x x'
-    have h1 : ∀ u : A, x - x' = -u ↔ x' - x = u := fun u => by rw [← neg_sub x' x, neg_inj]
-    have h2 : ∀ u : A, x' - x = -u ↔ x - x' = u := fun u => by rw [← neg_sub x x', neg_inj]
-    simp only [circulantGraph_adj, U, Set.mem_insert_iff, Set.mem_singleton_iff, h1, h2]
-    tauto
-  have e2 : circulantGraph (cls s '' U) = circulantGraph {cls s r, cls s t} := by
-    ext x x'
-    have h1 : ∀ u, x - x' = -u ↔ x' - x = u := fun u => by rw [← neg_sub x' x, neg_inj]
-    have h2 : ∀ u, x' - x = -u ↔ x - x' = u := fun u => by rw [← neg_sub x x', neg_inj]
-    have e : cls s '' U = {cls s r, -cls s r, cls s t, -cls s t} := by
-      simp only [U, Set.image_insert_eq, Set.image_singleton]; rfl
-    rw [e]
-    simp only [circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff, h1, h2]
-    tauto
-  rw [← e2] at hC
-  rw [← e1]
-  refine exists_tour_of_sep order hd hN ?_ sep ?_ hC
-  · rintro x (rfl | rfl | rfl | rfl) <;> simp [U]
-  · have z1 : cls s r ≠ 0 := st.left_ne
-    have z2 : cls s t ≠ 0 := st.symm.left_ne
-    rintro x (rfl | rfl | rfl | rfl)
-    exacts [z1, fun h => z1 (neg_eq_zero.1 h), z2, fun h => z2 (neg_eq_zero.1 h)]
+  obtain ⟨q, t', W, G⟩ := ClassWalks.exists_walk hd hN st hC
+  obtain ⟨c, T, e⟩ := exists_of_walk order hd W
+  exact ⟨q, c, T, fun x x' => by rw [e]; exact G x x'⟩
 
 /-- **Two Hamilton cycles modulo `s` lift to two tours.** -/
 theorem exists_tours_of_cycles (order : ∀ y : ℤ, y • s = 0 ↔ (m : ℤ) ∣ y) (hd : 3 ≤ d)
@@ -490,49 +327,23 @@ theorem exists_tours_of_cycles (order : ∀ y : ℤ, y • s = 0 ↔ (m : ℤ) �
       (∀ x x', (graph s q).Adj x x' ↔
         (circulantGraph {r, t}).Adj x x' ∧ C'.Adj (cls s x) (cls s x')) ∧
       Disjoint (graph s p) (graph s q) ∧ graph s p ⊔ graph s q = circulantGraph {r, t} := by
-  obtain ⟨p, c, T, G₁⟩ := exists_tour order hd hN st hC
-  obtain ⟨q, c', T', G₂⟩ := exists_tour order hd hN st hC'
-  refine ⟨p, c, q, c', T, T', G₁, G₂, ?_, ?_⟩
-  · rw [disjoint_left] at hD ⊢
-    intro x x' h h'
-    exact hD _ _ ((G₁ x x').1 h).2 ((G₂ x x').1 h').2
-  · ext x x'
-    rw [sup_adj, G₁, G₂, ← and_or_left, ← sup_adj, hS]
-    refine ⟨fun h => h.1, fun h => ⟨h, ?_⟩⟩
-    rw [circulantGraph_adj] at h ⊢
-    have h3 : ∀ {x x' : A}, x - x' ∈ ({r, t} : Set A) →
-        cls s x - cls s x' ∈ ({cls s r, cls s t} : Set _) := by
-      rintro x x' (h | h)
-      · exact Or.inl (congrArg (cls s) h)
-      · exact Or.inr (congrArg (cls s) h)
-    have h4 := h.2.imp h3 h3
-    refine ⟨fun h5 => ?_, h4⟩
-    have z1 : cls s r ≠ 0 := st.left_ne
-    have z2 : cls s t ≠ 0 := st.symm.left_ne
-    rw [h5, sub_self] at h4
-    rcases h4 with (h | h) | (h | h)
-    exacts [z1 h.symm, z2 h.symm, z1 h.symm, z2 h.symm]
+  obtain ⟨p, u, q, u', W, W', G₁, G₂, h⟩ :=
+    ClassWalks.exists_walks_of_cycles hd hN st hC hC' hD hS
+  obtain ⟨c, T, e⟩ := exists_of_walk order hd W
+  obtain ⟨c', T', e'⟩ := exists_of_walk order hd W'
+  rw [← e, ← e'] at h
+  exact ⟨p, c, q, c', T, T', fun x x' => by rw [e]; exact G₁ x x',
+    fun x x' => by rw [e']; exact G₂ x x', h⟩
 
 end quotient
 
 /-- **One step gives one bundle**, if its class generates the quotient. -/
 theorem exists_tour_multiples [Finite A] {s u : A} (top : AddSubgroup.zmultiples (cls s u) = ⊤) :
     ∃ c, Tour s (addOrderOf s) (AddSubgroup.zmultiples s).index (fun i => i • u) c := by
-  have c0 : ∀ {x : A}, cls s x = 0 ↔ x ∈ AddSubgroup.zmultiples s := fun {x} =>
-    QuotientAddGroup.eq_zero_iff x
-  have ord : addOrderOf (cls s u) = (AddSubgroup.zmultiples s).index := by
-    rw [← Nat.card_zmultiples, top, AddSubgroup.card_top]; rfl
-  have zero : ∀ i : ℤ, i • u ∈ AddSubgroup.zmultiples s ↔
-      ((AddSubgroup.zmultiples s).index : ℤ) ∣ i := by
-    intro i
-    rw [← ord, addOrderOf_dvd_iff_zsmul_eq_zero, ← c0]; rfl
-  obtain ⟨c, hc⟩ := (zero _).2 (dvd_refl _)
-  refine ⟨c, tour_step (fun y => addOrderOf_dvd_iff_zsmul_eq_zero.symm) hc.symm (fun x => ?_)
-    fun i => (zero i).1⟩
-  obtain ⟨i, hi⟩ : cls s x ∈ AddSubgroup.zmultiples (cls s u) := by rw [top]; trivial
-  refine ⟨i, c0.1 ?_⟩
-  change cls s x - i • cls s u = 0
-  simp only at hi; rw [hi, sub_self]
+  obtain ⟨c, hc⟩ := (ClassWalks.walk_multiples top).mem
+  have W := ClassWalks.walk_multiples top
+  exact ⟨c, tour_step (fun y => addOrderOf_dvd_iff_zsmul_eq_zero.symm) hc.symm W.surj
+    fun i h => by simpa using W.inj (i := i) (j := 0) (by simpa using h)⟩
 
 /-- The edges of a bundle along one step. -/
 theorem graph_multiples {s u : A} {m d : ℕ} {c : ℤ} (hu : u ≠ 0) (hd : 3 ≤ d)
@@ -553,77 +364,21 @@ theorem exists_tours [Finite A] {s r t : A} (gen : AddSubgroup.closure {s, r, t}
     ∃ p c q c', Tour s (addOrderOf s) (AddSubgroup.zmultiples s).index p c ∧
       Tour s (addOrderOf s) (AddSubgroup.zmultiples s).index q c' ∧
       Disjoint (graph s p) (graph s q) ∧ graph s p ⊔ graph s q = circulantGraph {r, t} := by
-  set d := (AddSubgroup.zmultiples s).index with hd'
-  have hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d := rfl
-  have order : ∀ y : ℤ, y • s = 0 ↔ ((addOrderOf s : ℕ) : ℤ) ∣ y := fun y =>
-    addOrderOf_dvd_iff_zsmul_eq_zero.symm
-  have c0 : ∀ {x : A}, cls s x = 0 ↔ x ∈ AddSubgroup.zmultiples s := fun {x} =>
-    QuotientAddGroup.eq_zero_iff x
-  have twice : ∀ {x : A}, x + x ∉ AddSubgroup.zmultiples s → cls s x + cls s x ≠ 0 :=
-    fun h h' => h (c0.1 h')
-  have hr0 : r ∉ AddSubgroup.zmultiples s := fun h => hr (add_mem h h)
-  have ht0 : t ∉ AddSubgroup.zmultiples s := fun h => ht (add_mem h h)
-  have r0 : r ≠ 0 := fun h => hr0 (h ▸ zero_mem _)
-  have t0 : t ≠ 0 := fun h => ht0 (h ▸ zero_mem _)
   have gen' : AddSubgroup.closure {cls s r, cls s t} = ⊤ := by
     have h3 := congrArg (AddSubgroup.map (QuotientAddGroup.mk' (AddSubgroup.zmultiples s))) gen
     rw [AddMonoidHom.map_closure, AddSubgroup.map_top_of_surjective _
       (QuotientAddGroup.mk'_surjective _), Set.image_insert_eq, Set.image_pair] at h3
     have h4 : (QuotientAddGroup.mk' (AddSubgroup.zmultiples s)) s = 0 :=
-      c0.2 (AddSubgroup.mem_zmultiples s)
+      (QuotientAddGroup.eq_zero_iff s).2 (AddSubgroup.mem_zmultiples s)
     rw [h4, AddSubgroup.closure_insert_zero] at h3
     exact h3
-  by_cases e : cls s r = cls s t ∨ cls s r = -cls s t
-  · -- `r` and `t` go round the same tour of classes
-    have key : ∀ {u : A}, cls s u = cls s r ∨ cls s u = -cls s r → ∃ c, Tour s (addOrderOf s) d
-        (fun i => i • u) c := by
-      intro u hu
-      have top : AddSubgroup.zmultiples (cls s u) = ⊤ := by
-        rw [← gen', AddSubgroup.zmultiples_eq_closure (cls s u)]
-        refine le_antisymm ((AddSubgroup.closure_le _).2 ?_) ((AddSubgroup.closure_le _).2 ?_)
-        · rintro x rfl
-          rcases hu with h | h <;> rw [h]
-          · exact AddSubgroup.subset_closure (by simp)
-          · exact neg_mem (AddSubgroup.subset_closure (by simp))
-        · rw [← AddSubgroup.zmultiples_eq_closure (cls s u)]
-          have hr' : cls s r ∈ AddSubgroup.zmultiples (cls s u) := by
-            rcases hu with h | h
-            · rw [← h]; exact AddSubgroup.mem_zmultiples _
-            · rw [← neg_neg (cls s r), ← h]; exact neg_mem (AddSubgroup.mem_zmultiples _)
-          rintro x (rfl | rfl)
-          · exact hr'
-          · rcases e with h | h
-            · rw [← h]; exact hr'
-            · rw [← neg_neg (cls s t), ← h]; exact neg_mem hr'
-      exact exists_tour_multiples top
-    obtain ⟨c, T⟩ := key (u := r) (Or.inl rfl)
-    obtain ⟨c', T'⟩ := key (u := t) (e.imp Eq.symm fun h => by rw [h, neg_neg])
-    have G₁ := graph_multiples r0 (by omega) T
-    have G₂ := graph_multiples t0 (by omega) T'
-    refine ⟨_, c, _, c', T, T', ?_, ?_⟩
-    · rw [G₁, G₂, disjoint_left]
-      intro x x' h h'
-      rw [step_adj r0] at h
-      rw [step_adj t0] at h'
-      have t2 := fun h => twice ht (show cls s t + cls s t = 0 from congrArg (cls s) h)
-      rcases h with rfl | rfl <;> rcases h' with h' | h'
-      · exact h1 (add_left_cancel h')
-      · rw [sub_eq_add_neg] at h'
-        exact h2 (eq_neg_iff_add_eq_zero.1 (add_left_cancel h'))
-      · rw [sub_eq_add_neg] at h'
-        exact h2 (neg_eq_iff_add_eq_zero.1 (add_left_cancel h'))
-      · exact h1 (sub_right_injective h')
-    · rw [G₁, G₂]
-      ext x y
-      simp only [sup_adj, circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff]
-      tauto
-  · push Not at e
-    have st : Steps (cls s r) (cls s t) := ⟨twice hr, twice ht, e.1, fun h =>
-      e.2 (eq_neg_iff_add_eq_zero.2 h)⟩
-    obtain ⟨C, hC, hD, hS⟩ := LayerStages.exists_two_cycles st gen'
-    obtain ⟨p, c, q, c', T, T', -, -, h⟩ := exists_tours_of_cycles order (by omega) hN st
-      (hC false) (hC true) hD hS
-    exact ⟨p, c, q, c', T, T', h⟩
+  have order : ∀ y : ℤ, y • s = 0 ↔ ((addOrderOf s : ℕ) : ℤ) ∣ y := fun y =>
+    addOrderOf_dvd_iff_zsmul_eq_zero.symm
+  obtain ⟨p, u, q, u', W, W', h⟩ := ClassWalks.exists_walks gen' h3 hr ht h1 h2
+  obtain ⟨c, T, e⟩ := exists_of_walk order h3 W
+  obtain ⟨c', T', e'⟩ := exists_of_walk order h3 W'
+  rw [← e, ← e'] at h
+  exact ⟨p, c, q, c', T, T', h⟩
 
 theorem circulantGraph_split {s r t : A} :
     circulantGraph {s, r, t} = circulantGraph {r, t} ⊔ circulantGraph {s} := by
