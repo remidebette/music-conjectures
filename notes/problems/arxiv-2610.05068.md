@@ -501,9 +501,11 @@ The same search also closes for every other pair with a step of 1 that was tried
 
 What is wanted: for any two steps on any number of notes, backbites link all rows. The rows that use one step the
 fewest times are linked (`BackbiteFewestRungs.lean`), so it is enough to bring every row down to them. This section
-reduces that to three statements, proves on paper what we can of them, and says where the proofs stop. **Nothing in
-this section is proved in Lean**, unless a Lean name is given; the open statements are marked OPEN. We could not
-prove the last step, and we found no counterexample.
+splits that into two statements, closing and lowering, proves on paper what we can of them, and says where the proofs stop. **Nothing in
+this section is proved in Lean**, unless a Lean name is given; the open statements are marked OPEN. On paper: with two
+odd steps every row is linked to a closed row, and for any two steps every closed row that has more than the least
+number of rungs is linked to a row with two rungs fewer. ("Two odd steps" is always said of an even number of notes.)
+We could not prove the last step, and we found no counterexample.
 
 ### The words
 
@@ -526,22 +528,39 @@ prove the last step, and we found no counterexample.
 
 ### The reduction (paper proof, not in Lean)
 
-Three statements about `d ≥ 2` lines:
+Two statements, for `d ≥ 1` lines (with `d = 1` all the notes are on one line, and the rungs join notes of that line):
 
-- **(A) Open rows. OPEN.** A row of level `G` is linked to a closed row with at most `max(G, 2(d − 1))` rungs, at
+- **(I) Closing.** Every row is linked to a closed row. Proved below when the number of notes is even and both steps are
+  odd ("Every row closes, for two odd steps"); **OPEN** otherwise.
+- **(II) Lowering. OPEN.** Every closed row with `L > d` rungs is linked, never above the level `L`, to a closed row
+  with fewer rungs or to a row with `d − 1` rungs.
+
+**(I) and (II) together give that all rows are linked.** Proof. By (I) a row is linked to a closed row, and by (II), used
+again and again, to a row with `d − 1` rungs or to a closed row with `L ≤ d`. Such a closed row, opened well, has `d − 1`
+rungs. If it winds round the lines, `L = d ≥ 2`, and it is opened at a rung. If not, and `d ≥ 2`, at least `d − 1` pairs of
+neighbouring lines are crossed twice or more, so `2(d − 1) ≤ L ≤ d`: `d = 2`, `L = 2`, opened at a rung. If `d = 1`, `L = 0`,
+since one rung alone would join two neighbours on the line. All rows with `d − 1` rungs are linked
+(`linked_of_fewest_rungs`). ∎
+
+(I) follows from what we want, but says less; (II) says more, by its limit on the level.
+
+**The older split.** The parts below also use three statements, for `d ≥ 2`:
+
+- **(A) Open rows.** A row of level `G` is linked to a closed row with at most `max(G, 2(d − 1))` rungs, at
   most `max(G − 1, 2(d − 1))` if its ends are two lines apart or more; or it is linked to a row with `d − 1` rungs.
-- **(B) Tight closed rows without a box. OPEN.** Such a closed row, with `L > 2(d − 1)` rungs, is linked to a row
-  with `L − 2` rungs whose ends are at most two lines apart. ("Tight" is defined in the next part.)
+- **(B) Tight closed rows without a box.** Such a closed row, with `L > 2(d − 1)` rungs, is linked to a row
+  with `L − 2` rungs whose ends are at most two lines apart. ("Tight" is defined in the next part.) **Proved on paper**:
+  "Every closed row comes down".
 - **(C) Low closed rows.** A closed row with at most `2(d − 1)` rungs is linked to a row with `d − 1` rungs. Proved
-  below for the closed rows that do not wind round the lines; **OPEN** for the others.
+  below for the closed rows that do not wind round the lines and for some others. No longer needed.
 
-**(A), (B) and (C) together give that all rows are linked.** Proof. By (A) a row is linked to a row with `d − 1`
-rungs, and we stop, or to a closed row. Let this closed row have `L > 2(d − 1)` rungs. By (B), or by "Closed rows
-that are not tight" or "A box is enough" below, it is linked to a row with `L − 2` rungs whose ends are `e ≤ 2`
-lines apart. If `e ≤ 1` its level is at most `L − 1`; if `e = 2` its level minus 1 is `L − 1`. In both cases (A)
-leads to a row with `d − 1` rungs or to a closed row with at most `max(L − 1, 2(d − 1))` rungs. So after finitely
-many rounds we have a row with `d − 1` rungs, or a closed row with at most `2(d − 1)`, and then (C) gives a row with
-`d − 1` rungs. All of those are linked (`linked_of_fewest_rungs`). ∎
+With `d` in the place of `2(d − 1)` in (A), (A) alone gives that all rows are linked. Proof. By (A) a row is linked to a
+row with `d − 1` rungs, and we stop, or to a closed row. If it has `L > d` rungs, it is linked to a row with `L − 2` rungs
+whose ends are `e ≤ 2` lines apart ("Every closed row comes down"). If `e ≤ 1` its level is at most `L − 1`; if `e = 2`
+its level minus 1 is `L − 1`. So (A) leads to a row with `d − 1` rungs or to a closed row with at most `max(L − 1, d)`
+rungs. After finitely many rounds `L ≤ d`, and we end as above. ∎ But (A) then only says the same thing in other words:
+if all rows are linked, each is linked to a row with `d − 1` rungs. It is a statement of its own only with a limit on the
+level on the way, and small limits fail ("What is left, on two routes"). So (I) and (II) take its place.
 
 ### Closed rows that are not tight (paper proof; its two moves are in Lean)
 
@@ -597,7 +616,7 @@ s`, which gives `p' … q' q p … s` (`box_end_q`). If it is `q'`, with the run
 q' q … p`: at `p'` add `p' q'`, remove `u q'`, which gives `u … p' q' q … p` (`box_end_q'`). Both have `L − 2` rungs
 and ends at most two lines apart. ∎
 
-So only the tight closed rows without a box are left in (B). `BackbiteTight.lean` has ways down for several shapes
+So only the tight closed rows without a box are left in (B); "Every closed row comes down" settles them on paper. `BackbiteTight.lean` has ways down for several shapes
 of them. On a collection of 3 133 such closed rows, these lemmas apply to 2 841, by computation (no script is kept
 for that count).
 
@@ -659,7 +678,8 @@ rungs `a (0 → 1)`, `b (1 → 0)`, `c (0 → 1)`, and the remaining `d − 1` s
   rungs directly (and `level = d`).
 
 This completely settles case (C) for **`d = 4`** (`L ∈ {4, 6}`) and **`d = 5`** (`L ∈ {5, 7}`), and for `L = d + 2`
-at every `d ≥ 4`, `N ≥ 3`, and every shift. For `d + 4 ≤ L ≤ 2(d − 1)` (starting at `d = 6`, `L = 10`), (C) remains open.
+at every `d ≥ 4`, `N ≥ 3`, and every shift. For `d + 4 ≤ L ≤ 2(d − 1)` (starting at `d = 6`, `L = 10`), (C) is not
+proved, and it is no longer needed: "Every closed row comes down" lowers these rows by two rungs too.
 
 ### Separate boxes (paper proof with a finite check by computer, not in Lean)
 
@@ -768,6 +788,296 @@ rows on a note clock of `3m` notes with steps 3 and `m`: for 15 notes, 0 5 8 11 
 computation, for `m ≤ 15`, no shorter way at level at most `L` leads to a closed row with fewer rungs. So we expect
 no bound on the number of backbites that holds for all closed rows. `scripts/backbite_boxes.py zigzags` follows the
 lemma on these and on random closed rows.
+
+### Every closed row comes down (paper proof, not in Lean)
+
+Here `d = 1` is allowed: one line that holds all the notes, its rungs joining notes of that line. `N ≥ 3`, every
+note has four different neighbours, and there is no other condition. The torus of the picture is the plane of the
+pairs (`t`, `l`), where (`t`, `l`) stands for the note `ta + lb`, divided by the pairs that stand for the note 0:
+`n` notes, `2n` edges, `n` squares. "Right" is `+a`, "down" is `+b`, from the line `l` to the line `l + 1`.
+
+A **staple** is four notes that follow each other in the row and go round a square: rung, rail, rung.
+
+**Theorem 1.** A closed row with `L > 0` rungs and no parallel gap, no box and no staple has all its rungs in one
+direction.
+
+**Theorem 2.** Every closed row with `L > d` rungs is linked, never above the level `L`, to a row with `L − 2` rungs
+whose ends are at most two lines apart.
+
+This settles (B), and it needs neither its condition `L > 2(d − 1)` nor `d ≥ 2`.
+
+**Proof of Theorem 1.** Direct the closed row `C`. As there is no parallel gap, no run has one note, every gap joins
+an exit to an entry, and all runs of one line are read the same way. Every line has a gap, or it would be all of `C`
+and `L = 0`.
+
+*Step 1: across a gap the directions agree.* Let `x` be an exit, left downwards by `x → y`, and `n` the entry across
+its gap. Let `z` be the note below `n`; it is next to `y`, and `x`, `n`, `z`, `y` are four different notes. Suppose
+`n` is entered from below, by `z → n`. If the rail `y z` is a gap, the four notes are a box. If it is used, `C`
+reads `x y z n`: a staple. So `n` is entered from above, that is, downwards. The same holds upside down.
+
+*Step 2: a gap changes side.* Say the line is read to the right and `x` is left downwards. `C` turns right at `x`,
+and the gap, which goes straight on, is on the left of `C`. At `n`, `C` comes down and turns left, and the gap,
+which comes from behind, is on its right. By reflection, every gap leaves `C` on one side and meets it on the other.
+So `C` does not separate the torus. Cut along `C`: an annulus made of the `n` squares glued along the unused edges,
+without a note inside, and every gap goes from one border to the other.
+
+*Step 3: no run is entered upwards and left downwards.* Suppose one is, from `e` in column `c₁` to `x` in column
+`c₂`, its line read to the right. Let `q` in column `c₁ − 1` and `n` in column `c₂ + 1` be across its gaps. By step
+1, `q` is left upwards and `n` is entered from above. The gaps `e q` and `x n` are different, since one and the same
+gap would join `x` to `e`, against step 1; and `q ≠ n`, an exit and an entry. So the run has at most `N − 2` notes.
+Both gaps end on this run, on its upper side, so they cut the annulus into two discs. Let `D` be the one with the
+run on its border. A gap inside `D` would have an end on the run between `e` and `x`; but the notes between have no
+gap, and `e` and `x` have only these two. So `D` is made of squares glued along rungs: one strip, between the line
+and the line above. The rungs above the notes from `e` to `x` are not used (`e` comes from below, `x` goes down, the
+others use two rails), and those above `q` and `n` are, so the strip goes from the column `c₁ − 1` to `c₂ + 1`. Each
+of the gaps `e q`, `x n` has `D` on one side only, and that is above it; so the upper rails of the strip, which have
+`D` below them, are none of these two, nor gaps inside `D`: they are used. So the line above (the same line if
+`d = 1`) has a run entered from `q` upwards and left downwards to `n`, two notes longer. Repeating, runs of at most
+`N − 2` notes would grow for ever. Upside down, no run is entered downwards and left upwards.
+
+So each run is left in the direction in which it was entered. Rungs and runs alternate along `C`, so all its rungs
+have one direction. ∎
+
+**Proof of Theorem 2.** *Parallel gap first*: "Closed rows that are not tight"; its first move also holds when a run
+of one note is at the gap. From here on there is none, so no run has one note. *Then a crossing*: the same part.
+*Then a box*: "A box is enough". Its proof uses `L > 2(d − 1)` only to leave out `d = 2`, `L = 2`, where `L = d`.
+For `d = 1` both gaps of the box are on one line. If they were the only ones, the two rungs would be read in the
+same direction, a parallel gap. With three gaps or more, one of the two runs ahead of the box ends at a gap that
+does not move; it loses a note at each slide, so the slides end.
+
+*A staple is a crossing.* Let `C` read `x y z n n₂ …`, with `x → y` and `z → n` the rungs. The rail `x n` is a gap,
+or `C` would have four notes. From `y`, `n` comes two notes later; the exit `q` across the gap of `y`, on the other
+side of `y`, comes after it. Written out: opened at `x y`, the row is `y z n n₂ … q q' … x`; add `x n`, remove
+`n n₂`: `y z n x … q' q … n₂`; at `y` add `y q`, remove `q q'`: `q' … x n z y q … n₂`, with `L − 2` rungs.
+
+Otherwise Theorem 1 applies. Say all rungs go down. Each line is left as often as it is entered, so all lines have
+the same number `k` of runs, `L = kd`, and `k ≥ 2` as `L > d`.
+
+*Two neighbouring lines read in opposite directions.* If not all lines are read the same way, some line `l` is read
+to the right and the next to the left. Take a rung `x → y` between them, in column `c`. From the note `n` across the
+gap of `x`, the row goes right to the next exit, in column `c' ≠ c` since `k ≥ 2`, goes down, and goes left. The
+notes of line `l` before that exit are not exits, so the notes below them are not entries, and the run goes on to
+column `c + 1`, next to the entry `y`: it ends there, at the exit `q` across the gap of `y`. So from `y` the row
+meets `n` before `q`: a crossing.
+
+*All lines read to the right* (reflect if to the left). Now `C` uses only `+a` and `+b`. Each note is entered from
+exactly one of two notes; so if `x` goes down, the note `x + b − a` does not go right, and it goes down too. (For
+Hamiltonian cycles made of two such steps this is well known: R. A. Rankin, "A campanological problem in group
+theory", Proc. Cambridge Philos. Soc. 44 (1948), 17-25, Lemma 1, p. 18; D. W. Morris, "On Cayley digraphs that do
+not have hamiltonian paths", [arXiv:1306.5443v1](https://arxiv.org/abs/1306.5443), Lemma 2.2, p. 3, who gives it to
+Housman.) So the exits, and the entries, are carried to themselves by the move `D`: one line down, one note left;
+and a run has as many notes as its image. Let `T` send an exit to the next one on `C`, and `σ` to the next one on
+its line, to the right. The runs that follow an exit `x`, on `C` and on its line, begin at `x + b` and `x + a`, so
+`D` carries the second to the first, and `T = Dσ`. `D` and `σ` commute, so all three do. `T` is one cycle of length
+`L`; so `σ = T^s` with `0 ≤ s < L`, and `s ≠ 0` as `k ≥ 2`. Also `s ≠ 1`, or `D` would fix the exits and `a = b`.
+Put `δ = L − s ≥ 1`; then `D = T^(1 + δ)`.
+
+Take an exit `x`, whose run has `g` notes; `2 ≤ g ≤ N − 2`, as its line has another run, of two notes or more. Give the runs the numbers 1 to `L` in the order of `C`,
+from the one after `x`; the run of `x` has the number `L`, also written 0. For `i ≥ 0` let
+
+- `m_i` be the exit `i + 1` steps "one line up, one note right" from `x`, and `m₋₁ = x`: its run has `g` notes, and
+  the number `s_i = s − 1 − i(δ + 1)` as long as this is not negative;
+- `n_i` be the note to the right of `m_i`, and `n₋₁` that of `x`: an entry, with the rung `m_(i+1) → n_i`; its run
+  has the number `s_i − δ` modulo `L`, and that of `n₋₁` the number `s`;
+- `e_i` be the note `2i + 1` to the left of `m_(i−1)`, and `u_i` the note `2i + 2` to the left of `m_i`: `e_i u_i`
+  is a rung, `u_i` above, and `e_(i+1)` is just left of `u_i`; `u₋₁ = x`.
+
+The indices are the true `i`, also when `m_i` comes back to a note already met. Open `C` at the rail `e₀ x`, add
+`x n₋₁`, remove `m₀ n₋₁`. There are `L − 1` rungs, the ends are `m₀` and `e₀`, and the row reads: the runs `s₀` to 1
+backwards, `x`, then the runs `s` to `L − 1` and `L` without `x`, forwards. Below, "front" is the first end and
+"back" the last.
+
+**(i) All runs have two notes.** The front takes the rail to its right, again and again. For `j = 1, 2, …`, as long
+as the run met has a number `s₀ − jδ ≥ 1`, it is read backwards: the rail beyond its entry goes, and the front is
+the exit of that run, on the same line. The first time the number is 0 or less, it is more than `−δ`, so modulo `L`
+it is more than `s`: the run is among those read forwards and is not the first of them. Its entry is met by its
+rung, and that rung goes: `L − 2` rungs, ends at most two lines apart. If the number is exactly 0 the run is that of
+`x`, and its entry `e₀` is the back end of the row: this is a backbite onto the other end, which is allowed (it
+closes the row and opens it at the next edge).
+
+**(ii) Some run has three notes or more.** Take `x` at the end of such a run. *State `S_j`*, `j ≥ 0`, with
+`s_j ≥ 1`: `L − 1` rungs, and the row reads
+
+    [m_j … x, backwards: the runs s_j to 1, then x] [n₋₁ … e₀] [u₀ … m₀] [n₀ … e₁] … [u_(j−1) … m_(j−1)] [n_(j−1) … e_j]
+
+with all blocks after the first forwards. `S₀` is the row above. The rungs of `C` that are not in it are
+`m_r → n_(r−1)`, `r ≤ j`; the ends are on neighbouring lines. Try, in this order:
+
+1. *If `s_j − δ ≤ 0`*, the run of `n_j` has the number `L + s_j − δ > s`: `n_j` is read forwards and met by its
+   rung. Add `m_j n_j`; that rung goes: `L − 2` rungs, ends at most two lines apart.
+2. *If `g = 2j + 2`* (so `j ≥ 1`), `e_j` is an entry. The note `q` to its left is an exit, with the number
+   `s_(j−1) + δ ≤ s₀ + δ = L − 1`, read forwards. The rung after `q` is still there: otherwise `q = m_r`, the two
+   numbers, both from 1 to `L − 1`, would be equal, and `δ` would be a multiple of `δ + 1`. At the back add `e_j q`;
+   that rung goes: `L − 2` rungs, ends at most two lines apart.
+3. *Otherwise* `g ≥ 2j + 3`. At the back add the rung `e_j u_j`; `u_j` is in the first block. The edge that goes is
+   the rail `u_j e_(j+1)`, which leaves `L` rungs and both ends on one line; or, if `g = 2j + 3`, the rung into the
+   entry `u_j`, still there as no rung of the first block has gone, which leaves `L − 1` rungs and ends on
+   neighbouring lines. Now `n_j` is met by its rung. At the front add `m_j n_j`, remove `m_(j+1) n_j`. If
+   `g = 2j + 3` there are `L − 2` rungs and both ends are on one line. Otherwise this is `S_(j+1)`, if
+   `s_(j+1) ≥ 1`.
+
+`s_j` falls by `δ + 1` each time, so this ends, or comes to `s_(j+1) = 0`, that is, `m_(j+1) = x`. Then go on,
+without trying 1 again, with `J = j + 2`. This is the order of `D`, so `J ≥ 2`, `m_(i+J) = m_i`, and `J(δ + 1) = L`.
+*State `S_i`*, `i ≥ J − 1`: `L − 1` rungs, and the row reads, all blocks forwards,
+
+    [u_(i−J) … m_(i−J)] [n_(i−J) … e_(i−J+1)] [u_(i−J+1) … m_(i−J+1)] … [n_(i−1) … e_i]
+
+The rungs of `C` that are not in it are the `J` rungs before the notes `n_r`; the ends are on neighbouring lines.
+
+4. *If `g = 2i + 2`*, go on as in 2: `e_i` is an entry and the note `q` to its left an exit. The rung after `q` is
+   there: otherwise `q = m_r`, so a power of `D` sends one exit to its image under `σ`. All powers of `T` that agree
+   on one exit are equal, so `σ`, and with it `T = Dσ`, would be a power of `D`; then `J = L` and `δ = 0`. So
+   `L − 2` rungs are reached, ends at most two lines apart.
+5. *Otherwise* `g ≥ 2i + 3`, three backbites. *Hop*: the front `u_(i−J)` takes the rail to `e_(i−J+1)` on its left;
+   the rail beyond goes, and the front is the note `f` to the left of `e_(i−J+1)` (it is on the run, as
+   `2(i − J) + 4 ≤ 2i < g`). *Flip*: at the back add the rung `e_i u_i`; `u_i` is on the run of `f`, to its left,
+   and this run is now read from `f` leftwards; the rail `u_i e_(i+1)` goes, which leaves `L` rungs and both ends on
+   one line; or, if `g = 2i + 3`, the rung into `u_i`, still there by the argument of 4, for `T⁻¹`. *Zip*: at the
+   front add `f e_(i−J+1)`; `e_(i−J+1)` is now met by the rung `u_(i−J+1) e_(i−J+1)`, which goes. If `g = 2i + 3`
+   there are `L − 2` rungs and both ends are on one line. Otherwise this is `S_(i+1)`.
+
+`i` grows and `g` is fixed, so this ends. The level never went above `L`. ∎
+
+By computation (no script is kept): a program written from this text followed the last part on 28 531 closed rows of
+5 to 259 notes that use only `+a` and `+b`, 357 769 backbites, with every row compared to the lists above. Both
+theorems hold for every pair of steps with 7 to 18 notes (1 025 064 openings of closed rows).
+
+### Every row closes, for two odd steps (paper proof, not in Lean)
+
+**Theorem.** Let `n` be even, `a` and `b` odd with no common divisor of `a`, `b` and `n`, and let every note have
+four different neighbours. Then every row is linked to a closed row.
+
+It says nothing of the number of rungs of the closed row, nor of those on the way. The proof holds for every grid on
+a torus with four different neighbours at each note and notes in two colours.
+
+**The picture.** Draw each even note `x` as a square **cell** with the corners `x + a`, `x + b`, `x − a`, `x − b` in
+this order, and each odd note as a **point**. The side of `x` from `x + a` to `x + b` is also a side of the cell
+`x + a + b`, and so on: the cells tile a torus, each has four different corners, and four different cells are round
+each point. Two cells can share two sides (steps 1 and 3 on 8 notes); below a "side" is a side of the tiling, not a
+pair of points. Cells and points can change places. A row goes from cell to point to cell; one end is a cell `x`,
+the other a point `z`.
+
+Suppose that no row linked to the given one closes. The rows linked to it are called its class.
+
+**Lollipops.** Let `c` be a cell that touches `z` and is not next to it in the row; `c ≠ x`, or the row would close.
+Add the edge `z c`. This gives a loop through `c` with a tail from `c` to `x`: a **lollipop** with the head `c` and
+the front `x`. The head has three edges, the front one, every other note two. Without one or the other of the loop
+edges at `c` it is a row, and both rows are in the class: one backbite at the point end leads from one to the other.
+
+*Moves.* Join `x` to a point `w` that it touches and that is not next to it. If `w` is on the tail, remove the edge
+at `w` on the side of `x`. If `w` is on the loop, **either** of its two edges can be removed: cut the loop at `c` on
+the right side, make the backbite, and put the edge at `c` back. The other note of the removed edge is the new
+front. If `w` were next to `c` on the loop, cutting `c w` would give a row with the ends `w` and `x`, which closes;
+so this never happens, `c` is never the front, and it keeps its three edges.
+
+Fix `c`. Let `E` be the set of all the fronts reached by moves, and `U` the other cells; `c` is in `U`. A move adds
+an edge at the old front and removes one at the new front. So the edges at the cells of `U` never change: they are
+**frozen**.
+
+**(1) A point `w` that touches a cell `x` of `E` has at most one frozen edge; it has none if it is on the loop when
+the front is at `x`.** Put the front at `x`. The point `w` has two edges. If `x w` is one of them, one other is
+left. If `w` is on the tail, its neighbour on the side of `x` can become the front, so it is in `E`. If `w` is on
+the loop, both its neighbours can. As frozen edges are the same in all states, "at most one" holds always.
+
+**(2) The piece round the head is a disc.** Glue the cells of `U` along their common sides, and round a point if all
+its cells are in `U`. Let `Y` be the piece that contains `c`, with its border cut open: `f` cells, `i` inner points,
+`p` sides and `p` corners on the border, Euler number `χ` (at most 1 for a connected surface with a border, and 1
+only for a disc). `E` is not empty, so `Y` has a border, and across each
+border side there is a cell of `E`. A point can be several corners of the border; each edge enters `Y` at one of
+them, and by (1) at most one frozen edge enters at all of them together. Call a corner where one enters a **port**.
+The edges at the cells of `Y` are `2f + 1`; an inner point has two; so `2f + 1 = 2i + ports`. Counting corners and
+sides, `f = i + p/2 − χ`. So `ports = p − 2χ + 1`. As there are at most `p` ports, `χ ≥ 1`: `Y` is a disc, and all
+its corners but one, `q`, are ports.
+
+Inner points have two frozen edges, and cells of `Y` have all theirs. So the frozen edges in `Y` make paths from
+port to port through inner points, which do not meet each other, and one piece that contains `c`.
+
+**(3) No cell `x` of `E` touches both ports of a frozen path that avoids `c`.** Put the front at `x`. By (1) neither
+port is on the loop. So both are on the tail, and so is the path, as it avoids `c`. The port further from `x` has
+its neighbour on the side of `x` on this path. This is a cell of `U`, so not `x`; a move would make it the front.
+
+**(4) The loop is frozen, and its points are inner points of `Y`.** Three frozen branches leave `c`. Either two of
+them close up at `c`, and they are the loop, the only cycle of a lollipop, as claimed; or they end at three
+different ports, since a port has one frozen edge. Suppose this. They cut `Y` into three sectors, and `q` is on the
+border of one of them at most. In a sector without `q` there is no other frozen path: an innermost one would join
+two corners next to each other, and the cell of `E` across that side would touch both, against (3). So the ports of
+the two branches of this sector are next to each other, and the cell `x` of `E` across that side touches both. Put
+the front at `x`. Only one edge of `c` is on the tail, so one of the two branches starts along the loop. It stays on
+the loop up to its port, which has a frozen edge, against (1).
+
+**(5) The end.** Among all lollipops of the class, for all heads, take one with the longest loop `Q`; let `c` be its
+head and `x` its front. By (4) the points of `Q` are inner points of an open disc `Y`. Cut `Q` at `c`, hold `x`, and
+move the point end only.
+
+- *The end stays on `Q`.* The row is always a path through all of `Q` that ends at `c`, then the tail. Let the end
+  touch a cell `c'` that is not next to it in the row; `c' ≠ x`, as the row does not close. If `c'` were on the
+  tail, adding the edge would give a lollipop of the class whose loop has all of `Q` and `c'`: longer. So `c'` is on
+  `Q`, perhaps `c' = c`, and the backbite turns a part of the path through `Q`: the row is as before. So the set `Z`
+  of all the points reached by the end is on `Q`.
+- *The topology.* Change the places of cells and points: each point is now a square, whose corners are the four
+  cells round it. Let `X` be the union of the squares of `Z`. The square of an inner point of `Y` lies in the open
+  disc, so `X` does, and a closed disc `D'` in the open one contains `X` in its interior. The torus without `D'` is
+  connected, with Euler number −1; it lies in one piece `W` of the complement of `X`. The rest of `W` is in `D'`, a
+  flat piece with at least two borders, that of `D'` and one along `X`: Euler number at most 0. So `χ(W) ≤ −1`.
+- *The count.* As in (1), the edges at the points outside `Z` never change, and a cell `y` that touches a point `z`
+  of `Z` has at most one edge to such points: put the end at `z`; either `z y` is an edge of the row, or the
+  neighbour of `y` on the side of `z` can become the end. `x` touches no point of `Z`, so it is no corner of the
+  border of `W`. In a row all the points of `W` have two edges, and all inner cells two, except `x`, which has one.
+  With `p` corners on the border of `W`, the count of (2) gives `ports = p − 2χ(W) + [x in W]`, where the last term
+  is 1 or 0. (Here it is used that four cells are round each point.) As there are at most `p` ports, `χ(W) ≥ 0`.
+  This is a contradiction. ∎
+
+By computation (no script is kept): on all grids of this kind on a torus with 8 to 24 notes, 83 of them, 75 974 424
+rows, every class of rows has a closed row. The steps (1) to (4) held on 39 521 trapped classes of lollipops on
+irregular tilings of the torus by squares, where rows need not close. The case of (1) where `w` is on the loop, the
+three branches in (4) and the end of (5) cannot be met on examples: they rest on the argument.
+
+**Where it uses the two colours.** With one odd and one even step, or `n` odd, a note is a cell and a point at once.
+Whether every row closes is then OPEN.
+
+### A run of a closed row grows (paper proof, not in Lean)
+
+**Lemma.** Let a closed row contain a piece `S` of `k` rails of one line, `k ≤ N − 2`. Then it is linked, by opening
+it once and by one backbite, to a row that contains `S` and one more rail at an end of `S` chosen in advance.
+
+Proof. Let `u` be this end of `S`, and `t` the next note of the line beyond `u`; it is not on `S`, as `S` has
+`k + 1 ≤ N − 1` notes. If the rail `u t` is in the closed row, open it at an edge that is neither this rail nor in
+`S`. Otherwise open the closed row at its other edge at `u`: the row begins with `u` and all of `S`. Add `u t` and
+remove the edge before `t`. That edge is not in `S`, since `t` is not. ∎
+
+By computation it held in 1 411 676 cases (7 to 16 notes; no script is kept).
+
+So when `a` has no common divisor with `n` (one line), all rows are linked as soon as every row is linked to a
+closed row that contains a longest run of the row: by turns, close and lengthen, up to the row that uses only the
+step `a`, and all openings of that are linked.
+
+### What is left, on two routes
+
+**First route: closing and lowering.** (I) when the number of notes is odd or a step is even, and (II) for all steps, as stated in
+"The reduction". For two odd steps (I) is proved, so (II) alone is left; there it is even enough without the limit
+on the level. By computation (II) holds for every pair of steps with 7 to 18 notes, for 1 017 689 openings of closed
+rows with more than `d` rungs. Theorem 2 gives a row with two rungs fewer, but that row is open, and closing it
+again can cost rungs.
+
+**Second route: closing without breaking a run. OPEN.** Let `n` be even, `a` and `b` odd, `a` with no common divisor
+with `n`, and let a row contain a piece `S` of rails of the step `a`. *Then backbites that never remove an edge of
+`S` lead to a closed row.* With the lemma above this gives all rows for these steps. It asks for more than that all
+rows are linked. The proof of the last part does not carry over: an end that touches `S` may not be free to move.
+That `S` is straight must be used: with a bent path of five edges or more in its place, some rows do not close (by
+computation).
+
+**Two shortcuts that fail.**
+
+- *A small limit on the rungs of open rows.* On 62 notes with steps 1 and 29, the row 0 1 2 3 4 5 6 7 36 35 34 33 32
+  31 30 29 58 57 24 25 26 59 60 61 28 27 56 55 54 53 20 21 22 23 52 51 50 49 16 15 14 13 12 11 10 9 8 37 38 39 40 41
+  42 43 44 45 46 47 48 19 18 17 has `R = 11` steps of 29. Backbites that never go above `R + 2` such steps reach 353
+  rows. None of them is closed, and none has fewer than 11. With `R + 3` allowed, 7 backbites are enough. `R + 3`
+  fails in the same way on 78 notes (steps 1 and 37, a row with `R = 15`, 1 557 rows reached), and `R + 4` on 168
+  notes (steps 1 and 82, `R = 25`, 147 247 rows reached). So (I) is stated without a limit.
+- *Several lines, one after the other.* The second route would extend to more lines if a row could always close
+  while its full lines (all their `N − 1` rails in the row) stay full. It cannot. On 20 notes with steps 4 and 9
+  there are four lines of five notes, and the row 1 17 13 9 5 14 10 6 2 18 7 3 19 8 12 16 0 4 15 11 has three full
+  ones. Backbites that keep three full lines reach four rows, none of them closed.
 
 ### Open rows: what is known, and where proofs break
 
@@ -1490,10 +1800,9 @@ repository's history (commit `eca7a25`).
    for all n for steps a and 3a, a and 4a, 2a and 3a (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`,
    `BackbiteTwoThree.lean`), a coprime to n, and for a few pairs on 12 to 18 notes (`BackbiteFew.lean`). Proved for thirds, steps
    3a and 4a, a coprime to n, for all n (`BackbiteThirdsAll.lean`; "Thirds" above). For the
-   other pairs: "One end fixed" above, and the reduction to three statements, two of them open and one open in part
-   (with `L = d + 2`, covering `d = 4` and `d = 5`, settled on paper and its local moves and interval classification
-   in `BackbiteLowWinding.lean`; `d + 4 ≤ L ≤ 2(d − 1)` still open),
-   in "Two steps: paper proofs towards all rows". No plan yet for the other triples of moves.
+   other pairs: "One end fixed" above, and the reduction to two statements in "Two steps: paper proofs towards all rows": every row is linked
+   to a closed row (paper proof for an even number of notes and two odd steps, open otherwise), and every closed row above the least number of
+   rungs is linked to a closed row with fewer (open; on paper, to an open row with two rungs fewer). No plan yet for the other triples of moves.
 4. **For the site**: a corrected Lean statement of the conjecture, by GitHub issue, on the maintainer's go-ahead
    only.
 
