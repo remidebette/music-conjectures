@@ -13,8 +13,15 @@ graphs, with the answer yes.
 
 The steps need not reach all notes: if they do not, there is no row, and nothing to show.
 
+The smallest number of notes with such steps is 8 (`TwoOddSteps.four_lt` excludes 2 and 4; on 6 notes
+the odd steps are 1, 3, 5, with `3 + 3 = 0` and `5 = -1`).
+
 The proof has two halves: every row is linked to a settled closed row (`Tiles.exists_settled`), and
-any two settled closed rows are linked (`TwoOddSteps.linked_of_isRow`).
+any two settled closed rows are linked (`TwoOddSteps.linked_of_isRow`). It is written out in "All rows
+are linked, for two odd steps" of `notes/problems/arxiv-2610.05068.md`, with the older work on Euler
+tours that the second half is close to (L. Traldi, arXiv:1101.1246, Theorem 7, p. 3, and Definition 10,
+p. 4; C. Chun, I. Moffatt, S. D. Noble, R. Rueckriemen, J. Combin. Theory Ser. A 167 (2019), 7-59,
+Axiom 2.1, p. 4).
 -/
 
 @[expose] public section
@@ -24,9 +31,6 @@ namespace Backbite
 open SimpleGraph Tiles TwoOddSteps
 
 variable {n : ℕ} {a b : ZMod n}
-
-/-- The condition on the steps is met: 8 notes, steps 1 and 3. -/
-example : TwoOddSteps 8 1 3 := by constructor <;> decide
 
 /-- The steps `a` and `b` are the edges of the tiles. -/
 theorem TwoOddSteps.isGrid [NeZero n] (h : TwoOddSteps n a b) :
@@ -89,5 +93,13 @@ theorem backbiteLinked_of_twoOddSteps [NeZero n] (h : TwoOddSteps n a b) :
   obtain ⟨M, l', h1, h1'⟩ := exists_settled h.isBoard h.isGrid h4 hl
   obtain ⟨N, m', h2, h2'⟩ := exists_settled h.isBoard h.isGrid h4 hm
   exact (h1'.trans (h.linked_of_isRow h1 h2)).trans (h2'.symm hm)
+
+/-- The smallest case: 8 notes, steps 1 and 3. -/
+example : BackbiteLinked (circulantGraph {(1 : ZMod 8), 3}) :=
+  backbiteLinked_of_twoOddSteps (by constructor <;> decide)
+
+/-- A larger case: 34 notes, steps 3 and 5. -/
+example : BackbiteLinked (circulantGraph {(3 : ZMod 34), 5}) :=
+  backbiteLinked_of_twoOddSteps (by constructor <;> decide)
 
 end Backbite

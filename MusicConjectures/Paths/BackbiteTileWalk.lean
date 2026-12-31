@@ -22,8 +22,8 @@ which none or both of the two edges of the tile are taken by the row or pending 
 
 The count falls each time (`count_lt`), so the walk ends, at a settled closed row.
 
-This is step 1 of "All closed rows are linked, for two odd steps" in
-`notes/problems/arxiv-2610.05068.md`, from any row in place of a closed one.
+This is the first half of "All rows are linked, for two odd steps" in
+`notes/problems/arxiv-2610.05068.md`.
 -/
 
 @[expose] public section
