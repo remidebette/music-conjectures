@@ -696,8 +696,10 @@ bound beyond counting).
   `a - c` of at most one ordered pair of `S`, and an element of order 2 of at most two (`a - c`
   and `c - a`, since `a + a = c + c` is allowed): `N (N - 1) ≤ n + t - 2`. For `(ℤ / 8) ^ k`,
   `t = 2 ^ k`: at most 3, 8, 23, 64 elements for `k = 1, 2, 3, 4`. Counting in the classes
-  modulo a subgroup gives the same and no more: by the Cauchy–Schwarz inequality it says that
-  a set near the bound is spread evenly over the classes.
+  modulo a subgroup gives the same bound: by the Cauchy–Schwarz inequality it says that
+  a set near the bound is spread evenly over the classes. Since the numbers of elements in the
+  classes are integers it can exclude a little more, next to the bound only (below: 23 for
+  `k = 3`).
 - **The two notions differ here.** The table of searches above was computed with the strict
   notion, where the sums `a + a` are distinct too; its sets are Sidon sets in the sense of
   Babai and Sós, and its values stay lower bounds. With the notion of Babai and Sós itself, a
@@ -1231,7 +1233,8 @@ bound beyond counting).
   this kind there.
 - **Exact search.** A search of all sets that contain 0 and a given element of order 8 (every
   set of more than 8 elements can be moved to one) did not finish for the sizes 19 to 23 in
-  `(ℤ / 8) ^ 3` (90 seconds and 30 to 100 million nodes each): the maximum there is 21, 22 or 23.
+  `(ℤ / 8) ^ 3` (90 seconds and 30 to 100 million nodes each): the maximum there is 21 or 22
+  (23 is excluded by the class sizes, below).
   An estimate of the whole search by random descents (Knuth's method) gives about `3 · 10 ^ 16`
   nodes for 23 and more than `3 · 10 ^ 17` for 22: out of reach as it stands.
 - **A set of 22 has no symmetry of order 3 or 7.** A complete search among the sets that are
@@ -1241,11 +1244,77 @@ bound beyond counting).
   ring). This covers every map `x ↦ A x + b` of order 3 or 7, since the group of these maps has
   `512 · 168 · 2 ^ 18` elements, so its subgroups of order 3 are conjugate, and so are those of
   order 7. The set `T* ∪ 5 T* ∪ 6 T*` of 21 elements has both symmetries (and `x ↦ 5 x`). So a
-  set of 22 or 23 elements, if there is one, is kept only by a group of maps whose order is a
+  set of 22 elements, if there is one, is kept only by a group of maps whose order is a
   power of 2. The same search for two maps of order 2 (`x ↦ 5 x`, `x ↦ 3 x`) did not finish in
   9 minutes (19 and 15 elements reached); `x ↦ -x` keeps at most 2 elements.
+- **Class sizes exclude 23 for `k = 3`.** (Our argument, on paper and by enumeration; not in
+  Lean.) Let `m_x` be the number of elements of `S` in the class `x` of `G / 2 G = (ℤ / 2) ^ k`.
+  The ordered pairs of `S` whose difference is in the class `c` number `Σ_x m_x m_(x + c)`. For
+  `c ≠ 0` the `4 ^ k` elements of the class have order 8 and each is a difference once at most:
+  `Σ_x m_x m_(x + c) ≤ 4 ^ k`; for `c = 0`, `Σ_x m_x (m_x - 1) ≤ 4 ^ k + 2 ^ k - 2`
+  (`SidonClassCount.lean`). Their sum is the counting bound. For `k = 3` and `N = 23` the left
+  sides add to `23 · 22 = 506` and the right sides to 518: write `e_c ≥ 0` for what is missing in
+  the class `c`, so `Σ_c e_c = 12`. For `λ ≠ 0` in `(ℤ / 2) ^ 3` put
+  `f(λ) = Σ_x (-1) ^ (λ · x) m_x`, an odd integer since `N` is odd. Then
+  `f(λ) ^ 2 = Σ_c (-1) ^ (λ · c) Σ_x m_x m_(x + c) = 29 - Σ_c (-1) ^ (λ · c) e_c`, a number
+  between 17 and 41, so `f(λ) = ± 5` for each of the seven `λ`. Hence
+  `8 m_x = 23 + 5 t_x` with `t_x` a sum of seven signs: `t_x` is 5 or -3 and `m_x` is 6 or 1,
+  so three classes have 6 elements and five have 1, and `Σ_x m_x ^ 2 = 113`. But
+  `8 Σ_x m_x ^ 2 = 23 ^ 2 + 7 · 25` gives 88. So `(ℤ / 8) ^ 3` has no Sidon set of 23 elements in
+  the sense of Babai and Sós, and its maximum is 21 or 22. The enumeration of all lists of eight
+  class sizes agrees: none for 23, 18,188 for 22 (37 up to order, from `8, 2, 2, 2, 2, 2, 2, 2`
+  to `3, 3, 3, 3, 3, 3, 2, 2`), and for `k = 2` none for 9 (`scripts/sidon_class_profiles.py
+  classes`).
+- **The same count does not decide 22, and gives nothing for larger `k`.** One digit finer, with
+  the classes modulo `4 G` (at most `2 ^ k` ordered pairs for each class but 0, at most
+  `2 (2 ^ k - 1)` inside the classes), lists of class sizes exist for 22 elements (`finer 3 22`).
+  For `k = 5` a list of class sizes modulo 2 exists at the counting bound 181 (`find 5 181`):
+  the exclusion of 23 uses that only 12 differences may be missing. In general, for a set of
+  `c √n` elements and any subgroup `H`, the pairs counted in a class of `G / H` are on average
+  `c ^ 2` times what the class allows, whatever the size of `H`: for `c < 1` fixed these counts
+  have room at every scale, and passing to a subgroup or to a quotient does not help.
+- **In the literature.** Babai and Sós write that they know no class of groups where fewer than
+  about `√n` elements are forced (Remark 3.3, p. 105). The bound 23 for `(ℤ / 8) ^ 3` is the
+  count of differences (Bajnok, Proposition C.7, p. 152, for the strict notion), and which
+  powers of a cyclic group reach that count is asked there as an open problem (Problem C.22,
+  p. 155). The bounds found with a constant below that count sort the elements by the classes
+  of a subgroup, as above, in groups that are not abelian (Byrne and Tait, Propositions 5 and 6,
+  pp. 16 and 18). The exclusion of 23 by the class sizes was not found in the sources checked.
+- **What a proof of an upper bound below `c √n` would have to use** (our reading). (1) The three
+  digits: the cyclic group of order `8 ^ k`, `(ℤ / 4) ^ (3 k / 2)` and `(ℤ / 2) ^ (3 k)` (`k`
+  even) have the same order and Sidon sets of about `√n` elements, so an argument that does not
+  tell `(ℤ / 8) ^ k` from them fails. (2) More than pairs: every count of differences, with or
+  without characters, is satisfied by the numbers that a set of `0.01 √n` elements would give
+  (above, and the two-point and three-point programmes of `green31-exotic-directions.md`). (3) A
+  way to pass from a thin set to a full one: none was found. A product of two Sidon sets is not
+  a Sidon set (`(a, b) + (a', b') = (a, b') + (a', b)`), so a set of small density in one group
+  gives nothing in a power of it; and a Sidon set may be spread evenly over the classes of
+  every subgroup, so a set that is not spread gives no gain either.
+- **Other ways to a contradiction, tried and left.** (a) *Parity.* Where the sums of two
+  elements with a given sum of classes must fill a whole class of `4 G`, the sum of all of them
+  is the sum of all elements of `(ℤ / 2) ^ k`, which is 0: a condition without unknowns, of the
+  kind that forbids planar functions on groups of even order. It needs a class that is full, so
+  again a set next to the counting bound. For sets that are the image of `(ℤ / 2) ^ a` under a
+  map of degree at most 3 the coincidences are the solutions of `k` equations of degree 2 and `k`
+  of degree 3 in `4 a` unknowns; the divisibility of the number of solutions that follows
+  (Chevalley–Warning) is met by the `2 ^ (2 a)` solutions that are no coincidence. (b) *Digit by
+  digit.* Counting what the sum of two elements tells about them, one digit at a time, gives
+  the counting bound with equality allowed at each digit. (c) *The step from two digits to
+  three as a condition on the third digit.* For a set known modulo 4, the third digits
+  `z_a ∈ (ℤ / 2) ^ k` must make `z_a + z_b + z_c + z_d` differ from a carry for each coincidence
+  `a + b = c + d` modulo 4: conditions "not equal to", which a relation among them cannot
+  contradict when `k ≥ 2`, unless a whole class is filled as in (a). (d) *Sets given by one map of
+  degree 3 on a cube.* A search on the coefficients (`scripts/sidon_cube_degree3.cpp`) finds a
+  Sidon set for `a = k + 1 = 4` (16 elements, checked by a separate program) and stops at 1
+  coincidence for `a = k + 1 = 5`, 12 for
+  `a = k + 1 = 6`; for `a = k + 2` it stays at 361 (`k = 4`) and 797 (`k = 5`), where a random
+  set of that size has about 500 and 1000. The Teichmüller set with one translated copy `(1 + 2 c) T + g` of
+  it, an image of this kind with `a = k + 1`, is a Sidon set for no `c` and `g` when `k = 3, 4`
+  (`scripts/sidon_two_blocks.py`). The search is too weak to conclude: the question
+  whether such an image has at most `2 ^ (k + 1)` elements stays open, and would be a proof of
+  the obstacle for sets given by formulas.
 - **Reading.** In the three cases where the maximum is known or nearly known, it is at or near
-  the counting bound (3 of 3, 8 of 8, at least 21 of 23), so the small cases give no sign of an
+  the counting bound (3 of 3, 8 of 8, 21 or 22 of 23), so the small cases give no sign of an
   upper bound below `c √n`; and no argument beyond counting was found. Since the question allows
   `c = 0.01`, such an argument would have to hold far from the sets of full size, where the
   known obstructions (the relative difference sets of `green31-sidon-open-region.md`) say
@@ -1262,13 +1331,15 @@ Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
 `scripts/sidon_check_words.py`,
 `scripts/sidon_teichmuller_table.py`, `scripts/sidon_cube_orbits_shape.cpp`,
 `scripts/sidon_difference_family_blocks.py`, `scripts/sidon_translated_orbits.cpp`, `scripts/sidon_sum_slices.py`, `scripts/sidon_formula_families.py`,
+`scripts/sidon_class_profiles.py`, `scripts/sidon_cube_degree3.cpp`, `scripts/sidon_two_blocks.py`,
 `scripts/sidon_three_orbits_twist.py` (the twists `γ` of the second family) and
 `scripts/sidon_three_orbits_zero.py` (the pairs `(α, b)` of the family with 0).
 
 ## Sources
 
 - L. Babai, V. T. Sós, *Sidon sets in groups and induced subgraphs of Cayley graphs*, European J.
-  Combin. 6 (1985), 101–114: Proposition 4.1, p. 105 (the cube root bound).
+  Combin. 6 (1985), 101–114: Proposition 4.1, p. 105 (the cube root bound); Remark 3.3, p. 105
+  (no class of groups known where fewer elements are forced).
 - C. D. Godsil, W. Imrich, *Embedding graphs in Cayley graphs*, Graphs and Combinatorics 3
   (1987), 39–43: Theorem 3.1, p. 42 (the constants, and the one for abelian groups of odd order).
 - A. Forey, J. Fresán, E. Kowalski, *Sidon sets in algebraic geometry*, arXiv:2301.12878, p. 8
@@ -1301,7 +1372,8 @@ Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
 - R. A. Duke, H. Lefmann, V. Rödl, *On uncrowded hypergraphs*, Random Structures Algorithms 6
   (1995), 209–212: Theorem 2, p. 210, Theorem 3, p. 211.
 - B. Bajnok, *Additive combinatorics: a menu of research problems*, arXiv:1705.07444,
-  Conjecture C.29, p. 157 (`c √n` for abelian groups of odd order).
+  Conjecture C.29, p. 157 (`c √n` for abelian groups of odd order); Proposition C.7, p. 152
+  (the count of differences); Problem C.22, p. 155 (the powers of a cyclic group that reach it).
 - J. Verstraëte, C. Wilson, *Independent sets in hypergraphs*, arXiv:2409.19908: Theorem 1,
   p. 2 (the theorem on hypergraphs with no cycle of length 3, whose proof the Lean follows).
 - I. Z. Ruzsa, *An infinite Sidon sequence*, J. Number Theory 68 (1998), 63–71: pp. 64–66 and
