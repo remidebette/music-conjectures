@@ -1,33 +1,41 @@
 module
 
 public import MusicConjectures.Paths.ColumnRooms
+public import MusicConjectures.Paths.EvenOrderAnyIndex
 public import MusicConjectures.Paths.FewTours
 public import MusicConjectures.Paths.NearbyHeights
 public import MusicConjectures.Paths.OddOrderStep
+public import MusicConjectures.Paths.OrderFourStep
 public import MusicConjectures.Paths.OrderSixColumns
 
 /-!
-# A step of order 6, 8 or more, with at least 54 classes
+# A step with enough classes for its order
 
-* **`LiftedTours.isHamiltonDecomposableInto_of_many_classes`**: `s` is an element of a finite
-  commutative group, of order `m = 6` or `m ≥ 8`, and there are at least 54 classes modulo its
-  multiples. Six elements, with the opposite of each, are in six different classes, none in the
-  class of 0; with `s` they generate the group. The graph splits into four Hamilton cycles.
+* **`LiftedTours.isHamiltonDecomposableInto_of_enough_classes`**: `s` is an element of a finite
+  commutative group, of order `m ≥ 4`, with enough classes modulo its multiples
+  (`EnoughClasses`): 54, whatever the order, or 45 if that is 17 more than the order
+  (`TwoStacks`), or the smaller numbers of the files on small orders. Six
+  elements, with the opposite of each, are in six different classes, none in the class of 0; with
+  `s` they generate the group. The graph splits into four Hamilton cycles.
 
 In `OddOrderStep.lean` and `EvenOrderAnyIndex.lean` the number of classes grows with `m`: each tour
 of a bundle but one has its own square, between its own two classes. Here two of the bundles have at
 most 8 such squares each, whatever `m` is. They are between classes of a set `S` with at most 17
 elements, and with squares of the first bundle they make a tree on the classes. The other tours of
 each bundle are joined by a stack of squares between three classes only (`TowerSquares.lean`), which
-are not in `S`, nor in the stack of another bundle. In these classes the squares of the first bundle
-touch only neighbouring places (`NearbyHeights.lean`), so that the stacks leave out few tours. The
-tree makes one tour of `s`, and the stacks keep it.
+are not in `S`, nor in the stack of another bundle. If there are 17 classes more than the order, the
+first bundle has a square in enough columns to need no stack, and 45 classes are enough for the two
+other stacks; fewer are enough if the bundles have few tours (`TwoStacks`). In these classes the
+squares of the first bundle touch only neighbouring places (`NearbyHeights.lean`), so that the
+stacks leave out few tours. The tree makes one tour of `s`, and the stacks keep it.
 
 For `m = 6` no bundle but the first one needs a stack, and the tree is the one of
 `OrderSixColumns.lean`.
 
 * `exists_first_bundle`: which bundle comes first, and when one more square is needed.
 * `exists_three_apart`: three classes in a row, away from a small set.
+* `isHamiltonDecomposableInto_of_bundles_enough`: the theorem for any three bundles, that may join
+  the same classes.
 -/
 
 @[expose] public section
@@ -145,13 +153,16 @@ theorem card_enter {Q : Type*} [DecidableEq Q] {μ : Equiv.Perm Q} {S K : Finset
       exact Or.inl (by simpa using (h p hp).1)
     · exact Or.inr (Finset.mem_sdiff.2 ⟨hq, k⟩)
 
-/-- **Three stacks**, each on three classes in a row, away from `S` and from each other. -/
+/-- **Three stacks**, each on three classes in a row, away from `S` and from each other. If the
+first one is empty, its classes may be in `S`, and fewer classes are enough. -/
 theorem exists_three_stacks {Q : Type*} [Fintype Q] [DecidableEq Q] {μ : Fin 3 → Equiv.Perm Q}
-    {S K₁ K₂ : Finset Q} (h0 : 3 * S.card < Fintype.card Q) (S1 : ∀ q ∈ K₁, q ∈ S ∧ μ 1 q ∈ S)
+    {S K₁ K₂ : Finset Q} {empty : Prop} (S1 : ∀ q ∈ K₁, q ∈ S ∧ μ 1 q ∈ S)
     (S2 : ∀ q ∈ K₂, q ∈ S ∧ μ 2 q ∈ S)
-    (h1 : 3 * S.card + 9 < Fintype.card Q + 2 * K₁.card)
-    (h2 : 3 * S.card + 18 < Fintype.card Q + 2 * K₂.card) :
-    ∃ p0 p1 p2, (p0 ∉ S ∧ μ 0 p0 ∉ S ∧ μ 0 (μ 0 p0) ∉ S) ∧
+    (h : 3 * S.card < Fintype.card Q ∧ 3 * S.card + 9 < Fintype.card Q + 2 * K₁.card ∧
+        3 * S.card + 18 < Fintype.card Q + 2 * K₂.card ∨
+      empty ∧ 18 < Fintype.card Q ∧ 3 * S.card < Fintype.card Q + 2 * K₁.card ∧
+        3 * S.card + 9 < Fintype.card Q + 2 * K₂.card) :
+    ∃ p0 p1 p2, (empty ∨ p0 ∉ S ∧ μ 0 p0 ∉ S ∧ μ 0 (μ 0 p0) ∉ S) ∧
       (p1 ∉ S ∪ {p0, μ 0 p0, μ 0 (μ 0 p0)} ∧ μ 1 p1 ∉ S ∪ {p0, μ 0 p0, μ 0 (μ 0 p0)} ∧
         μ 1 (μ 1 p1) ∉ S ∪ {p0, μ 0 p0, μ 0 (μ 0 p0)}) ∧
       (p2 ∉ S ∪ {p0, μ 0 p0, μ 0 (μ 0 p0)} ∪ {p1, μ 1 p1, μ 1 (μ 1 p1)} ∧
@@ -159,6 +170,33 @@ theorem exists_three_stacks {Q : Type*} [Fintype Q] [DecidableEq Q] {μ : Fin 3 
         μ 2 (μ 2 p2) ∉ S ∪ {p0, μ 0 p0, μ 0 (μ 0 p0)} ∪ {p1, μ 1 p1, μ 1 (μ 1 p1)}) := by
   obtain ⟨e1, E1⟩ := card_enter S1
   obtain ⟨e2, E2⟩ := card_enter S2
+  rcases h with ⟨h0, h1, h2⟩ | ⟨h, h0, h1, h2⟩
+  swap
+  · obtain ⟨p1, a1⟩ := exists_three_apart (μ 1) (X := S) (E := S \ K₁.image (μ 1)) E1 (by omega)
+    have c1 : ({p1, μ 1 p1, μ 1 (μ 1 p1)} : Finset Q).card ≤ 3 := Finset.card_le_three
+    have c2 := Finset.card_union_le S {p1, μ 1 p1, μ 1 (μ 1 p1)}
+    have c3 := Finset.card_union_le (S \ K₂.image (μ 2)) {p1, μ 1 p1, μ 1 (μ 1 p1)}
+    obtain ⟨p2, a2⟩ := exists_three_apart (μ 2) (X := S ∪ {p1, μ 1 p1, μ 1 (μ 1 p1)})
+      (E := S \ K₂.image (μ 2) ∪ {p1, μ 1 p1, μ 1 (μ 1 p1)}) (fun q hq => by
+        rcases Finset.mem_union.1 hq with h | h
+        · exact (E2 q h).imp (Finset.mem_union_left _) (Finset.mem_union_left _)
+        · exact Or.inr (Finset.mem_union_right _ h)) (by omega)
+    have c4 : ({p2, μ 2 p2, μ 2 (μ 2 p2)} : Finset Q).card ≤ 3 := Finset.card_le_three
+    have c5 := Finset.card_union_le {p1, μ 1 p1, μ 1 (μ 1 p1)} {p2, μ 2 p2, μ 2 (μ 2 p2)}
+    obtain ⟨p0, a0⟩ := exists_three_apart (μ 0)
+      (X := {p1, μ 1 p1, μ 1 (μ 1 p1)} ∪ {p2, μ 2 p2, μ 2 (μ 2 p2)})
+      (E := {p1, μ 1 p1, μ 1 (μ 1 p1)} ∪ {p2, μ 2 p2, μ 2 (μ 2 p2)})
+      (fun q hq => Or.inr hq) (by omega)
+    refine ⟨p0, p1, p2, Or.inl h, ?_, ?_⟩ <;>
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, not_or] at a0 a1 a2 ⊢
+    · obtain ⟨⟨⟨x1, x2, x3⟩, -⟩, ⟨⟨y1, y2, y3⟩, -⟩, ⟨z1, z2, z3⟩, -⟩ := a0
+      exact ⟨⟨a1.1, Ne.symm x1, Ne.symm y1, Ne.symm z1⟩,
+        ⟨a1.2.1, Ne.symm x2, Ne.symm y2, Ne.symm z2⟩,
+        a1.2.2, Ne.symm x3, Ne.symm y3, Ne.symm z3⟩
+    · obtain ⟨⟨-, x1, x2, x3⟩, ⟨-, y1, y2, y3⟩, -, z1, z2, z3⟩ := a0
+      exact ⟨⟨⟨a2.1.1, Ne.symm x1, Ne.symm y1, Ne.symm z1⟩, a2.1.2⟩,
+        ⟨⟨a2.2.1.1, Ne.symm x2, Ne.symm y2, Ne.symm z2⟩, a2.2.1.2⟩,
+        ⟨a2.2.2.1, Ne.symm x3, Ne.symm y3, Ne.symm z3⟩, a2.2.2.2⟩
   obtain ⟨p0, a0⟩ := exists_three_apart (μ 0) (X := S) (E := S) (fun q hq => Or.inr hq) (by omega)
   let X₁ := S ∪ {p0, μ 0 p0, μ 0 (μ 0 p0)}
   have cX₁ : X₁.card ≤ S.card + 3 := (Finset.card_union_le _ _).trans
@@ -187,19 +225,46 @@ theorem exists_three_stacks {Q : Type*} [Fintype Q] [DecidableEq Q] {μ : Fin 3 
             (fun h => Finset.mem_union_left _ (Finset.mem_union_left _ h))
         · exact Or.inr (Finset.mem_union_left _ (Finset.mem_union_right _ h))
       · exact Or.inr (Finset.mem_union_right _ h)) (by omega)
-  exact ⟨p0, p1, p2, a0, a1, a2⟩
+  exact ⟨p0, p1, p2, Or.inr a0, a1, a2⟩
 
 variable {A : Type*} [AddCommGroup A] {s : A} {m d : ℕ}
 
-set_option maxHeartbeats 1600000 in
-/-- **Three bundles modulo a step of order 6, 8 or more**, with at least 54 classes. -/
+/-- **Room for two stacks**: no bundle keeps more than `t` tours apart, there are `4 t + 9` classes
+or more, and `2 t - 1` more than the order. Since `t` may be 9 whatever the order, 45 classes are
+enough if that is 17 more than the order. -/
+def TwoStacks (m d : ℕ) : Prop :=
+  ∃ t ≤ 9, (∀ g, g ∣ m → labelsKept g ≤ t) ∧ 4 * t + 9 ≤ d ∧ m + 2 * t ≤ d + 1
+
+theorem labelsKept_le_nine (g : ℕ) : labelsKept g ≤ 9 := by unfold labelsKept; omega
+
+theorem TwoStacks.of_le (h : 45 ≤ d) (h' : m + 17 ≤ d) : TwoStacks m d :=
+  ⟨9, le_rfl, fun g _ => labelsKept_le_nine g, by omega, by omega⟩
+
+theorem TwoStacks.le (h : TwoStacks m d) : 4 * min m 8 + 9 ≤ d := by
+  obtain ⟨t, -, h, h', -⟩ := h
+  have := h m dvd_rfl
+  unfold labelsKept at this
+  omega
+
+/-- **Three bundles modulo a step of order 6, 8 or more**, with at least 54 classes, or with room
+for two stacks. -/
 theorem isHamiltonDecomposableInto_of_bundles_many_classes [Finite A] {G : SimpleGraph A}
-    (h8 : m = 6 ∨ 8 ≤ m) (hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d) (hd : 54 ≤ d)
+    (h8 : m = 6 ∨ 8 ≤ m) (hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d)
+    (hd : 54 ≤ d ∨ TwoStacks m d)
     {p : Fin 3 → ℤ → A} {c : Fin 3 → ℤ} (T : ∀ r, Tour s m d (p r) (c r))
     (dis : ∀ r r', r ≠ r' → Disjoint (graph s (p r)) (graph s (p r')))
     (hG : ∀ v w, G.Adj v w ↔ (∃ r, (graph s (p r)).Adj v w) ∨ (circulantGraph {s}).Adj v w) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 4 := by
   classical
+  obtain ⟨B, B9, hB, few, hd⟩ : ∃ B ≤ 9, (∀ g, g ∣ m → labelsKept g ≤ B) ∧
+      (∀ x ≤ m, 54 ≤ d ∨ x + 2 * B ≤ d + 1) ∧ 4 * B + 9 ≤ d := by
+    rcases hd with h | ⟨B, h1, h2, h3, h4⟩
+    · exact ⟨9, le_rfl, fun g _ => labelsKept_le_nine g, fun _ _ => Or.inl h, by omega⟩
+    · exact ⟨B, h1, h2, fun x hx => Or.inr (by omega), h3⟩
+  have B6 : 6 ≤ B := by
+    have := hB m dvd_rfl
+    unfold labelsKept at this
+    omega
   let _ : Fintype (A ⧸ AddSubgroup.zmultiples s) := Fintype.ofFinite _
   have dvd' : ∀ r, Int.gcd (c r) m ∣ m := fun r => by
     exact_mod_cast Int.gcd_dvd_right (c r) (m : ℤ)
@@ -229,6 +294,8 @@ theorem isHamiltonDecomposableInto_of_bundles_many_classes [Finite A] {G : Simpl
     simp only [t, labelsKept]; omega
   have cN : Fintype.card (A ⧸ AddSubgroup.zmultiples s) = d := by
     rw [← Nat.card_eq_fintype_card, hN]
+  have t5 : t 1 ≤ B := hB _ (dvd 1)
+  have u5 : t 2 ≤ B := hB _ (dvd 2)
   obtain ⟨t1, t2, t3, t4⟩ := ht 1
   obtain ⟨u1, u2, u3, u4⟩ := ht 2
   -- the columns of the tree
@@ -260,14 +327,15 @@ theorem isHamiltonDecomposableInto_of_bundles_many_classes [Finite A] {G : Simpl
     unfold endsAt
     refine add_le_add ?_ ?_ <;> split_ifs with h1 h2 <;> first | omega | exact absurd (sub1 h1) h2
   -- three times three classes, away from the squares
-  obtain ⟨p0, p1, p2, a0, a1, a2⟩ := exists_three_stacks (μ := μ) (S := S) (by omega) S1 S2
-    (by omega) (by omega)
+  obtain ⟨p0, p1, p2, a0, a1, a2⟩ := exists_three_stacks (μ := μ) (S := S)
+    (empty := g 0 ≤ K₀.card) S1 S2 (by have := few _ (le 0); omega)
   let X₁ := S ∪ {p0, μ 0 p0, μ 0 (μ 0 p0)}
   let X₂ := X₁ ∪ {p1, μ 1 p1, μ 1 (μ 1 p1)}
   have sX : S ⊆ X₂ := Finset.subset_union_left.trans Finset.subset_union_left
   -- the first bundle
   have gm : ∀ r, g r ≤ addOrderOf s := fun r => order ▸ le r
-  obtain ⟨x₀, b0, k, hb0, lt0, cl0, new0, near, one0⟩ := exists_first_tower_near (H 0) (by omega)
+  obtain ⟨x₀, b0, k, hb0, lt0, k0, cl0, new0, near, one0⟩ :=
+    exists_first_tower_near (H 0) (by omega)
     (gm 0) (hμ 0) (round 0) (move 0) (K := K₀)
     (R := {p1, μ 1 p1, μ 1 (μ 1 p1)} ∪ {p2, μ 2 p2, μ 2 (μ 2 p2)}) (by
       have h1 := Finset.card_union_le {p1, μ 1 p1, μ 1 (μ 1 p1)} {p2, μ 2 p2, μ 2 (μ 2 p2)}
@@ -345,7 +413,7 @@ theorem isHamiltonDecomposableInto_of_bundles_many_classes [Finite A] {G : Simpl
   have ns : NoShared ν B := by
     have touch : ∀ r, ∀ a ∈ B r, ν r a ∉ B r := fun r a ha h => by
       obtain ⟨f, o⟩ := ones r (fun i => decide (Even i)) fun i _ _ => by
-        rw [ne_eq, decide_eq_decide, Nat.even_add_one]; tauto
+        rw [ne_eq, decide_eq_decide, Nat.even_add_one]; exact iff_not_self
       exact o.no_touch (H r).comm f (far r) (Finset.mem_union_left _ ha)
         (Finset.mem_union_left _ h)
     exact noShared_of_places hμ (fun r q _ => hx r q) touch k1.free k2.free
@@ -409,6 +477,9 @@ theorem isHamiltonDecomposableInto_of_bundles_many_classes [Finite A] {G : Simpl
       mk 1 (fun i hi => (I1 i hi).1.trans_le (gm 1)) fun i hi => ?_,
       mk 2 (fun i hi => (I2 i hi).1.trans_le (gm 2)) fun i hi => ?_⟩
     · have hi := mem_all.1 hi
+      have a0 := a0.resolve_left fun h => by
+        have hi : i < 2 * k := hi
+        rw [k0 h] at hi; omega
       refine ⟨offB _ (off0 i hi _ (by rw [(H 0).add_nsmul]; rfl)) ?_,
         offB _ (off0 i hi _ (by rw [(H 0).add_nsmul, (H 0).next]; rfl)) ?_,
         offB _ (off0 i hi _ (by rw [(H 0).add_nsmul, (H 0).next, (H 0).next]; rfl)) ?_⟩ <;>
@@ -452,20 +523,87 @@ theorem isHamiltonDecomposableInto_of_bundles_many_classes [Finite A] {G : Simpl
     (fun v w => ?_) hν (fun r => (ones r _ (alt r)).1) ns' (fun r => (ones r _ (alt r)).2) z
   rw [hG, σ.surjective.exists]
 
-/-- **A step of order 6, 8 or more, with many classes.** The six steps `L` are in six different
-classes modulo `s`, none of them the class of 0. With `s`, of order 6, 8 or more, they generate the
-group, and the multiples of `s` have index 54 or more. The graph splits into four Hamilton
-cycles. -/
-theorem isHamiltonDecomposableInto_of_many_classes [Finite A] {L : Finset A} (six : L.card = 6)
-    (neg : ∀ x ∈ L, -x ∈ L) (h8 : addOrderOf s = 6 ∨ 8 ≤ addOrderOf s)
-    (index : 54 ≤ (AddSubgroup.zmultiples s).index)
+/-- **Enough classes for three bundles**: `d` classes modulo a step of order `m`. Three times the
+order less 2 is enough, but for the orders 3, 4 and 6; so is room for two stacks (`TwoStacks`); so
+are 54 classes, whatever the order. -/
+def EnoughClasses (m d : ℕ) : Prop :=
+  m = 3 ∧ 7 ≤ d ∨ m = 4 ∧ 24 ≤ d ∨ (m = 5 ∨ m = 7 ∨ 8 ≤ m) ∧ 3 * m ≤ d + 2 ∨
+    TwoStacks m d ∧ 5 ≤ m ∨ 54 ≤ d
+
+theorem EnoughClasses.of_le (h : 54 ≤ d) : EnoughClasses m d :=
+  Or.inr (Or.inr (Or.inr (Or.inr h)))
+
+theorem EnoughClasses.le (h : EnoughClasses m d) : 7 ≤ d := by
+  rcases h with h | h | h | ⟨h, -⟩ | h
+  · omega
+  · omega
+  · omega
+  · have := h.le; omega
+  · omega
+
+theorem EnoughClasses.thirteen_le (h : EnoughClasses m d) (four : 4 ≤ m) : 13 ≤ d := by
+  rcases h with h | h | h | ⟨h, -⟩ | h
+  · omega
+  · omega
+  · omega
+  · have := h.le; omega
+  · omega
+
+/-- **Three bundles without a common edge**, for a step `s` of order 4 or more with enough classes:
+together with `s` they give four Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_bundles_enough [Finite A] {G : SimpleGraph A} (four : 4 ≤ m)
+    (hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d) (hd : EnoughClasses m d)
+    {p : Fin 3 → ℤ → A} {c : Fin 3 → ℤ} (T : ∀ r, Tour s m d (p r) (c r))
+    (dis : ∀ r r', r ≠ r' → Disjoint (graph s (p r)) (graph s (p r')))
+    (hG : ∀ v w, G.Adj v w ↔ (∃ r, (graph s (p r)).Adj v w) ∨ (circulantGraph {s}).Adj v w) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 4 := by
+  have h13 := hd.thirteen_le four
+  have many (h5 : m = 6 ∨ 8 ≤ m) (h : 54 ≤ d ∨ TwoStacks m d) :
+      PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 4 :=
+    isHamiltonDecomposableInto_of_bundles_many_classes h5 hN h T dis hG
+  have key : m = 4 ∧ 24 ≤ d ∨ (m = 5 ∨ m = 7 ∨ 8 ≤ m) ∧ 3 * m ≤ d + 2 ∨
+      (54 ≤ d ∨ TwoStacks m d) ∧ 5 ≤ m ∧ 4 * min m 8 + 9 ≤ d := by
+    rcases hd with h | h | h | ⟨h, h5⟩ | h
+    · omega
+    · exact Or.inl h
+    · exact Or.inr (Or.inl h)
+    · exact Or.inr (Or.inr ⟨Or.inr h, h5, h.le⟩)
+    · rcases four.eq_or_lt with rfl | h5
+      · omega
+      · exact Or.inr (Or.inr ⟨Or.inl h, h5, by omega⟩)
+  rcases Nat.lt_or_ge (d + 2) (3 * m) with h | h
+  · rcases key with k | k | ⟨k, h5, k'⟩
+    · omega
+    · omega
+    · exact many (by omega) k
+  rcases (by omega : m = 4 ∨ m = 6 ∨ (m = 5 ∨ m = 7 ∨ 8 ≤ m)) with rfl | rfl | h5
+  · exact isHamiltonDecomposableInto_of_four_bundles hN (by omega) T dis (Or.inl (by omega)) hG
+  · rcases key with k | k | ⟨k, -⟩
+    · omega
+    · omega
+    · exact many (Or.inl rfl) k
+  rcases Nat.even_or_odd m with even | odd
+  · have h8 : 8 ≤ m := by obtain ⟨k, hk⟩ := even; omega
+    by_cases par : Even d ∨ ∃ r, Odd (Int.gcd (c r) (m : ℤ))
+    · exact isHamiltonDecomposableInto_of_even_bundles even h8 hN h T par dis hG
+    · rw [not_or, not_exists] at par
+      exact isHamiltonDecomposableInto_of_even_tours h8 hN h (Nat.not_even_iff_odd.1 par.1) T
+        (fun r => Nat.not_odd_iff_even.1 (par.2 r)) dis hG
+  · exact isHamiltonDecomposableInto_of_odd_bundles odd (by omega) hN h T dis hG
+
+/-- **A step of order 4 or more, with enough classes.** The six steps `L` are in six different
+classes modulo `s`, none of them the class of 0. With `s` they generate the group. The graph splits
+into four Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_enough_classes [Finite A] {L : Finset A} (six : L.card = 6)
+    (neg : ∀ x ∈ L, -x ∈ L) (four : 4 ≤ addOrderOf s)
+    (index : EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
     (zero : ∀ x ∈ L, x ∉ AddSubgroup.zmultiples s)
     (sep : ∀ x ∈ L, ∀ y ∈ L, x - y ∈ AddSubgroup.zmultiples s → x = y)
     (gen : AddSubgroup.closure (insert s (L : Set A)) = ⊤) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (insert s (L : Set A))) 4 := by
   obtain ⟨-, C, p, c, T, apart, hC, hG⟩ := exists_three_bundles six neg
     (fun y => addOrderOf_dvd_iff_zsmul_eq_zero.symm) zero sep gen
-  refine isHamiltonDecomposableInto_of_bundles_many_classes h8 rfl index T (fun r r' hr => ?_) hG
+  refine isHamiltonDecomposableInto_of_bundles_enough four rfl index T (fun r r' hr => ?_) hG
   rw [disjoint_left]
   exact fun v w a b => apart r r' hr (hC r v w a) (hC r' v w b)
 

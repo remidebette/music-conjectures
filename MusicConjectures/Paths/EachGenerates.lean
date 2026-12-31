@@ -11,7 +11,7 @@ same.
 
 * **`LiftedTours.isHamiltonDecomposableInto_of_each_generates`**, and
   `EightSteps.isHamiltonDecomposableInto_of_each_generates` for a set of eight steps: four Hamilton
-  cycles, if `s` has order 4 or more and 54 classes or more.
+  cycles, if `s` has order 4 or more and enough classes.
   On 1408 notes, the steps 88, 1, 89 and 177 are such a set, with 88 as `s`.
 
 The multiples of `a` go once around the classes before they come back to the first one, and so do
@@ -37,14 +37,16 @@ theorem disjoint_steps (h : a ≠ b) (h' : a ≠ -b) :
   refine (disjoint_pair_step (a := a) (b := a) h.symm h2 h.symm h2).mono_left ?_
   rw [Set.pair_eq_singleton]
 
-/-- **Three steps that each generate the quotient by a fourth.** `s` has order 4 or more and 54
-classes or more, and `s` generates the group with `a`, with `b` and with `c`. The graph of the four
+/-- **Three steps that each generate the quotient by a fourth.** `s` has order 4 or more and enough
+classes, and `s` generates the group with `a`, with `b` and with `c`. The graph of the four
 steps splits into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_each_generates [Finite A] (four : 4 ≤ addOrderOf s)
-    (index : 54 ≤ (AddSubgroup.zmultiples s).index) (ga : AddSubgroup.closure {s, a} = ⊤)
+    (index : EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
+    (ga : AddSubgroup.closure {s, a} = ⊤)
     (gb : AddSubgroup.closure {s, b} = ⊤) (gc : AddSubgroup.closure {s, c} = ⊤)
     (ab : a ≠ b) (ab' : a ≠ -b) (ac : a ≠ c) (ac' : a ≠ -c) (bc : b ≠ c) (bc' : b ≠ -c) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, a, b, c}) 4 := by
+  have h13 := index.thirteen_le four
   have key : ∀ {x : A}, AddSubgroup.closure {s, x} = ⊤ → ∃ k,
       Tour s (addOrderOf s) (AddSubgroup.zmultiples s).index (fun i => i • x) k ∧
         graph s (fun i => i • x) = circulantGraph {x} := by
@@ -83,14 +85,7 @@ theorem isHamiltonDecomposableInto_of_each_generates [Finite A] (four : 4 ≤ ad
     rw [G, G', G'']
     simp only [circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff]
     tauto
-  have hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = (AddSubgroup.zmultiples s).index := rfl
-  generalize (AddSubgroup.zmultiples s).index = d at *
-  generalize addOrderOf s = m at *
-  rcases (by omega : m = 4 ∨ m = 5 ∨ m = 7 ∨ (m = 6 ∨ 8 ≤ m)) with rfl | rfl | rfl | h
-  · exact isHamiltonDecomposableInto_of_four_bundles hN (by omega) T3 dis (Or.inl (by omega)) hG
-  · exact isHamiltonDecomposableInto_of_odd_bundles (by decide) (by omega) hN (by omega) T3 dis hG
-  · exact isHamiltonDecomposableInto_of_odd_bundles (by decide) (by omega) hN (by omega) T3 dis hG
-  · exact isHamiltonDecomposableInto_of_bundles_many_classes h hN index T3 dis hG
+  exact isHamiltonDecomposableInto_of_bundles_enough four rfl index T3 dis hG
 
 end LiftedTours
 
@@ -100,15 +95,17 @@ open SimpleGraph ColourSwitch
 variable {A : Type*} [AddCommGroup A] {s a b c : A}
 
 /-- **Eight neighbours, three steps that each generate the quotient by a fourth.** `s` has order 4
-or more and 54 classes or more, `a`, `b` and `c` are three steps, no two of them equal or opposite,
+or more and enough classes, `a`, `b` and `c` are three steps, no two of them equal or opposite,
 and `s` generates the group with each of them. The graph splits into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_each_generates [Finite A] [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (hs : s ∈ S) (ha : a ∈ S) (hb : b ∈ S)
-    (hc : c ∈ S) (four : 4 ≤ addOrderOf s) (index : 54 ≤ (AddSubgroup.zmultiples s).index)
+    (hc : c ∈ S) (four : 4 ≤ addOrderOf s)
+    (index : LiftedTours.EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
     (ga : AddSubgroup.closure {s, a} = ⊤) (gb : AddSubgroup.closure {s, b} = ⊤)
     (gc : AddSubgroup.closure {s, c} = ⊤) (ab : a ≠ b) (ab' : a ≠ -b) (ac : a ≠ c) (ac' : a ≠ -c)
     (bc : b ≠ c) (bc' : b ≠ -c) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  have h13 := index.thirteen_le four
   have s2 : s + s ≠ 0 := fun h => by
     have := addOrderOf_le_of_nsmul_eq_zero (x := s) two_pos (by rw [two_nsmul, h])
     omega

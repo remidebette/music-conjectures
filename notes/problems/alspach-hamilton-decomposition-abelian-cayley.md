@@ -285,8 +285,20 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     the stacks before, with 54 classes.
   - *Reach*, in random samples as above, of what the other theorems leave: 50 of 235 choices on 5 040 notes, 43 of 74 on 30 030,
     62 of 90 on 55 440, 33 of 44 on 180 180, 18 of 21 on 720 720, none on 720 notes.
-  - *What this way does not give*: orders of 8 or more with fewer than 54 classes and fewer than `3 k - 2`; the order 6 with 13
-    to 53 classes; the order 7 with fewer than 19 classes; steps that share a class modulo `y`.
+  - *Fewer classes* (`LiftedTours.EnoughClasses`, `LiftedTours.TwoStacks`): 45 are enough if there are at least 17 more than the
+    order `k` of `y`. Then the first bundle has an exchange in so many columns that it needs no stack, and room is left for the two
+    others. A bundle of `g` tours has 8 exchanges of its own on the tree, 9 if `g` is odd, and never more than `g`. If this is at
+    most `t` for every divisor `g` of `k`, then `4 t + 9` classes are enough, if there are at least `2 t - 1` more than `k`: 41 if
+    every divisor of `k` is even or at most 8, and 33 for the order 6. Examples with `y = 41` and `y = 33`: the steps 2, 6, 12, 41 on
+    656 notes, and 2, 6, 12, 33 on 198.
+  - *Steps that share a class*: the same numbers of classes are enough in the theorems below that ask for 54 classes modulo `s`
+    (`DoubledClass.lean`, `DoubledRows.lean`, `DoubledColumns.lean`, `DoubledSheet.lean`, `OneColumn.lean`, `EachGenerates.lean`,
+    `TwoInOneClass.lean`); the last one leaves out 14, 15 and 25 classes, where rows of 5 or 7 places are too few for its proof.
+  - *Reach of the two last items*, by a program: of the 5 002 choices of four numbers of classes left on the note clocks of 101 to
+    1 593 notes, they settle 2 021, and 2 981 are left (2 154 up to 500 notes, 753 from 501 to 1 000, 74 above). Its answers on these
+    2 021 were compared with the hypotheses of the theorems on 5 191 276 sets of steps, without a mistake.
+  - *What this way does not give*: orders of 8 or more with fewer classes than that and fewer than `3 k - 2`; the order 6 with 13
+    to 32 classes; the order 7 with fewer than 19 classes; steps that share a class modulo `y`.
   - *The order 6* (`OrderSixColumns.lean`): no tour is left for a stack, but for the first bundle, and the tree has less room.
     The classes reached from the path are in a row along the bundle 2, and five marks among six given classes leave room,
     whatever the order of the six around the bundle 0 (720 orders, a check by the kernel). Example: steps 2, 6, 12, 89 on
