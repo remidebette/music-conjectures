@@ -457,6 +457,7 @@ public import MusicConjectures.Paths.StepIndices
 public import MusicConjectures.Paths.TourTable
 public import MusicConjectures.Paths.LargeNoteClocks
 public import MusicConjectures.Paths.LiftedWalks
+public import MusicConjectures.Paths.DoubledCube
 public import MusicConjectures.Paths.ClockPatterns
 public import MusicConjectures.Paths.ClockPatterns.Choices
 public import MusicConjectures.Paths.ClockPatterns.Notes4To6
