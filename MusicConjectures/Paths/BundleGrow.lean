@@ -178,12 +178,56 @@ theorem sep_image [DecidableEq A] {K : Finset (A ⧸ AddSubgroup.zmultiples s)}
   rw [cls_shift, hz k hk, hz k' hk'] at this
   rw [this]
 
+section two
+
+variable [DecidableEq A] [DecidableEq (A ⧸ AddSubgroup.zmultiples s)]
+  {ν : Equiv.Perm A} {μ : Equiv.Perm (A ⧸ AddSubgroup.zmultiples s)}
+
+/-- **Two more columns**, after a column `q` of `K`: their squares are next to the way of the one of
+`q`, the first one a height above. -/
+theorem One.add_two (comm : ∀ a, ν (a + s) = ν a + s) (hc : ∀ a, cls s (ν a) = μ (cls s a))
+    (move : ∀ k, μ k ≠ k) (s0 : s ≠ 0) (s2 : s + s ≠ 0)
+    {K : Finset (A ⧸ AddSubgroup.zmultiples s)} {x : A ⧸ AddSubgroup.zmultiples s → A}
+    (hx : ∀ k ∈ K, cls s (x k) = k) {q : A ⧸ AddSubgroup.zmultiples s} (hq : q ∈ K) {p n : ℕ}
+    (hp : 0 < p) (hn : p < n) (out : ∀ i, 0 < i → i ≤ n → μ^[i] q ∉ K)
+    (at_p : x (μ^[p] q) = ν^[p] (x q) + s) (at_n : x (μ^[n] q) = ν^[n] (x q))
+    (one : One ν (sw s (K.image x))) :
+    One ν (sw s ((insert (μ^[p] q) (insert (μ^[n] q) K)).image x)) := by
+  have it : ∀ i : ℕ, cls s (ν^[i] (x q)) = μ^[i] q := fun i => by
+    induction i with
+    | zero => exact hx q hq
+    | succ i ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', hc, ih]
+  have lt : ∀ i j, i < j → j ≤ n → μ^[i] q ≠ μ^[j] q := fun i j hij hj e => by
+    have e' : μ^[i] q = μ^[i] (μ^[j - i] q) := by
+      rw [← Function.iterate_add_apply, Nat.add_sub_cancel' hij.le]; exact e
+    have := μ.injective.iterate _ e'
+    exact out (j - i) (by omega) (by omega) (this ▸ hq)
+  have ne : ∀ i ≤ n, ∀ j ≤ n, i ≠ j → μ^[i] q ≠ μ^[j] q := fun i hi j hj ij =>
+    (lt_or_gt_of_ne ij).elim (fun h => lt i j h hj) fun h => (lt j i h hi).symm
+  have eB : insert (x q) ((K.erase q).image x) = K.image x := by
+    rw [← Finset.image_insert, Finset.insert_erase hq]
+  rw [← eB] at one
+  have grow := one.grow comm s0 s2 (sep_image fun k hk => hx k (Finset.mem_of_mem_erase hk)) hp hn
+    (fun i hi b hb y e => by
+      obtain ⟨k, hk, rfl⟩ := Finset.mem_image.1 hb
+      obtain ⟨k1, k2⟩ := Finset.mem_erase.1 hk
+      have := congrArg (cls s) e
+      rw [cls_shift, hx k k2, it] at this
+      rcases Nat.eq_zero_or_pos i with rfl | i0
+      · exact k1 this
+      · exact out i i0 hi (this ▸ k2))
+    (fun y w e => move (cls s y) (by rw [← hc, e, cls_shift]))
+    (fun i hi j hj ij w e => ne i hi j hj ij (by
+      have := congrArg (cls s) e
+      rwa [cls_shift, it, it] at this))
+  rw [eB] at grow
+  rwa [Finset.image_insert, Finset.image_insert, at_p, at_n]
+
 /-- Heights for the columns that are added. -/
-theorem GrownAlong.exists_heights [DecidableEq A] [DecidableEq (A ⧸ AddSubgroup.zmultiples s)]
-    {ν : Equiv.Perm A} {μ : Equiv.Perm (A ⧸ AddSubgroup.zmultiples s)}
-    (comm : ∀ a, ν (a + s) = ν a + s) (hc : ∀ a, cls s (ν a) = μ (cls s a)) (move : ∀ k, μ k ≠ k)
-    (s0 : s ≠ 0) (s2 : s + s ≠ 0) {S K : Finset (A ⧸ AddSubgroup.zmultiples s)}
-    (h : GrownAlong μ S K) {z : A ⧸ AddSubgroup.zmultiples s → A} (hz : ∀ k ∈ S, cls s (z k) = k)
+theorem GrownAlong.exists_heights (comm : ∀ a, ν (a + s) = ν a + s)
+    (hc : ∀ a, cls s (ν a) = μ (cls s a)) (move : ∀ k, μ k ≠ k) (s0 : s ≠ 0) (s2 : s + s ≠ 0)
+    {S K : Finset (A ⧸ AddSubgroup.zmultiples s)} (h : GrownAlong μ S K)
+    {z : A ⧸ AddSubgroup.zmultiples s → A} (hz : ∀ k ∈ S, cls s (z k) = k)
     (one : One ν (sw s (S.image z))) :
     ∃ z', (∀ k ∈ K, cls s (z' k) = k) ∧ One ν (sw s (K.image z')) ∧ ∀ k ∈ S, z' k = z k := by
   induction h with
@@ -194,30 +238,11 @@ theorem GrownAlong.exists_heights [DecidableEq A] [DecidableEq (A ⧸ AddSubgrou
       induction i with
       | zero => exact z1 x hx
       | succ i ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', hc, ih]
-    have lt : ∀ i j, i < j → j ≤ n → μ^[i] x ≠ μ^[j] x := fun i j hij hj e => by
-      have e' : μ^[i] x = μ^[i] (μ^[j - i] x) := by
-        rw [← Function.iterate_add_apply, Nat.add_sub_cancel' hij.le]; exact e
+    have ne : μ^[n] x ≠ μ^[p] x := fun e => by
+      have e' : μ^[p] x = μ^[p] (μ^[n - p] x) := by
+        rw [← Function.iterate_add_apply, Nat.add_sub_cancel' hn.le]; exact e.symm
       have := μ.injective.iterate _ e'
-      exact out (j - i) (by omega) (by omega) (this ▸ hx)
-    have ne : ∀ i ≤ n, ∀ j ≤ n, i ≠ j → μ^[i] x ≠ μ^[j] x := fun i hi j hj ij =>
-      (lt_or_gt_of_ne ij).elim (fun h => lt i j h hj) fun h => (lt j i h hi).symm
-    have eB : insert (z₁ x) ((K.erase x).image z₁) = K.image z₁ := by
-      rw [← Finset.image_insert, Finset.insert_erase hx]
-    rw [← eB] at z2
-    have grow := z2.grow comm s0 s2 (sep_image fun k hk => z1 k (Finset.mem_of_mem_erase hk)) hp hn
-      (fun i hi b hb y e => by
-        obtain ⟨k, hk, rfl⟩ := Finset.mem_image.1 hb
-        obtain ⟨k1, k2⟩ := Finset.mem_erase.1 hk
-        have := congrArg (cls s) e
-        rw [cls_shift, z1 k k2, it] at this
-        rcases Nat.eq_zero_or_pos i with rfl | i0
-        · exact k1 this
-        · exact out i i0 hi (this ▸ k2))
-      (fun y w e => move (cls s y) (by rw [← hc, e, cls_shift]))
-      (fun i hi j hj ij w e => ne i hi j hj ij (by
-        have := congrArg (cls s) e
-        rwa [cls_shift, it, it] at this))
-    rw [eB] at grow
+      exact out (n - p) (by omega) (by omega) (this ▸ hx)
     let z' := Function.update (Function.update z₁ (μ^[n] x) (ν^[n] (z₁ x))) (μ^[p] x)
       (ν^[p] (z₁ x) + s)
     have old : ∀ k ∈ K, z' k = z₁ k := fun k hk => by
@@ -228,15 +253,19 @@ theorem GrownAlong.exists_heights [DecidableEq A] [DecidableEq (A ⧸ AddSubgrou
     have at_p : z' (μ^[p] x) = ν^[p] (z₁ x) + s := by simp [z']
     have at_n : z' (μ^[n] x) = ν^[n] (z₁ x) := by
       simp only [z']
-      rw [Function.update_of_ne (ne n le_rfl p hn.le hn.ne'), Function.update_self]
-    refine ⟨z', fun k hk => ?_, ?_, fun k hk => (old k (h.sub hk)).trans (z3 k hk)⟩
-    · rcases Finset.mem_insert.1 hk with rfl | hk
-      · rw [at_p, ← it]
-        exact (cls_eq.2 ⟨1, by rw [one_smul]⟩).symm
-      rcases Finset.mem_insert.1 hk with rfl | hk
-      · rw [at_n, it]
-      · rw [old k hk, z1 k hk]
-    · rwa [Finset.image_insert, Finset.image_insert, at_p, at_n, Finset.image_congr old]
+      rw [Function.update_of_ne ne, Function.update_self]
+    refine ⟨z', fun k hk => ?_, One.add_two comm hc move s0 s2
+      (fun k hk => by rw [old k hk, z1 k hk]) hx hp hn out (by rw [at_p, old x hx])
+      (by rw [at_n, old x hx]) (by rwa [Finset.image_congr old]),
+      fun k hk => (old k (h.sub hk)).trans (z3 k hk)⟩
+    rcases Finset.mem_insert.1 hk with rfl | hk
+    · rw [at_p, ← it]
+      exact (cls_eq.2 ⟨1, by rw [one_smul]⟩).symm
+    rcases Finset.mem_insert.1 hk with rfl | hk
+    · rw [at_n, it]
+    · rw [old k hk, z1 k hk]
+
+end two
 
 variable {ν : Fin 3 → Equiv.Perm A} {μ : Fin 3 → Equiv.Perm (A ⧸ AddSubgroup.zmultiples s)}
   {o : A ⧸ AddSubgroup.zmultiples s} {col : A ⧸ AddSubgroup.zmultiples s → Fin 3}

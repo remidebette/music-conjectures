@@ -118,11 +118,13 @@ theorem Spread.isAcyclic (sp : Spread f g E₁ E₂) : (cols f E₁ ⊔ cols g E
     rw [deleteEdges_adj] at h1
     exact h1.2 (by rw [uni h1.1 hab]; rfl)
 
-/-- **A tree through edges with different ends**, on the cycle `h`. -/
+/-- **A tree through edges with different ends**, on the cycle `h`. The edges on `h` are other ones:
+`f` and `g` may have edges in common with `h`. -/
 theorem Spread.exists_tree [Fintype Q] (sp : Spread f g E₁ E₂) (hh : Round h)
-    (hn : 3 ≤ Fintype.card Q) (nf : NoCommon h f) (ng : NoCommon h g) :
+    (hn : 3 ≤ Fintype.card Q) :
     ∃ K : Finset Q, (cols h K ⊔ cols f E₁ ⊔ cols g E₂).IsTree ∧
       K.card + E₁.card + E₂.card + 1 = Fintype.card Q ∧
+      (∀ q ∈ K, ¬ (cols f E₁ ⊔ cols g E₂).Adj q (h q)) ∧
       (conf h (ends f E₁ ∪ ends g E₂) K).card ≤ E₁.card + E₂.card - 1 := by
   classical
   have sim := hh.simple hn
@@ -145,29 +147,27 @@ theorem Spread.exists_tree [Fintype Q] (sp : Spread f g E₁ E₂) (hh : Round h
       exact ih.trans (Adj.reachable (Or.inr (ha _)))
   obtain ⟨T, HT, TM, tree⟩ := con.exists_isTree_le_of_le_of_isAcyclic
     (HM.trans (sup_le_sup_left (cols_mono (Finset.subset_univ _)) _)) acH
-  let K : Finset Q := Finset.univ.filter fun q => T.Adj q (h q)
+  let K : Finset Q := Finset.univ.filter fun q => T.Adj q (h q) ∧ ¬ F.Adj q (h q)
   have eT : cols h K ⊔ cols f E₁ ⊔ cols g E₂ = T := by
     rw [sup_assoc, ← hF]
     refine le_antisymm (sup_le (fun a b hab => ?_) (FH.trans HT)) fun a b hab => ?_
     · rcases (cols_adj.1 hab).2 with ⟨h1, rfl⟩ | ⟨h1, rfl⟩
-      · exact (Finset.mem_filter.1 h1).2
-      · exact (Finset.mem_filter.1 h1).2.symm
+      · exact (Finset.mem_filter.1 h1).2.1
+      · exact (Finset.mem_filter.1 h1).2.1.symm
     · rcases TM hab with h1 | h1
       · exact Or.inr h1
-      · refine Or.inl (cols_adj.2 ⟨hab.ne, ?_⟩)
+      · by_cases h2 : F.Adj a b
+        · exact Or.inr h2
+        refine Or.inl (cols_adj.2 ⟨hab.ne, ?_⟩)
         rcases (cols_adj.1 h1).2 with ⟨-, rfl⟩ | ⟨-, rfl⟩
-        · exact Or.inl ⟨by simpa [K] using hab, rfl⟩
-        · exact Or.inr ⟨by simpa [K] using hab.symm, rfl⟩
+        · exact Or.inl ⟨Finset.mem_filter.2 ⟨Finset.mem_univ _, hab, h2⟩, rfl⟩
+        · exact Or.inr ⟨Finset.mem_filter.2 ⟨Finset.mem_univ _, hab.symm, fun h => h2 h.symm⟩, rfl⟩
   -- the edges, one by one
   let ed : Equiv.Perm Q → Q → Sym2 Q := fun k q => s(q, k q)
   have edh : Function.Injective (ed h) := fun a b e => by
     rcases Sym2.eq_iff.1 e with ⟨h1, -⟩ | ⟨h1, h2⟩
     · exact h1
     · exact absurd (by rw [← h1, h2]) (sim b).2
-  have dif : ∀ {k : Equiv.Perm Q}, NoCommon h k → ∀ a b, ed h a ≠ ed k b := fun nk a b e => by
-    rcases Sym2.eq_iff.1 e with ⟨rfl, h2⟩ | ⟨rfl, h2⟩
-    · exact (nk a).1 h2
-    · exact (nk b).2 h2
   have inj : ∀ {k : Equiv.Perm Q} {E : Finset Q}, Disjoint E (E.image k) →
       Set.InjOn (ed k) E := fun {k E} hE a ha b hb e => by
     rcases Sym2.eq_iff.1 e with ⟨h1, -⟩ | ⟨h1, -⟩
@@ -193,13 +193,13 @@ theorem Spread.exists_tree [Fintype Q] (sp : Spread f g E₁ E₂) (hh : Round h
     refine Finset.disjoint_left.1 sp.both (mem_ends.2 (Or.inl ha)) (mem_ends.2 ?_)
     rcases Sym2.eq_iff.1 e with ⟨h1, -⟩ | ⟨-, h1⟩
     exacts [Or.inl (h1 ▸ hb), Or.inr ⟨b, hb, h1⟩]
-  have d3 : ∀ K' : Finset Q, Disjoint (K'.image (ed h)) (E₁.image (ed f) ∪ E₂.image (ed g)) :=
-    fun K' => Finset.disjoint_left.2 fun e h1 h2 => by
-      obtain ⟨a, -, rfl⟩ := Finset.mem_image.1 h1
-      rcases Finset.mem_union.1 h2 with h2 | h2 <;> obtain ⟨b, -, e⟩ := Finset.mem_image.1 h2
-      exacts [dif nf _ _ e.symm, dif ng _ _ e.symm]
   have eF : F.edgeSet = (E₁.image (ed f) ∪ E₂.image (ed g) : Finset (Sym2 Q)) := by
     rw [hF, edgeSet_sup, set (fixE sp.left), set (fixE sp.right), Finset.coe_union]
+  have d3 : Disjoint (K.image (ed h)) (E₁.image (ed f) ∪ E₂.image (ed g)) :=
+    Finset.disjoint_left.2 fun e h1 h2 => by
+      obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 h1
+      rw [← Finset.mem_coe, ← eF] at h2
+      exact (Finset.mem_filter.1 ha).2.2 h2
   have eK : T.edgeSet = (K.image (ed h) ∪ (E₁.image (ed f) ∪ E₂.image (ed g)) :
       Finset (Sym2 Q)) := by
     rw [← eT, sup_assoc, ← hF, edgeSet_sup, eF, set fun q _ => (sim q).1]
@@ -208,11 +208,11 @@ theorem Spread.exists_tree [Fintype Q] (sp : Spread f g E₁ E₂) (hh : Round h
   have one : Nat.card T.ConnectedComponent = 1 :=
     card_connectedComponent_eq_one_iff.2 tree.connected
   have cT : T.edgeSet.ncard = K.card + (E₁.card + E₂.card) := by
-    rw [eK, Set.ncard_coe_finset, Finset.card_union_of_disjoint (d3 K),
+    rw [eK, Set.ncard_coe_finset, Finset.card_union_of_disjoint d3,
       Finset.card_union_of_disjoint d12, Finset.card_image_of_injective _ edh,
       Finset.card_image_of_injOn (inj sp.left), Finset.card_image_of_injOn (inj sp.right)]
   rw [one, cT, Nat.card_eq_fintype_card] at nT
-  refine ⟨K, eT ▸ tree, by omega, ?_⟩
+  refine ⟨K, eT ▸ tree, by omega, fun q hq => (Finset.mem_filter.1 hq).2.2, ?_⟩
   rcases Finset.eq_empty_or_nonempty V with hV0 | ⟨v₀, hv₀⟩
   · rw [hV0]; simp [conf]
   -- each part of the forest `H` meets a given edge
@@ -253,14 +253,15 @@ theorem Spread.exists_tree [Fintype Q] (sp : Spread f g E₁ E₂) (hh : Round h
   have late : H.edgeSet ∪ ((conf h V K).image (ed h) : Finset (Sym2 Q)) ⊆ T.edgeSet := by
     refine Set.union_subset (edgeSet_mono HT) fun e he => ?_
     obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 (Finset.mem_coe.1 he)
-    exact (Finset.mem_filter.1 (Finset.mem_filter.1 hq).1).2
+    exact (Finset.mem_filter.1 (Finset.mem_filter.1 hq).1).2.1
   have dl : Disjoint H.edgeSet ((conf h V K).image (ed h) : Finset (Sym2 Q)) := by
     refine Set.disjoint_left.2 fun e h1 h2 => ?_
     have h3 := edgeSet_mono HM h1
     rw [edgeSet_sup, eF, set fun q _ => (sim q).1] at h3
     obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 (Finset.mem_coe.1 h2)
     rcases h3 with h3 | h3
-    · exact Finset.disjoint_left.1 (d3 {q}) (by simp) (Finset.mem_coe.1 h3)
+    · exact Finset.disjoint_left.1 d3 (Finset.mem_image_of_mem _ (Finset.mem_filter.1 hq).1)
+        (Finset.mem_coe.1 h3)
     · obtain ⟨q', hq', e⟩ := Finset.mem_image.1 (Finset.mem_coe.1 h3)
       rw [edh e] at hq'
       exact (Finset.mem_filter.1 hq').2 (Finset.mem_filter.1 hq).2

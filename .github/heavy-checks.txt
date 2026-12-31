@@ -51,3 +51,8 @@ MusicConjectures.Paths.BoardSwitching
 MusicConjectures.Paths.ClockLists.Notes84To89
 MusicConjectures.Paths.ClockLists.Notes90
 MusicConjectures.Paths.ClockLists.Notes92To96
+MusicConjectures.Paths.LayersAnyShift24
+MusicConjectures.Paths.LayersAnyShift26
+MusicConjectures.Paths.LayersAnyShift27
+MusicConjectures.Paths.LayersAnyShift28
+MusicConjectures.Paths.TourTable

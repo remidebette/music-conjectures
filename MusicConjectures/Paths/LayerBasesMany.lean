@@ -394,6 +394,18 @@ def OkIn : Prop :=
 
 instance : Decidable (K.OkIn add) := by unfold OkIn; infer_instance
 
+/-- The same but for the last condition: nothing is said of the last layer and the first. -/
+def OpenIn : Prop :=
+  K.runsOk add = true ∧ 1 ≤ K.base.length ∧ K.block.length = 2 ∧
+    (K.base ++ K.block).all K.gapOk = true ∧
+    chained k (K.base ++ K.block ++ K.block.take 1) = true ∧
+    growsAll K.N (straight K.N) K.base K.M = true ∧ growsAll K.N K.M K.block K.M = true
+
+instance : Decidable (K.OpenIn add) := by unfold OpenIn; infer_instance
+
+theorem OkIn.toOpenIn {K : Stock k} {add : ℕ → ℕ → ℕ} (h : K.OkIn add) : K.OpenIn add :=
+  ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1, h.2.2.2.2.2.2.1⟩
+
 /-- The same for the notes of a note clock. -/
 abbrev Ok : Prop := K.OkIn fun a b => (a + b) % K.N
 
@@ -419,19 +431,19 @@ def tour (K : Stock k) (c : ℕ → T) (r : Fin k) : SimpleGraph T := runGraph (
 omit [AddCommGroup T] in
 theorem run_mod (r i : ℕ) : K.run c r (i % K.N) = K.run c r i := by simp [run]
 
-theorem OkIn.three_le (h : K.OkIn add) : 3 ≤ K.N := by
+theorem OpenIn.three_le (h : K.OpenIn add) : 3 ≤ K.N := by
   have := h.1
   simp only [runsOk, Bool.and_eq_true] at this
   exact Nat.le_of_ble_eq_true this.1.1.1
 
-theorem OkIn.length_list (h : K.OkIn add) {r : ℕ} (hr : r < k) : (K.list r).length = K.N := by
+theorem OpenIn.length_list (h : K.OpenIn add) {r : ℕ} (hr : r < k) : (K.list r).length = K.N := by
   have := h.1
   simp only [runsOk, Bool.and_eq_true] at this
   have := List.all_eq_true.1 this.1.1.2 r (List.mem_range.2 hr)
   simp only [Bool.and_eq_true] at this
   exact Nat.eq_of_beq_eq_true this.1.1.1
 
-theorem OkIn.run_spec (h : K.OkIn add) (hc : Coding T K.N add c) {r : ℕ} (hr : r < k) {t : ℕ}
+theorem OpenIn.run_spec (h : K.OpenIn add) (hc : Coding T K.N add c) {r : ℕ} (hr : r < k) {t : ℕ}
     (ht : t < K.N) : (∃ i < K.N, (K.list r).getD i 0 = t) ∧ (K.list r).getD t 0 < K.N ∧
       ∃ d ∈ K.steps, K.run c r t + c d = K.run c r (t + 1) ∨
         K.run c r (t + 1) + c d = K.run c r t := by
@@ -458,17 +470,17 @@ theorem OkIn.run_spec (h : K.OkIn add) (hc : Coding T K.N add c) {r : ℕ} (hr :
   · left; rw [← h3, hc.map_add]
   · right; rw [← hc.map_add, h3]
 
-theorem OkIn.surj (h : K.OkIn add) (hc : Coding T K.N add c) (r : Fin k) (t : T) :
+theorem OpenIn.surj (h : K.OpenIn add) (hc : Coding T K.N add c) (r : Fin k) (t : T) :
     ∃ i < K.N, K.run c r i = t := by
   obtain ⟨a, ha, rfl⟩ := hc.surj t
   obtain ⟨⟨i, hi, e⟩, -⟩ := h.run_spec hc r.2 ha
   exact ⟨i, hi, by rw [run, Nat.mod_eq_of_lt hi, e]⟩
 
-theorem OkIn.isRun (h : K.OkIn add) (hc : Coding T K.N add c) (r : Fin k) :
+theorem OpenIn.isRun (h : K.OpenIn add) (hc : Coding T K.N add c) (r : Fin k) :
     IsRun (K.tour c r) (K.run c r) K.N :=
   isRun_runGraph h.three_le (run_mod r) (h.surj hc r) hc.card
 
-theorem OkIn.tour_adj (h : K.OkIn add) (hc : Coding T K.N add c) (r : Fin k) {i : ℕ}
+theorem OpenIn.tour_adj (h : K.OpenIn add) (hc : Coding T K.N add c) (r : Fin k) {i : ℕ}
     (hi : i < K.N) :
     (circulantGraph {t | ∃ d ∈ K.steps, t = c d}).Adj (K.run c r i) (K.run c r (i + 1)) := by
   obtain ⟨-, -, d, hd, h1⟩ := h.run_spec hc r.2 hi
@@ -478,13 +490,13 @@ theorem OkIn.tour_adj (h : K.OkIn add) (hc : Coding T K.N add c) (r : Fin k) {i 
   · right; rw [← h1]; exact ⟨d, hd, by simp⟩
   · left; rw [← h1]; exact ⟨d, hd, by simp⟩
 
-theorem OkIn.isHamiltonianCycleSubgraph (h : K.OkIn add) (hc : Coding T K.N add c) (r : Fin k) :
+theorem OpenIn.isHamiltonianCycleSubgraph (h : K.OpenIn add) (hc : Coding T K.N add c) (r : Fin k) :
     PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph
       (circulantGraph {t | ∃ d ∈ K.steps, t = c d}) (K.tour c r) :=
   isHamiltonianCycleSubgraph_runGraph h.three_le (run_mod r) (h.surj hc r) hc.card
     fun _ hi => h.tour_adj hc r hi
 
-theorem OkIn.adj_of_among (h : K.OkIn add) (hc : Coding T K.N add c) {r : Fin k} {u v : ℕ}
+theorem OpenIn.adj_of_among (h : K.OpenIn add) (hc : Coding T K.N add c) {r : Fin k} {u v : ℕ}
     (h' : among (K.list r) (u, v) = true) : (K.tour c r).Adj (c u) (c v) := by
   rw [among_iff, h.length_list r.2] at h'
   obtain ⟨i, hi, h'⟩ := h'
@@ -495,7 +507,7 @@ theorem OkIn.adj_of_among (h : K.OkIn add) (hc : Coding T K.N add c) {r : Fin k}
   · exact (h.isRun hc r).adj_of_dir (key h')
   · exact ((h.isRun hc r).adj_of_dir (key h')).symm
 
-theorem OkIn.disjoint (h : K.OkIn add) (hc : Coding T K.N add c) {r r' : Fin k} (hr : r ≠ r') :
+theorem OpenIn.disjoint (h : K.OpenIn add) (hc : Coding T K.N add c) {r r' : Fin k} (hr : r ≠ r') :
     Disjoint (K.tour c r) (K.tour c r') := by
   wlog lt : r' < r generalizing r r'
   · exact (this hr.symm (lt_of_le_of_ne (not_lt.1 lt) hr)).symm
@@ -528,7 +540,7 @@ theorem OkIn.disjoint (h : K.OkIn add) (hc : Coding T K.N add c) {r r' : Fin k} 
   rintro t t' ⟨-, i, hi, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ h1
   exacts [key i hi h1, key i hi h1.symm]
 
-theorem OkIn.sup (h : K.OkIn add) (hc : Coding T K.N add c) :
+theorem OpenIn.sup (h : K.OpenIn add) (hc : Coding T K.N add c) :
     (⨆ r, K.tour c r) = circulantGraph {t | ∃ d ∈ K.steps, t = c d} := by
   have h0 := h.1
   simp only [runsOk, Bool.and_eq_true] at h0
@@ -554,18 +566,18 @@ theorem OkIn.sup (h : K.OkIn add) (hc : Coding T K.N add c) :
 
 /-! ### The gaps of the base and of the blocks -/
 
-theorem OkIn.length_gaps (h : K.OkIn add) : ∀ j, (K.gaps j).length = K.base.length + 2 * j
+theorem OpenIn.length_gaps (h : K.OpenIn add) : ∀ j, (K.gaps j).length = K.base.length + 2 * j
   | 0 => rfl
   | j + 1 => by rw [gaps, List.length_append, h.length_gaps j, h.2.2.1]; ring
 
-theorem OkIn.gapOk (h : K.OkIn add) : ∀ j, ∀ y ∈ K.gaps j, K.gapOk y = true
+theorem OpenIn.gapOk (h : K.OpenIn add) : ∀ j, ∀ y ∈ K.gaps j, K.gapOk y = true
   | 0, y, hy => List.all_eq_true.1 h.2.2.2.1 y (List.mem_append_left _ hy)
   | j + 1, y, hy => by
     rcases List.mem_append.1 hy with hy | hy
     · exact h.gapOk j y hy
     · exact List.all_eq_true.1 h.2.2.2.1 y (List.mem_append_right _ hy)
 
-theorem OkIn.gap (h : K.OkIn add) (hc : Coding T K.N add c) {j : ℕ} {y : List (ℕ × ℕ)}
+theorem OpenIn.gap (h : K.OpenIn add) (hc : Coding T K.N add c) {j : ℕ} {y : List (ℕ × ℕ)}
     (hy : y ∈ K.gaps j) : y.length = k ∧
     (∀ r < k, ((y.getD r (0, 0)).1 < K.N ∧ (y.getD r (0, 0)).2 < K.N) ∧
       among (K.list r) (y.getD r (0, 0)) = true) ∧ (spots y).Nodup := by
@@ -581,7 +593,7 @@ theorem OkIn.gap (h : K.OkIn add) (hc : Coding T K.N add c) {j : ℕ} {y : List 
   rcases h1 with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rw [h1] at b1 <;> rw [h2] at b2
   exacts [⟨b1, b2⟩, ⟨b2, b1⟩]
 
-theorem OkIn.isChain (h : K.OkIn add) (j : ℕ) : (K.gaps j).IsChain (FollowsAll k) := by
+theorem OpenIn.isChain (h : K.OpenIn add) (j : ℕ) : (K.gaps j).IsChain (FollowsAll k) := by
   obtain ⟨-, -, h2, -, hc, -⟩ := h
   have hc := isChain_of_chained hc
   obtain ⟨b, c, hb⟩ := List.length_eq_two.1 h2
@@ -631,7 +643,7 @@ theorem table_some {L : List (List (ℕ × ℕ))} {r : Fin k} {g : ℕ} {p q : T
   obtain ⟨hg, rfl⟩ := List.getElem?_eq_some_iff.1 h2
   exact ⟨hg, (Prod.mk.inj h3).1.symm, (Prod.mk.inj h3).2.symm⟩
 
-theorem OkIn.fit (h : K.OkIn add) (hc : Coding T K.N add c) (j : ℕ) :
+theorem OpenIn.fit (h : K.OpenIn add) (hc : Coding T K.N add c) (j : ℕ) :
     Fit (K.tour c) (K.gaps j).length ∅ (table c (K.gaps j)) := by
   have ok := fun g (hg : g < (K.gaps j).length) => h.gap hc (List.getElem_mem hg)
   refine ⟨fun h1 => (table_some h1).1.le, ?_, ?_, ?_, by simp⟩
@@ -660,10 +672,15 @@ theorem OkIn.fit (h : K.OkIn add) (hc : Coding T K.N add c) (j : ℕ) :
     rw [alike_eq, sameEdge_of hc ((ok g hg).2.1 r r.2).1 ((ok (g + 1) hg').2.1 r r.2).1 e] at f
     cases f
 
-theorem OkIn.tied (h : K.OkIn add) (hc : Coding T K.N add c) (j : ℕ) :
-    Tied (K.gaps j).length (c K.s) (table (k := k) c (K.gaps j)) := by
+/-- The ends after all gaps, for a function that does not change along what is left of the steep
+steps and along the edges exchanged. -/
+theorem OpenIn.ends (h : K.OpenIn add) (hc : Coding T K.N add c) (j : ℕ) {F' : ℕ → T → Bool}
+    (vert : ∀ g < (K.gaps j).length, ∀ t, (∀ (r : Fin k) p q, table c (K.gaps j) r g = some (p, q) →
+      t ≠ p ∧ t ≠ q) → F' g t = F' (g + 1) t)
+    (pair : ∀ (r : Fin k), ∀ g < (K.gaps j).length, ∀ p q, table c (K.gaps j) r g = some (p, q) →
+      F' g p = F' g q ∧ F' (g + 1) p = F' (g + 1) q) :
+    Ends K.N (fun g t => F' g (c t)) (K.gaps j).length K.M := by
   have : NeZero K.N := ⟨by have := h.three_le; omega⟩
-  intro F' L
   let F : ℕ → ℕ → Bool := fun g t => F' g (c t)
   have along : ∀ g (hg : g < (K.gaps j).length), AlongAll K.N F g (K.gaps j)[g] := by
     intro g hg
@@ -677,16 +694,16 @@ theorem OkIn.tied (h : K.OkIn add) (hc : Coding T K.N add c) (j : ℕ) :
     have mem : ∀ r : Fin k, (K.gaps j)[g].getD r (0, 0) ∈ (K.gaps j)[g] := fun r => by
       have hr : r.val < (K.gaps j)[g].length := by rw [len]; exact r.2
       simp [hr]
-    refine ⟨fun t ht h1 => L.vert g hg (c t) fun r p q h2 => ?_, fun x hx => ?_, fun x hx => ?_⟩
+    refine ⟨fun t ht h1 => vert g hg (c t) fun r p q h2 => ?_, fun x hx => ?_, fun x hx => ?_⟩
     · rw [tab] at h2
       obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h2)
       exact ⟨fun e => h1 (mem_spots.2 ⟨_, mem r, .inl (hc.inj ht (b r r.2).1.1 e)⟩),
         fun e => h1 (mem_spots.2 ⟨_, mem r, .inr (hc.inj ht (b r r.2).1.2 e)⟩)⟩
     · obtain ⟨r, rfl⟩ := at' x hx
-      exact (L.pair r g hg _ _ (tab r)).1
+      exact (pair r g hg _ _ (tab r)).1
     · obtain ⟨r, rfl⟩ := at' x hx
-      exact (L.pair r g hg _ _ (tab r)).2
-  obtain ⟨-, -, -, -, -, g1, g2, hcl⟩ := id h
+      exact (pair r g hg _ _ (tab r)).2
+  obtain ⟨-, -, -, -, -, g1, g2⟩ := id h
   have nd : ∀ i, ∀ y ∈ K.gaps i, (spots y).Nodup := fun i y hy => (h.gap hc hy).2.2
   have ends : ∀ i ≤ j, Ends K.N F (K.gaps i).length K.M := by
     intro i
@@ -719,9 +736,16 @@ theorem OkIn.tied (h : K.OkIn add) (hc : Coding T K.N add c) (j : ℕ) :
         rw [← pj.getElem hl'] at this
         simpa [gaps] using this) (fun y hy => nd (i + 1) y (List.mem_append_right _ hy)) g2
       rwa [gaps, List.length_append]
+  exact ends j le_rfl
+
+theorem OkIn.tied (h : K.OkIn add) (hc : Coding T K.N add c) (j : ℕ) :
+    Tied (K.gaps j).length (c K.s) (table (k := k) c (K.gaps j)) := by
+  have : NeZero K.N := ⟨by have := h.toOpenIn.three_le; omega⟩
+  intro F' L
+  let F : ℕ → ℕ → Bool := fun g t => F' g (c t)
+  have hcl := h.2.2.2.2.2.2.2
   have all : ∀ g ≤ (K.gaps j).length, ∀ t < K.N, F g t = F 0 0 :=
-    (ends j le_rfl).closesAll hc.lt hcl fun t ht => by
-      simp only [F]
+    (h.toOpenIn.ends hc j L.vert L.pair).closesAll hc.lt hcl fun t ht => by
       rw [L.wrap (c t) fun r p q h2 => absurd (table_some h2).1 (lt_irrefl _), hc.map_add]
   have all' : ∀ g ≤ (K.gaps j).length, ∀ t, F' g t = F' 0 (c 0) := fun g hg t => by
     obtain ⟨a, ha, rfl⟩ := hc.surj t
@@ -736,14 +760,16 @@ theorem OkIn.isHamiltonDecomposableInto (h : K.OkIn add) (hc : Coding T K.N add 
       (flat (circulantGraph {t | ∃ d ∈ K.steps, t = c d}) (K.base.length + 2 * j + 1) ⊔
         steep (Equiv.addRight (c K.s)) (K.base.length + 2 * j + 1)) (k + 1) := by
   classical
-  have : Finite T := Nat.finite_of_card_ne_zero (by rw [hc.card]; have := h.three_le; omega)
-  have S := (h.fit hc j).state
+  have : Finite T := Nat.finite_of_card_ne_zero (by
+    rw [hc.card]; have := h.toOpenIn.three_le; omega)
+  have S := (h.toOpenIn.fit hc j).state
   have h1 := S.one (h.tied hc j)
   have h2 := h.2.1
-  have := S.isHamiltonDecomposableInto_many (h.isHamiltonianCycleSubgraph hc)
-    (fun r r' hr => h.disjoint hc hr) (by rw [h.length_gaps j]; omega)
-    (by rwa [h.length_gaps j]) (fun r g hg => by simp [table, hg]) (fun r => by simp [table]) h1
-  rwa [h.sup hc, h.length_gaps j] at this
+  have := S.isHamiltonDecomposableInto_many (h.toOpenIn.isHamiltonianCycleSubgraph hc)
+    (fun r r' hr => h.toOpenIn.disjoint hc hr) (by rw [h.toOpenIn.length_gaps j]; omega)
+    (by rwa [h.toOpenIn.length_gaps j]) (fun r g hg => by simp [table, hg])
+    (fun r => by simp [table]) h1
+  rwa [h.toOpenIn.sup hc, h.toOpenIn.length_gaps j] at this
 
 /-- The case of a note clock. -/
 theorem Ok.isHamiltonDecomposableInto (h : K.Ok) (j : ℕ)
@@ -751,7 +777,7 @@ theorem Ok.isHamiltonDecomposableInto (h : K.Ok) (j : ℕ)
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
       (flat (circulantGraph {t : ZMod K.N | ∃ d ∈ K.steps, t = d}) (K.base.length + 2 * j + 1) ⊔
         steep (Equiv.addRight (K.s : ZMod K.N)) (K.base.length + 2 * j + 1)) (k + 1) := by
-  have : NeZero K.N := ⟨by have := OkIn.three_le h; omega⟩
+  have : NeZero K.N := ⟨by have := (OkIn.toOpenIn h).three_le; omega⟩
   exact OkIn.isHamiltonDecomposableInto h (coding_zmod K.N) j hs
 
 end Stock

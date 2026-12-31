@@ -100,13 +100,15 @@ theorem exists_label_four (order : ∀ y : ℤ, y • s = 0 ↔ (4 : ℤ) ∣ y)
 theorem forall_fin_three {P : Fin 3 → Prop} : (∀ r, P r) ↔ P 0 ∧ P 1 ∧ P 2 :=
   Fin.forall_fin_succ.trans (by simp [Fin.forall_fin_succ])
 
-/-- **Three bundles modulo a step of order 4**, over 13 classes or more. -/
+/-- **Three bundles modulo a step of order 4**, over 13 classes or more if no two bundles join the
+same classes, and over 24 classes or more in any case. -/
 theorem isHamiltonDecomposableInto_of_four_bundles [Finite A] {d : ℕ} {G : SimpleGraph A}
     (hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d) (hd : 13 ≤ d)
     {p : Fin 3 → ℤ → A} {c : Fin 3 → ℤ} (T : ∀ r, Tour s 4 d (p r) (c r))
-    {C : Fin 3 → SimpleGraph (A ⧸ AddSubgroup.zmultiples s)}
-    (dis : ∀ r r', r ≠ r' → ∀ {v w}, (C r).Adj v w → ¬ (C r').Adj v w)
-    (hC : ∀ r v w, (graph s (p r)).Adj v w → (C r).Adj (cls s v) (cls s w))
+    (dis : ∀ r r', r ≠ r' → Disjoint (graph s (p r)) (graph s (p r')))
+    (room : 24 ≤ d ∨ ∃ C : Fin 3 → SimpleGraph (A ⧸ AddSubgroup.zmultiples s),
+      (∀ r r', r ≠ r' → ∀ {v w}, (C r).Adj v w → ¬ (C r').Adj v w) ∧
+        ∀ r v w, (graph s (p r)).Adj v w → (C r).Adj (cls s v) (cls s w))
     (hG : ∀ v w, G.Adj v w ↔ (∃ r, (graph s (p r)).Adj v w) ∨ (circulantGraph {s}).Adj v w) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 4 := by
   classical
@@ -132,30 +134,31 @@ theorem isHamiltonDecomposableInto_of_four_bundles [Finite A] {d : ℕ} {G : Sim
   have comm : ∀ r a, ν r (a + s) = ν r a + s := fun r => (H r).comm
   have card : Fintype.card (A ⧸ AddSubgroup.zmultiples s) = d := by
     rw [← Nat.card_eq_fintype_card, hN]
-  -- no two bundles have a common edge
-  have adj : ∀ r q, (C (e r)).Adj q (μ r q) := fun r q => by
-    obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective q
-    obtain ⟨i, y, rfl⟩ := (T (e r)).surj a
-    have := hC (e r) _ _ ((graph_adj (T (e r)) (by omega)).2
-      (Or.inl (rfl : pt s (p (e r)) (i + 1) y = _)))
-    rw [← hν, hμ] at this
-    exact this
-  have nc : ∀ r r', r ≠ r' → NoCommon (μ r) (μ r') := fun r r' hr q => by
-    have hr' := e.injective.ne hr
-    refine ⟨fun h => dis _ _ hr' (adj r q) (h ▸ adj r' q), fun h => ?_⟩
-    have h1 := adj r (μ r' q)
-    rw [h] at h1
-    exact dis _ _ hr' h1 (adj r' q).symm
+  have fix : ∀ r q, μ r q ≠ q := fun r q => ((round r).simple (by omega) q).1
   -- the squares of the bundles 1 and 2
-  obtain ⟨E₁', E₂', k1, k2, spr⟩ := exists_spread (round 1) (round 2) (nc 1 2 (by decide))
-    (by omega)
+  obtain ⟨E₁', E₂', k1, k2, spr⟩ : ∃ E₁ E₂ : Finset (A ⧸ AddSubgroup.zmultiples s),
+      E₁.card = 3 ∧ E₂.card = 3 ∧ Spread (μ 1) (μ 2) E₁ E₂ := by
+    rcases room with h | ⟨C, dis, hC⟩
+    · exact exists_spread_of_many (round 1) (round 2) (by omega)
+    · have adj : ∀ r q, (C (e r)).Adj q (μ r q) := fun r q => by
+        obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective q
+        obtain ⟨i, y, rfl⟩ := (T (e r)).surj a
+        have := hC (e r) _ _ ((graph_adj (T (e r)) (by omega)).2
+          (Or.inl (rfl : pt s (p (e r)) (i + 1) y = _)))
+        rw [← hν, hμ] at this
+        exact this
+      have ne := e.injective.ne (show (1 : Fin 3) ≠ 2 by decide)
+      refine exists_spread (round 1) (round 2) (fun q => ⟨fun h => dis _ _ ne (adj 1 q)
+        (h ▸ adj 2 q), fun h => ?_⟩) (by omega)
+      have h1 := adj 1 (μ 2 q)
+      rw [h] at h1
+      exact dis _ _ ne h1 (adj 2 q).symm
   obtain ⟨E₁, sub1, c1⟩ := Finset.exists_subset_card_eq
     (show g 1 - 1 ≤ E₁'.card by have := le 1; omega)
   obtain ⟨E₂, sub2, c2⟩ := Finset.exists_subset_card_eq
     (show g 2 - 1 ≤ E₂'.card by have := le 2; omega)
   replace spr := spr.mono sub1 sub2
-  obtain ⟨K, tree, cK, cf⟩ := spr.exists_tree (round 0) (by omega) (nc 0 1 (by decide))
-    (nc 0 2 (by decide))
+  obtain ⟨K, tree, cK, nK, cf⟩ := spr.exists_tree (round 0) (by omega)
   have := pos 1; have := pos 2; have := le 1; have := le 2
   have := n3 1; have := n3 2
   set V := ends (μ 1) E₁ ∪ ends (μ 2) E₂ with hV
@@ -164,11 +167,11 @@ theorem isHamiltonDecomposableInto_of_four_bundles [Finite A] {d : ℕ} {G : Sim
   let κ : A ⧸ AddSubgroup.zmultiples s → Bool := fun q => κ' q == 0
   have ne2 : ∀ {u v : Fin 2}, u ≠ v → (u == 0) ≠ (v == 0) := by decide
   have prop0 : ∀ q ∈ K, κ q ≠ κ (μ 0 q) := fun q hq => ne2 <| κ'.valid (Or.inl (Or.inl
-    ((SimpleGraph.fromRel_adj _ _ _).2 ⟨(adj 0 q).ne, Or.inl ⟨hq, rfl⟩⟩)))
+    ((SimpleGraph.fromRel_adj _ _ _).2 ⟨(fix 0 q).symm, Or.inl ⟨hq, rfl⟩⟩)))
   have prop1 : ∀ q ∈ E₁, κ q ≠ κ (μ 1 q) := fun q hq => ne2 <| κ'.valid (Or.inl (Or.inr
-    ((SimpleGraph.fromRel_adj _ _ _).2 ⟨(adj 1 q).ne, Or.inl ⟨hq, rfl⟩⟩)))
+    ((SimpleGraph.fromRel_adj _ _ _).2 ⟨(fix 1 q).symm, Or.inl ⟨hq, rfl⟩⟩)))
   have prop2 : ∀ q ∈ E₂, κ q ≠ κ (μ 2 q) := fun q hq => ne2 <| κ'.valid (Or.inr
-    ((SimpleGraph.fromRel_adj _ _ _).2 ⟨(adj 2 q).ne, Or.inl ⟨hq, rfl⟩⟩))
+    ((SimpleGraph.fromRel_adj _ _ _).2 ⟨(fix 2 q).symm, Or.inl ⟨hq, rfl⟩⟩))
   obtain ⟨K', sK, par, cf', lt, ring⟩ : ∃ K', K ⊆ K' ∧ (Even (g 0) → Odd K'.card) ∧
       (conf (μ 0) V K').card ≤ (if Even (g 0) then 6 else 5) ∧
       (conf (μ 0) V K').card < K'.card ∧
@@ -201,16 +204,23 @@ theorem isHamiltonDecomposableInto_of_four_bundles [Finite A] {d : ℕ} {G : Sim
     · refine ⟨K, subset_rfl, fun h => absurd h h0, ?_, by omega, Or.inl rfl⟩
       rw [ite_eq_right h0]; omega
   have cK' := Finset.card_le_card sK
+  -- no column of the bundle 0 is an edge of the squares of the bundles 1 and 2
+  have nc : ∀ q ∈ K', ¬ (cols (μ 1) E₁ ⊔ cols (μ 2) E₂).Adj q (μ 0 q) := fun q hq h => by
+    rcases ring with rfl | ⟨q₀, -, rfl, h0⟩
+    · exact nK q hq h
+    · rcases Finset.mem_insert.1 hq with rfl | hq
+      · exact ne2 (κ'.valid (show (cols (μ 0) K ⊔ cols (μ 1) E₁ ⊔ cols (μ 2) E₂).Adj q (μ 0 q) by
+          rw [sup_assoc]; exact Or.inr h)) h0
+      · exact nK q hq h
   -- the heights
   choose l l1 l4 using fun r => exists_label_four order (H r)
-  have fix : ∀ q, μ 0 q ≠ q := fun q => ((round 0).simple (by omega) q).1
-  obtain ⟨y, hy, iy, op⟩ := exists_labels order (comm 0) (hμ 0) fix
+  obtain ⟨y, hy, iy, op⟩ := exists_labels order (comm 0) (hμ 0) (fix 0)
     (ν := fun b => if b then ν 1 else ν 2)
     (μ := fun b => if b then μ 1 else μ 2) (l := fun b => if b then l 1 else l 2)
     (E := fun b => if b then E₁ else E₂) (by rintro (_ | _); exacts [comm 2, comm 1])
     (by rintro (_ | _); exacts [hμ 2, hμ 1])
-    (by rintro (_ | _); exacts [nc 0 2 (by decide), nc 0 1 (by decide)])
-    (by rintro (_ | _); exacts [l1 2, l1 1]) K' spr
+    (by rintro (_ | _); exacts [l1 2, l1 1]) K'
+    (by rintro q hq (_ | _) h; exacts [nc q hq (Or.inr h), nc q hq (Or.inl h)]) spr
     (by rintro (_ | _); exacts [(show E₂.card ≤ 4 by omega), (show E₁.card ≤ 4 by omega)])
   obtain ⟨x₁, x₂, e1, e2⟩ : ∃ x₁ x₂, x₁ = y true ∧ x₂ = y false := ⟨_, _, rfl, rfl⟩
   have hx1 : ∀ q, cls s (x₁ q) = q := e1 ▸ hy true
@@ -234,7 +244,7 @@ theorem isHamiltonDecomposableInto_of_four_bundles [Finite A] {d : ℕ} {G : Sim
   have few : (opp s (ν 0) Z K').card ≤ if Even (c (e 0)) then 2 else 1 := by
     split_ifs at cf' ⊢ <;> omega
   obtain ⟨x₀, hx0, out, ap0, one0⟩ := exists_fill (T (e 0)) (by omega) (hν 0)
-    (fun a => by rw [hμ]; exact fix _) Zinj (K := K') (by omega) par
+    (fun a => by rw [hμ]; exact fix 0 _) Zinj (K := K') (by omega) par
     few (by
       by_contra h
       push Not at h
@@ -359,11 +369,9 @@ theorem isHamiltonDecomposableInto_of_four_bundles [Finite A] {d : ℕ} {G : Sim
   have o3 : ∀ r, One (ν r) (sw s (B' r)) :=
     forall_fin_three.2 ⟨one0, few 1 x₁ E₁ hx1 c1 i1, few 2 x₂ E₂ hx2 c2 i2⟩
   refine isHamiltonDecomposableInto_of_squares (p := fun r => p (e r)) (c := fun r => c (e r))
-    (by omega) (by omega) (fun r => T (e r)) (fun r r' hr => ?_) (fun v w => ?_) hν
-    (fun r => free_image s0 (hx r)) ap o3 y2
-  · rw [disjoint_left]
-    exact fun v w a b => dis _ _ (e.injective.ne hr) (hC _ v w a) (hC _ v w b)
-  · rw [hG, e.surjective.exists]
+    (by omega) (by omega) (fun r => T (e r)) (fun r r' hr => dis _ _ (e.injective.ne hr))
+    (fun v w => ?_) hν (fun r => free_image s0 (hx r)) ap o3 y2
+  rw [hG, e.surjective.exists]
 
 /-- **A step of order 4.** The six steps `L` are in six different classes modulo `s`, none of them
 the class of 0. With `s`, of order 4, they generate the group, and the multiples of `s` have index
@@ -378,6 +386,9 @@ theorem isHamiltonDecomposableInto_of_step_of_order_four [Finite A] {L : Finset 
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (insert s (L : Set A))) 4 := by
   obtain ⟨-, C, p, c, T, apart, hC, hG⟩ := exists_three_bundles (m := 4) six neg
     (fun y => by rw [← four]; exact addOrderOf_dvd_iff_zsmul_eq_zero.symm) zero sep gen
-  exact isHamiltonDecomposableInto_of_four_bundles rfl index T apart hC hG
+  refine isHamiltonDecomposableInto_of_four_bundles rfl index T (fun r r' hr => ?_)
+    (Or.inr ⟨C, apart, hC⟩) hG
+  rw [disjoint_left]
+  exact fun v w a b => apart r r' hr (hC r v w a) (hC r' v w b)
 
 end LiftedTours

@@ -321,12 +321,58 @@ theorem Tour.exists_start {c' : ℤ} (T : Tour s 3 d p c) (T' : Tour s 3 d q c')
     · rw [← hz]; congr 2; ring
     · rw [← hx, ← per (-(d - 1) + j)]; congr 2; ring
 
-/-- **Three bundles over seven classes or more, with a step of order 3**: four Hamilton cycles. No
-two bundles join the same classes. -/
+/-- Three bundles without a common edge modulo `s` have a place where the pairs of neighbours of two
+successive classes of the first bundle are different, in one and in the other of the two others. -/
+theorem exists_place_of_apart {p : Fin 3 → ℤ → A} {c : Fin 3 → ℤ} (T : ∀ r, Tour s 3 d (p r) (c r))
+    (hd : 7 ≤ d)
+    (apart : ∀ r r', r ≠ r' → ∀ w, Disjoint (near s (p r) w) (near s (p r') w)) :
+    ∃ (i : ℤ) (σ : Equiv.Perm (Fin 3)),
+      (∀ r, r ≠ σ 0 → cls s (p (σ 0) (i + 1)) ∉ near s (p r) (cls s (p (σ 0) i))) ∧
+        near s (p (σ 1)) (cls s (p (σ 0) i)) ≠ near s (p (σ 2)) (cls s (p (σ 0) (i + 1))) := by
+  suffices H : ∃ (i : ℤ) (σ : Equiv.Perm (Fin 3)), σ 0 = 0 ∧
+      near s (p (σ 1)) (cls s (p 0 i)) ≠ near s (p (σ 2)) (cls s (p 0 (i + 1))) by
+    obtain ⟨i, σ, σ0, hi⟩ := H
+    exact ⟨i, σ, fun r hr h => Set.disjoint_left.1 (apart r _ hr _) h ⟨i, rfl, Or.inl rfl⟩,
+      by rwa [σ0]⟩
+  by_contra h
+  push Not at h
+  have h1 := fun i => h i 1 rfl
+  have h2 := fun i => h i (Equiv.swap 1 2) (by decide)
+  simp only [Equiv.Perm.coe_one, id_eq] at h1
+  simp only [Equiv.swap_apply_left, Equiv.swap_apply_right] at h2
+  have h3 : ∀ i, near s (p 1) (cls s (p 0 i)) = near s (p 1) (cls s (p 0 (i + 1 + 1))) :=
+    fun i => (h1 i).trans (h2 (i + 1))
+  obtain ⟨j, -, -, hj⟩ := (T 1).exists_cls (by omega) (p 0 0)
+  have m0 : cls s (p 1 (j + 1)) ∈ near s (p 1) (cls s (p 0 0)) := ⟨j, hj.symm, Or.inl rfl⟩
+  have m2 := h3 0 ▸ m0
+  have m4 := h3 _ ▸ m2
+  have n0 := near_symm m0
+  have n2 := near_symm m2
+  have n4 := near_symm m4
+  rw [(T 1).near_eq] at n0 n2 n4
+  have eq := fun {i j : ℤ} (a1 : 0 ≤ i) (a2 : i < d) (a3 : 0 ≤ j) (a4 : j < d) =>
+    (T 0).eq_of_cls a1 a2 a3 a4
+  have e1 : cls s (p 0 0) ≠ cls s (p 0 (0 + 1 + 1)) := fun h => by
+    have := eq (by omega) (by omega) (by omega) (by omega) h; omega
+  have e2 : cls s (p 0 0) ≠ cls s (p 0 (0 + 1 + 1 + 1 + 1)) := fun h => by
+    have := eq (by omega) (by omega) (by omega) (by omega) h; omega
+  have e3 : cls s (p 0 (0 + 1 + 1)) ≠ cls s (p 0 (0 + 1 + 1 + 1 + 1)) := fun h => by
+    have := eq (by omega) (by omega) (by omega) (by omega) h; omega
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at n0 n2 n4
+  rcases n0 with n0 | n0 <;> rcases n2 with n2 | n2 <;> rcases n4 with n4 | n4 <;>
+    first
+      | exact e1 (n0.trans n2.symm)
+      | exact e2 (n0.trans n4.symm)
+      | exact e3 (n2.trans n4.symm)
+
+/-- **Three bundles over seven classes or more, with a step of order 3**: four Hamilton cycles. If
+each bundle is three tours, there is a place as in `exists_place_of_apart`. -/
 theorem isHamiltonDecomposableInto_of_three_bundles [Finite A] {G : SimpleGraph A}
     {p : Fin 3 → ℤ → A} {c : Fin 3 → ℤ} (T : ∀ r, Tour s 3 d (p r) (c r))
     (dis : ∀ r r', r ≠ r' → Disjoint (graph s (p r)) (graph s (p r')))
-    (apart : ∀ r r', r ≠ r' → ∀ w, Disjoint (near s (p r) w) (near s (p r') w))
+    (place : ∃ (i : ℤ) (σ : Equiv.Perm (Fin 3)),
+      (∀ r, r ≠ σ 0 → cls s (p (σ 0) (i + 1)) ∉ near s (p r) (cls s (p (σ 0) i))) ∧
+        near s (p (σ 1)) (cls s (p (σ 0) i)) ≠ near s (p (σ 2)) (cls s (p (σ 0) (i + 1))))
     (hG : ∀ v w, G.Adj v w ↔ (∃ r, (graph s (p r)).Adj v w) ∨ (circulantGraph {s}).Adj v w)
     (hd : 7 ≤ d) : PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 4 := by
   -- the bundles in another order, each written in another way
@@ -339,56 +385,21 @@ theorem isHamiltonDecomposableInto_of_three_bundles [Finite A] {G : SimpleGraph 
   -- one of the two other bundles goes from the class `v` to classes beyond 0 and 1
   by_cases zero : ∀ r, (3 : ℤ) ∣ c r
   · -- a place where the two pairs of neighbours are different
-    obtain ⟨i, σ, σ0, hi⟩ : ∃ (i : ℤ) (σ : Equiv.Perm (Fin 3)), σ 0 = 0 ∧
-        near s (p (σ 1)) (cls s (p 0 i)) ≠ near s (p (σ 2)) (cls s (p 0 (i + 1))) := by
-      by_contra h
-      push Not at h
-      have h1 := fun i => h i 1 rfl
-      have h2 := fun i => h i (Equiv.swap 1 2) (by decide)
-      simp only [Equiv.Perm.coe_one, id_eq] at h1
-      simp only [Equiv.swap_apply_left, Equiv.swap_apply_right] at h2
-      have h3 : ∀ i, near s (p 1) (cls s (p 0 i)) = near s (p 1) (cls s (p 0 (i + 1 + 1))) :=
-        fun i => (h1 i).trans (h2 (i + 1))
-      obtain ⟨j, -, -, hj⟩ := (T 1).exists_cls (by omega) (p 0 0)
-      have m0 : cls s (p 1 (j + 1)) ∈ near s (p 1) (cls s (p 0 0)) := ⟨j, hj.symm, Or.inl rfl⟩
-      have m2 := h3 0 ▸ m0
-      have m4 := h3 _ ▸ m2
-      have n0 := near_symm m0
-      have n2 := near_symm m2
-      have n4 := near_symm m4
-      rw [(T 1).near_eq] at n0 n2 n4
-      have eq := fun {i j : ℤ} (a1 : 0 ≤ i) (a2 : i < d) (a3 : 0 ≤ j) (a4 : j < d) =>
-        (T 0).eq_of_cls a1 a2 a3 a4
-      have e1 : cls s (p 0 0) ≠ cls s (p 0 (0 + 1 + 1)) := fun h => by
-        have := eq (by omega) (by omega) (by omega) (by omega) h; omega
-      have e2 : cls s (p 0 0) ≠ cls s (p 0 (0 + 1 + 1 + 1 + 1)) := fun h => by
-        have := eq (by omega) (by omega) (by omega) (by omega) h; omega
-      have e3 : cls s (p 0 (0 + 1 + 1)) ≠ cls s (p 0 (0 + 1 + 1 + 1 + 1)) := fun h => by
-        have := eq (by omega) (by omega) (by omega) (by omega) h; omega
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at n0 n2 n4
-      rcases n0 with n0 | n0 <;> rcases n2 with n2 | n2 <;> rcases n4 with n4 | n4 <;>
-        first
-          | exact e1 (n0.trans n2.symm)
-          | exact e2 (n0.trans n4.symm)
-          | exact e3 (n2.trans n4.symm)
-    have T0 := (T 0).move i
-    have n10 : σ 1 ≠ 0 := fun h => by rw [← σ0] at h; exact absurd (σ.injective h) (by decide)
-    have n20 : σ 2 ≠ 0 := fun h => by rw [← σ0] at h; exact absurd (σ.injective h) (by decide)
+    obtain ⟨i, σ, no, hi⟩ := place
+    have T0 := (T (σ 0)).move i
+    have n10 : σ 1 ≠ σ 0 := σ.injective.ne (by decide)
+    have n20 : σ 2 ≠ σ 0 := σ.injective.ne (by decide)
     obtain ⟨q, cq, x, z, Tq, gq, dq, x0, xz, zd, q0, q1, q2, nq⟩ :=
       T0.exists_start (T (σ 1)) (by omega) 0
     obtain ⟨q', cq', x', z', Tq', gq', dq', x0', xz', zd', q0', q1', q2', nq'⟩ :=
       T0.exists_start (T (σ 2)) (by omega) 1
     -- neighbours are not the class itself, nor its neighbours in the first bundle
-    have big : ∀ {r} {v x : ℤ}, r ≠ 0 → (v = 0 ∨ v = 1) → 0 ≤ x → x < d →
-        cls s (p 0 (x + i)) ∈ near s (p r) (cls s (p 0 (v + i))) → 2 ≤ x := by
+    have big : ∀ {r} {v x : ℤ}, r ≠ σ 0 → (v = 0 ∨ v = 1) → 0 ≤ x → x < d →
+        cls s (p (σ 0) (x + i)) ∈ near s (p r) (cls s (p (σ 0) (v + i))) → 2 ≤ x := by
       intro r v x hr hv hx hx' hm
-      have no : cls s (p 0 (x + i)) ∉ near s (p 0) (cls s (p 0 (v + i))) := fun h =>
-        Set.disjoint_left.1 (apart r 0 hr _) hm h
-      rw [(T 0).near_eq] at no
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at no
       have self : x ≠ v := by
         rintro rfl
-        obtain ⟨j, -, -, hj⟩ := (T r).exists_cls (by omega) (p 0 (x + i))
+        obtain ⟨j, -, -, hj⟩ := (T r).exists_cls (by omega) (p (σ 0) (x + i))
         rw [hj, (T r).near_eq] at hm
         have a : ∀ {k : ℤ}, k ≠ 0 → -2 ≤ k → k ≤ 2 → cls s (p r j) ≠ cls s (p r (j + k)) :=
           fun {k} h1 h2 h3 h => by
@@ -399,8 +410,8 @@ theorem isHamiltonDecomposableInto_of_three_bundles [Finite A] {G : SimpleGraph 
         · exact a (k := -1) (by omega) (by omega) (by omega) h
       by_contra h
       obtain ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ : v = 0 ∧ x = 1 ∨ v = 1 ∧ x = 0 := by omega
-      · exact no.1 (by congr 2; ring)
-      · exact no.2 (by congr 2; ring)
+      · exact no r hr (by rwa [add_comm 1 i, zero_add] at hm)
+      · exact no r hr (near_symm (by rwa [add_comm 1 i, zero_add] at hm))
     have x2 : 2 ≤ x := big n10 (Or.inl rfl) x0 (by omega) (by rw [nq]; exact Or.inl rfl)
     have x2' : 2 ≤ x' := big n20 (Or.inr rfl) x0' (by omega) (by rw [nq']; exact Or.inl rfl)
     have hne : ¬ (x = x' ∧ z = z') := by
@@ -409,17 +420,17 @@ theorem isHamiltonDecomposableInto_of_three_bundles [Finite A] {G : SimpleGraph 
       rw [zero_add] at nq
       rw [nq, add_comm i 1, nq']
     rcases (by omega : (x < x' ∨ x = x' ∧ z < z') ∨ x' < x ∨ x' = x ∧ z' < z) with h | h
-    · obtain ⟨u1, u2⟩ := use σ ![fun j => p 0 (j + i), q, q'] fun r => by
+    · obtain ⟨u1, u2⟩ := use σ ![fun j => p (σ 0) (j + i), q, q'] fun r => by
         fin_cases r
-        exacts [(graph_move i).trans (by rw [← σ0]; rfl), gq, gq']
-      refine isHamiltonDecomposableInto_of_two (c := ![c 0, cq, cq']) (fun r => ?_) u1 u2 hd
+        exacts [graph_move i, gq, gq']
+      refine isHamiltonDecomposableInto_of_two (c := ![c (σ 0), cq, cq']) (fun r => ?_) u1 u2 hd
         (dq.2 (zero _)) (dq'.2 (zero _)) (Or.inl ⟨rfl, rfl⟩) x2 xz zd xz' zd' h q0 q1 q2 q0' q1' q2'
       fin_cases r
       exacts [T0, Tq, Tq']
-    · obtain ⟨u1, u2⟩ := use (σ * Equiv.swap 1 2) ![fun j => p 0 (j + i), q', q] fun r => by
+    · obtain ⟨u1, u2⟩ := use (σ * Equiv.swap 1 2) ![fun j => p (σ 0) (j + i), q', q] fun r => by
         fin_cases r
-        exacts [(graph_move i).trans (by rw [← σ0]; rfl), gq', gq]
-      refine isHamiltonDecomposableInto_of_two (c := ![c 0, cq', cq]) (fun r => ?_) u1 u2 hd
+        exacts [graph_move i, gq', gq]
+      refine isHamiltonDecomposableInto_of_two (c := ![c (σ 0), cq', cq]) (fun r => ?_) u1 u2 hd
         (dq'.2 (zero _)) (dq.2 (zero _)) (Or.inr ⟨rfl, rfl⟩) x2' xz' zd' xz zd h q0' q1' q2' q0 q1
         q2
       fin_cases r
@@ -478,8 +489,8 @@ theorem isHamiltonDecomposableInto_of_order_three [Finite A] {L : Finset A} (six
     · have := a (j - 1)
       rw [sub_add_cancel] at this
       exact this.symm
-  refine isHamiltonDecomposableInto_of_three_bundles T (fun r r' hr => ?_) (fun r r' hr w => ?_)
-    hG hd
+  refine isHamiltonDecomposableInto_of_three_bundles T (fun r r' hr => ?_)
+    (exists_place_of_apart T hd fun r r' hr w => ?_) hG hd
   · rw [disjoint_left]
     exact fun v w a b => apart r r' hr (hC r v w a) (hC r' v w b)
   · exact Set.disjoint_left.2 fun w' a b => apart r r' hr (nr r _ _ a) (nr r' _ _ b)

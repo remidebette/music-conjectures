@@ -2,25 +2,26 @@ module
 
 public import MusicConjectures.Paths.ColumnRooms
 public import MusicConjectures.Paths.FewTours
+public import MusicConjectures.Paths.NearbyHeights
 public import MusicConjectures.Paths.OddOrderStep
 public import MusicConjectures.Paths.OrderSixColumns
-public import MusicConjectures.Paths.TowerBundles
 
 /-!
-# A step of order 6, 8 or more, with at least 88 classes
+# A step of order 6, 8 or more, with at least 54 classes
 
 * **`LiftedTours.isHamiltonDecomposableInto_of_many_classes`**: `s` is an element of a finite
-  commutative group, of order `m = 6` or `m ≥ 8`, and there are at least 88 classes modulo its
+  commutative group, of order `m = 6` or `m ≥ 8`, and there are at least 54 classes modulo its
   multiples. Six elements, with the opposite of each, are in six different classes, none in the
   class of 0; with `s` they generate the group. The graph splits into four Hamilton cycles.
 
 In `OddOrderStep.lean` and `EvenOrderAnyIndex.lean` the number of classes grows with `m`: each tour
 of a bundle but one has its own square, between its own two classes. Here two of the bundles have at
-most 11 such squares each, whatever `m` is. They are between classes of a set `S` with at most 23
+most 8 such squares each, whatever `m` is. They are between classes of a set `S` with at most 17
 elements, and with squares of the first bundle they make a tree on the classes. The other tours of
 each bundle are joined by a stack of squares between three classes only (`TowerSquares.lean`), which
-are not in `S`, nor in the stack of another bundle. The tree makes one tour of `s`, and the stacks
-keep it.
+are not in `S`, nor in the stack of another bundle. In these classes the squares of the first bundle
+touch only neighbouring places (`NearbyHeights.lean`), so that the stacks leave out few tours. The
+tree makes one tour of `s`, and the stacks keep it.
 
 For `m = 6` no bundle but the first one needs a stack, and the tree is the one of
 `OrderSixColumns.lean`.
@@ -108,33 +109,92 @@ theorem exists_columns_of_many {Q : Type*} [Fintype Q] [DecidableEq Q] {μ : Fin
   · exact exists_columns_six round move (by have := h6 rfl; omega) (by have := h6 rfl; omega) le hn
   · exact exists_columns round move h8 p1 p2 (by omega) (by omega) le (by omega) (by omega)
 
-/-- Three classes in a row, away from a small set. -/
-theorem exists_three_apart {Q : Type*} [Fintype Q] [DecidableEq Q] (μ : Equiv.Perm Q) {X : Finset Q}
-    (h : 3 * X.card < Fintype.card Q) : ∃ p, p ∉ X ∧ μ p ∉ X ∧ μ (μ p) ∉ X := by
+/-- Three classes in a row, away from a small set `X`. The classes of `X` that the one before does
+not hold are in `E`. -/
+theorem exists_three_apart {Q : Type*} [Fintype Q] [DecidableEq Q] (μ : Equiv.Perm Q)
+    {X E : Finset Q} (enter : ∀ q ∈ X, μ.symm q ∈ X ∨ q ∈ E)
+    (h : X.card + 2 * E.card < Fintype.card Q) : ∃ p, p ∉ X ∧ μ p ∉ X ∧ μ (μ p) ∉ X := by
   by_contra hh
   push Not at hh
   have sub : (Finset.univ : Finset Q) ⊆
-      X ∪ (X.image μ.symm ∪ X.image fun p => μ.symm (μ.symm p)) := fun p _ => by
+      X ∪ (E.image μ.symm ∪ E.image fun p => μ.symm (μ.symm p)) := fun p _ => by
     simp only [Finset.mem_union, Finset.mem_image]
     by_cases h1 : p ∈ X
     · exact Or.inl h1
     by_cases h2 : μ p ∈ X
-    · exact Or.inr (Or.inl ⟨_, h2, by simp⟩)
-    · exact Or.inr (Or.inr ⟨_, hh p h1 h2, by simp⟩)
+    · exact Or.inr (Or.inl ⟨_, (enter _ h2).resolve_left (by simpa using h1), by simp⟩)
+    · exact Or.inr (Or.inr ⟨_, (enter _ (hh p h1 h2)).resolve_left (by simpa using h2), by simp⟩)
   have h0 := Finset.card_le_card sub
-  have h1 := Finset.card_union_le X (X.image μ.symm ∪ X.image fun p => μ.symm (μ.symm p))
-  have h2 := Finset.card_union_le (X.image μ.symm) (X.image fun p => μ.symm (μ.symm p))
-  have h3 := Finset.card_image_le (s := X) (f := μ.symm)
-  have h4 := Finset.card_image_le (s := X) (f := fun p => μ.symm (μ.symm p))
+  have h1 := Finset.card_union_le X (E.image μ.symm ∪ E.image fun p => μ.symm (μ.symm p))
+  have h2 := Finset.card_union_le (E.image μ.symm) (E.image fun p => μ.symm (μ.symm p))
+  have h3 := Finset.card_image_le (s := E) (f := μ.symm)
+  have h4 := Finset.card_image_le (s := E) (f := fun p => μ.symm (μ.symm p))
   rw [Finset.card_univ] at h0
   omega
+
+/-- The places of `S` that are not the end of a square of `K`. -/
+theorem card_enter {Q : Type*} [DecidableEq Q] {μ : Equiv.Perm Q} {S K : Finset Q}
+    (h : ∀ q ∈ K, q ∈ S ∧ μ q ∈ S) : (S \ K.image μ).card + K.card = S.card ∧
+      ∀ q ∈ S, μ.symm q ∈ S ∨ q ∈ S \ K.image μ := by
+  constructor
+  · rw [← Finset.card_image_of_injective K μ.injective]
+    exact Finset.card_sdiff_add_card_eq_card (Finset.image_subset_iff.2 fun q hq => (h q hq).2)
+  · intro q hq
+    by_cases k : q ∈ K.image μ
+    · obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 k
+      exact Or.inl (by simpa using (h p hp).1)
+    · exact Or.inr (Finset.mem_sdiff.2 ⟨hq, k⟩)
+
+/-- **Three stacks**, each on three classes in a row, away from `S` and from each other. -/
+theorem exists_three_stacks {Q : Type*} [Fintype Q] [DecidableEq Q] {μ : Fin 3 → Equiv.Perm Q}
+    {S K₁ K₂ : Finset Q} (h0 : 3 * S.card < Fintype.card Q) (S1 : ∀ q ∈ K₁, q ∈ S ∧ μ 1 q ∈ S)
+    (S2 : ∀ q ∈ K₂, q ∈ S ∧ μ 2 q ∈ S)
+    (h1 : 3 * S.card + 9 < Fintype.card Q + 2 * K₁.card)
+    (h2 : 3 * S.card + 18 < Fintype.card Q + 2 * K₂.card) :
+    ∃ p0 p1 p2, (p0 ∉ S ∧ μ 0 p0 ∉ S ∧ μ 0 (μ 0 p0) ∉ S) ∧
+      (p1 ∉ S ∪ {p0, μ 0 p0, μ 0 (μ 0 p0)} ∧ μ 1 p1 ∉ S ∪ {p0, μ 0 p0, μ 0 (μ 0 p0)} ∧
+        μ 1 (μ 1 p1) ∉ S ∪ {p0, μ 0 p0, μ 0 (μ 0 p0)}) ∧
+      (p2 ∉ S ∪ {p0, μ 0 p0, μ 0 (μ 0 p0)} ∪ {p1, μ 1 p1, μ 1 (μ 1 p1)} ∧
+        μ 2 p2 ∉ S ∪ {p0, μ 0 p0, μ 0 (μ 0 p0)} ∪ {p1, μ 1 p1, μ 1 (μ 1 p1)} ∧
+        μ 2 (μ 2 p2) ∉ S ∪ {p0, μ 0 p0, μ 0 (μ 0 p0)} ∪ {p1, μ 1 p1, μ 1 (μ 1 p1)}) := by
+  obtain ⟨e1, E1⟩ := card_enter S1
+  obtain ⟨e2, E2⟩ := card_enter S2
+  obtain ⟨p0, a0⟩ := exists_three_apart (μ 0) (X := S) (E := S) (fun q hq => Or.inr hq) (by omega)
+  let X₁ := S ∪ {p0, μ 0 p0, μ 0 (μ 0 p0)}
+  have cX₁ : X₁.card ≤ S.card + 3 := (Finset.card_union_le _ _).trans
+    (Nat.add_le_add_left Finset.card_le_three _)
+  have cE₁ := (Finset.card_union_le (S \ K₁.image (μ 1)) {p0, μ 0 p0, μ 0 (μ 0 p0)}).trans
+    (Nat.add_le_add_left Finset.card_le_three _)
+  obtain ⟨p1, a1⟩ := exists_three_apart (μ 1) (X := X₁)
+    (E := S \ K₁.image (μ 1) ∪ {p0, μ 0 p0, μ 0 (μ 0 p0)}) (fun q hq => by
+      rcases Finset.mem_union.1 hq with h | h
+      · exact (E1 q h).imp (Finset.mem_union_left _) (Finset.mem_union_left _)
+      · exact Or.inr (Finset.mem_union_right _ h)) (by omega)
+  let X₂ := X₁ ∪ {p1, μ 1 p1, μ 1 (μ 1 p1)}
+  have cX₂ : X₂.card ≤ X₁.card + 3 := (Finset.card_union_le _ _).trans
+    (Nat.add_le_add_left Finset.card_le_three _)
+  have cE₂ := (Finset.card_union_le (S \ K₂.image (μ 2)) {p0, μ 0 p0, μ 0 (μ 0 p0)}).trans
+    (Nat.add_le_add_left Finset.card_le_three _)
+  have cE₂' := (Finset.card_union_le (S \ K₂.image (μ 2) ∪ {p0, μ 0 p0, μ 0 (μ 0 p0)})
+    {p1, μ 1 p1, μ 1 (μ 1 p1)}).trans (Nat.add_le_add_left Finset.card_le_three _)
+  obtain ⟨p2, a2⟩ := exists_three_apart (μ 2) (X := X₂)
+    (E := S \ K₂.image (μ 2) ∪ {p0, μ 0 p0, μ 0 (μ 0 p0)} ∪ {p1, μ 1 p1, μ 1 (μ 1 p1)})
+    (fun q hq => by
+      rcases Finset.mem_union.1 hq with h | h
+      · rcases Finset.mem_union.1 h with h | h
+        · exact (E2 q h).imp
+            (fun h => Finset.mem_union_left _ (Finset.mem_union_left _ h))
+            (fun h => Finset.mem_union_left _ (Finset.mem_union_left _ h))
+        · exact Or.inr (Finset.mem_union_left _ (Finset.mem_union_right _ h))
+      · exact Or.inr (Finset.mem_union_right _ h)) (by omega)
+  exact ⟨p0, p1, p2, a0, a1, a2⟩
 
 variable {A : Type*} [AddCommGroup A] {s : A} {m d : ℕ}
 
 set_option maxHeartbeats 1600000 in
-/-- **Three bundles modulo a step of order 6, 8 or more**, with at least 88 classes. -/
+/-- **Three bundles modulo a step of order 6, 8 or more**, with at least 54 classes. -/
 theorem isHamiltonDecomposableInto_of_bundles_many_classes [Finite A] {G : SimpleGraph A}
-    (h8 : m = 6 ∨ 8 ≤ m) (hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d) (hd : 88 ≤ d)
+    (h8 : m = 6 ∨ 8 ≤ m) (hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d) (hd : 54 ≤ d)
     {p : Fin 3 → ℤ → A} {c : Fin 3 → ℤ} (T : ∀ r, Tour s m d (p r) (c r))
     (dis : ∀ r r', r ≠ r' → Disjoint (graph s (p r)) (graph s (p r')))
     (hG : ∀ v w, G.Adj v w ↔ (∃ r, (graph s (p r)).Adj v w) ∨ (circulantGraph {s}).Adj v w) :
@@ -164,7 +224,7 @@ theorem isHamiltonDecomposableInto_of_bundles_many_classes [Finite A] {G : Simpl
         _ ≤ g r * t := Nat.mul_le_mul_left _ h
         _ = m := ht.symm
   let t : Fin 3 → ℕ := fun r => labelsKept (g r)
-  have ht : ∀ r, 0 < t r ∧ t r ≤ g r ∧ t r ≤ 12 ∧ (t r < 8 → t r = g r) := fun r => by
+  have ht : ∀ r, 0 < t r ∧ t r ≤ g r ∧ t r ≤ 9 ∧ (t r < 8 → t r = g r) := fun r => by
     have := pos r
     simp only [t, labelsKept]; omega
   have cN : Fintype.card (A ⧸ AddSubgroup.zmultiples s) = d := by
@@ -174,7 +234,8 @@ theorem isHamiltonDecomposableInto_of_bundles_many_classes [Finite A] {G : Simpl
   -- the columns of the tree
   obtain ⟨K, q₀, S, n0, tree, sum, ring, c1, c2, ⟨cS, S1, S2⟩, ⟨j₁, j1, l1, r1⟩, j₂, j2, l2, r2⟩ :=
     exists_columns_of_many (m := m) (g₁ := t 1) (g₂ := t 2) round move h8 t1 u1
-      (by omega) g12 t3 (fun h => by have := part 1; omega) (fun h => by have := part 2; omega)
+      (by omega) g12 (by omega) (fun h => by have := part 1; omega)
+      (fun h => by have := part 2; omega)
       (fun h => by have := le 1; omega)
   have l1 : j₁ * g 1 ≤ m := by
     rcases l1 with rfl | ⟨h1, h⟩
@@ -199,31 +260,34 @@ theorem isHamiltonDecomposableInto_of_bundles_many_classes [Finite A] {G : Simpl
     unfold endsAt
     refine add_le_add ?_ ?_ <;> split_ifs with h1 h2 <;> first | omega | exact absurd (sub1 h1) h2
   -- three times three classes, away from the squares
-  obtain ⟨p0, a0⟩ := exists_three_apart (μ 0) (X := S) (by omega)
+  obtain ⟨p0, p1, p2, a0, a1, a2⟩ := exists_three_stacks (μ := μ) (S := S) (by omega) S1 S2
+    (by omega) (by omega)
   let X₁ := S ∪ {p0, μ 0 p0, μ 0 (μ 0 p0)}
-  have cX₁ : X₁.card ≤ S.card + 3 := (Finset.card_union_le _ _).trans
-    (Nat.add_le_add_left Finset.card_le_three _)
-  obtain ⟨p1, a1⟩ := exists_three_apart (μ 1) (X := X₁) (by omega)
   let X₂ := X₁ ∪ {p1, μ 1 p1, μ 1 (μ 1 p1)}
-  have cX₂ : X₂.card ≤ X₁.card + 3 := (Finset.card_union_le _ _).trans
-    (Nat.add_le_add_left Finset.card_le_three _)
-  obtain ⟨p2, a2⟩ := exists_three_apart (μ 2) (X := X₂) (by omega)
   have sX : S ⊆ X₂ := Finset.subset_union_left.trans Finset.subset_union_left
   -- the first bundle
   have gm : ∀ r, g r ≤ addOrderOf s := fun r => order ▸ le r
-  obtain ⟨x₀, b0, k, hb0, lt0, cl0, new0, one0⟩ := exists_first_tower (H 0) (by omega) (gm 0)
-    (hμ 0) (round 0) (move 0) (K := K₀) (by omega) (par _ (by
-      simp only [t, g] at c1 c2 ⊢; omega)) p0
+  obtain ⟨x₀, b0, k, hb0, lt0, cl0, new0, near, one0⟩ := exists_first_tower_near (H 0) (by omega)
+    (gm 0) (hμ 0) (round 0) (move 0) (K := K₀)
+    (R := {p1, μ 1 p1, μ 1 (μ 1 p1)} ∪ {p2, μ 2 p2, μ 2 (μ 2 p2)}) (by
+      have h1 := Finset.card_union_le {p1, μ 1 p1, μ 1 (μ 1 p1)} {p2, μ 2 p2, μ 2 (μ 2 p2)}
+      have h2 : ({p1, μ 1 p1, μ 1 (μ 1 p1)} : Finset _).card ≤ 3 := Finset.card_le_three
+      have h3 : ({p2, μ 2 p2, μ 2 (μ 2 p2)} : Finset _).card ≤ 3 := Finset.card_le_three
+      omega) (par _ (by simp only [t, g] at c1 c2 ⊢; omega)) p0
   let W₀ := places (ν 0) K₀ x₀
   have w0 := card_places_le (hμ 0) (K := K₀) fun q _ => cl0 q
-  have two : ∀ q, ∃ F : Finset A, F.card ≤ 2 ∧ ∀ a ∈ W₀, cls s a = q → a ∈ F := fun q =>
-    ⟨W₀.filter fun a => cls s a = q, (w0 q).trans (by unfold endsAt; split_ifs <;> omega),
-      fun a h1 h2 => Finset.mem_filter.2 ⟨h1, h2⟩⟩
+  have two : ∀ r, ∀ q ∈ {p1, μ 1 p1, μ 1 (μ 1 p1)} ∪ ({p2, μ 2 p2, μ 2 (μ 2 p2)} : Finset _),
+      ∃ l, ∀ a ∈ W₀, cls s a = q → L r a = l ∨ L r a = l + 1 := fun r q hq => by
+    obtain ⟨y, hy⟩ := near q hq
+    refine ⟨L r y, fun a h1 h2 => (hy a h1 h2).imp (fun e => by rw [e]) fun e => ?_⟩
+    rw [e, (H r).add]
   -- the stacks of the two others
   obtain ⟨b1, δ₁, n₁, φ₁, T₁, hb1, lt1, cT1, cI1, d1, I1⟩ :=
-    exists_tower_off (H 1) (gm 1) (p := p1) (hμ 1) two
+    exists_tower_off (H 1) (gm 1) (p := p1) (hμ 1) fun q hq =>
+      two 1 q (Finset.mem_union_left _ (by simpa using hq))
   obtain ⟨b2, δ₂, n₂, φ₂, T₂, hb2, lt2, cT2, cI2, d2, I2⟩ :=
-    exists_tower_off (H 2) (gm 2) (p := p2) (hμ 2) two
+    exists_tower_off (H 2) (gm 2) (p := p2) (hμ 2) fun q hq =>
+      two 2 q (Finset.mem_union_right _ (by simpa using hq))
   -- their other squares
   have bd : ∀ r {q} (F : Finset A) {j w : ℕ}, 0 < j → j * g r ≤ m → F.card ≤ w →
       (blocked (L r) q F).card ≤ w / j := fun r q F j w j0 hj h =>
@@ -390,11 +454,11 @@ theorem isHamiltonDecomposableInto_of_bundles_many_classes [Finite A] {G : Simpl
 
 /-- **A step of order 6, 8 or more, with many classes.** The six steps `L` are in six different
 classes modulo `s`, none of them the class of 0. With `s`, of order 6, 8 or more, they generate the
-group, and the multiples of `s` have index 88 or more. The graph splits into four Hamilton
+group, and the multiples of `s` have index 54 or more. The graph splits into four Hamilton
 cycles. -/
 theorem isHamiltonDecomposableInto_of_many_classes [Finite A] {L : Finset A} (six : L.card = 6)
     (neg : ∀ x ∈ L, -x ∈ L) (h8 : addOrderOf s = 6 ∨ 8 ≤ addOrderOf s)
-    (index : 88 ≤ (AddSubgroup.zmultiples s).index)
+    (index : 54 ≤ (AddSubgroup.zmultiples s).index)
     (zero : ∀ x ∈ L, x ∉ AddSubgroup.zmultiples s)
     (sep : ∀ x ∈ L, ∀ y ∈ L, x - y ∈ AddSubgroup.zmultiples s → x = y)
     (gen : AddSubgroup.closure (insert s (L : Set A)) = ⊤) :
