@@ -66,6 +66,7 @@ class by class. -/
 theorem card_filter_mem_list {α ι : Type*} [DecidableEq ι] (S : Finset α) (c : α → ι)
     (L : List ι) (hL : L.Nodup) :
     #(S.filter fun a => c a ∈ L) = (L.map fun j => #(S.filter fun a => c a = j)).sum := by
+  classical
   induction L with
   | nil => simp
   | cons j L ih =>
