@@ -372,9 +372,19 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     such an `n = g - 2 u` from `-g` to `g`. For an odd `q` there is one when `g` is `q (q - 2)` or more. Example: steps 300, 1, 60 and 360
     on 1200 notes, 60 rows of 5 classes. In the sample above this settles 99 of the 203 choices that were left. Of the 104 others, 81 have
     three steps in a subgroup of 18 to 42 notes, and 23 have few rows (2 to 5) that are long.
+  - *Three steps in a small subgroup* (`EightNeighboursSmallLayers.lean`, `EightSteps.isHamiltonDecomposableInto_of_few_notes`): three
+    steps generate a subgroup of 28 notes or fewer, with `m ≥ 2` classes, and the fourth step goes through these classes and makes `k`
+    tours, at most `3 m - 2`. Left out: `m` odd, and the even notes hold the fourth step and none of the three. Up to 18 notes this was
+    known here, with one certificate for each shift. For 19 to 28 notes a certificate serves every shift with the same `k ≥ 2`
+    (`LayersAnyShift.lean`): the exchanges of the base join the `k` tours whatever the shift is. A search found one for each of the 283
+    choices of three steps up to a unit, each `k` and each parity of `m`, with as few gaps as can be. Example: steps 21, 40, 80 and 120
+    on 840 notes. In two new samples, 19 973
+    choices on large note clocks (about 60 000 000 notes, a multiple of a small number), older theorems leave 994. A step that is a
+    multiple of another settles 296 of them, two steps in one class 257, the rows 211 and the small subgroups 154: 76 are left. A program
+    counts this from the conditions of the theorems; it is no proof.
   - *What is left on large note clocks* (`EightNeighboursShared.lean`,
     `EightSteps.isHamiltonDecomposableInto_or_forall_sharesClass`): above 36 785 340 notes, a choice of steps that is not settled has no
-    steps of these seven kinds, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
+    steps of these eight kinds, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
     or the difference of two others is a multiple of it. `EightSteps.SharedClassStatement` names that case; it is a hypothesis, not a
     theorem.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
