@@ -666,6 +666,28 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     one half are settled; the others have a step among the multiples of `2 y`, or two steps in the same class modulo them, up to
     sign. The condition was compared with a second program written from the Lean statement, on separate random choices, without a
     difference.
+- **Many short layers, exchanges named beforehand** (`PlannedLayers.lean`,
+  `LayerStages.Planned.isHamiltonDecomposableInto_of_plan`, `LayerStages.Planned.isHamiltonDecomposableInto_of_plan_last`): three
+  Hamilton cycles on the same places, an odd number of layers, and the steps up from layer to layer, which come back to the first
+  layer moved by a shift. The theorems on short layers above choose their edges one gap after the other and ask for 29 places;
+  here the layers may be shorter if they are many, and every edge is given in the hypothesis, as a *plan*.
+  - *The plan.* Each cycle `r` has a number `lo r` of gaps, even, where it joins two steep tours at an edge of its own; the joins
+    are checked on labels of the places, in the order of the gaps. From the gap `lo r` on, the cycle fills two gaps at a time at
+    the two edges of a path of two edges: two such paths in turn, `A r` and `B r`, which share no edge. The three paths of a pair
+    of gaps share no place, and the joins of the gaps where another cycle already follows its path avoid that path. One cycle may
+    also join the two last tours in the gap from the last layer back to the first; this is needed when the layers have an even
+    number of places, because `lo` is even and the joins are one fewer than the steep tours at the start.
+  - *Why two paths in turn.* A cycle may not exchange the same edge in two gaps in a row, and the two edges of a path are used in
+    an order that the proof chooses (`LayerStages.State.pair_at`): with two paths that share no edge, any order fits. The paths
+    of two edges exchanged in turn are those of R. Stong, *Hamilton decompositions of cartesian products of graphs*, Discrete
+    Math. 90 (1991) 169-190, Proposition 2, p. 175; the proof is by the exchanges of `LayerStages.lean`.
+  - *The size.* With `N` places, no shift and `m` gaps besides the one back, the joins are `N - 1`, and each cycle makes at most
+    `m` of them: `3 m ≥ N - 2`. For 16 and 20 places that is 7 layers or more, for 24 places 9, for 28 places 11. The plan does not
+    depend on the number of layers: a plan for some number serves all larger odd numbers.
+  - *Not yet in Lean*: the plans themselves. A program finds one for each of the 16 choices left, in the samples above, whose
+    step `y` has only 0 in common with the subgroup of the three others, of 16 to 28 elements and odd index (computed, not
+    proved): it tests the hypotheses of the Lean statement one by one and also follows the exchanges to count the cycles. The same
+    on 400 random triples of Hamilton cycles on 13 to 28 places: a plan is found for 394, and none found fails.
 - **Eight neighbours, a step with two tours when the others generate everything** (`EightNeighboursTwoTours.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_two_tours`): the multiples of `y` are a subgroup `E` of index 2; `z` is outside `E`,
   has odd index `g` and order 6 or more; the two other steps are in `E` and generate it. On 30 notes: steps 2, 4, 5 and 6, with
