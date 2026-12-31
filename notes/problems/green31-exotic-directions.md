@@ -973,3 +973,57 @@ with `(a, b) = (127, 186)`. Independent Python checks:
 
 - PR #323 (`MusicConjectures/Chords/SidonReduction.lean`).
 - `notes/problems/green31-above-cube-root.md` (`2045` in `(ℤ / 8)^9`, `3814` in `(ℤ / 8)^10`).
+
+## 23. Closing the `WittFive` track: `ker φ ∩ half F` scaling and cone extensions
+
+To test whether the missing `0.0002 · 5^m` for `(ℤ / 25)^m × (ℤ / 5)^4` (`0.009992 √n` vs.
+`0.01 √n` in §22) can be recovered inside `K₀ = {x ∈ half F \ {0} : φ(x²) = 0}`:
+
+1. **Nonzero carry `((x, y_x), 0)` on `S₀` breaks cross-collision immunity:**
+   - With `y = 0` on both `S₁` and `S₀`, every cross-pair collision `p₁ + p₂ = p₃ + p₄` with
+     `p₁, p₃ ∈ S₀`, `p₂, p₄ ∈ S₁` gives `φ(x₂²) = φ(x₄²)` and `φ(x₂²) + φ(x₄²) = 0`, forcing
+     `2 φ(x₂²) = 0` (impossible).
+   - Once `y_x ≠ 0` on `S₀`, the carry equation becomes
+     `carry(x₁, x₂) + y₁ = carry(x₃, x₄) + y₃`, so `y₁ - y₃` can cancel
+     `carry(x₃, x₄) - carry(x₁, x₂)` and create cross-collisions.
+
+2. **`y = 0` collision scaling inside `K₀ = ker φ ∩ half F` (codimension `d`):**
+   - For a collision `a + b = d + e` with `a² + b² + d² + e² = 0` in `K₀`, once `a, b, d ∈ K₀`,
+     `e² = -(a² + b² + d²)` is automatically in `ker φ`, giving the random collision prediction
+     `pred = |K₀|⁴ / (8 · q² / 5^d)`.
+   - Exact Python counts in `WittFive(𝔽_{5^m})`:
+
+     | Field | `d` | `|K₀|` | `coll` | `pred` | Greedy in `K₀` |
+     | --- | --- | --- | --- | --- | --- |
+     | `GF(5⁵)` | `1` | `312` | `743` | `606.5` | `179` (`0.5737 · |K₀|`) |
+     | `GF(5⁵)` | `2` | `62` | `5` | `4.7` | `58` (`0.9355 · |K₀|`) |
+     | `GF(5⁶)` | `2` | `312` | `142` | `121.3` | `247` (`0.7917 · |K₀|`) |
+     | `GF(5⁶)` | `3` | `72` | `0` | `1.7` | `72` (`1.0000 · |K₀|`) |
+
+   - The observed counts track `pred` closely. For fixed `d = 4`, `E[coll] = |K₀|⁴ / (8 q² / 625)`
+     exceeds `|K₀|` once `q > 2.5 × 10⁷` (`m ≥ 11`). Thus small-`m` deletion clears `0.01 √n`
+     (`m ≤ 10`), not `m → ∞`. (Similarly, taking `K_d` at the bottom of the recursive cone clears
+     `coll = 0` at `d ≈ (2 / 3) m`, adding only `Θ(5^(m/3)) = o(5^m)`.)
+
+3. **`WittFive` greedy & cone-extension scaling in `(ℤ / 25)^m`:**
+   - Pure greedy in `half(𝔽_{5^m})`: `10 / 12` (`0.8333`) at `m = 2`, `35 / 62` (`0.5645`) at
+     `m = 3`, `117 / 312` (`0.3750`) at `m = 4`.
+   - Greedy extension from the 4-sum-free cone:
+     - `GF(5⁴)`: `cone = 78` (`0.2500 · |half|`) → `110` (`0.3526 · |half|`, `+32` added;
+       `106` compatible with `cone` alone).
+     - `GF(5⁵)`: `cone = 408` (`0.2612 · |half|`) → `497` (`0.3182 · |half|`, `+89` added;
+       `88 / 89` in `ker φ₀`, matching the finite-size `K₀` sparsity above).
+
+4. **Clean stopping point for the `WittFive` track:**
+   - Formally proved and merged in `GreenSidon.lean` (17 cases) and
+     `SidonReduction.IsMinimalOpen`: `(ℤ / 25)^m` (`≥ 0.12 √n`, asymptotically `0.125 √n`,
+     index `≤ 144`) and `(ℤ / 25)^m × (ℤ / 5)^3` (`≥ 0.0222 √n`, index `≤ 4`).
+   - Pushing beyond `0.125 √n` in `(ℤ / 25)^m`, closing `(ℤ / 25)^m × (ℤ / 5)^b` (`b ≥ 4`), or
+     cracking `(ℤ / 49)^m` / `(ℤ / 8)^m` / high-rank mixing requires a new mechanism outside
+     these `WittFive` / cone / linear-pairing constructions.
+
+## Sources (for §23)
+
+- PR #299 (`SidonClocksOfTwentyFive.lean`), PR #305 (`SidonClocksOfTwentyFiveCone.lean`),
+  PR #309 (`SidonClocksOfTwentyFiveProd.lean`), PR #314 (`GreenSidon.lean`, 17 cases),
+  PR #323 (`SidonReduction.lean`).
