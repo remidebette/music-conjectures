@@ -167,7 +167,7 @@ def JoinsColumns (g : ℕ) {q : ℕ} (T : ℤ) (P Q : ℕ × ZMod q → Prop) : 
 
 include S in
 /-- **Four cycles from a sheet with squares.** -/
-theorem isHamiltonDecomposableInto [Finite A] (four : 4 ≤ addOrderOf s)
+theorem isHamiltonDecomposableInto [Finite A] (order : 3 ≤ addOrderOf s)
     (index : LiftedTours.EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
     (a2 : a + a ∉ AddSubgroup.zmultiples s)
     (b2 : b + b ∉ AddSubgroup.zmultiples s) (ab : a - b ∉ AddSubgroup.zmultiples s)
@@ -212,7 +212,7 @@ theorem isHamiltonDecomposableInto [Finite A] (four : 4 ≤ addOrderOf s)
   have ex : ∀ {F G : ℕ × ZMod q → Prop} (f : ℕ × ZMod q → ℕ × ZMod q) (t x : A),
       f (pt (x - t)) = pt x → (∀ u, u.1 < g → F u → ¬ G (f u)) → G (pt x) → ¬ F (pt (x - t)) :=
     fun f t x h ap hG hF => ap _ (lt _) hF (by rwa [h])
-  refine isHamiltonDecomposableInto_of_joined_squares four index a2 b2 ab ab' bc ne
+  refine isHamiltonDecomposableInto_of_joined_squares order index a2 b2 ab ab' bc ne
     (P := fun x => P (pt x)) (Q := fun x => Q (pt x))
     (fun x y h => by rw [cl x y h]) (fun x y h => by rw [cl x y h])
     (fun x => ex right b x (pb' x) apart.right_self) (fun x => ex _ a x (pa' x) apart.next_self)

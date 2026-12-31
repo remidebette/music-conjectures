@@ -21,7 +21,7 @@ the theorems on eight neighbours can be written with divisors only.
   `Four.of_side`: if `b`, `c` and `d` leave `M ≥ 25` classes and `a` has at most `3 M - 27`, the
   graph splits into four Hamilton cycles, up to a condition of parity.
 
-`TourTable.lean` and `LargeNoteClocks.lean` use them for every note clock of more than 1 593 notes.
+`TourTable.lean` and `LargeNoteClocks.lean` use them for every note clock of more than 1 440 notes.
 -/
 
 @[expose] public section
@@ -646,14 +646,16 @@ theorem not_sharesClass (h : Four S a b c d) (b2 : ¬ ix a ∣ 2 * ix b)
     first | exact yz rfl | exact bc same | exact bd same | exact cd same | exact bc same.symm |
       exact bd same.symm | exact cd same.symm
 
-theorem of_many (h : Four S a b c d) (index : 54 ≤ ix a) (b2 : ¬ ix a ∣ 2 * ix b)
+theorem of_many (h : Four S a b c d)
+    (index : LiftedTours.EnoughClasses (addOrderOf a) (ix a)) (b2 : ¬ ix a ∣ 2 * ix b)
     (c2 : ¬ ix a ∣ 2 * ix c) (d2 : ¬ ix a ∣ 2 * ix d) (bc : ¬ SameClass a b c)
     (bd : ¬ SameClass a b d) (cd : ¬ SameClass a c d) : Goal S := by
   classical
   exact (isHamiltonDecomposableInto_or_sharesClass h.eight h.neg h.gen h.own h.ha
-    (.of_le index)).resolve_right (h.not_sharesClass b2 c2 d2 bc bd cd)
+    index).resolve_right (h.not_sharesClass b2 c2 d2 bc bd cd)
 
-theorem of_each (h : Four S a b c d) (index : 54 ≤ ix a) (four : 4 * ix a ≤ Nat.card A)
+theorem of_each (h : Four S a b c d)
+    (index : LiftedTours.EnoughClasses (addOrderOf a) (ix a)) (four : 4 * ix a ≤ Nat.card A)
     (b1 : (ix b).gcd (ix a) = 1) (c1 : (ix c).gcd (ix a) = 1) (d1 : (ix d).gcd (ix a) = 1) :
     Goal S := by
   classical
@@ -662,14 +664,15 @@ theorem of_each (h : Four S a b c d) (index : 54 ≤ ix a) (four : 4 * ix a ≤ 
   have n : ∀ {x y : A}, Steps x y → x ≠ -y := fun st e =>
     st.ne_neg (by rw [e, neg_add_cancel])
   exact isHamiltonDecomposableInto_of_each_generates h.eight h.neg h.ha h.hb h.hc h.hd
-    ((order_le_iff a 4).2 four) (.of_le index) (g b1) (g c1) (g d1) h.bc.ne (n h.bc) h.bd.ne
+    ((order_le_iff a 4).2 four) index (g b1) (g c1) (g d1) h.bc.ne (n h.bc) h.bd.ne
     (n h.bd) h.cd.ne (n h.cd)
 
-private theorem ix_small {n : ℕ} (h : 54 ≤ n) : n ∉ [14, 15, 25] := by
+private theorem ix_small {n : ℕ} (h : 26 ≤ n) : n ∉ [14, 15, 25] := by
   simp only [List.mem_cons, List.not_mem_nil, or_false]; omega
 
 /-- `c` and `d` are in one class modulo `a`, or in opposite ones, and `b` is not. -/
-theorem of_two (h : Four S a b c d) (index : 54 ≤ ix a) (four : 4 * ix a ≤ Nat.card A)
+theorem of_two (h : Four S a b c d) (index : LiftedTours.EnoughClasses (addOrderOf a) (ix a))
+    (large : 26 ≤ ix a) (three : 3 * ix a ≤ Nat.card A)
     (b2 : ¬ ix a ∣ 2 * ix b) (c2 : ¬ ix a ∣ 2 * ix c) (bc : ¬ SameClass a b c)
     (cd : SameClass a c d) (ne : ix a ≠ 4 * (ix c).gcd (ix a)) : Goal S := by
   classical
@@ -685,8 +688,8 @@ theorem of_two (h : Four S a b c d) (index : 54 ≤ ix a) (four : 4 * ix a ≤ N
     exact Nat.dvd_one.1 (e ▸ Nat.dvd_gcd k1 (Nat.dvd_gcd (k2.trans (Nat.gcd_dvd_left _ _))
       (Nat.dvd_gcd (k2.trans (Nat.gcd_dvd_right _ _)) (k3.trans (Nat.gcd_dvd_left _ _)))))
   refine isHamiltonDecomposableInto_of_hasTwoInClass h.eight h.neg h.ha
-    ⟨(order_le_iff a 4).2 four, .of_le index, ix_small index, b, h.hb, c, h.hc, d, h.hd, top,
-      h.cd.ne, cd', ?_, ?_,
+    ⟨(order_le_iff a 3).2 three, index, by unfold ix at large; omega, ix_small large, b, h.hb,
+      c, h.hc, d, h.hd, top, h.cd.ne, cd', ?_, ?_,
       fun m => bc (Or.inl m), fun m => bc (Or.inr m), Or.inl ?_⟩
   · rwa [add_self_mem_iff_ix]
   · rwa [add_self_mem_iff_ix]
@@ -900,6 +903,86 @@ theorem of_filled (h : Four S a b c d) (many : 17 ≤ ix a ∨ 15 ≤ ix a ∧ O
       | exact fun h => m2 (by convert h using 1; abel1)
       | exact fun h => m3 (by convert h using 1; abel1)
       | exact fun h => m4 (by convert h using 1; abel1)
+
+/-- A divisor of `3 a` is its common divisor with `a`, or three times that. -/
+theorem eq_or_eq_three_mul {x a : ℕ} (a0 : 0 < a) (h : x ∣ 3 * a) :
+    x = x.gcd a ∨ x = 3 * x.gcd a := by
+  obtain ⟨u, hu⟩ := Nat.gcd_dvd_left x a
+  obtain ⟨w, hw⟩ := Nat.gcd_dvd_right x a
+  have g0 : 0 < x.gcd a := Nat.gcd_pos_of_pos_right _ a0
+  have cop : u.Coprime w := by
+    refine Nat.eq_of_mul_eq_mul_left g0 ?_
+    rw [← Nat.gcd_mul_left, ← hu, ← hw, mul_one]
+  have h3 : u ∣ 3 := by
+    refine cop.dvd_of_dvd_mul_right (Nat.dvd_of_mul_dvd_mul_left g0 ?_)
+    rw [← hu, mul_left_comm, ← hw]; exact h
+  rcases (Nat.dvd_prime Nat.prime_three).1 h3 with rfl | rfl
+  · left; rwa [mul_one] at hu
+  · right; rwa [mul_comm] at hu
+
+/-- `a` has order 3 and `c` and `d` each generate the group with it. They are not in one class
+modulo `a`, nor in opposite ones, or one of them generates the group. -/
+theorem not_sameClass (h : Four S a b c d) (order : Nat.card A = 3 * ix a) (c1 : ix c ≠ 1)
+    (d1 : ix d ≠ 1) (hc : (ix c).gcd (ix a) = 1) (hd : (ix d).gcd (ix a) = 1) :
+    ¬ SameClass a c d := by
+  have three : ∀ x : A, (ix x).gcd (ix a) = 1 → ix x ≠ 1 → ix x = 3 := fun x h1 h2 => by
+    have := eq_or_eq_three_mul (ix_pos a) (order ▸ ix_dvd x)
+    omega
+  have e := three c hc c1
+  have f := three d hd d1
+  have zero : ∀ x : A, x ∈ AddSubgroup.zmultiples a → x ∈ AddSubgroup.zmultiples c → x = 0 := by
+    intro x m1 m2
+    refine eq_zero_of_card_dvd_ix ?_
+    rw [order, ← e]
+    exact Nat.Coprime.mul_dvd_of_dvd_of_dvd hc (mem_iff_ix.1 m2) (mem_iff_ix.1 m1)
+  have dc : d ∈ AddSubgroup.zmultiples c := mem_iff_ix.2 (by rw [e, f])
+  have cc := AddSubgroup.mem_zmultiples c
+  rintro (m | m)
+  · exact h.cd.ne (sub_eq_zero.1 (zero _ m (sub_mem cc dc)))
+  · exact h.cd.ne_neg (zero _ m (add_mem cc dc))
+
+/-- `a` has enough classes for its order, 26 or more, no other step is a multiple of `a` or half of
+one, neither `b` nor `c` generates the group, and two steps in one class do not have order 4 modulo
+`a`. -/
+theorem of_far (h : Four S a b c d) (index : LiftedTours.EnoughClasses (addOrderOf a) (ix a))
+    (large : 26 ≤ ix a) (b1 : ix b ≠ 1) (c1 : ix c ≠ 1)
+    (b2 : ¬ ix a ∣ 2 * ix b) (c2 : ¬ ix a ∣ 2 * ix c) (d2 : ¬ ix a ∣ 2 * ix d)
+    (bc : SameClass a b c → ix a ≠ 4 * (ix b).gcd (ix a))
+    (bd : SameClass a b d → ix a ≠ 4 * (ix b).gcd (ix a))
+    (cd : SameClass a c d → ix a ≠ 4 * (ix c).gcd (ix a)) : Goal S := by
+  have h3 := h.three_le
+  have each : (ix b).gcd (ix a) = (ix c).gcd (ix a) → (ix c).gcd (ix a) = (ix d).gcd (ix a) →
+      SameClass a b c → Goal S := by
+    intro e f same
+    have g1 : (ix b).gcd (ix a) = 1 := by
+      refine Nat.dvd_one.1 (h.gcd_eq ▸ Nat.dvd_gcd (Nat.gcd_dvd_right _ _) (Nat.dvd_gcd
+        (Nat.gcd_dvd_left _ _) (Nat.dvd_gcd ?_ ?_)))
+      · rw [e]; exact Nat.gcd_dvd_left _ _
+      · rw [e, f]; exact Nat.gcd_dvd_left _ _
+    rcases Nat.lt_or_ge (Nat.card A) (4 * ix a) with lt | four
+    · have order : Nat.card A = 3 * ix a := by
+        obtain ⟨m, hm⟩ := ix_dvd a
+        have m3 : m = 3 := by
+          rw [hm, mul_comm 3] at h3
+          rw [hm, mul_comm 4] at lt
+          have := Nat.le_of_mul_le_mul_left h3 (ix_pos a)
+          have := Nat.lt_of_mul_lt_mul_left lt
+          omega
+        rw [hm, m3, mul_comm]
+      exact absurd same (h.swap''.swap'.not_sameClass order b1 c1 g1 (e ▸ g1))
+    · exact h.of_each index four g1 (e ▸ g1) (f ▸ e ▸ g1)
+  by_cases k : SameClass a c d
+  · by_cases l : SameClass a b c
+    · exact each l.gcd k.gcd l
+    · exact h.of_two index large h3 b2 c2 l k (cd k)
+  by_cases l : SameClass a b c
+  · by_cases l' : SameClass a b d
+    · exact each l.gcd (l.gcd.symm.trans l'.gcd) l
+    · exact h.swap''.swap'.of_two index large h3 d2 b2 (fun k => l' k.symm) l
+        (bc l)
+  · by_cases l' : SameClass a b d
+    · exact h.swap'.of_two index large h3 c2 b2 (fun k => l k.symm) l' (bd l')
+    · exact h.of_many index b2 c2 d2 l l' k
 
 end Four
 end EightSteps

@@ -27,7 +27,7 @@ places in each column: it is one cycle if the number of columns is odd.
 
 * `LiftedTours.isHamiltonDecomposableInto_of_doubled_columns`, and
   `EightSteps.isHamiltonDecomposableInto_of_doubled_columns` for a set of eight steps: four Hamilton
-  cycles, if `s` has order 4 or more and enough classes, `G` and `Q` are 3 or more, `Q` is odd,
+  cycles, if `s` has order 3 or more and enough classes, `G` and `Q` are 3 or more, `Q` is odd,
   and `Q b` is `n a` up to a multiple of `s`, for some `n = Q - 2 u` with `u` from 0 to `Q` that is
   prime to `G - 1`.
 * **`EightSteps.isHamiltonDecomposableInto_of_many_columns`**: if `Q` is odd and `2 Q` is at least
@@ -531,12 +531,12 @@ theorem exists_acrossWay (hG : 3 ≤ G) (x : A) {y : A} (hy : y = a ∨ y = b �
 end Columns
 
 /-- **Two steps in one class, in an odd number of columns.** Four steps `s`, `a`, `b`, `c`: `s` has
-order 4 or more and enough classes, and `b - c` is a multiple of `s`. The classes modulo `s`
+order 3 or more and enough classes, and `b - c` is a multiple of `s`. The classes modulo `s`
 make `Q` columns of `G` places along `a`, joined by the step `b`. With `u` columns of one sign and
 `Q - u` of the other, `Q b` is `(Q - 2 u) a` up to a multiple of `s`, `Q - 2 u` is prime to `G - 1`,
 and `Q` is odd. The graph splits into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_doubled_columns {A : Type*} [AddCommGroup A] [Finite A]
-    {s a b c : A} {G Q u : ℕ} (four : 4 ≤ addOrderOf s)
+    {s a b c : A} {G Q u : ℕ} (three : 3 ≤ addOrderOf s)
     (index : LiftedTours.EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
     (gen : AddSubgroup.closure {s, a, b} = ⊤)
     (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c) (Q3 : 3 ≤ Q) (G3 : 3 ≤ G) (odd : Odd Q)
@@ -553,7 +553,18 @@ theorem isHamiltonDecomposableInto_of_doubled_columns {A : Type*} [AddCommGroup 
   have co2 : IsCoprime ((Q : ℤ) - 2 * u) 2 := by
     obtain ⟨k, hk⟩ := odd
     exact ⟨1, u - k, by rw [hk]; push_cast; ring⟩
-  exact isHamiltonDecomposableInto_of_ways four index (acrossWays a b c δ col pos)
+  have b2 : b + b ∉ AddSubgroup.closure {s, a} := fun h => by
+    rw [← two_zsmul, hQ] at h
+    have := Int.le_of_dvd two_pos h
+    omega
+  have a2 : a + a ∉ AddSubgroup.zmultiples s := fun h => by
+    rw [← two_zsmul, hG] at h
+    have := Int.le_of_dvd two_pos h
+    omega
+  obtain ⟨b2, ab, ab'⟩ := not_mem_of_outside (s := s) (b := a) (H := .closure {s, a})
+    (AddSubgroup.subset_closure (by simp))
+    (AddSubgroup.subset_closure (by simp)) b2
+  exact isHamiltonDecomposableInto_of_ways three index (acrossWays a b c δ col pos)
     (forall_fin_three.2 ⟨C.across_injective 0, C.swap.across_injective 1,
       C.restColumn_injective G3⟩)
     (forall_fin_three.2 ⟨C.across_add 0, C.swap.across_add 1, C.restColumn_add⟩)
@@ -563,7 +574,8 @@ theorem isHamiltonDecomposableInto_of_doubled_columns {A : Type*} [AddCommGroup 
     (C.acrossWays_ne (by omega) G3 ne) (C.acrossWays_back Q3 G3)
     (fun r x => by
       rcases C.acrossWays_step G3 r x with ⟨-, h⟩ | h | h <;> rw [h] <;> (try split_ifs) <;> simp)
-    fun x _ hy => C.exists_acrossWay G3 x hy
+    (fun x _ hy => C.exists_acrossWay G3 x hy) a2 b2
+    (fun h => ab (by rw [← neg_sub]; exact neg_mem h)) (by rwa [add_comm]) bc ne
 
 end LiftedTours
 
@@ -572,14 +584,14 @@ open SimpleGraph ColourSwitch LiftedTours
 
 variable {A : Type*} [AddCommGroup A] {s a b c : A}
 
-/-- **Eight neighbours, two steps in one class modulo a third, in columns.** `s` has order 4 or more
+/-- **Eight neighbours, two steps in one class modulo a third, in columns.** `s` has order 3 or more
 and enough classes, `b - c` is a multiple of `s`, `2 a` is not, and `s`, `a` and `b` generate
 the group. The subgroup of `s` and `a` has `Q` classes, an odd number, 3 or more, and `a` has order
 `G` modulo `s`. For some `u` from 0 to `Q`, `Q b` is `(Q - 2 u) a` up to a multiple of `s`, and
 `Q - 2 u` is prime to `G - 1`. The graph splits into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_doubled_columns [Finite A] [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (hs : s ∈ S) (ha : a ∈ S) (hb : b ∈ S)
-    (hc : c ∈ S) (four : 4 ≤ addOrderOf s)
+    (hc : c ∈ S) (three : 3 ≤ addOrderOf s)
     (index : EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
     (gen : AddSubgroup.closure {s, a, b} = ⊤) (Q3 : 3 ≤ (AddSubgroup.closure {s, a}).index)
     (odd : Odd (AddSubgroup.closure {s, a}).index)
@@ -623,7 +635,7 @@ theorem isHamiltonDecomposableInto_of_doubled_columns [Finite A] [DecidableEq A]
       rwa [← neg_eq_iff_add_eq_zero.2 e, sub_neg_eq_add] at this)⟩
   rw [EdgeColours.circulantGraph_eq eight neg hs ha hb hc sa bc' (out b2 hsH s2) (out c2 hsH s2)
     (out b2 haH a0) (out c2 haH a0)]
-  exact LiftedTours.isHamiltonDecomposableInto_of_doubled_columns four index gen bc ne Q3 G3 odd hQ
+  exact LiftedTours.isHamiltonDecomposableInto_of_doubled_columns three index gen bc ne Q3 G3 odd hQ
     hG hu wrap co
 
 /-- There are signs for an odd number `Q` of columns of `G` places, if `2 Q` is `G (G - 1)` or more:
@@ -664,7 +676,7 @@ modulo `s`, and the subgroup of `s` and `a` has an odd number `Q` of classes, 3 
 multiple of `a`, up to a multiple of `s`. -/
 theorem isHamiltonDecomposableInto_of_many_columns [Finite A] [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (hs : s ∈ S) (ha : a ∈ S) (hb : b ∈ S)
-    (hc : c ∈ S) (four : 4 ≤ addOrderOf s)
+    (hc : c ∈ S) (three : 3 ≤ addOrderOf s)
     (index : EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
     (gen : AddSubgroup.closure {s, a, b} = ⊤) (Q3 : 3 ≤ (AddSubgroup.closure {s, a}).index)
     (odd : Odd (AddSubgroup.closure {s, a}).index)
@@ -676,7 +688,7 @@ theorem isHamiltonDecomposableInto_of_many_columns [Finite A] [DecidableEq A] {S
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
   obtain ⟨u, hu, h1, h2⟩ := exists_column_signs odd (by have := three_le_addOrderOf_cls a2; omega)
     many e par
-  refine isHamiltonDecomposableInto_of_doubled_columns eight neg hs ha hb hc four index gen Q3 odd
+  refine isHamiltonDecomposableInto_of_doubled_columns eight neg hs ha hb hc three index gen Q3 odd
     a2 bc ne hu ?_ h2
   convert sub_mem wrap ((zsmul_mem_zmultiples_iff _).2 h1) using 1
   rw [sub_smul _ e]; abel

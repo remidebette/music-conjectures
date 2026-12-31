@@ -13,7 +13,7 @@ subgroup of `s` and `a`.
 
 **`LiftedTours.isHamiltonDecomposableInto_of_sheet`**, and
 `EightSteps.isHamiltonDecomposableInto_of_doubled_sheet` for a set of eight steps: the graph splits
-into four Hamilton cycles if `s` has order 4 or more and enough classes, if `2 a`, `2 b`,
+into four Hamilton cycles if `s` has order 3 or more and enough classes, if `2 a`, `2 b`,
 `a - b` and `a + b` are no multiples of `s`, if `g` is 2 or more and `h` is 5 or more, or 3 or more
 when `g` is 2, and if `g` and `h` are not both even. On a note clock they never are, as `s`, `a` and
 `b` generate it. There is no condition on how the rows close up, unlike in `DoubledRows.lean`,
@@ -85,11 +85,11 @@ theorem exists_rowShift [Finite A] (gen : AddSubgroup.closure {s, a, b} = ⊤)
   abel
 
 /-- **Two steps in one class modulo a third, on a sheet.** Four steps `s`, `a`, `b`, `c`: `s` has
-order 4 or more and enough classes, `s`, `a` and `b` generate the group, `b - c` is a multiple
+order 3 or more and enough classes, `s`, `a` and `b` generate the group, `b - c` is a multiple
 of `s`, and `2 a`, `2 b`, `a - b` and `a + b` are not. The subgroup of `s` and `b` has `g ≥ 2`
 classes, and that of `s` and `a` has 5 or more, or 3 or more if `g = 2`; the two numbers are not
 both even. The graph splits into four Hamilton cycles. -/
-theorem isHamiltonDecomposableInto_of_sheet [Finite A] (four : 4 ≤ addOrderOf s)
+theorem isHamiltonDecomposableInto_of_sheet [Finite A] (three : 3 ≤ addOrderOf s)
     (index : EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
     (gen : AddSubgroup.closure {s, a, b} = ⊤)
     (a2 : a + a ∉ AddSubgroup.zmultiples s) (b2 : b + b ∉ AddSubgroup.zmultiples s)
@@ -123,7 +123,7 @@ theorem isHamiltonDecomposableInto_of_sheet [Finite A] (four : 4 ≤ addOrderOf 
   · have oh := odd.resolve_left (by omega)
     rcases (by omega : g = 2 ∨ 4 ≤ g) with rfl | g4
     · obtain ⟨A1, A2⟩ := RowSheet.two_apart (h := h) (t := t) oh hq ht (by omega)
-      exact S.isHamiltonDecomposableInto four index a2 b2 ab ab' bc ne A1 A2
+      exact S.isHamiltonDecomposableInto three index a2 b2 ab ab' bc ne A1 A2
         (RowSheet.two_joins_b (by omega) room)
         (RowSheet.two_joins_c (by omega) oh (Nat.le_of_dvd (by have := t0 rfl; omega) ht) room)
         (RowSheet.two_joins_a (by omega) oh hh)
@@ -131,13 +131,13 @@ theorem isHamiltonDecomposableInto_of_sheet [Finite A] (four : 4 ≤ addOrderOf 
       have h5 : 5 ≤ h := by omega
       have even : i % 2 = 0 := by omega
       obtain ⟨A1, A2⟩ := RowSheet.even_apart (h := h) (t := t) even h5 hq ht (by omega)
-      exact S.isHamiltonDecomposableInto four index a2 b2 ab ab' bc ne A1 A2
+      exact S.isHamiltonDecomposableInto three index a2 b2 ab ab' bc ne A1 A2
         (RowSheet.even_joins_b even h5 room) (RowSheet.even_joins_c even h5 oh room)
         (RowSheet.even_joins_a even h5 oh hh)
   · have h5 : 5 ≤ h := by omega
     obtain ⟨A1, A2⟩ := RowSheet.odd_apart (g := g) (h := h) (t := t) (by omega) og h5 hq ht
       (by omega)
-    exact S.isHamiltonDecomposableInto four index a2 b2 ab ab' bc ne A1 A2
+    exact S.isHamiltonDecomposableInto three index a2 b2 ab ab' bc ne A1 A2
       (RowSheet.odd_joins_b (by omega) h5 room) (RowSheet.odd_joins_c (by omega) og h5 room)
       (RowSheet.odd_joins_a (by omega) og h5 hh)
 
@@ -152,7 +152,7 @@ variable {A : Type*} [AddCommGroup A] {s a b c : A}
 those of `LiftedTours.isHamiltonDecomposableInto_of_sheet`. -/
 theorem isHamiltonDecomposableInto_of_doubled_sheet [Finite A] [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (hs : s ∈ S) (ha : a ∈ S) (hb : b ∈ S)
-    (hc : c ∈ S) (four : 4 ≤ addOrderOf s)
+    (hc : c ∈ S) (three : 3 ≤ addOrderOf s)
     (index : LiftedTours.EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
     (gen : AddSubgroup.closure {s, a, b} = ⊤) (a2 : a + a ∉ AddSubgroup.zmultiples s)
     (b2 : b + b ∉ AddSubgroup.zmultiples s) (ab : a - b ∉ AddSubgroup.zmultiples s)
@@ -166,6 +166,6 @@ theorem isHamiltonDecomposableInto_of_doubled_sheet [Finite A] [DecidableEq A] {
     have := addOrderOf_le_of_nsmul_eq_zero two_pos (by rwa [two_nsmul] : 2 • s = 0)
     omega
   rw [circulantGraph_eq_of_doubled_class eight neg hs ha hb hc s2 a2 b2 ab ab' bc ne]
-  exact LiftedTours.isHamiltonDecomposableInto_of_sheet four index gen a2 b2 ab ab' bc ne g2 h5 odd
+  exact LiftedTours.isHamiltonDecomposableInto_of_sheet three index gen a2 b2 ab ab' bc ne g2 h5 odd
 
 end EightSteps

@@ -80,12 +80,12 @@ are no multiples of `s` (`EightSteps.HasDoubledClass`). This is `DoubledClass.le
 steps 100, 3, 1 and 101 on 400 notes, with 100 as `s`.
 
 **`EightSteps.isHamiltonDecomposableInto_of_hasTwoInClass`** is for the same steps when `s` and `b`
-need not generate the note clock. The step `s` must have order 4 or more and enough classes, and
-`2 a`, `2 b`, `a - b` and `a + b` must be no multiples of `s`. One case is left out: `4 b` is a
-multiple of `s`, unless the subgroup of `s` and `b` and that of `s` and `a` both have an odd number
-of classes (`EightSteps.HasTwoInClass`). This is `TwoInOneClass.lean`, which puts together
-`DoubledClass.lean`, `DoubledRows.lean`, `OneColumn.lean`, `DoubledSheet.lean` and
-`JoinedSheetFew.lean`. Example: the steps 99, 2, 9 and 108 on 396 notes, with 99 as `s`.
+need not generate the note clock. The step `s` must have order 3 or more and 13 classes or more,
+enough for its order, and `2 a`, `2 b`, `a - b` and `a + b` must be no multiples of `s`. One case
+is left out: `4 b` is a multiple of `s`, unless the subgroup of `s` and `b` and that of `s` and `a`
+both have an odd number of classes (`EightSteps.HasTwoInClass`). This is `TwoInOneClass.lean`,
+which puts together `DoubledClass.lean`, `DoubledRows.lean`, `OneColumn.lean`, `DoubledSheet.lean`
+and `JoinedSheetFew.lean`. Example: the steps 99, 2, 9 and 108 on 396 notes, with 99 as `s`.
 
 **`EightSteps.isHamiltonDecomposableInto_of_smallLayers`** is for a step `y` such that the six
 others generate a subgroup of 28 elements or fewer, with `m ≥ 2` classes. If `y` has `3 m - 2`
@@ -123,7 +123,7 @@ are enough. This is `LeafTour.lean`. Example: the steps 14, 21, 6 and 12 on 504 
 the step.
 
 Several of these conditions, with the theorems on few classes, on twin steps and on half steps, are
-enough on every note clock of more than 1 593 notes: this is `LargeNoteClocks.lean`.
+enough on every note clock of more than 1 440 notes: this is `LargeNoteClocks.lean`.
 `EightSteps.SharesClass` is the word for a step that the first theorem does not reach.
 
 This is part of the case of eight neighbours of a question of B. Alspach (Research problem 59,
@@ -901,14 +901,16 @@ theorem isHamiltonDecomposableInto_of_hasDoubledClass [Finite A] [DecidableEq A]
   exact isHamiltonDecomposableInto_of_doubled_class eight neg hs ha hb hc (own s hs) index gb a2 n1
     n2 bc ne
 
-/-- `s` **has two in a class**: `s` has order 4 or more and enough classes, not 14, 15
-or 25, and three other steps `a`, `b` and `c` are such that `b - c` is a multiple of `s`, and `2 a`,
-`2 b`, `a - b` and `a + b` are not, and that `s`, `a` and `b` generate the group. If `b` has order 4
-modulo `s`, the subgroup of `s` and `b` and that of `s` and `a` have an odd number of classes. -/
+/-- `s` **has two in a class**: `s` has order 3 or more and enough classes, 13 or more but not 14,
+15 or 25, and three other steps `a`, `b` and `c` are such that `b - c` is a multiple of `s`, and
+`2 a`, `2 b`, `a - b` and `a + b` are not, and that `s`, `a` and `b` generate the group. If `b`
+has order 4 modulo `s`, the subgroup of `s` and `b` and that of `s` and `a` have an odd number of
+classes. -/
 def HasTwoInClass (S : Finset A) (s : A) : Prop :=
-  4 ≤ addOrderOf s ∧
+  3 ≤ addOrderOf s ∧
     LiftedTours.EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index ∧
-    (AddSubgroup.zmultiples s).index ∉ [14, 15, 25] ∧ ∃ a ∈ S, ∃ b ∈ S, ∃ c ∈ S,
+    13 ≤ (AddSubgroup.zmultiples s).index ∧ (AddSubgroup.zmultiples s).index ∉ [14, 15, 25] ∧
+    ∃ a ∈ S, ∃ b ∈ S, ∃ c ∈ S,
     AddSubgroup.closure {s, a, b} = ⊤ ∧ b ≠ c ∧ b - c ∈ AddSubgroup.zmultiples s ∧
     a + a ∉ AddSubgroup.zmultiples s ∧ b + b ∉ AddSubgroup.zmultiples s ∧
     a - b ∉ AddSubgroup.zmultiples s ∧ a + b ∉ AddSubgroup.zmultiples s ∧
@@ -920,9 +922,10 @@ cycles. -/
 theorem isHamiltonDecomposableInto_of_hasTwoInClass [Finite A] [IsAddCyclic A] [DecidableEq A]
     {S : Finset A} (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) {s : A} (hs : s ∈ S)
     (two : HasTwoInClass S s) : IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
-  obtain ⟨four, index, small, a, ha, b, hb, c, hc, gen, ne, bc, a2, b2, ab, ab', four'⟩ := two
-  exact isHamiltonDecomposableInto_of_two_in_class eight neg hs ha hb hc four index small gen a2 b2
-    ab ab' bc ne four'
+  obtain ⟨three, index, large, small, a, ha, b, hb, c, hc, gen, ne, bc, a2, b2, ab, ab', four'⟩ :=
+    two
+  exact isHamiltonDecomposableInto_of_two_in_class eight neg hs ha hb hc three index large small gen
+    a2 b2 ab ab' bc ne four'
 
 /-- `y` **has small layers**: the six other steps generate a subgroup of 28 elements or fewer and
 index `m ≥ 2`, and `y` has `3 m - 2` classes or fewer. -/

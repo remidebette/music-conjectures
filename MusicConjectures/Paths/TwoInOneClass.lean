@@ -14,7 +14,7 @@ and that of `s` and `a` has `h`.
 
 **`LiftedTours.isHamiltonDecomposableInto_of_two_in_class`**, and
 `EightSteps.isHamiltonDecomposableInto_of_two_in_class` for a set of eight steps of a note clock:
-the graph splits into four Hamilton cycles if `s` has order 4 or more and enough classes, and if
+the graph splits into four Hamilton cycles if `s` has order 3 or more and enough classes, and if
 `2 a`, `2 b`, `a - b` and `a + b` are no multiples of `s`. Two cases are left out: `g` and `h` are
 both even, which does not occur on a note clock, and `q = 4` unless `g` and `h` are both odd.
 Example: the steps 99, 2, 9 and 108 on 396 notes, with 99 as `s`: 9 rows of 11 places, one circle of
@@ -140,8 +140,9 @@ theorem exists_inverse {t q : ℕ} (co : Nat.gcd t q = 1) (t3 : 3 ≤ t) (half :
   · exact ⟨T, cop _ (.inl d), by omega, by omega, .inl d⟩
 
 /-- The theorem when the shift is at most half of a row. -/
-theorem isHamiltonDecomposableInto_of_shift [Finite A] (four : 4 ≤ addOrderOf s)
+theorem isHamiltonDecomposableInto_of_shift [Finite A] (three : 3 ≤ addOrderOf s)
     (index : EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
+    (large : 13 ≤ (AddSubgroup.zmultiples s).index)
     (small : (AddSubgroup.zmultiples s).index ∉ [14, 15, 25])
     (gen : AddSubgroup.closure {s, a, b} = ⊤)
     (a2 : a + a ∉ AddSubgroup.zmultiples s) (b2 : b + b ∉ AddSubgroup.zmultiples s)
@@ -154,11 +155,10 @@ theorem isHamiltonDecomposableInto_of_shift [Finite A] (four : 4 ≤ addOrderOf 
     {t : ℕ} (half : 2 * t ≤ addOrderOf (cls s b))
     (wrap : (AddSubgroup.closure {s, b}).index • a - (t : ℤ) • b ∈ AddSubgroup.zmultiples s) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, a, b, c}) 4 := by
-  have h13 := index.thirteen_le four
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at small
   rcases Nat.lt_or_ge (AddSubgroup.closure {s, a}).index 5 with h5 | h5
   swap
-  · exact isHamiltonDecomposableInto_of_sheet four index gen a2 b2 ab ab' bc ne g2 (.inl h5) odd
+  · exact isHamiltonDecomposableInto_of_sheet three index gen a2 b2 ab ab' bc ne g2 (.inl h5) odd
   have q3 := EightSteps.three_le_addOrderOf_cls b2
   have : NeZero (addOrderOf (cls s b)) := ⟨by omega⟩
   have hh := index_eq_gcd gen wrap
@@ -180,7 +180,7 @@ theorem isHamiltonDecomposableInto_of_shift [Finite A] (four : 4 ≤ addOrderOf 
       PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, a, b, c}) 4 := by
     intro u n g3 u0 ug hn hd co
     obtain ⟨u, rfl⟩ := Int.eq_ofNat_of_zero_le u0
-    refine isHamiltonDecomposableInto_of_doubled_rows (u := u) four index gen bc ne g3 q3 hg hb
+    refine isHamiltonDecomposableInto_of_doubled_rows (u := u) three index gen bc ne g3 q3 hg hb
       (by omega) ?_ (by rwa [← hn, Int.isCoprime_iff_gcd_eq_one])
     have := sub_mem wrap ((hb _).2 hd)
     rw [← hn]
@@ -196,7 +196,7 @@ theorem isHamiltonDecomposableInto_of_shift [Finite A] (four : 4 ≤ addOrderOf 
     obtain ⟨T, co, T2, Tq, d⟩ := exists_inverse (hh.symm.trans h1) t3 half q8
     have w := zsmul_mem wrap T
     rcases d with d | d
-    · refine isHamiltonDecomposableInto_of_one_column four index (top h1) mul bc ne ?_ co g2 q8
+    · refine isHamiltonDecomposableInto_of_one_column three index (top h1) mul bc ne ?_ co g2 q8
         (.inl T2) Tq
       have := neg_mem (add_mem w ((hb _).2 d))
       convert this using 1
@@ -205,7 +205,7 @@ theorem isHamiltonDecomposableInto_of_shift [Finite A] (four : 4 ≤ addOrderOf 
       rw [mul_comm (T : ℤ) ((AddSubgroup.closure {s, b}).index : ℤ)]
       abel
     · rw [← circulantGraph_neg_two]
-      refine isHamiltonDecomposableInto_of_one_column four index (top h1) mul
+      refine isHamiltonDecomposableInto_of_one_column three index (top h1) mul
         (by rw [neg_sub_neg, ← neg_sub]; exact neg_mem bc) (fun h => ne (neg_injective h)) ?_ co g2
         q8 (.inl T2) Tq
       have := sub_mem (neg_mem w) ((hb _).2 d)
@@ -249,7 +249,7 @@ theorem isHamiltonDecomposableInto_of_shift [Finite A] (four : 4 ≤ addOrderOf 
         (by decide)
   have t0 := t0.resolve_right (by omega)
   have go := fun {P Q} =>
-    S.isHamiltonDecomposableInto (P := P) (Q := Q) four index a2 b2 ab ab' bc ne
+    S.isHamiltonDecomposableInto (P := P) (Q := Q) three index a2 b2 ab ab' bc ne
   have h0 : 0 < h := Nat.pos_of_dvd_of_pos hq (by omega)
   rcases (by omega : (h = 2 ∨ h = 4) ∨ (h = 3 ∨ h = 1 ∧ t = 1) ∨ h = 1 ∧ t = 2 ∨ h = 1 ∧ 3 ≤ t) with
     h24 | h31 | ⟨rfl, rfl⟩ | ⟨rfl, t3⟩
@@ -300,14 +300,15 @@ theorem isHamiltonDecomposableInto_of_shift [Finite A] (four : 4 ≤ addOrderOf 
           (by decide)
     · exact long rfl t3 q8
 
-/-- **Two steps in one class modulo a third.** Four steps `s`, `a`, `b`, `c`: `s` has order 4 or
+/-- **Two steps in one class modulo a third.** Four steps `s`, `a`, `b`, `c`: `s` has order 3 or
 more and enough classes, not 14, 15 or 25 (rows of 5 or 7 places, too few for this proof), `s`, `a`
 and `b` generate the group, `b - c` is a multiple of `s`, and
 `2 a`, `2 b`, `a - b` and `a + b` are not. The numbers of classes of the subgroup of `s` and `b` and
 of that of `s` and `a` are not both even, and both are odd if `b` has order 4 modulo `s`. The graph
 splits into four Hamilton cycles. -/
-theorem isHamiltonDecomposableInto_of_two_in_class [Finite A] (four : 4 ≤ addOrderOf s)
+theorem isHamiltonDecomposableInto_of_two_in_class [Finite A] (three : 3 ≤ addOrderOf s)
     (index : EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
+    (large : 13 ≤ (AddSubgroup.zmultiples s).index)
     (small : (AddSubgroup.zmultiples s).index ∉ [14, 15, 25])
     (gen : AddSubgroup.closure {s, a, b} = ⊤)
     (a2 : a + a ∉ AddSubgroup.zmultiples s) (b2 : b + b ∉ AddSubgroup.zmultiples s)
@@ -326,12 +327,12 @@ theorem isHamiltonDecomposableInto_of_two_in_class [Finite A] (four : 4 ≤ addO
   obtain ⟨t, tq, wrap⟩ := exists_rowShift gen b2
   rcases Nat.lt_or_ge (addOrderOf (cls s b)) (2 * t) with h | h
   swap
-  · exact isHamiltonDecomposableInto_of_shift four index small gen a2 b2 ab ab' bc ne g2 odd four' h
-      wrap
+  · exact isHamiltonDecomposableInto_of_shift three index large small gen a2 b2 ab ab' bc ne g2 odd
+      four' h wrap
   have o : addOrderOf (cls s (-b)) = addOrderOf (cls s b) := addOrderOf_neg (cls s b)
   rw [← circulantGraph_neg_two]
-  refine isHamiltonDecomposableInto_of_shift (t := addOrderOf (cls s b) - t) four index small ?_ a2
-    (fun h => b2 ?_) (by rwa [sub_neg_eq_add]) (by rwa [← sub_eq_add_neg])
+  refine isHamiltonDecomposableInto_of_shift (t := addOrderOf (cls s b) - t) three index large
+    small ?_ a2 (fun h => b2 ?_) (by rwa [sub_neg_eq_add]) (by rwa [← sub_eq_add_neg])
     (by rw [neg_sub_neg, ← neg_sub]; exact neg_mem bc) (fun h => ne (neg_injective h))
     (by rwa [closure_pair_neg]) (by rwa [closure_pair_neg]) (by rwa [closure_pair_neg, o])
     (by rw [o]; omega) ?_
@@ -360,8 +361,9 @@ those of `LiftedTours.isHamiltonDecomposableInto_of_two_in_class`; on a note clo
 of classes are never both even. -/
 theorem isHamiltonDecomposableInto_of_two_in_class [Finite A] [IsAddCyclic A] [DecidableEq A]
     {S : Finset A} (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (hs : s ∈ S) (ha : a ∈ S)
-    (hb : b ∈ S) (hc : c ∈ S) (four : 4 ≤ addOrderOf s)
+    (hb : b ∈ S) (hc : c ∈ S) (three : 3 ≤ addOrderOf s)
     (index : LiftedTours.EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
+    (large : 13 ≤ (AddSubgroup.zmultiples s).index)
     (small : (AddSubgroup.zmultiples s).index ∉ [14, 15, 25])
     (gen : AddSubgroup.closure {s, a, b} = ⊤)
     (a2 : a + a ∉ AddSubgroup.zmultiples s) (b2 : b + b ∉ AddSubgroup.zmultiples s)
@@ -374,8 +376,8 @@ theorem isHamiltonDecomposableInto_of_two_in_class [Finite A] [IsAddCyclic A] [D
     have := addOrderOf_le_of_nsmul_eq_zero two_pos (by rwa [two_nsmul] : 2 • s = 0)
     omega
   rw [circulantGraph_eq_of_doubled_class eight neg hs ha hb hc s2 a2 b2 ab ab' bc ne]
-  refine LiftedTours.isHamiltonDecomposableInto_of_two_in_class four index small gen a2 b2 ab ab' bc
-    ne ?_ four'
+  refine LiftedTours.isHamiltonDecomposableInto_of_two_in_class three index large small gen a2 b2 ab
+    ab' bc ne ?_ four'
   -- the two numbers of classes have no common divisor
   have cop := index_sup_eq_gcd (AddSubgroup.closure {s, b}) (AddSubgroup.closure {s, a})
   have top : AddSubgroup.closure {s, b} ⊔ AddSubgroup.closure {s, a} = ⊤ := by

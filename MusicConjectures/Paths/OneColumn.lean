@@ -13,7 +13,7 @@ top of one column to the bottom of the next. The steps `b` and `c` keep the row 
 on. So the classes are `q` columns wide, but there is only one circle along `a`, while
 `DoubledColumns.lean` needs three or more.
 
-**`LiftedTours.isHamiltonDecomposableInto_of_one_column`**: if `s` has order 4 or more and enough
+**`LiftedTours.isHamiltonDecomposableInto_of_one_column`**: if `s` has order 3 or more and enough
 classes, `T` is prime to `q`, `g` is at least 2, `q` at least 8, `2 T` at most `q - 2`, and
 `T` is at least 2, or 1 with `g` even, then the graph of the four steps splits into four Hamilton
 cycles. Example: the steps 91, 122, 105 and 287 on 364 notes, with 91 as `s`: 13 columns of 7
@@ -627,7 +627,7 @@ include S
 
 open Classical in
 /-- **Four cycles from a spiral**, with two stacks of squares, at 0 and at `W`. -/
-theorem isHamiltonDecomposableInto [Finite A] [NeZero q] (four : 4 ≤ addOrderOf s)
+theorem isHamiltonDecomposableInto [Finite A] [NeZero q] (three : 3 ≤ addOrderOf s)
     (index : LiftedTours.EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
     (a2 : a + a ∉ AddSubgroup.zmultiples s)
     (b2 : b + b ∉ AddSubgroup.zmultiples s) (ab : a - b ∉ AddSubgroup.zmultiples s)
@@ -645,8 +645,8 @@ theorem isHamiltonDecomposableInto [Finite A] [NeZero q] (four : 4 ≤ addOrderO
     S.corner_b (by simpa using t1)
   have pa : ∀ U x, Corner g T row col U x → ¬ Corner g T row col U (x - a) := fun U x =>
     S.corner_a (by simpa using t1) (by simpa using t1)
-  exact isHamiltonDecomposableInto_of_joined_squares four index a2 b2 ab ab' bc ne (Pcls 0) (Pcls W)
-    (pb 0) (pa 0) (pb W) (pa W) (fun _ => corner_ne (by simpa using W0.symm))
+  exact isHamiltonDecomposableInto_of_joined_squares three index a2 b2 ab ab' bc ne (Pcls 0)
+    (Pcls W) (pb 0) (pa 0) (pb W) (pa W) (fun _ => corner_ne (by simpa using W0.symm))
     (fun _ => S.corner_b (by simpa using W2.symm))
     (fun _ => S.corner_b (by simpa using W1))
     (fun _ => S.corner_a (by simpa using W2.symm) (by simpa using W1.symm))
@@ -694,13 +694,13 @@ theorem one_column_steps {A : Type*} [AddCommGroup A] [Finite A] {s a b : A} {g 
   nlinarith
 
 open OneColumn in
-/-- **Two steps in one class, and a third that reaches every class.** `s` has order 4 or more and
+/-- **Two steps in one class, and a third that reaches every class.** `s` has order 3 or more and
 `g q` classes, enough for its order, and with `a` it generates the group. `b` and `c` are
 different, both `g T` times `a` up to a multiple of `s`, where `T` is prime to `q`. Here
 `g` is at least 2, `q` at least 8, `2 T` at most `q - 2`, and `T` is at least 2, or 1 if
 `g` is even. -/
 theorem isHamiltonDecomposableInto_of_one_column {A : Type*} [AddCommGroup A] [Finite A]
-    {s a b c : A} {g q T : ℕ} (four : 4 ≤ addOrderOf s)
+    {s a b c : A} {g q T : ℕ} (three : 3 ≤ addOrderOf s)
     (index : EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
     (gen : AddSubgroup.closure {s, a} = ⊤)
     (classes : (AddSubgroup.zmultiples s).index = g * q) (bc : b - c ∈ AddSubgroup.zmultiples s)
@@ -732,7 +732,7 @@ theorem isHamiltonDecomposableInto_of_one_column {A : Type*} [AddCommGroup A] [F
         (SimpleGraph.circulantGraph {s, a, b, c}) 4 := fun W h0 h1 h2 h3 h4 h5 place => by
     have nn : ∀ {k : ℤ}, k ≠ 0 → -q < k → k < 2 * q → k ≠ q → ((k : ℤ) : ZMod q) ≠ 0 :=
       fun h h' h'' h3 => (lt_or_gt_of_ne h).elim (fun l => nz' l h') fun l => nz l h'' h3
-    refine S.isHamiltonDecomposableInto (W := W) four index a2 b2 ab ab' bc ne cop two (by omega)
+    refine S.isHamiltonDecomposableInto (W := W) three index a2 b2 ab ab' bc ne cop two (by omega)
       (by omega) (nz h0 (by omega) (by omega)) ?_ ?_ ?_ ?_ place
     · have h := nn (k := W - T) (by omega) (by omega) (by omega) (by omega)
       rw [Int.cast_sub] at h
@@ -768,7 +768,7 @@ variable {A : Type*} [AddCommGroup A] {s a b c : A}
 class.** The conditions are those of `LiftedTours.isHamiltonDecomposableInto_of_one_column`. -/
 theorem isHamiltonDecomposableInto_of_one_column [Finite A] [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (hs : s ∈ S) (ha : a ∈ S) (hb : b ∈ S)
-    (hc : c ∈ S) {g q T : ℕ} (four : 4 ≤ addOrderOf s)
+    (hc : c ∈ S) {g q T : ℕ} (three : 3 ≤ addOrderOf s)
     (index : EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
     (gen : AddSubgroup.closure {s, a} = ⊤)
     (classes : (AddSubgroup.zmultiples s).index = g * q) (bc : b - c ∈ AddSubgroup.zmultiples s)
@@ -777,7 +777,7 @@ theorem isHamiltonDecomposableInto_of_one_column [Finite A] [DecidableEq A] {S :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
   obtain ⟨a2, b2, ab, ab'⟩ := one_column_steps gen classes hbT two (by omega) T2
   rw [circulantGraph_eq_of_doubled_class eight neg hs ha hb hc (fun h => ?_) a2 b2 ab ab' bc ne]
-  · exact LiftedTours.isHamiltonDecomposableInto_of_one_column four index gen classes bc ne hbT co
+  · exact LiftedTours.isHamiltonDecomposableInto_of_one_column three index gen classes bc ne hbT co
       two q8 T0 T2
   · have := addOrderOf_le_of_nsmul_eq_zero two_pos (by rwa [two_nsmul] : 2 • s = 0)
     omega
