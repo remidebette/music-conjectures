@@ -875,6 +875,7 @@ public import MusicConjectures.Metre.MetreByOrder
 public import MusicConjectures.Metre.MetreGrid
 public import MusicConjectures.Metre.SpectralSinglePrime
 public import MusicConjectures.Metre.SpectralMirror
+public import MusicConjectures.Metre.SpectralMoreLengths
 public import MusicConjectures.Metre.SevenTwenty.PackedFarkas
 public import MusicConjectures.Metre.SevenTwenty.SpectralBinaryPlace
 public import MusicConjectures.Metre.SevenTwenty.SpectralClassCounts

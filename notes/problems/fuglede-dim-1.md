@@ -324,6 +324,7 @@ G. Kiss, R. D. Malikiosis, G. Somlai, M. Vizer, arXiv:1807.02844v3; "Fan–Kiss"
 | `SpectralSaturatedPower` | `hasCommonComplement_of_card_eq_prime_mul_pow` | `u^k q² r^n`, size `q r^n` | `Er1c0v0`, `OddPowerCommon` (`odd_saturated`), for `u = 2` | taken |
 | `SpectralFourPrimeSqPrimeSq` | `hasCommonComplements_four_mul_prime_sq_mul_prime_sq`, `fugledeOnClock_four_mul_prime_sq_mul_prime_sq` | `4 q² r²` | statement: `Er1c0v0`, `Main` (`common_unitary`); the general steps above | put together here |
 | `SpectralLargePrime` | `HasCommonComplements.mul_of_squarefree`, `fugledeOnClock_mul_of_squarefree` | `M m`, primes of `m` above a bound for `M` | the step: Uyar, Prop. 7; the bound that does not grow: `Er1c0v0`, `ReductionBound.squarefree_tail`; primes that grow: Somlai, Prop. 3.2 p. 8, Thm 1.2 p. 3 | in the sources; statement not found for 72 m, 360 m, 600 m |
+| `MusicConjectures/Metre/SpectralMoreLengths` | `fugledeOnClock_pow_two_mul_prime_mul_prime_sq_of_lt`, `fugledeOnClock_two_mul_prime_pow_three_mul_prime_sq` | `2^a p q²`, `p < q`, `2^a < 4 q` (1200); `2 p³ q²`, `p < q` (1350) | the general steps above | put together here; statements not found |
 
 ### Arguments with no source found
 
@@ -349,13 +350,28 @@ The last length left below 1000 was 720 = 2⁴·3²·5, for spectral ⇒ tile wi
 (`TilingCanons.fugledeOnClock_sevenTwenty`, [fuglede-720.md](fuglede-720.md)). The sizes that no general step settles are found by
 `scripts/fuglede_three_primes.py`.
 
-The next ones are 1008 = 2⁴·3²·7 (84 onsets), 1080 = 2³·3³·5 (90), 1200, 1260, 1350 and 1440. For some of these
-the steps settle every size, or were not tried, and no theorem puts them together.
+**The next lengths.** By `scripts/fuglede_next_lengths.py`, a plan check and not a proof, the general steps settle every
+size on every other length up to 1500. For 1200 and 1350 `SpectralMoreLengths.lean` puts them together. Five pairs (length,
+onsets) stay open:
+
+| Length | Onsets | Orders | Patterns modulo 3 | with (c, c, c) on one side | Remarks |
+|---|---|---|---|---|---|
+| 720 = 2⁴·3²·5 (proved) | 60 | 30 | 38 | 3 | for comparison |
+| 1008 = 2⁴·3²·7 | 84 | 30 | 84 | 5 | the nearest to 720 |
+| 1260 = 2²·3²·5·7 | 105 | 36 | 121 | 6 | odd size |
+| 1440 = 2⁵·3²·5 | 60 | 36 | 38 | 3 | the sizes of 720, with one more binary place |
+| 1440 | 120 | 36 | 295 | 13 | |
+| 1080 = 2³·3³·5 | 90 | 32 | not counted | | three places in base 3 and 9 ∣ 90: the class-size equation does not cover it |
+
+A *pattern* is the sizes of the classes modulo 3 of the two rhythms, as in [fuglede-720.md](fuglede-720.md); `c` is a third of the
+number of onsets. On 720 the patterns with (c, c, c) on one side held nearly all the cases. To carry the method over,
+the class-size equation, proved for 720, has to be stated for `9 b` pulses, and the step that erases a binary place
+needs common complements on half the length: for 1440 that is 720, where we have only that the rhythms tile.
 
 - **All lengths at once** stays open: every theorem here asks for few squared primes or for an inequality between the primes.
-- **The real line.** The cyclic case for every length would not be enough: the reduction R1 above also asks that real
-  spectra be replaced by cyclic ones (H4), and that a tile have one spectrum for all its partners (H2). Nothing here is
-  about those two.
+- **The real line.** The reduction R1 above also asks that real spectra be replaced by cyclic ones (H4), and that a tile
+  have one spectrum for all its partners (H2). Both have Lean proofs here (`FiniteSpectrumCyclic`,
+  `CyclicTilingSpectrum`, in the table "Tiles are spectral"). What is left of R1 is spectral ⇒ tile on every cycle.
 
 ## Not verified
 
