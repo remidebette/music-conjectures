@@ -16,12 +16,12 @@ the theorems on eight neighbours can be written with divisors only.
   numbers when `x` or `2 x` is a multiple of `y`, and how many classes two or three steps leave.
 * `EightSteps.SameClass y a b`: `a - b` or `a + b` is a multiple of `y`.
 * `EightSteps.Four S a b c d`: the eight steps of `S` are `a`, `b`, `c`, `d` and their opposites,
-and they generate the group.
+  and they generate the group.
 * The theorems `EightSteps.Four.of_...` are earlier theorems in these words. For example
   `Four.of_side`: if `b`, `c` and `d` leave `M ≥ 25` classes and `a` has at most `3 M - 39`, the
   graph splits into four Hamilton cycles, up to a condition of parity.
 
-`LargeNoteClocks.lean` uses them for every note clock of more than 18 400 notes.
+`TourTable.lean` and `LargeNoteClocks.lean` use them for every note clock of more than 4 800 notes.
 -/
 
 @[expose] public section
@@ -330,85 +330,6 @@ theorem of_side (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix 
       rw [hz, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or]
       exact ⟨h.hb, h.ab.ne.symm, fun e => h.ab.ne_neg (by rw [e, add_neg_cancel])⟩
 
-/-- Room, or long layers. `M` is the number of classes of the three other steps: 18 or more, or odd
-and 7 or more. -/
-theorem of_layers (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix d)) = M)
-    (one : ix a ≠ 1) (h7 : 7 ≤ M) (h18 : 18 ≤ M ∨ Odd M)
-    (size : (6 * ix a + 17) * M ≤ Nat.card A) (parity : Odd (ix a) ∨ Even (ix b)) : Goal S := by
-  classical
-  have card := le_card_rest (x := b) (y := c) (z := d) (hM.symm ▸ size)
-  have half : Even (ix b) → ∃ x, x + x ∈ S \ {a, -a} := fun even => by
-    obtain ⟨z, hz⟩ := exists_add_self even
-    refine ⟨z, ?_⟩
-    rw [hz, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨h.hb, h.ab.ne.symm, fun e => h.ab.ne_neg (by rw [e, add_neg_cancel])⟩
-  have a0 := ix_pos a
-  rcases Nat.lt_or_ge M (ix a + 3) with far | near
-  · refine isHamiltonDecomposableInto_of_longLayers h.eight h.zero h.neg h.gen h.ha ?_
-    rw [LongLayers, h.closure_rest, index_three, hM]
-    change Odd (ix a) ∧ _ ∧ _ ∧ 3 ≤ ix a ∧ 6 * ix a + 11 ≤ _ ∧ 2 * ix a + 27 ≤ _ ∨
-      Odd (ix a) ∧ _ ∧ _ ∧ 17 ≤ ix a ∧ 6 * ix a ≤ _ ∨
-      Even (ix a) ∧ _ ∧ _ ∧ 4 ≤ ix a ∧ _ ∧ 6 * ix a + 5 ≤ _ ∧ 2 * ix a + 25 ≤ _
-    rcases Nat.even_or_odd (ix a) with even | odd
-    · have oM : Odd M := by
-        by_contra e
-        have all := h.gcd_eq
-        rw [hM] at all
-        have := Nat.dvd_gcd even.two_dvd (Nat.not_odd_iff_even.1 e).two_dvd
-        omega
-      exact Or.inr (Or.inr ⟨even, oM, by omega, by omega,
-        half (parity.resolve_left (Nat.not_odd_iff_even.2 even)), by omega, by omega⟩)
-    · rcases Nat.even_or_odd M with eM | oM
-      · have := h18.resolve_right (Nat.not_odd_iff_even.2 eM)
-        have : ix a ≠ 16 := by rintro e; rw [e] at odd; exact absurd odd (by decide)
-        exact Or.inr (Or.inl ⟨odd, eM, by omega, by omega, by omega⟩)
-      · exact Or.inl ⟨odd, oM, by omega, by omega, by omega, by omega⟩
-  · refine isHamiltonDecomposableInto_of_hasRoom h.eight h.zero h.neg h.gen h.ha
-      ⟨one, Or.inl ?_, ?_, parity.imp_right half⟩
-    · rw [h.closure_rest, index_three, hM]; exact near
-    · rw [h.closure_rest]; omega
-
-/-- Three layers or more, their number `M` odd, and long. If `a` has an even number of classes,
-either `M` is 5 or more, or none of the others is a multiple of `a`. -/
-theorem of_odd_layers (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix d)) = M)
-    (h3 : 3 ≤ ix a) (odd : Odd M) (m3 : 3 ≤ M) (size : (6 * ix a + 29) * M ≤ Nat.card A)
-    (parity : Odd (ix a) ∨ Even (ix b) ∧ (5 ≤ M ∨ min (ix a) 11 * ix a * M ≤ Nat.card A ∧
-      ¬ ix a ∣ ix b ∧ ¬ ix a ∣ ix c ∧ ¬ ix a ∣ ix d)) : Goal S := by
-  classical
-  have card := le_card_rest (x := b) (y := c) (z := d) (hM.symm ▸ size)
-  have iM : (AddSubgroup.closure ((S \ {a, -a} : Finset A) : Set A)).index = M := by
-    rw [h.closure_rest, index_three, hM]
-  have half : Even (ix b) → ∃ x, x + x ∈ S \ {a, -a} := fun even => by
-    obtain ⟨z, hz⟩ := exists_add_self even
-    refine ⟨z, ?_⟩
-    rw [hz, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨h.hb, h.ab.ne.symm, fun e => h.ab.ne_neg (by rw [e, add_neg_cancel])⟩
-  have ia : (AddSubgroup.zmultiples a).index = ix a := rfl
-  rcases Nat.even_or_odd (ix a) with even | odda
-  · obtain ⟨evenb, par⟩ := parity.resolve_left (Nat.not_odd_iff_even.2 even)
-    have a4 : 4 ≤ ix a := by
-      obtain ⟨j, hj⟩ := even
-      omega
-    rcases par with m5 | ⟨size', nb, nc, nd⟩
-    · refine isHamiltonDecomposableInto_of_longLayers h.eight h.zero h.neg h.gen h.ha ?_
-      rw [LongLayers, iM, h.closure_rest]
-      exact Or.inr (Or.inr ⟨even, odd, m5, a4, half evenb, by omega, by omega⟩)
-    · have card' := le_card_rest (x := b) (y := c) (z := d) (hM.symm ▸ size')
-      refine isHamiltonDecomposableInto_of_leafTour h.eight h.zero h.neg h.gen h.ha even a4
-        (iM ▸ odd) (iM ▸ m3) (half evenb) (by rwa [h.closure_rest])
-        (by rw [h.closure_rest]; omega) fun x hx m => ?_
-      have hx := Finset.mem_sdiff.1 hx
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
-      have key : ∀ {y : A}, x = y ∨ -x = y → ¬ ix a ∣ ix y → False := by
-        rintro y (rfl | rfl) n
-        exacts [n (mem_iff_ix.1 m), n (mem_iff_ix.1 (neg_mem m))]
-      rcases (h.mem_iff x).1 hx.1 with (e | e | e | e) | (e | e | e | e)
-      exacts [hx.2.1 e, key (Or.inl e) nb, key (Or.inl e) nc, key (Or.inl e) nd,
-        hx.2.2 (neg_eq_iff_eq_neg.1 e), key (Or.inr e) nb, key (Or.inr e) nc, key (Or.inr e) nd]
-  · refine isHamiltonDecomposableInto_of_longLayers h.eight h.zero h.neg h.gen h.ha ?_
-    rw [LongLayers, iM, h.closure_rest]
-    exact Or.inl ⟨odda, odd, m3, h3, by omega, by omega⟩
-
 /-- More tours than three cycles can join, in `M` layers of 125 elements or more, and of
 `6 n - 18 M + 71` or more, if `a` has `n` classes. -/
 theorem of_rounds (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix d)) = M)
@@ -499,22 +420,6 @@ theorem of_pair (h : Four S a b c d) (gen : (ix a).gcd (ix b) = 1) {M s t : ℕ}
   · omega
   · rw [e']; omega
 
-/-- `a` and `b` generate the group. No step has more than `t` classes, and the subgroup of `c` and
-`d` has more than `12 t + 52` elements. -/
-theorem of_coprime (h : Four S a b c d) (gen : (ix a).gcd (ix b) = 1) {t : ℕ} (ta : ix a ≤ t)
-    (tb : ix b ≤ t) (tc : ix c ≤ t) (td : ix d ≤ t) (size : (12 * t + 53) * t ≤ Nat.card A) :
-    Goal S := by
-  classical
-  refine isHamiltonDecomposableInto_of_size h.eight h.neg h.ha h.hb h.hc h.hd h.ab h.cd h.ac h.ad
-    h.bc h.bd (by rw [← AddSubgroup.index_eq_one, index_pair, gen]) (t := t) (fun u hu => ?_) ?_
-  · simp only [Finset.mem_insert, Finset.mem_singleton] at hu
-    rcases hu with rfl | rfl | rfl | rfl <;> assumption
-  · have card := (AddSubgroup.closure {c, d}).card_mul_index
-    rw [index_pair] at card
-    have M0 : 0 < (ix c).gcd (ix d) := Nat.gcd_pos_of_pos_left _ (ix_pos c)
-    have le : (ix c).gcd (ix d) ≤ t := (Nat.gcd_le_left _ (ix_pos c)).trans tc
-    exact Nat.le_of_mul_le_mul_right (((Nat.mul_le_mul_left _ le).trans size).trans_eq card.symm) M0
-
 theorem of_small (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix d)) = M)
     (h2 : 2 ≤ M) (size : Nat.card A ≤ 28 * M) (le : ix a + 2 ≤ 3 * M) : Goal S := by
   classical
@@ -536,40 +441,6 @@ theorem of_fills (h : Four S a b c d) (even : Even (ix a)) (hc : ix c = ix b)
     · exact Nat.gcd_dvd_left _ _
     · exact Nat.dvd_gcd dvd_rfl hd
   · rw [Nat.card_zmultiples]; exact (order_le_iff _ _).2 size
-
-theorem of_closed (h : Four S a b c d) {t m : ℕ} (ta : ix a ≤ t) (tb : ix b ≤ t) (tc : ix c ≤ t)
-    (td : ix d ≤ t) (ab : (ix a).gcd (ix b) ≤ m) (ac : (ix a).gcd (ix c) ≤ m)
-    (ad : (ix a).gcd (ix d) ≤ m) (bc : (ix b).gcd (ix c) ≤ m) (bd : (ix b).gcd (ix d) ≤ m)
-    (cd : (ix c).gcd (ix d) ≤ m)
-    (large : 2 * m * (6 * m * t + 17 * t + 16 * m ^ 2 + 68 * m) < Nat.card A) : Goal S := by
-  classical
-  -- each step is one of the four, up to its sign
-  have key : ∀ x ∈ S, ∃ y ∈ ({a, b, c, d} : Finset A), x = y ∨ x = -y := by
-    intro x hx
-    rcases (h.mem_iff x).1 hx with e | e
-    · exact ⟨x, by simpa using e, Or.inl rfl⟩
-    · exact ⟨-x, by simpa using e, Or.inr (neg_neg x).symm⟩
-  have ineg : ∀ x : A, ix (-x) = ix x := fun x => by rw [ix, AddSubgroup.zmultiples_neg]
-  refine isHamiltonDecomposableInto_of_cyclic h.eight h.neg h.gen h.own (t := t) (m := m)
-    (fun u hu => ?_) (fun u hu v hv ne ne' => ?_) large
-  · obtain ⟨y, hy, e⟩ := key u hu
-    have e' : ix u = ix y := by rcases e with rfl | rfl; exacts [rfl, ineg y]
-    change ix u ≤ t
-    rw [e']
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-    rcases hy with rfl | rfl | rfl | rfl <;> assumption
-  · obtain ⟨y, hy, e⟩ := key u hu
-    obtain ⟨z, hz, f⟩ := key v hv
-    have e' : ix u = ix y := by rcases e with rfl | rfl; exacts [rfl, ineg y]
-    have f' : ix v = ix z := by rcases f with rfl | rfl; exacts [rfl, ineg z]
-    have yz : y ≠ z := by
-      rintro rfl
-      rcases e with rfl | rfl <;> rcases f with rfl | rfl
-      exacts [ne rfl, ne' (add_neg_cancel _), ne' (neg_add_cancel _), ne rfl]
-    rw [index_pair, e', f']
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hy hz
-    rcases hy with rfl | rfl | rfl | rfl <;> rcases hz with rfl | rfl | rfl | rfl <;>
-      first | exact absurd rfl yz | assumption | rwa [Nat.gcd_comm]
 
 theorem of_twins (h : Four S a b c d) (e : ix a = ix b) (h3 : 3 ≤ ix a)
     (c2 : ¬ ix a ∣ 2 * ix c) (d2 : ¬ ix a ∣ 2 * ix d) : Goal S := by
@@ -717,48 +588,152 @@ theorem of_two (h : Four S a b c d) (index : 54 ≤ ix a) (four : 4 * ix a ≤ N
     rw [e, index_pair, Nat.gcd_comm] at e'
     exact ne (e'.trans (mul_comm _ _))
 
-/-- `a` and `b` generate the group, and are long for the classes of the subgroup of `c` and `d`. -/
-theorem of_host (h : Four S a b c d) (gen : (ix a).gcd (ix b) = 1) {M t : ℕ}
-    (hM : (ix c).gcd (ix d) = M) (aM : (ix a).gcd M = 1) (ta : ix a ≤ t) (tb : ix b ≤ t)
-    (size : (6 * t + 29) * M ≤ Nat.card A)
-    (parity : Odd M ∨ (20 * t + 1) * M ≤ Nat.card A ∧ ∀ u ∈ ({0, c, -c, d, -d} : Set A),
-      ∀ v ∈ ({0, c, -c, d, -d} : Set A), M • a + u ≠ v) : Goal S := by
+omit [Finite A] in
+/-- One of the steps other than `a` is twice a note, if it has an even number of classes. -/
+theorem exists_half [DecidableEq A] (h : Four S a b c d)
+    (even : Even (ix b) ∨ Even (ix c) ∨ Even (ix d)) : ∃ x, x + x ∈ S \ {a, -a} := by
+  have key : ∀ {y : A}, y ∈ S → Steps a y → Even (ix y) → ∃ x, x + x ∈ S \ {a, -a} :=
+    fun {y} hy st e => by
+      obtain ⟨z, hz⟩ := exists_add_self e
+      refine ⟨z, ?_⟩
+      rw [hz, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or]
+      exact ⟨hy, st.ne.symm, fun e => st.ne_neg (by rw [e, add_neg_cancel])⟩
+  rcases even with e | e | e
+  exacts [key h.hb h.ab e, key h.hc h.ac e, key h.hd h.ad e]
+
+/-- `a` has fewer tours than the others have layers, or a few more (`HasRoom`). -/
+theorem of_hasRoom (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix d)) = M)
+    (one : ix a ≠ 1) (size : 29 * M ≤ Nat.card A)
+    (le : ix a + 3 ≤ M ∨ Odd M ∧ ix a < M ∨ 22 ≤ ix a ∧ ix a + 39 ≤ 3 * M)
+    (parity : Odd (ix a) ∨ Even (ix b) ∨ Even (ix c) ∨ Even (ix d)) : Goal S := by
   classical
-  refine isHamiltonDecomposableInto_of_room h.eight h.neg h.ha h.hb h.hc h.hd h.ab h.cd h.ac h.ad
-    h.bc h.bd (by rw [← AddSubgroup.index_eq_one, index_pair, gen]) ?_
-  have iK : (AddSubgroup.closure {c, d}).index = M := by rw [index_pair, hM]
-  have card := (AddSubgroup.closure {c, d}).card_mul_index
-  rw [iK] at card
-  have M0 : 0 < M := hM ▸ Nat.gcd_pos_of_pos_left _ (ix_pos c)
-  have large : 6 * t + 29 ≤ Nat.card (AddSubgroup.closure {c, d}) :=
-    Nat.le_of_mul_le_mul_right (card ▸ size) M0
-  have large' : (20 * t + 1) * M ≤ Nat.card A →
-      20 * t + 1 ≤ Nat.card (AddSubgroup.closure {c, d}) := fun size =>
-    Nat.le_of_mul_le_mul_right (card ▸ size) M0
-  have top : AddSubgroup.closure {c, d} ⊔ AddSubgroup.zmultiples a = ⊤ := by
-    rw [← AddSubgroup.index_eq_one, index_sup_eq_gcd, iK, Nat.gcd_comm]; exact aM
-  rw [HostLayers.Room, HostLayers.RoomOf]
-  generalize AddSubgroup.closure {c, d} = K at *
-  have o1 : addOrderOf (a : A ⧸ K) = M := by
-    rw [← iK, ← Nat.card_zmultiples]
-    have : AddSubgroup.zmultiples (a : A ⧸ K) = ⊤ := by
-      have := congrArg (AddSubgroup.map (QuotientAddGroup.mk' K)) top
-      rw [AddSubgroup.map_sup, QuotientAddGroup.map_mk'_self, bot_sup_eq,
-        AddMonoidHom.map_zmultiples, AddSubgroup.map_top_of_surjective _
-          (QuotientAddGroup.mk'_surjective _)] at this
-      exact this
-    rw [this, AddSubgroup.card_top]; rfl
-  have o2 : addOrderOf (b : A ⧸ (K ⊔ AddSubgroup.zmultiples a)) = 1 := by
-    rw [AddMonoid.addOrderOf_eq_one_iff, QuotientAddGroup.eq_zero_iff, top]
-    exact AddSubgroup.mem_top b
-  rw [o1, o2, ite_eq_left rfl]
-  have le : max (AddSubgroup.zmultiples a).index (AddSubgroup.zmultiples b).index ≤ t :=
-    max_le ta tb
-  refine ⟨⟨Or.inr (by omega), ?_⟩, Or.inl (by omega), Or.inl rfl⟩
-  rcases parity with odd | ⟨size, off⟩
-  · exact Or.inl (Nat.odd_iff.1 odd)
-  · have := large' size
-    exact Or.inr (Or.inl ⟨by omega, off⟩)
+  refine isHamiltonDecomposableInto_of_hasRoom h.eight h.zero h.neg h.gen h.ha
+    ⟨one, ?_, ?_, parity.imp_right h.exists_half⟩
+  · rwa [h.closure_rest, index_three, hM]
+  · rw [h.closure_rest]; exact le_card_rest (hM.symm ▸ size)
+
+/-- `a` has long layers (`LongLayers`). -/
+theorem of_longLayers (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix d)) = M)
+    (long : Odd (ix a) ∧ Odd M ∧ 3 ≤ M ∧ 3 ≤ ix a ∧ (6 * ix a + 11) * M ≤ Nat.card A ∧
+        (2 * ix a + 27) * M ≤ Nat.card A ∨
+      Odd (ix a) ∧ Even M ∧ 4 ≤ M ∧ 17 ≤ ix a ∧ 6 * ix a * M ≤ Nat.card A ∨
+      Even (ix a) ∧ Odd M ∧ 5 ≤ M ∧ 4 ≤ ix a ∧ (Even (ix b) ∨ Even (ix c) ∨ Even (ix d)) ∧
+        (6 * ix a + 5) * M ≤ Nat.card A ∧ (2 * ix a + 25) * M ≤ Nat.card A) : Goal S := by
+  classical
+  have le : ∀ {k}, k * M ≤ Nat.card A → k ≤ Nat.card (AddSubgroup.closure {b, c, d}) :=
+    fun h => le_card_rest (hM.symm ▸ h)
+  refine isHamiltonDecomposableInto_of_longLayers h.eight h.zero h.neg h.gen h.ha ?_
+  rw [LongLayers, h.closure_rest, index_three, hM]
+  rcases long with ⟨h1, h2, h3, h4, h5, h6⟩ | ⟨h1, h2, h3, h4, h5⟩ | ⟨h1, h2, h3, h4, h5, h6, h7⟩
+  · exact Or.inl ⟨h1, h2, h3, h4, le h5, le h6⟩
+  · exact Or.inr (Or.inl ⟨h1, h2, h3, h4, (le h5).trans (Nat.le_succ _)⟩)
+  · exact Or.inr (Or.inr ⟨h1, h2, h3, h4, h.exists_half h5, le h6, le h7⟩)
+
+/-- `a` has an even number of classes, over long layers, an odd number of them, and none of the
+others is a multiple of `a`. -/
+theorem of_leaf (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix d)) = M)
+    (even : Even (ix a)) (n4 : 4 ≤ ix a) (odd : Odd M) (m3 : 3 ≤ M)
+    (half : Even (ix b) ∨ Even (ix c) ∨ Even (ix d))
+    (size : min (ix a) 11 * ix a * M ≤ Nat.card A) (size' : (6 * ix a + 17) * M ≤ Nat.card A)
+    (nb : ¬ ix a ∣ ix b) (nc : ¬ ix a ∣ ix c) (nd : ¬ ix a ∣ ix d) : Goal S := by
+  classical
+  have iM : (AddSubgroup.closure ((S \ {a, -a} : Finset A) : Set A)).index = M := by
+    rw [h.closure_rest, index_three, hM]
+  refine isHamiltonDecomposableInto_of_leafTour h.eight h.zero h.neg h.gen h.ha even n4
+    (iM ▸ odd) (iM ▸ m3) (h.exists_half half)
+    (by rw [h.closure_rest]; exact le_card_rest (hM.symm ▸ size))
+    (by rw [h.closure_rest]; exact le_card_rest (hM.symm ▸ size')) fun x hx m => ?_
+  have hx := Finset.mem_sdiff.1 hx
+  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
+  have key : ∀ {y : A}, x = y ∨ -x = y → ¬ ix a ∣ ix y → False := by
+    rintro y (rfl | rfl) n
+    exacts [n (mem_iff_ix.1 m), n (mem_iff_ix.1 (neg_mem m))]
+  rcases (h.mem_iff x).1 hx.1 with (e | e | e | e) | (e | e | e | e)
+  exacts [hx.2.1 e, key (Or.inl e) nb, key (Or.inl e) nc, key (Or.inl e) nd,
+    hx.2.2 (neg_eq_iff_eq_neg.1 e), key (Or.inr e) nb, key (Or.inr e) nc, key (Or.inr e) nd]
+
+/-- `b` fills alone the long layers of `a` (`FillsLongLayers`). -/
+theorem of_fillsLong (h : Four S a b c d) (h3 : 3 ≤ ix a) (hb : (ix c).gcd (ix d) = ix b)
+    (b2 : 2 ≤ ix b) (size : 5 * ix a * ix b ≤ Nat.card A)
+    (size' : ix b = 2 ∨ (3 * ix a + 26) * ix b ≤ Nat.card A) : Goal S := by
+  classical
+  have le : ∀ {k}, k * ix b ≤ Nat.card A → k ≤ Nat.card (AddSubgroup.zmultiples b) := fun h => by
+    rw [Nat.card_zmultiples]; exact (order_le_iff _ _).2 h
+  refine isHamiltonDecomposableInto_of_fillsLongLayers h.eight h.zero h.neg h.gen h.ha h.hb
+    ⟨h.ab.ne.symm, fun e => h.ab.ne_neg (by rw [e, add_neg_cancel]), h3, ?_, b2, le size,
+      size'.imp_right le⟩
+  rw [h.closure_rest_two]
+  refine le_antisymm (le_iff_index_dvd.2 ?_) (le_iff_index_dvd.2 ?_) <;> rw [index_pair, hb]
+
+/-- `a` has an even number of classes, and `b` fills its short layers alone (`ShortLayersWrap`). The
+steps `c` and `d` are in different classes modulo `a`, or fill the layers alone too. -/
+theorem of_wrap (h : Four S a b c d) (even : Even (ix a)) (n16 : 16 ≤ ix a)
+    (hb : (ix c).gcd (ix d) = ix b)
+    (size : 65 * ix b ≤ Nat.card A ∧ 5 ≤ ix b ∨ 29 * ix b ≤ Nat.card A ∧ 11 ≤ ix b)
+    (b2 : ¬ ix a ∣ 2 * ix b) (c2 : ¬ ix a ∣ 2 * ix c) (d2 : ¬ ix a ∣ 2 * ix d)
+    (apart : ix c = ix b ∧ ix d = ix b ∨ (ix c).gcd (ix a) ≠ (ix d).gcd (ix a)) : Goal S := by
+  classical
+  have le : ∀ {k}, k * ix b ≤ Nat.card A → k ≤ Nat.card (AddSubgroup.zmultiples b) := fun h => by
+    rw [Nat.card_zmultiples]; exact (order_le_iff _ _).2 h
+  have size : 65 ≤ Nat.card (AddSubgroup.zmultiples b) ∧ 5 ≤ ix b ∨
+      29 ≤ Nat.card (AddSubgroup.zmultiples b) ∧ 11 ≤ ix b :=
+    size.imp (And.imp_left le) (And.imp_left le)
+  rw [← add_self_mem_iff_ix] at b2 c2 d2
+  rcases apart with ⟨hc, hd⟩ | apart
+  · have eq : ∀ {x : A}, ix x = ix b → AddSubgroup.zmultiples x = AddSubgroup.zmultiples b :=
+      fun e => le_antisymm (le_iff_index_dvd.2 e.symm.dvd) (le_iff_index_dvd.2 e.dvd)
+    exact isHamiltonDecomposableInto_of_three_fill h.eight h.neg h.ha h.hb h.hc h.hd h.ab h.cd
+      h.ac h.ad h.bc h.bd h.closure_all (eq hc) (eq hd) even n16 size b2 c2 d2
+  have no : ¬ SameClass a c d := fun h => apart h.gcd
+  rw [SameClass, not_or] at no
+  -- a step is one of the four, up to its sign
+  have key : ∀ x ∈ S, ∃ e : ({b, c, d} : Set A), x = a ∨ x = -a ∨ x = e ∨ x = -e := by
+    intro x hx
+    rcases (h.mem_iff x).1 hx with (e | e | e | e) | (e | e | e | e)
+    · exact ⟨⟨b, by simp⟩, Or.inl e⟩
+    · exact ⟨⟨b, by simp⟩, by simp [e]⟩
+    · exact ⟨⟨c, by simp⟩, by simp [e]⟩
+    · exact ⟨⟨d, by simp⟩, by simp [e]⟩
+    · exact ⟨⟨b, by simp⟩, Or.inr (Or.inl (neg_eq_iff_eq_neg.1 e))⟩
+    · exact ⟨⟨b, by simp⟩, by simp [← e]⟩
+    · exact ⟨⟨c, by simp⟩, by simp [← e]⟩
+    · exact ⟨⟨d, by simp⟩, by simp [← e]⟩
+  refine isHamiltonDecomposableInto_of_shortLayersWrap h.eight h.zero h.neg h.gen h.ha h.hb
+    ⟨h.ab.ne.symm, fun e => h.ab.ne_neg (by rw [e, add_neg_cancel]), even, n16, ?_, size⟩
+    (fun x hx n1 n2 => ?_) fun x hx x' hx' n1 n2 => ?_
+  · rw [h.closure_rest_two]
+    refine le_antisymm (le_iff_index_dvd.2 ?_) (le_iff_index_dvd.2 ?_) <;> rw [index_pair, hb]
+  · obtain ⟨⟨e, he⟩, h'⟩ := key x hx
+    have e2 : e + e ∉ AddSubgroup.zmultiples a := by
+      rcases he with rfl | rfl | rfl <;> assumption
+    rcases h' with h' | h' | rfl | rfl
+    · exact absurd h' n1
+    · exact absurd h' n2
+    · exact e2
+    · rwa [← neg_add, neg_mem_iff]
+  · have two : ∀ x ∈ (S \ {a, -a}) \ {b, -b}, x = c ∨ x = d ∨ x = -c ∨ x = -d := by
+      intro x hx
+      simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or] at hx
+      obtain ⟨⟨hS, m1, m2⟩, m3, m4⟩ := hx
+      rcases (h.mem_iff x).1 hS with (e | e | e | e) | (e | e | e | e)
+      exacts [absurd e m1, absurd e m3, Or.inl e, Or.inr (Or.inl e),
+        absurd (neg_eq_iff_eq_neg.1 e) m2, absurd (neg_eq_iff_eq_neg.1 e) m4,
+        Or.inr (Or.inr (Or.inl (neg_eq_iff_eq_neg.1 e))),
+        Or.inr (Or.inr (Or.inr (neg_eq_iff_eq_neg.1 e)))]
+    have m1 : c - d ∉ AddSubgroup.zmultiples a := no.1
+    have m2 : c + d ∉ AddSubgroup.zmultiples a := no.2
+    have m3 : -(c - d) ∉ AddSubgroup.zmultiples a := by rwa [neg_mem_iff]
+    have m4 : -(c + d) ∉ AddSubgroup.zmultiples a := by rwa [neg_mem_iff]
+    rcases two x hx with e | e | e | e <;> rcases two x' hx' with e' | e' | e' | e' <;>
+      rw [e, e'] at n1 n2 <;> rw [e, e'] <;> first
+        | exact absurd rfl n1
+        | exact absurd rfl n2
+        | exact absurd (neg_neg _).symm n2
+        | exact m1
+        | exact fun h => m1 (by convert h using 1; abel1)
+        | exact fun h => m2 (by convert h using 1; abel1)
+        | exact fun h => m3 (by convert h using 1; abel1)
+        | exact fun h => m4 (by convert h using 1; abel1)
 
 end Four
 end EightSteps
