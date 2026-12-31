@@ -291,6 +291,7 @@ public import MusicConjectures.Paths.HalvesPaired
 public import MusicConjectures.Paths.ThreeGaps
 public import MusicConjectures.Paths.MixedLayers
 public import MusicConjectures.Paths.CrossedHalves
+public import MusicConjectures.Paths.WalkSwitch
 public import MusicConjectures.Paths.ZigzagWalks
 public import MusicConjectures.Paths.OddSplit
 public import MusicConjectures.Paths.LiftedEvenIndex
