@@ -395,6 +395,46 @@ theorem exists_re_trace_block (hk : 3 ≤ Fintype.card τ) (hQH : ∀ t, (Q t).I
       Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.ofReal_re]
   · rw [ite_eq_right hj, blockPart_apply_of_ne fun h => hj (h.symm.trans hi'), zero_mul, Complex.zero_re]
 
+/-- **When no block has the eigenvalue 0.** If the diagonal blocks of every projection are invertible, they are all
+`1 / k` times the identity: their eigenvalues are at least `1 / k`, and their traces add up to that of the identity. -/
+theorem blockPart_eq_of_injective (hk : 3 ≤ Fintype.card τ) (hQH : ∀ t, (Q t).IsHermitian)
+    (hQ2 : ∀ t, Q t * Q t = Q t) (hoff : ∀ s t i j, grp i ≠ grp j → Q s i j = Q t i j)
+    (hsum : ∀ i j, grp i = grp j → ∑ t, Q t i j = if i = j then 1 else 0)
+    (hinj : ∀ t v, blockPart grp (Q t) *ᵥ v = 0 → v = 0) (t : τ) :
+    blockPart grp (Q t) = (Fintype.card τ : ℂ)⁻¹ • (1 : Matrix n n ℂ) := by
+  have hk3 : (3 : ℝ) ≤ Fintype.card τ := by exact_mod_cast hk
+  have hk0 : (Fintype.card τ : ℝ) ≠ 0 := by positivity
+  let hD := fun t => isHermitian_blockPart (grp := grp) (hQH t)
+  have hge : ∀ t i, (Fintype.card τ : ℝ)⁻¹ ≤ (hD t).eigenvalues i := fun t i => by
+    rcases eigenvalues_blockPart hQH hQ2 hoff hsum hk t i with h | h | h
+    · have h1 := (hD t).mulVec_eigenvectorBasis i
+      rw [show (hD t).eigenvalues i = 0 from h, zero_smul] at h1
+      have h2 := hinj t _ h1
+      have h3 := (hD t).eigenvectorBasis.orthonormal.ne_zero i
+      exact absurd (by ext j; exact congrFun h2 j) h3
+    · exact (h.trans (one_div _)).ge
+    · rw [show (hD t).eigenvalues i = 1 from h]
+      exact inv_le_one_of_one_le₀ (by linarith)
+  have htr : ∑ t, ∑ i, (hD t).eigenvalues i = ∑ _t : τ, ∑ _i : n, (Fintype.card τ : ℝ)⁻¹ := by
+    have h1 : ∀ t, ((∑ i, (hD t).eigenvalues i : ℝ) : ℂ) = (blockPart grp (Q t)).trace := fun t => by
+      rw [(hD t).trace_eq_sum_eigenvalues]
+      push_cast
+      rfl
+    have h2 : ((∑ t, ∑ i, (hD t).eigenvalues i : ℝ) : ℂ) = Fintype.card n := by
+      rw [Complex.ofReal_sum, Finset.sum_congr rfl fun t _ => h1 t, ← trace_sum, sum_blockPart hsum, trace_one]
+    have h3 : ∑ t, ∑ i, (hD t).eigenvalues i = Fintype.card n := by exact_mod_cast h2
+    rw [h3]
+    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    field_simp
+  have h1 := (Finset.sum_eq_sum_iff_of_le fun t _ => Finset.sum_le_sum fun i _ => hge t i).1 htr.symm t
+    (Finset.mem_univ _)
+  have h2 := (Finset.sum_eq_sum_iff_of_le fun i _ => hge t i).1 h1
+  rw [← sub_eq_zero]
+  refine eq_zero_of_mulVec_eigenvectorBasis (hD t) fun i => ?_
+  rw [sub_mulVec, (hD t).mulVec_eigenvectorBasis i, ← h2 i (Finset.mem_univ _), smul_mulVec, one_mulVec, sub_eq_zero]
+  ext j
+  simp
+
 /-- **When there is no eigenvalue 1.** With the numbers of `exists_re_trace_block`, those of a block `u` are all `0`
 exactly when this block of every projection is `1 / k` times the identity. -/
 theorem forall_eq_zero_iff (hk : 3 ≤ Fintype.card τ)
