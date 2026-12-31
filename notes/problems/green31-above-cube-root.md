@@ -1193,6 +1193,14 @@ bound beyond counting).
     codes without a check matrix; and no lattice tiles by these spheres in dimension 3 or more
     (Leung and Zhou, Theorem 1.1, p. 3). Nothing found on linear codes of length a constant
     times `8 ^ (k / 2)`, in either direction.
+    A binary Sidon set can be carried to `(ℤ / 8) ^ k` digit by digit, through a set `I` of
+    `ℤ / 8` and an injective map `φ` from `I` to a power of `ℤ / 2` such that `x + y = z + w`
+    implies `φ(x) + φ(y) = φ(z) + φ(w)`: the image of a Sidon set of `(ℤ / 2) ^ (2 k)` under the
+    inverse of `φ` on each digit is then a Sidon set. The largest such `I` have 4 elements, for
+    example `{0, 1, 3, 4}` with `φ` onto `(ℤ / 2) ²` (mode `digits`; two elements of the same
+    parity and a midpoint cannot all be in `I`), so two bits per digit out of three: `2 ^ k`
+    elements once more. No map loses nothing, because in `(ℤ / 2) ^ j` a coincidence
+    `a + b = c + d` also gives `a + c = b + d`, and in `ℤ / 8` it does not.
 
   The common point: each construction that reaches `√n` elsewhere uses, at the last step, that a
   product is zero only when a factor is (a field, or a map additive in each variable without

@@ -14,6 +14,9 @@ elements: the element is [x] + 2 [sqrt y] + 4 [z^(1/4)], with [.] the Teichmulle
                          of F whose sums of two are distinct and g a bijection from A to theta F0. Counts the
                          coincidences by the number of classes modulo 2 on each side; the argument in the note
                          says that none has two classes on both sides.
+  digits                 the largest sets I of Z/8 (containing 0) with an injective map phi to (Z/2)^3 such that
+                         x + y = z + w in Z/8 implies phi(x) + phi(y) = phi(z) + phi(w): a binary Sidon set read
+                         digit by digit through such a map is a Sidon set of (Z/8)^k.
 """
 import sys
 import itertools
@@ -137,5 +140,18 @@ def reduction():
     print('k', k, 'classes', len(A), 'size', N, 'coincidences by number of classes on the two sides:', dict(kinds))
 
 
+def digits():
+    for r in range(8, 0, -1):
+        found = []
+        for I in itertools.combinations(range(8), r):
+            if 0 not in I: continue
+            rel = [(x, y, z, w) for x in I for y in I for z in I for w in I if (x + y - z - w) % 8 == 0]
+            for img in itertools.permutations(range(8), r):
+                if img[0] == 0 and all(img[I.index(x)] ^ img[I.index(y)] == img[I.index(z)] ^ img[I.index(w)] for x, y, z, w in rel):
+                    found.append((I, img)); break
+        if found:
+            print('largest size', r, '| sets:', [f[0] for f in found], '| one map:', found[0]); return
+
+
 if __name__ == '__main__':
-    {'blocks': blocks, 'families': families, 'reduction': reduction}[sys.argv[1]]()
+    {'blocks': blocks, 'families': families, 'reduction': reduction, 'digits': digits}[sys.argv[1]]()
