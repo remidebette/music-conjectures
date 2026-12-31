@@ -405,12 +405,23 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     steep steps cannot end as one tour. One exchange more, from the last layer back to the first and at an edge that the first tour
     runs the same way in both, joins the two steep tours that are left. A search found this for all 27 choices of three odd steps on
     12 to 28 notes up to a unit, and every even `k`. Example: steps 2, 89, 267 and 445 on 1246 notes.
-  - *Another sample.* 311 296 choices on 37 note clocks of 60 to 69 million notes, a small number times one or two large primes; some
-    have one, two or three steps of small order. 5 are not settled. In each of the 5, two steps are in one class modulo a step of
-    order 4 or 6. A program counts this from the conditions of the theorems; it is no proof.
+  - *Another sample.* 556 254 choices on note clocks of 60 to 69 million notes, most of them a small number times one or two large
+    primes; some have one, two or three steps of small order. The theorems above leave 5. In each of the 5, two steps are in one class
+    modulo a step of order 4 or 6, and the next bullet settles them. A program counts this from the conditions of the theorems; it is
+    no proof.
+  - *Two steps in one class, on a sheet* (`DoubledSheet.lean`, `EightSteps.isHamiltonDecomposableInto_of_doubled_sheet`). As above,
+    `s` has order 4 or more and 88 classes or more, and `b - c` is a multiple of `s`. The classes modulo `s` make `g` rows of `q` places
+    along `b`, and `a` goes from row to row; it makes `h` circles, where `h` is the number of classes of the subgroup of `s` and `a`.
+    Start from the rows of `b`, those of `c` and the circles of `a`. A square with two edges along `b` and two along `a` exchanges its
+    edges between two of the three colours and joins two circles of each. Three patterns of squares join everything: for an odd `g ≥ 3`
+    and `h ≥ 5` (`JoinedSheetOdd.lean`), for an even `g ≥ 4` and an odd `h ≥ 5`, and for `g = 2` and an odd `h ≥ 3`
+    (`JoinedSheetEven.lean`). They stay in the first `h` columns, so it does not matter how the rows close up. The case where `g`
+    and `h` are both even is not treated; it does not occur on a note clock. Example: steps 90, 5, 6 and 96 on 360 notes, `g = 6` and `h = 5`.
+    For `h ≤ 4` the three theorems above settle a part of the cases only. For example, `g = 9`, `q = 11` and `9 a = 2 b` modulo `s`, with
+    `h = 1`, is not settled.
   - *What is left on large note clocks* (`EightNeighboursShared.lean`,
     `EightSteps.isHamiltonDecomposableInto_or_forall_sharesClass`): above 36 785 340 notes, a choice of steps that is not settled has no
-    steps of these ten kinds, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
+    steps of these eleven kinds, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
     or the difference of two others is a multiple of it. `EightSteps.SharedClassStatement` names that case; it is a hypothesis, not a
     theorem.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the

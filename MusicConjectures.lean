@@ -422,6 +422,11 @@ public import MusicConjectures.Paths.DoubledClass
 public import MusicConjectures.Paths.DoubledColumns
 public import MusicConjectures.Paths.TwoNeighbours
 public import MusicConjectures.Paths.OneColumn
+public import MusicConjectures.Paths.JoinedSquares
+public import MusicConjectures.Paths.JoinedSheet
+public import MusicConjectures.Paths.JoinedSheetOdd
+public import MusicConjectures.Paths.JoinedSheetEven
+public import MusicConjectures.Paths.DoubledSheet
 public import MusicConjectures.Paths.DoubledRows
 public import MusicConjectures.Paths.LayersAnyShift
 public import MusicConjectures.Paths.LayersAnyShift19
