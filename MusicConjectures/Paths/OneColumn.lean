@@ -1,7 +1,7 @@
 module
 
 public import MusicConjectures.Paths.DoubledColumns
-public import MusicConjectures.Paths.TwoNeighbours
+public import MusicConjectures.Paths.JoinedSquares
 
 /-!
 # Two steps in one class modulo a third, and a fourth that reaches every class
@@ -386,107 +386,6 @@ end long
 
 end OneColumn
 
-namespace LiftedTours
-open SimpleGraph
-
-variable {A : Type*} [AddCommGroup A] {s a b c : A}
-
-/-- The edges of the colour `r`, where the edges of each step have a colour at their start. -/
-def colourGraph (a b c : A) (ka kb kc : A → Fin 3) (r : Fin 3) : SimpleGraph A :=
-  fromRel fun v w => w = v + a ∧ ka v = r ∨ w = v + b ∧ kb v = r ∨ w = v + c ∧ kc v = r
-
-theorem colourGraph_adj {ka kb kc : A → Fin 3} (a0 : a ≠ 0) (b0 : b ≠ 0) (c0 : c ≠ 0) {r : Fin 3}
-    {v w : A} : (colourGraph a b c ka kb kc r).Adj v w ↔
-      (w = v + a ∧ ka v = r ∨ w = v + b ∧ kb v = r ∨ w = v + c ∧ kc v = r) ∨
-        (v = w + a ∧ ka w = r ∨ v = w + b ∧ kb w = r ∨ v = w + c ∧ kc w = r) := by
-  rw [colourGraph, fromRel_adj, and_iff_right_iff_imp]
-  rintro h rfl
-  simp only [left_eq_add, a0, b0, c0, false_and, or_self] at h
-
-/-- **Three colours for three steps**, `b` and `c` in one class modulo `s`. If each colour has two
-edges at each element, to two classes, and joins all classes, the graph splits into four Hamilton
-cycles. -/
-theorem isHamiltonDecomposableInto_of_edge_colours [Finite A] (four : 4 ≤ addOrderOf s)
-    (index : 88 ≤ (AddSubgroup.zmultiples s).index) (a2 : a + a ∉ AddSubgroup.zmultiples s)
-    (b2 : b + b ∉ AddSubgroup.zmultiples s) (ab : a - b ∉ AddSubgroup.zmultiples s)
-    (ab' : a + b ∉ AddSubgroup.zmultiples s) (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c)
-    {ka kb kc : A → Fin 3} (as : ∀ x, ka (x + s) = ka x) (bs : ∀ x, kb (x + s) = kb x)
-    (cs : ∀ x, kc (x + s) = kc x)
-    (two : ∀ r x, ∃ y z, cls s y ≠ cls s z ∧ ∀ w,
-      (colourGraph a b c ka kb kc r).Adj x w ↔ w = y ∨ w = z)
-    (one : ∀ r, ∀ R : A → A → Prop, Equivalence R → (∀ x y, cls s x = cls s y → R x y) →
-      (∀ x, ka x = r → R x (x + a)) → (∀ x, kb x = r → R x (x + b)) →
-      (∀ x, kc x = r → R x (x + c)) → ∀ x y, R x y) :
-    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, a, b, c}) 4 := by
-  have z0 := zero_mem (AddSubgroup.zmultiples s)
-  have ac : a - c ∉ AddSubgroup.zmultiples s := fun h => ab (by
-    have := sub_mem h bc
-    rwa [show a - c - (b - c) = a - b by abel] at this)
-  have ac' : a + c ∉ AddSubgroup.zmultiples s := fun h => ab' (by
-    have := add_mem h bc
-    rwa [show a + c + (b - c) = a + b by abel] at this)
-  have b2c : b + c ∉ AddSubgroup.zmultiples s := fun h => b2 (by
-    have := add_mem h bc
-    rwa [show b + c + (b - c) = b + b by abel] at this)
-  have c2 : c + c ∉ AddSubgroup.zmultiples s := fun h => b2c (by
-    have := add_mem h bc
-    rwa [show c + c + (b - c) = b + c by abel] at this)
-  have a1 : a ∉ AddSubgroup.zmultiples s := fun h => a2 (add_mem h h)
-  have b1 : b ∉ AddSubgroup.zmultiples s := fun h => b2 (add_mem h h)
-  have c1 : c ∉ AddSubgroup.zmultiples s := fun h => c2 (add_mem h h)
-  have nz : ∀ {x : A}, x ∉ AddSubgroup.zmultiples s → x ≠ 0 := fun h e => h (e ▸ z0)
-  have clt : ∀ (x : A) {t : A}, t ∉ AddSubgroup.zmultiples s → cls s x ≠ cls s (x + t) :=
-    fun x t ht h => ht (by
-      obtain ⟨k, hk⟩ := cls_eq.1 h
-      rw [add_right_cancel_iff.1 (by rw [add_comm t, hk, add_comm] : t + x = k • s + x)]
-      exact AddSubgroup.zsmul_mem_zmultiples s k)
-  have adj := fun r v w => colourGraph_adj (ka := ka) (kb := kb) (kc := kc) (nz a1) (nz b1) (nz c1)
-    (r := r) (v := v) (w := w)
-  choose p k T G using fun r => exists_tour_of_two_neighbours (s := s)
-    (X := colourGraph a b c ka kb kc r) (fun x y h => by
-      rw [adj] at h ⊢
-      simp only [add_right_comm _ s, add_left_inj, as, bs, cs]
-      exact h) (two r) (fun x y h => by
-      rcases (adj r x y).1 h with (h | h | h) | (h | h | h) <;> rw [h.1]
-      exacts [clt x a1, clt x b1, clt x c1, (clt y a1).symm, (clt y b1).symm, (clt y c1).symm])
-      (by omega) fun R eq h h' => one r R eq h
-        (fun x hx => h' _ _ ((adj r _ _).2 (Or.inl (Or.inl ⟨rfl, hx⟩))))
-        (fun x hx => h' _ _ ((adj r _ _).2 (Or.inl (Or.inr (Or.inl ⟨rfl, hx⟩)))))
-        (fun x hx => h' _ _ ((adj r _ _).2 (Or.inl (Or.inr (Or.inr ⟨rfl, hx⟩)))))
-  refine isHamiltonDecomposableInto_of_any_order four index T (fun r r' h => ?_) fun v w => ?_
-  · rw [disjoint_left]
-    intro v w h1 h2
-    rw [G, adj] at h1 h2
-    have n1 := nz a2; have n2 := nz b2; have n3 := nz c2
-    have n4 := nz ab; have n5 := nz ab'; have n6 := nz ac; have n7 := nz ac'; have n8 := nz b2c
-    apply h
-    rcases h1 with (⟨e, h1⟩ | ⟨e, h1⟩ | ⟨e, h1⟩) | (⟨e, h1⟩ | ⟨e, h1⟩ | ⟨e, h1⟩) <;>
-      rcases h2 with (⟨f, h2⟩ | ⟨f, h2⟩ | ⟨f, h2⟩) | (⟨f, h2⟩ | ⟨f, h2⟩ | ⟨f, h2⟩) <;>
-      first | exact h1.symm.trans h2 | (exfalso; grind)
-  · simp only [G, adj]
-    rw [circulantGraph_adj, circulantGraph_adj]
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, sub_eq_iff_eq_add']
-    have s0 : s ≠ 0 := fun h => by rw [h, addOrderOf_zero] at four; omega
-    have : ∀ {v t : A}, t ≠ 0 → v ≠ v + t := fun h e => h (left_eq_add.1 e)
-    have na := nz a1; have nb := nz b1; have nc := nz c1
-    constructor
-    · rintro ⟨h, (h' | h' | h' | h') | (h' | h' | h' | h')⟩
-      exacts [Or.inr ⟨h, Or.inl h'⟩, Or.inl ⟨_, Or.inr (Or.inl ⟨h', rfl⟩)⟩,
-        Or.inl ⟨_, Or.inr (Or.inr (Or.inl ⟨h', rfl⟩))⟩,
-        Or.inl ⟨_, Or.inr (Or.inr (Or.inr ⟨h', rfl⟩))⟩, Or.inr ⟨h, Or.inr h'⟩,
-        Or.inl ⟨_, Or.inl (Or.inl ⟨h', rfl⟩)⟩, Or.inl ⟨_, Or.inl (Or.inr (Or.inl ⟨h', rfl⟩))⟩,
-        Or.inl ⟨_, Or.inl (Or.inr (Or.inr ⟨h', rfl⟩))⟩]
-    · rintro (⟨r, (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩) | (⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩)⟩ | ⟨h, h'⟩)
-      · exact ⟨h ▸ this na, by tauto⟩
-      · exact ⟨h ▸ this nb, by tauto⟩
-      · exact ⟨h ▸ this nc, by tauto⟩
-      · exact ⟨h ▸ (this na).symm, by tauto⟩
-      · exact ⟨h ▸ (this nb).symm, by tauto⟩
-      · exact ⟨h ▸ (this nc).symm, by tauto⟩
-      · exact ⟨h, by tauto⟩
-
-end LiftedTours
-
 namespace OneColumn
 open LiftedTours
 
@@ -648,24 +547,6 @@ theorem corner_ne {U' : ℤ} (h1 : (U : ZMod q) ≠ U') {x : A}
     (h : Corner g T row col U x) : ¬ Corner g T row col U' x := fun h' =>
   h1 (by linear_combination h'.2 - h.2)
 
-/-- The rows and columns see all of a relation that contains the classes modulo `s`. -/
-theorem exists_points {E : A → A → Prop} (eq : Equivalence E)
-    (hE : ∀ x y, cls s x = cls s y → E x y) : ∃ R : ℕ × ZMod q → ℕ × ZMod q → Prop,
-      Equivalence R ∧ (∀ j < g, ∀ K, ∃ x, row x = j ∧ col x = K) ∧
-      (∀ x y, E x y ↔ R (row x, col x) (row y, col y)) := by
-  have ex : ∀ u : ℕ × ZMod q, ∃ x, u.1 < g → row x = u.1 ∧ col x = u.2 := fun u => by
-    by_cases h : u.1 < g
-    · obtain ⟨x, hx⟩ := S.place _ h u.2
-      exact ⟨x, fun _ => hx⟩
-    · exact ⟨0, fun h' => absurd h' h⟩
-  choose pt hpt using ex
-  have near : ∀ x, E x (pt (row x, col x)) := fun x => by
-    obtain ⟨h1, h2⟩ := hpt (row x, col x) (S.row_lt x)
-    exact hE _ _ (S.sep _ _ h1.symm h2.symm)
-  exact ⟨fun u v => E (pt u) (pt v), ⟨fun _ => eq.refl _, eq.symm, eq.trans⟩, S.place, fun x y =>
-    ⟨fun h => eq.trans (eq.symm (near x)) (eq.trans h (near y)),
-      fun h => eq.trans (near x) (eq.trans h (eq.symm (near y)))⟩⟩
-
 /-- **The first way, and the second.** The circles of the step `t`, which is `b` or `c`, joined by
 the squares of the stack at `U`. -/
 theorem circles_one [NeZero q] (cop : ∀ n : ℤ, (q : ℤ) ∣ n * T → (q : ℤ) ∣ n) {t : A}
@@ -674,7 +555,7 @@ theorem circles_one [NeZero q] (cop : ∀ n : ℤ, (q : ℤ) ∣ n * T → (q : 
     (on : ∀ x, ¬ Corner g T row col U x → ¬ Corner g T row col U (x - a) → E x (x + t))
     (link : ∀ x, Corner g T row col U x ∨ Corner g T row col U (x - b) → E x (x + a)) :
     ∀ x y, E x y := by
-  obtain ⟨R, eqR, place, hR⟩ := S.exists_points eq hE
+  obtain ⟨R, eqR, place, hR⟩ := exists_points S.row_lt S.sep S.place eq hE
   have all := rows_joined (g := g) (U := U) cop eqR (fun j K hj h1 h2 => ?_) fun j K h => ?_
   · intro x y
     rw [hR]
@@ -707,7 +588,7 @@ theorem long_one [NeZero q] (two : 2 ≤ g) (T0 : 0 < T) (T2 : 2 * T < q)
     (link0 : ∀ x, Corner g T row col 0 x ∨ Corner g T row col 0 (x - a) → E x (x + b))
     (linkW : ∀ x, Corner g T row col W x ∨ Corner g T row col W (x - a) → E x (x + c)) :
     ∀ x y, E x y := by
-  obtain ⟨R, eqR, pl, hR⟩ := S.exists_points eq hE
+  obtain ⟨R, eqR, pl, hR⟩ := exists_points S.row_lt S.sep S.place eq hE
   have cb : ∀ {U : ℤ} x, Corner g T row col U (x - b) ↔
       Sq g T U (row x) (col x - (T : ZMod q)) := fun x => by
     rw [Corner, (S.sub_b x).1, (S.sub_b x).2]
@@ -739,37 +620,6 @@ theorem long_one [NeZero q] (two : 2 ≤ g) (T0 : 0 < T) (T2 : 2 * T < q)
 
 end Spiral
 
-/-- The colours of the six edges at a place, `x + a`, `x - a`, `x + b`, `x - b`, `x + c`, `x - c`,
-from the corners there: `p` for the first stack of squares and `r` for the second, at `x`, `x - b`,
-`x - a` and `x - b - a`. -/
-def edgeColours (p₁ p₂ p₃ p₄ r₁ r₂ r₃ r₄ : Bool) : Fin 6 → Fin 3 :=
-  ![bif p₁ || p₂ then 0 else bif r₁ || r₂ then 1 else 2,
-    bif p₃ || p₄ then 0 else bif r₃ || r₄ then 1 else 2,
-    bif p₁ || p₃ then 2 else 0, bif p₂ || p₄ then 2 else 0,
-    bif r₁ || r₃ then 2 else 1, bif r₂ || r₄ then 2 else 1]
-
-/-- The class of the other end of each of the six edges. -/
-def edgeClass : Fin 6 → Fin 4 := ![0, 1, 2, 3, 2, 3]
-
-/-- Each colour is used twice, towards two different classes. -/
-def UsedTwice (K : Fin 6 → Fin 3) : Prop :=
-  ∀ r, ∃ y z, edgeClass y ≠ edgeClass z ∧ ∀ t, K t = r ↔ t = y ∨ t = z
-
-instance (K : Fin 6 → Fin 3) : Decidable (UsedTwice K) := by unfold UsedTwice; infer_instance
-
-/-- Each colour is used twice at a place, towards two different classes. -/
-theorem edgeColours_two : ∀ p₁ p₂ : Bool, (p₁ → ¬ p₂) → ∀ r₁ : Bool, (p₁ → ¬ r₁) → (r₁ → ¬ p₂) →
-    ∀ r₂ : Bool, (p₁ → ¬ r₂) → (p₂ → ¬ r₂) → (r₁ → ¬ r₂) → ∀ p₃ : Bool, (p₁ → ¬ p₃) → (r₁ → ¬ p₃) →
-    ∀ p₄ : Bool, (p₃ → ¬ p₄) → (p₂ → ¬ p₄) → (r₂ → ¬ p₄) →
-    ∀ r₃ : Bool, (p₃ → ¬ r₃) → (r₃ → ¬ p₄) → (p₁ → ¬ r₃) → (r₁ → ¬ r₃) →
-    ∀ r₄ : Bool, (p₃ → ¬ r₄) → (p₄ → ¬ r₄) → (r₃ → ¬ r₄) → (p₂ → ¬ r₄) → (r₂ → ¬ r₄) →
-    UsedTwice (edgeColours p₁ p₂ p₃ p₄ r₁ r₂ r₃ r₄) := by
-  intro p₁ p₂ h₁ r₁ h₂ h₃ r₂ h₄ h₅ h₆ p₃ h₇ h₈ p₄ h₉ h₁₀ h₁₁ r₃ h₁₂ h₁₃ h₁₄ h₁₅ r₄
-  revert h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ h₁₀ h₁₁ h₁₂ h₁₃ h₁₄ h₁₅
-  cases p₁ <;> cases p₂ <;> cases r₁ <;> cases r₂ <;> cases p₃ <;> cases p₄ <;> cases r₃ <;>
-    cases r₄ <;> simp only [Bool.false_eq_true, false_imp_iff, true_imp_iff, not_true_eq_false,
-      not_false_eq_true, imp_true_iff, imp_false] <;> decide
-
 namespace Spiral
 
 variable {row : A → ℕ} {col : A → ZMod q} (S : Spiral s a b c g q T row col)
@@ -788,132 +638,21 @@ theorem isHamiltonDecomposableInto [Finite A] [NeZero q] (four : 4 ≤ addOrderO
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
       (SimpleGraph.circulantGraph {s, a, b, c}) 4 := by
   have t1 : (T : ZMod q) ≠ 0 := by simpa using ne_of_lt (q := q) T0.ne' (by omega) (by omega)
-  let P : ℤ → A → Prop := Corner g T row col
-  -- which corners exclude which
-  have pb : ∀ {U x}, P U x → ¬ P U (x - b) := S.corner_b (by simpa using t1)
-  have pa : ∀ {U x}, P U x → ¬ P U (x - a) := S.corner_a (by simpa using t1) (by simpa using t1)
-  have o1 : ∀ {x}, P 0 x → ¬ P W x := corner_ne (by simpa using W0.symm)
-  have o2 : ∀ {x}, P 0 x → ¬ P W (x - b) := S.corner_b (by simpa using W2.symm)
-  have o3 : ∀ {x}, P W x → ¬ P 0 (x - b) := S.corner_b (by simpa using W1)
-  have o4 : ∀ {x}, P 0 x → ¬ P W (x - a) := S.corner_a (by simpa using W2.symm)
-    (by simpa using W1.symm)
-  have o5 : ∀ {x}, P W x → ¬ P 0 (x - a) := S.corner_a (by simpa using W1) (by simpa using W2)
-  have Ps : ∀ U x, P U (x + s) ↔ P U x := fun U x => by
-    change Sq _ _ _ _ _ ↔ Sq _ _ _ _ _; rw [S.row_s, S.col_s]
-  have Pc : ∀ U x, P U (x - c) ↔ P U (x - b) := fun U x => S.corner_sub_c x
-  have Pca : ∀ U x, P U (x - c - a) ↔ P U (x - b - a) := fun U x => S.corner_sub_c_a x
-  have Pab : ∀ U x, P U (x - a - b) ↔ P U (x - b - a) := fun U x => by rw [sub_right_comm]
-  -- the colours of the three steps
-  let ka : A → Fin 3 := fun x => if P 0 x ∨ P 0 (x - b) then 0 else
-    if P W x ∨ P W (x - b) then 1 else 2
-  let kb : A → Fin 3 := fun x => if P 0 x ∨ P 0 (x - a) then 2 else 0
-  let kc : A → Fin 3 := fun x => if P W x ∨ P W (x - a) then 2 else 1
-  have clt : ∀ (x : A) {t u : A}, t - u ∉ AddSubgroup.zmultiples s →
-      cls s (x + t) ≠ cls s (x + u) := fun x t u ht h => ht (by
-    obtain ⟨k, hk⟩ := cls_eq.1 h
-    refine neg_mem_iff.1 ⟨k, ?_⟩
-    simp only
-    rw [← add_right_inj (x + t), ← hk]; abel)
-  have nz : ∀ {x : A}, x ∉ AddSubgroup.zmultiples s → x ≠ 0 := fun h e => h (e ▸ zero_mem _)
-  have cc : ∀ x, cls s (x + c) = cls s (x + b) := fun x => S.sep _ _
-    (by rw [S.row_b, S.row_c]) (by rw [S.col_b, S.col_c])
-  have cc' : ∀ x, cls s (x - c) = cls s (x - b) := fun x => S.sep _ _
-    (by rw [(S.sub_b x).1, (S.sub_c x).1]) (by rw [(S.sub_b x).2, (S.sub_c x).2])
-  have n1 : ∀ x, cls s (x + a) ≠ cls s (x - a) := fun x => by
-    rw [sub_eq_add_neg]; exact clt x (by rwa [sub_neg_eq_add])
-  have n2 : ∀ x, cls s (x + b) ≠ cls s (x - b) := fun x => by
-    rw [sub_eq_add_neg]; exact clt x (by rwa [sub_neg_eq_add])
-  have n3 : ∀ x, cls s (x + a) ≠ cls s (x + b) := fun x => clt x ab
-  have n4 : ∀ x, cls s (x + a) ≠ cls s (x - b) := fun x => by
-    rw [sub_eq_add_neg]; exact clt x (by rwa [sub_neg_eq_add])
-  have n5 : ∀ x, cls s (x - a) ≠ cls s (x + b) := fun x => by
-    rw [sub_eq_add_neg]; exact clt x fun h => ab' (by
-      have := neg_mem h
-      rwa [show -(-a - b) = a + b by abel] at this)
-  have n6 : ∀ x, cls s (x - a) ≠ cls s (x - b) := fun x => by
-    rw [sub_eq_add_neg, sub_eq_add_neg]; exact clt x fun h => ab (by
-      have := neg_mem h
-      rwa [show -(-a - -b) = a - b by abel] at this)
-  have a0 : a ≠ 0 := fun h => a2 (by rw [h, add_zero]; exact zero_mem _)
-  have b0 : b ≠ 0 := fun h => b2 (by rw [h, add_zero]; exact zero_mem _)
-  have c0 : c ≠ 0 := fun h => b2 (by
-    rw [h, sub_zero] at bc; exact add_mem bc bc)
-  have adj : ∀ r x w, (colourGraph a b c ka kb kc r).Adj x w ↔
-      (w = x + a ∧ ka x = r ∨ w = x + b ∧ kb x = r ∨ w = x + c ∧ kc x = r) ∨
-        (w = x - a ∧ ka (x - a) = r ∨ w = x - b ∧ kb (x - b) = r ∨
-          w = x - c ∧ kc (x - c) = r) := fun r x w => by
-    rw [colourGraph_adj a0 b0 c0]
-    have e : ∀ {t : A} {k : A → Fin 3}, (x = w + t ∧ k w = r) ↔ (w = x - t ∧ k (x - t) = r) :=
-      fun {t k} => ⟨fun ⟨h, h'⟩ => ⟨by rw [h, add_sub_cancel_right], by
-        rwa [h, add_sub_cancel_right]⟩, fun ⟨h, h'⟩ => ⟨by rw [h, sub_add_cancel], by rwa [h]⟩⟩
-    rw [e, e, e]
-  refine isHamiltonDecomposableInto_of_edge_colours four index a2 b2 ab ab' bc ne (ka := ka)
-    (kb := kb) (kc := kc) (fun x => ?_) (fun x => ?_) (fun x => ?_) (fun r x => ?_) fun r => ?_
-  · simp only [ka, add_sub_right_comm, Ps]
-  · simp only [kb, add_sub_right_comm, Ps]
-  · simp only [kc, add_sub_right_comm, Ps]
-  · -- two edges of each colour
-    let K : Fin 6 → Fin 3 := edgeColours (P 0 x) (P 0 (x - b)) (P 0 (x - a)) (P 0 (x - b - a))
-      (P W x) (P W (x - b)) (P W (x - a)) (P W (x - b - a))
-    obtain ⟨y, z, hyz, h⟩ : ∃ y z, edgeClass y ≠ edgeClass z ∧ ∀ t, K t = r ↔ t = y ∨ t = z :=
-      edgeColours_two _ _ (by simpa using pb) _ (by simpa using o1) (by simpa using o3)
-        _ (by simpa using o2) (by simpa using o1) (by simpa using pb)
-        _ (by simpa using pa) (by simpa using o5)
-        _ (by simpa [Pab] using @pb 0 (x - a)) (by simpa using pa) (by simpa using o5)
-        _ (by simpa using o1) (by simpa [Pab] using @o3 (x - a)) (by simpa using o4)
-        (by simpa using pa) _ (by simpa [Pab] using @o2 (x - a)) (by simpa using o1)
-        (by simpa [Pab] using @pb W (x - a)) (by simpa using o4) (by simpa using pa) r
-    let X : Fin 6 → A := ![x + a, x - a, x + b, x - b, x + c, x - c]
-    let C : Fin 4 → A ⧸ AddSubgroup.zmultiples s :=
-      ![cls s (x + a), cls s (x - a), cls s (x + b), cls s (x - b)]
-    have hC : ∀ t, cls s (X t) = C (edgeClass t) := by
-      intro t
-      fin_cases t
-      exacts [rfl, rfl, rfl, rfl, cc x, cc' x]
-    have inj : ∀ y z, y ≠ z → C y ≠ C z := by
-      intro y z h
-      fin_cases y <;> fin_cases z
-      exacts [absurd rfl h, n1 x, n3 x, n4 x, (n1 x).symm, absurd rfl h, n5 x, n6 x,
-        (n3 x).symm, (n5 x).symm, absurd rfl h, n2 x, (n4 x).symm, (n6 x).symm, (n2 x).symm,
-        absurd rfl h]
-    refine ⟨X y, X z, by rw [hC, hC]; exact inj _ _ hyz, fun w => ?_⟩
-    have k0 : K 0 = ka x := by simp [K, edgeColours, ka, Bool.cond_eq_ite]
-    have k1 : K 1 = ka (x - a) := by simp [K, edgeColours, ka, Bool.cond_eq_ite, Pab]
-    have k2 : K 2 = kb x := by simp [K, edgeColours, kb, Bool.cond_eq_ite]
-    have k3 : K 3 = kb (x - b) := by simp [K, edgeColours, kb, Bool.cond_eq_ite]
-    have k4 : K 4 = kc x := by simp [K, edgeColours, kc, Bool.cond_eq_ite]
-    have k5 : K 5 = kc (x - c) := by simp [K, edgeColours, kc, Bool.cond_eq_ite, Pc, Pca]
-    have e : (colourGraph a b c ka kb kc r).Adj x w ↔ ∃ t, w = X t ∧ K t = r := by
-      rw [adj, ← k0, ← k1, ← k2, ← k3, ← k4, ← k5]
-      constructor
-      · rintro ((h | h | h) | h | h | h)
-        exacts [⟨0, h⟩, ⟨2, h⟩, ⟨4, h⟩, ⟨1, h⟩, ⟨3, h⟩, ⟨5, h⟩]
-      · rintro ⟨t, h⟩
-        fin_cases t
-        exacts [.inl (.inl h), .inr (.inl h), .inl (.inr (.inl h)), .inr (.inr (.inl h)),
-          .inl (.inr (.inr h)), .inr (.inr (.inr h))]
-    rw [e]
-    constructor
-    · rintro ⟨t, rfl, ht⟩
-      exact ((h t).1 ht).imp (congrArg X) (congrArg X)
-    · rintro (rfl | rfl)
-      exacts [⟨_, rfl, (h _).2 (.inl rfl)⟩, ⟨_, rfl, (h _).2 (.inr rfl)⟩]
-  · -- each colour joins all classes
-    revert r
-    refine LiftedTours.forall_fin_three.2 ⟨fun E eq hE ea eb ec => ?_, fun E eq hE ea eb ec => ?_,
-      fun E eq hE ea eb ec => ?_⟩
-    · exact S.circles_one (U := 0) cop (fun x => ⟨S.row_b x, S.col_b x⟩) eq hE
-        (fun x h h' => eb x (ite_eq_right (not_or.2 ⟨h, h'⟩))) fun x h => ea x (ite_eq_left h)
-    · refine S.circles_one (U := W) cop (fun x => ⟨S.row_c x, S.col_c x⟩) eq hE
-        (fun x h h' => ec x (ite_eq_right (not_or.2 ⟨h, h'⟩))) fun x h => ea x ?_
-      change ite _ _ _ = _
-      rw [ite_eq_right, ite_eq_left h]
-      rintro (h' | h') <;> rcases h with h | h
-      exacts [o1 h' h, o2 h' h, o3 h h', o1 h' h]
-    · refine S.long_one two T0 T2 W0 W1 W2 W3 W4 place eq hE (fun x h1 h2 h3 h4 => ea x ?_)
-        (fun x h => eb x (ite_eq_left h)) fun x h => ec x (ite_eq_left h)
-      change ite _ _ (ite _ _ _) = _
-      rw [ite_eq_right (not_or.2 ⟨h1, h2⟩), ite_eq_right (not_or.2 ⟨h3, h4⟩)]
+  have Pcls : ∀ U x y, cls s x = cls s y → (Corner g T row col U x ↔ Corner g T row col U y) :=
+    fun U x y h => by rw [Corner, Corner, eq_of_cls_eq S.row_s h, eq_of_cls_eq S.col_s h]
+  have pb : ∀ U x, Corner g T row col U x → ¬ Corner g T row col U (x - b) := fun U x =>
+    S.corner_b (by simpa using t1)
+  have pa : ∀ U x, Corner g T row col U x → ¬ Corner g T row col U (x - a) := fun U x =>
+    S.corner_a (by simpa using t1) (by simpa using t1)
+  exact isHamiltonDecomposableInto_of_joined_squares four index a2 b2 ab ab' bc ne (Pcls 0) (Pcls W)
+    (pb 0) (pa 0) (pb W) (pa W) (fun _ => corner_ne (by simpa using W0.symm))
+    (fun _ => S.corner_b (by simpa using W2.symm))
+    (fun _ => S.corner_b (by simpa using W1))
+    (fun _ => S.corner_a (by simpa using W2.symm) (by simpa using W1.symm))
+    (fun _ => S.corner_a (by simpa using W1) (by simpa using W2))
+    (fun _ eq hE => S.circles_one (U := 0) cop (fun x => ⟨S.row_b x, S.col_b x⟩) eq hE)
+    (fun _ eq hE => S.circles_one (U := W) cop (fun x => ⟨S.row_c x, S.col_c x⟩) eq hE)
+    fun _ eq hE => S.long_one two T0 T2 W0 W1 W2 W3 W4 place eq hE
 
 end Spiral
 
