@@ -1,22 +1,20 @@
 module
 
 public import MusicConjectures.Paths.BackbiteTileNotes
+public import MusicConjectures.Paths.BackbiteTileWalk
 
 /-!
-# Two odd steps: what is left to show
+# Backbites link all rows for two odd steps
 
-`n` notes and two odd steps `a`, `b` as in `TwoOddSteps`. A row (Hamiltonian path) is closed when
-its two ends are joined. The theorem for these steps is cut in two named pieces:
+`n` notes, an even number, and two odd steps `a`, `b` that give each note four different neighbours
+(`TwoOddSteps`). **Backbites link all rows** (Hamiltonian paths) of the notes with these steps
+(`backbiteLinked_of_twoOddSteps`): this answers Kazazi's question (arXiv:2610.05068) for these
+graphs, with the answer yes.
 
-* `SettleStatement`: every closed row is linked to a settled one, a closed row that takes two
-  opposite edges in every tile;
-* `ClosesStatement`: every row is linked to a closed one.
+The steps need not reach all notes: if they do not, there is no row, and nothing to show.
 
-`linked_of_settle` gives from the first that any two closed rows are linked, and
-`backbiteLinked_of_settle_of_closes` gives from both that backbites link all rows.
-
-This is the plan of "All closed rows are linked, for two odd steps" in
-`notes/problems/arxiv-2610.05068.md`.
+The proof has two halves: every row is linked to a settled closed row (`Tiles.exists_settled`), and
+any two settled closed rows are linked (`TwoOddSteps.linked_of_isRow`).
 -/
 
 @[expose] public section
@@ -27,38 +25,69 @@ open SimpleGraph Tiles TwoOddSteps
 
 variable {n : ℕ} {a b : ZMod n}
 
-/-- Every closed row is linked to a settled one. -/
-def SettleStatement (n : ℕ) (a b : ZMod n) : Prop :=
-  ∀ (h : TwoOddSteps n a b) (l : List (ZMod n)), IsHamPath (circulantGraph {a, b}) l →
-    EndsJoined (circulantGraph {a, b}) l →
-    ∃ (M : EvenNote h.even → Bool) (m : List (ZMod n)),
-      IsRow (act M (tile h.even a b)) m ∧ Linked (circulantGraph {a, b}) l m
-
-/-- Every row is linked to a closed one. -/
-def ClosesStatement (n : ℕ) (a b : ZMod n) : Prop :=
-  ∀ l : List (ZMod n), IsHamPath (circulantGraph {a, b}) l →
-    ∃ m, IsHamPath (circulantGraph {a, b}) m ∧ EndsJoined (circulantGraph {a, b}) m ∧
-      Linked (circulantGraph {a, b}) l m
-
 /-- The condition on the steps is met: 8 notes, steps 1 and 3. -/
 example : TwoOddSteps 8 1 3 := by constructor <;> decide
 
-/-- If every closed row settles, any two closed rows are linked. -/
-theorem linked_of_settle [NeZero n] (h : TwoOddSteps n a b) (hs : SettleStatement n a b)
-    {l m : List (ZMod n)} (hl : IsHamPath (circulantGraph {a, b}) l)
-    (hl' : EndsJoined (circulantGraph {a, b}) l) (hm : IsHamPath (circulantGraph {a, b}) m)
-    (hm' : EndsJoined (circulantGraph {a, b}) m) : Linked (circulantGraph {a, b}) l m := by
-  obtain ⟨M, l', hr, h1⟩ := hs h l hl hl'
-  obtain ⟨N, m', hr', h2⟩ := hs h m hm hm'
-  exact (h1.trans (h.linked_of_isRow hr hr')).trans (h2.symm hm)
+/-- The steps `a` and `b` are the edges of the tiles. -/
+theorem TwoOddSteps.isGrid [NeZero n] (h : TwoOddSteps n a b) :
+    IsGrid (tile h.even a b) (circulantGraph {a, b}) := by
+  have ca := h.colour_odd h.odd_a
+  have cb := h.colour_odd h.odd_b
+  have hB := h.isBoard
+  -- a step up is an edge of a tile
+  have up : ∀ x y, y = x + a ∨ y = x + b → ∃ t v w, Corner (tile h.even a b) t x y v w := by
+    intro x y hy
+    rcases zero_or_one (colour h.even x) with hx | hx
+    · rcases hy with rfl | rfl
+      · exact ⟨⟨x, hx⟩, _, _, false, false, by simp [tile], rfl, Or.inl ⟨by simp [tile], rfl⟩⟩
+      · exact ⟨⟨x, hx⟩, _, _, false, false, by simp [tile], rfl, Or.inr ⟨by simp [tile], rfl⟩⟩
+    · rcases hy with rfl | rfl
+      · exact ⟨⟨x - b, by rw [map_sub, cb, hx]; rfl⟩, _, _, false, true, by simp [tile], rfl,
+          Or.inl ⟨by simp [tile]; ring, rfl⟩⟩
+      · exact ⟨⟨x - a, by rw [map_sub, ca, hx]; rfl⟩, _, _, true, false, by simp [tile], rfl,
+          Or.inr ⟨by simp [tile], rfl⟩⟩
+  intro x y
+  constructor
+  · intro hxy
+    rw [circulantGraph, fromRel_adj] at hxy
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, sub_eq_iff_eq_add'] at hxy
+    rcases hxy.2 with e | e
+    · obtain ⟨t, v, w, hc⟩ := up y x e
+      exact ⟨t, _, _, hc.side⟩
+    · exact up x y e
+  · rintro ⟨t, v, w, hc⟩
+    have hne := (hc.ne hB).1
+    obtain ⟨m, k, rfl, -, ⟨rfl, -⟩ | ⟨rfl, -⟩⟩ := hc
+    · exact h.edges_le (fun _ => false) ⟨hne, t, m, k, by simp [act], by simp [act]⟩
+    · exact h.edges_le (fun _ => true) ⟨hne, t, k, m, by simp [act], by simp [act]⟩
 
-/-- If every row closes and every closed row settles, backbites link all rows. -/
-theorem backbiteLinked_of_settle_of_closes [NeZero n] (h : TwoOddSteps n a b)
-    (hs : SettleStatement n a b) (hc : ClosesStatement n a b) :
+theorem TwoOddSteps.four_lt [NeZero n] (h : TwoOddSteps n a b) : 4 < n := by
+  have h0 := NeZero.ne n
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
+  by_contra! hn
+  interval_cases n
+  · exact h0 rfl
+  · exact h6 (Subsingleton.elim _ _)
+  · exact h6 ((by decide : ∀ x : ZMod 2, x + x = 0) a)
+  · exact absurd h1 (by decide)
+  · rw [Nat.odd_iff] at h2 h3
+    have odd : ∀ x : ZMod 4, x.val % 2 = 1 → x = 1 ∨ x = 3 := fun x hx => by
+      have := x.val_lt
+      have e := ZMod.natCast_zmod_val x
+      rcases (by omega : x.val = 1 ∨ x.val = 3) with g | g <;> rw [g] at e
+      exacts [Or.inl (by simpa using e.symm), Or.inr (by simpa using e.symm)]
+    rcases odd a h2 with rfl | rfl <;> rcases odd b h3 with rfl | rfl
+    exacts [h4 rfl, h5 (by decide), h5 (by decide), h4 rfl]
+
+/-- **Backbites link all rows for two odd steps** `a`, `b` on an even number of notes, when each
+note has four different neighbours. -/
+theorem backbiteLinked_of_twoOddSteps [NeZero n] (h : TwoOddSteps n a b) :
     BackbiteLinked (circulantGraph {a, b}) := by
+  classical
   intro l m hl hm
-  obtain ⟨l', h1, h1', h1''⟩ := hc l hl
-  obtain ⟨m', h2, h2', h2''⟩ := hc m hm
-  exact (h1''.trans (linked_of_settle h hs h1 h1' h2 h2')).trans (h2''.symm hm)
+  have h4 : 4 < Fintype.card (ZMod n) := by rw [ZMod.card]; exact h.four_lt
+  obtain ⟨M, l', h1, h1'⟩ := exists_settled h.isBoard h.isGrid h4 hl
+  obtain ⟨N, m', h2, h2'⟩ := exists_settled h.isBoard h.isGrid h4 hm
+  exact (h1'.trans (h.linked_of_isRow h1 h2)).trans (h2'.symm hm)
 
 end Backbite
