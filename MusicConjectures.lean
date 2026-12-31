@@ -99,6 +99,17 @@ public import MusicConjectures.Paths.EvenOrderAnyIndex
 public import MusicConjectures.Paths.OddStepLayers
 public import MusicConjectures.Paths.OddStepLayers12To24
 public import MusicConjectures.Paths.OddStepLayers26To28
+public import MusicConjectures.Paths.OddLayersGroup
+public import MusicConjectures.Paths.OddLayersPair2x10
+public import MusicConjectures.Paths.OddLayersPair2x12
+public import MusicConjectures.Paths.OddLayersPair2x14
+public import MusicConjectures.Paths.OddLayersPair2x2x4
+public import MusicConjectures.Paths.OddLayersPair2x2x6
+public import MusicConjectures.Paths.OddLayersPair2x6
+public import MusicConjectures.Paths.OddLayersPair2x8
+public import MusicConjectures.Paths.OddLayersPair3x6
+public import MusicConjectures.Paths.OddLayersPair4x4
+public import MusicConjectures.Paths.OddLayersUpTo28
 public import MusicConjectures.Paths.TowerSquares
 public import MusicConjectures.Paths.TowerBundles
 public import MusicConjectures.Paths.NearbyHeights
