@@ -1412,8 +1412,28 @@ A two-stage `Φ`-bounded approach works on every row tested so far (computed, **
   - `n = 48, b = 5` (`Fe = 18, Fo = 5`): drops to `(19, 4)` in `8` moves (`382` rows) and reaches closed `T`-settled `(23, 0)` in `17` moves (`22 967` rows).
   - `n = 48, b = 5` (`Fe = 16, Fo = 7`): drops to `(17, 6)` in `7` moves (`166` rows).
 
-What remains open is proving Stage 1 (why `Φ ≤ Φ(r) + 2` always drops `Φ`, or finding a larger counterexample) and
-Stage 2 (ruling out cycles in the `C2b` / 3-move periodic `F`-slide cases).
+Further stress tests (all with **0 failures, 0 cuts**):
+
+- *`n = 240, b = 53` row from `scripts/backbite_shift_elim.py` (which traps `m₁ + 1` in `107 520` rows).*
+  Stage 1 (`Φ ≤ Φ(r) + 2`) drops `Φ = 70 → 0` in `35` drops (`max_states = 5 888`, `max_depth = 18`). Stage 2
+  (`min(Fe, Fo)` at `Φ ≤ 2`) then walks from `(Fe = 39, Fo = 80)` straight to the closed `T`-settled row
+  `(Fe = 0, Fo = 119)` in `F_odd` in `39` drops, every drop taking at most `7` moves and fewer than `500` rows.
+- *SA hunts and full chains.* Stage 1 (`Φ ≤ Φ(r) + 2`) had `0` failures across SA hunts on `n = 12..80` (`15` restarts
+  × `100` steps) and `n = 16, 24, 48, 120, 160, 240` (`12` restarts × `80` steps; `max_depth = 6`,
+  `max_states = 517`). Full Stage 1 + Stage 2 chains passed `202 / 202` random rows across `n = 12..80`, and a Stage 2
+  SA check (`40` rows × `9` pairs `n = 12..48`) had `0` failures (`max_depth = 25`, `max_states = 582` on `n = 48, b = 5`).
+- *What the hardest corridors look like.* On `n = 240, b = 53`, the longest Stage 1 drops are sequences of `C1` steps
+  (`+F, −F`) and `C2a` 3-move flips (`+F, −T; +T, −T; +T, −F`) along `F`, ending at a `deg_T = 2` defect. In Stage 2,
+  even when all four slides (`{L, R} × {Fe, Fo}`) are `C2b`, a `2`-end `C1` corridor at `Φ = 2` closes it — for example
+  on `n = 60, b = 7` (`Fe = 10, Fo = 19`),
+  `10 8 6 4 2 9 16 18 11 13 20 22 15 17 24 26 19 12 5 3 1 59 57 55 53 46 39 32 25 23 30 37 44 51 49 47 45 38 31 33 40 42 35 28 21 14 7 0 58 56 54 52 50 48 41 34 27 29 36 43`
+  drops to `Fe = 9` in `25` moves exploring only `79` rows: `L` enters `T₁₄` (`+10-3, -5-3`), walks `11` straight `C1`
+  steps (`+Fe, −Fo`) along `F_pos = 10 → 12 → … → 32`, `R` walks `10` straight `C1` steps (`+Fo, −Fe`) along
+  `F_pos = 47 → 49 → … → 5 → 7` back to `3`, then settles `T₁₄` and takes one `C1` step.
+
+What remains open is proving that the `C1` / `C2a` `F`-walk (and the `Φ ≤ 2` `2`-end `C1` corridor when both ends hit
+`C2b`) cannot cycle without hitting a `deg_T ≠ 1` defect (Stage 1) or returning to `T(v₁)` with smaller `min(Fe, Fo)`
+(Stage 2).
 
 ### Open rows: what is known, and where proofs break
 
