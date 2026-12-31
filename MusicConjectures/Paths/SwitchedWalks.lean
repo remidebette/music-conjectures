@@ -212,7 +212,8 @@ theorem exists_three_walks [Finite A] {a b c : A} {u v : ℤ}
     (ta : AddSubgroup.zmultiples (a : A ⧸ K) = ⊤) (tb : AddSubgroup.zmultiples (b : A ⧸ K) = ⊤)
     (tc : AddSubgroup.zmultiples (c : A ⧸ K) = ⊤) (hu : 2 ≤ u) (hv : 2 ≤ v) (ne : u ≠ v)
     (huv : u + v + 2 ≤ K.index) (hb : b - u • a ∈ K) (hc : c - v • a ∈ K) :
-    ∃ (j j' : ℤ) (q₀ q₁ q₂ : ℤ → A), a - j • b ∈ K ∧ a - j' • c ∈ K ∧
+    ∃ (j j' : ℤ) (q₀ q₁ q₂ : ℤ → A), 0 < j ∧ j < K.index ∧ 0 < j' ∧ j' < K.index ∧
+      a - j • b ∈ K ∧ a - j' • c ∈ K ∧
       Walk K K.index q₀
         ((K.index : ℤ) • a + (b - u • a + (b - u • a)) + (c - v • a + (c - v • a))) ∧
       Walk K K.index q₁ ((K.index : ℤ) • b + (a - j • b + (a - j • b))) ∧
@@ -381,7 +382,7 @@ theorem exists_three_walks [Finite A] {a b c : A} {u v : ℤ}
   rw [← L₁, ← L₂'] at h2
   rw [← L₁', ← L₂'] at h3
   rw [← L₂] at h1 h2
-  refine ⟨j, j', _, _, _, hj, hj', W₂, W₁', W₂', h1, h2, h3, h4.trans ?_⟩
+  refine ⟨j, j', _, _, _, j0, jn, j0', jn', hj, hj', W₂, W₁', W₂', h1, h2, h3, h4.trans ?_⟩
   ext x x'
   simp only [sup_adj, circulantGraph_adj, Set.mem_insert_iff, Set.mem_singleton_iff]
   tauto
