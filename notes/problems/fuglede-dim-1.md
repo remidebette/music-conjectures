@@ -368,6 +368,14 @@ number of onsets. On 720 the patterns with (c, c, c) on one side held nearly all
 the class-size equation, proved for 720, has to be stated for `9 b` pulses, and the step that erases a binary place
 needs common complements on half the length: for 1440 that is 720, where we have only that the rhythms tile.
 
+**A lighter test on the same pairs.** `scripts/fuglede_pair_counts.py` (the pair counts of a spectral pair, with no
+class sizes) leaves no counts for 84 onsets on 1008 pulses, 90 on 1080 and 105 on 1260; it leaves some for 60 and 120
+onsets on 1440, as it did for 60 on 720. That is a solver's answer with no certificate. `scripts/fuglede_case_tree.py`
+gives the same answer as a tree of cases closed in exact fractions, the method of 270, 360 and 378 pulses
+(`SpectralPairTree.lean`): for 84 onsets on 1008 pulses a run stopped after 50 minutes on 4 processes had closed 39,886
+cases, none had failed the exact check, and 4,862 were not reached (360 pulses took 21,355 cases in all). So 1008, 1080
+and 1260 may need neither class sizes nor patterns; the trees are not finished and nothing here is a proof.
+
 - **All lengths at once** stays open: every theorem here asks for few squared primes or for an inequality between the primes.
 - **The real line.** The reduction R1 above also asks that real spectra be replaced by cyclic ones (H4), and that a tile
   have one spectrum for all its partners (H2). Both have Lean proofs here (`FiniteSpectrumCyclic`,
