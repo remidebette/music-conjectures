@@ -251,6 +251,7 @@ generators print).
 | `scripts/backbite_ring_cert.py` | prints the books of cases of any two steps on a given number of notes (`Paths/BackbiteRings/`), from the trees that `scripts/backbite_thirds.cpp` finds; nothing in it is trusted |
 | `scripts/backbite_induction.py` | a separate check of the trees (computation, not a Lean proof) |
 | `scripts/backbite_one_end.cpp` | two steps on n notes, or on a strip of notes: rows with one end fixed, where only the other end makes backbites; how many groups, and which notes the end can reach (computation) |
+| `scripts/backbite_regular.cpp`, `scripts/backbite_two_doors.py` | every small graph with four neighbours at each vertex, from nauty's `geng`: whether backbites link its rows, by connectivity, and a search for traps; and the graph on 22 vertices with no cut vertex whose rows are two groups (enumeration, with a three-line proof for that graph) |
 | `scripts/backbite_cover.py` | for which pairs of steps, on 5 to 33 notes, it is proved that backbites link all rows (a count) |
 | `scripts/backbite_resist.cpp`, `scripts/backbite_cuts.cpp` | two steps: how many backbites take a jump away from each row, and which closed rows resist wherever they are cut; build lines in the headers (enumeration, not proof) |
 | `scripts/backbite_few_jumps.cpp`, `scripts/backbite_far_ends.cpp` | the same on 30 to 60 notes for rows with few jumps, and rows that lose one only by moves of both ends; build lines in the headers (a sample, not proof) |
