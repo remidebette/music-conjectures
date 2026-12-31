@@ -1305,9 +1305,12 @@ bound beyond counting).
   `a + b = c + d` modulo 4: conditions "not equal to", which a relation among them cannot
   contradict when `k ≥ 2`, unless a whole class is filled as in (a). (d) *Sets given by one map of
   degree 3 on a cube.* A search on the coefficients (`scripts/sidon_cube_degree3.cpp`) finds a
-  Sidon set for `a = k + 1 = 4` and stops at 1 coincidence for `a = k + 1 = 5`, 12 for
+  Sidon set for `a = k + 1 = 4` (16 elements, checked by a separate program) and stops at 1
+  coincidence for `a = k + 1 = 5`, 12 for
   `a = k + 1 = 6`; for `a = k + 2` it stays at 361 (`k = 4`) and 797 (`k = 5`), where a random
-  set of that size has about 500 and 1000. The search is too weak to conclude: the question
+  set of that size has about 500 and 1000. The Teichmüller set with one translated copy `(1 + 2 c) T + g` of
+  it, an image of this kind with `a = k + 1`, is a Sidon set for no `c` and `g` when `k = 3, 4`
+  (`scripts/sidon_two_blocks.py`). The search is too weak to conclude: the question
   whether such an image has at most `2 ^ (k + 1)` elements stays open, and would be a proof of
   the obstacle for sets given by formulas.
 - **Reading.** In the three cases where the maximum is known or nearly known, it is at or near
@@ -1328,7 +1331,7 @@ Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
 `scripts/sidon_check_words.py`,
 `scripts/sidon_teichmuller_table.py`, `scripts/sidon_cube_orbits_shape.cpp`,
 `scripts/sidon_difference_family_blocks.py`, `scripts/sidon_translated_orbits.cpp`, `scripts/sidon_sum_slices.py`, `scripts/sidon_formula_families.py`,
-`scripts/sidon_class_profiles.py`, `scripts/sidon_cube_degree3.cpp`,
+`scripts/sidon_class_profiles.py`, `scripts/sidon_cube_degree3.cpp`, `scripts/sidon_two_blocks.py`,
 `scripts/sidon_three_orbits_twist.py` (the twists `γ` of the second family) and
 `scripts/sidon_three_orbits_zero.py` (the pairs `(α, b)` of the family with 0).
 
