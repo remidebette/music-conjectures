@@ -460,11 +460,13 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *More tours than three cycles can join* (`RoundsThenZigzag.lean`, `EightSteps.isHamiltonDecomposableInto_of_rounds`): three
     cycles join a part of the tours in the last gaps, and one cycle joins the others in a zigzag in the two first gaps. Example:
     the steps 37, 111, 148 and 76 on 16 872 notes.
-  - *Eleven short layers or more* (`ShortLayers.lean`, `EightSteps.isHamiltonDecomposableInto_of_shortLayers`): the six other steps are
-    in six different classes modulo the last step `y`, none of them that of 0, and the layers have 29 notes or more. With `n` tours and
-    `M` layers it is enough that both are odd, `n ≥ 15` and `M ≥ 11`; or that only `M` is even, `n ≥ 21` and `M ≥ 12`; or that only `n`
-    is even, `n ≥ 16`, `M ≥ 13` and one of the six is twice a note. The number of tours has no upper limit, unlike with long layers.
-    It is not needed above 18 400 notes; it settles choices below.
+  - *Short layers, 5 or more* (`ShortLayers.lean`, `TwoZigzags.lean`, `EightSteps.isHamiltonDecomposableInto_of_shortLayers`): the six
+    other steps are in six different classes modulo the last step `y`, none of them that of 0, and the layers have 65 notes or more.
+    With `n` tours and `M` layers it is enough that both are odd, `n ≥ 15` and `M ≥ 5`; or that only `M` is even, `n ≥ 21` and
+    `M ≥ 6`; or that only `n` is even, `n ≥ 14`, `M ≥ 5` and one of the six is twice a note. The number of tours has no upper limit,
+    unlike with long layers. One cycle joins the tours in a zigzag in the two first gaps, but for 8 or 9 of them, which it joins in a
+    second zigzag in the two gaps that follow. Layers of 29 to 64 notes are enough if there are 11 of them or a few more. Example:
+    the steps 33, 5, 10 and 15 on 495 notes. It is not needed above 18 400 notes; it settles choices below.
   - *Not covered*: note clocks of 101 to 18 400 notes, when no theorem above applies, and groups that are not cyclic.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
   six others are in six different classes modulo `y`, none of them the class of 0, and there are 13 classes or more. With four

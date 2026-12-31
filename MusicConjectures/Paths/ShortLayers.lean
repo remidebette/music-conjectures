@@ -24,17 +24,11 @@ elements. Here the two others go first, and layers of `n` elements are enough. N
 
 * `Level.links`: one cycle joins groups of tours, one join in each gap.
 * `count_groups`: the number of groups.
-* `isHamiltonDecomposableInto_of_short_layers`, `isHamiltonDecomposableInto_of_short_layers_even`:
-  the statements on the layers.
-* **`isHamiltonDecomposableInto_of_short_layers_group`**: a step `a` with `n` tours, and six steps
-  that generate a subgroup of 29 elements or more with `M` classes, and split it into three Hamilton
-  cycles. The six are in six different classes modulo `a`, none of them that of 0. The graph of all
-  eight splits into four Hamilton cycles if `n` and `M` are odd, `n ≥ 15` and `M ≥ 11`; if only `M`
-  is even, `n ≥ 21` and `M ≥ 12`; if only `n` is even, `n ≥ 16`, `M ≥ 13` and one of the six is
-  twice an element.
+* **`isHamiltonDecomposableInto_of_short_layers`**,
+  **`isHamiltonDecomposableInto_of_short_layers_even`**: the statements on the layers.
 
-Example: the steps 31, 11, 22 and 33 on 341 notes. The multiples of 31 have 31 classes, and the
-three other steps generate the 31 multiples of 11, which have 11 classes.
+`TwoZigzags.lean` needs 5 layers or more only, if they have 65 elements or more, and has the
+statement on the steps of a group.
 
 The proof does not rest on any preprint.
 -/
@@ -168,19 +162,46 @@ section short
 
 variable [AddCommGroup T] [Fintype T] [DecidableEq T] {C : Fin 3 → SimpleGraph T} {s : T}
 
+omit [DecidableEq T] in
+/-- Three places in a row on a cycle, away from the tours of the places of `Q`. -/
+theorem exists_path_away {D : SimpleGraph T} (deg : ∀ v, (D.neighborSet v).encard = 2)
+    {Q : Finset T} (room : 3 * Q.card < (AddSubgroup.zmultiples s).index) :
+    ∃ u v w, D.Adj u v ∧ D.Adj v w ∧ u ≠ w ∧ ∀ q ∈ Q, q - u ∉ AddSubgroup.zmultiples s ∧
+      q - v ∉ AddSubgroup.zmultiples s ∧ q - w ∉ AddSubgroup.zmultiples s := by
+  classical
+  let F : Finset T := Q.biUnion fun x => (Finset.range (addOrderOf s)).image fun k => x + k • s
+  have cF : F.card ≤ Q.card * addOrderOf s :=
+    Finset.card_biUnion_le_card_mul _ _ (addOrderOf s)
+      fun x _ => Finset.card_image_le.trans (by simp)
+  have outF : ∀ {t}, t ∉ F → ∀ q ∈ Q, q - t ∉ AddSubgroup.zmultiples s := fun {t} h q hq k => by
+    have k : t - q ∈ AddSubgroup.zmultiples s := by simpa using neg_mem k
+    obtain ⟨j, hj⟩ := mem_zmultiples_iff_mem_range_addOrderOf.1 k |> Finset.mem_image.1
+    exact h (Finset.mem_biUnion.2 ⟨q, hq, Finset.mem_image.2 ⟨j, hj.1, by rw [hj.2]; abel⟩⟩)
+  have cT : addOrderOf s * (AddSubgroup.zmultiples s).index = Fintype.card T := by
+    rw [← Nat.card_zmultiples, AddSubgroup.card_mul_index, Nat.card_eq_fintype_card]
+  obtain ⟨u, v, w, uv, vw, uw, hu, hv, hw, -⟩ := exists_three deg F ∅ (by
+    rw [← cT, Finset.card_empty, add_zero]
+    calc 3 * F.card ≤ 3 * (Q.card * addOrderOf s) := Nat.mul_le_mul_left _ cF
+      _ = addOrderOf s * (3 * Q.card) := by ring
+      _ < _ := Nat.mul_lt_mul_of_pos_left room (addOrderOf_pos s))
+  exact ⟨u, v, w, uv, vw, uw, fun q hq => ⟨outF hu q hq, outF hv q hq, outF hw q hq⟩⟩
+
 /-- **Two cycles first**: each joins two tours in the first gap, and two in the second one, at a
-path of its own. The six places are on two tours after that. The tours of the places of `P` are
-still alone. -/
+path of its own; the one of the cycle `r₁` is given. The six places are on two tours after that. The
+tours of the places of `P` are still alone. -/
 theorem exists_state_of_paths {r₁ r₂ : Fin 3} (r12 : r₁ ≠ r₂) (P : Finset T)
     (deg : ∀ r v, ((C r).neighborSet v).encard = 2) {n : ℕ}
     (index : (AddSubgroup.zmultiples s).index = n) (n10 : 3 * P.card + 10 ≤ n) (hm : 1 ≤ m)
     (far : ∀ r v a b, (C r).Adj v a → (C r).Adj v b → a ≠ b → v - a ∉ AddSubgroup.zmultiples s ∧
-      v - b ∉ AddSubgroup.zmultiples s ∧ a - b ∉ AddSubgroup.zmultiples s) :
+      v - b ∉ AddSubgroup.zmultiples s ∧ a - b ∉ AddSubgroup.zmultiples s) {u v w : T}
+    (uv : (C r₁).Adj u v) (vw : (C r₁).Adj v w) (uw : u ≠ w)
+    (off : ∀ q ∈ P, q - u ∉ AddSubgroup.zmultiples s ∧ q - v ∉ AddSubgroup.zmultiples s ∧
+      q - w ∉ AddSubgroup.zmultiples s) :
     ∃ e σ c δ, ∃ W : Finset T, State C m ∅ e σ ∧ Level m ∅ s e σ c δ ∧ count c + 4 = n ∧
       (∀ i g, e i g ≠ none ↔ (i = r₁ ∨ i = r₂) ∧ g < 2) ∧
         (∀ i g p q, e i g = some (p, q) → p ∈ W ∧ q ∈ W) ∧ W.Nonempty ∧ W.card ≤ 6 ∧
           (∃ u u', ∀ t ∈ W, c t = c u ∨ c t = c u') ∧
-            ∀ p ∈ P, ∀ x, c p = c x → ∃ j : ℕ, x = p + j • s := by
+            (∀ p ∈ P, ∀ x, c p = c x → ∃ j : ℕ, x = p + j • s) ∧ e r₁ 0 = some (u, v) := by
   obtain ⟨l, card, cls⟩ := exists_labels s
   rw [index] at card
   have hs : ∀ t, l (t + s) = l t := fun t => ((cls t _).2 ⟨1, by simp⟩).symm
@@ -189,39 +210,18 @@ theorem exists_state_of_paths {r₁ r₂ : Fin 3} (r12 : r₁ ≠ r₂) (P : Fin
     refine h ?_
     rw [sub_add_cancel_left]
     exact neg_mem (nsmul_mem (AddSubgroup.mem_zmultiples s) k)
-  -- a path on each of the two other cycles, on six different tours
-  let F : Finset T → Finset T := fun Q => Finset.univ.filter fun t => ∃ x ∈ Q, l t = l x
-  have cF : ∀ Q, (F Q).card ≤ Q.card * addOrderOf s := fun Q => by
-    have sub : F Q ⊆ Q.biUnion fun x =>
-        (Finset.range (addOrderOf s)).image fun k => x + k • s := fun t ht => by
-      obtain ⟨x, hx, h⟩ := (Finset.mem_filter.1 ht).2
-      obtain ⟨k, rfl⟩ := (cls _ _).1 h.symm
-      exact Finset.mem_biUnion.2 ⟨x, hx, Finset.mem_image.2 ⟨k % addOrderOf s,
-        Finset.mem_range.2 (Nat.mod_lt _ (addOrderOf_pos s)), by simp [mod_addOrderOf_nsmul]⟩⟩
-    exact (Finset.card_le_card sub).trans (Finset.card_biUnion_le_card_mul _ _ (addOrderOf s)
-      fun x _ => Finset.card_image_le.trans (by simp))
-  have outF : ∀ {Q t}, t ∉ F Q → ∀ x ∈ Q, l t ≠ l x := fun {Q t} h x hx k =>
-    h (Finset.mem_filter.2 ⟨Finset.mem_univ _, x, hx, k⟩)
-  have cT : addOrderOf s * n = Fintype.card T := by
-    rw [← index, ← Nat.card_zmultiples, AddSubgroup.card_mul_index, Nat.card_eq_fintype_card]
-  have room : ∀ Q : Finset T, Q.card ≤ P.card + 3 →
-      3 * (F Q).card + (∅ : Finset T).card < Fintype.card T := fun Q hQ => by
-    rw [← cT, Finset.card_empty, add_zero]
-    have h1 := addOrderOf_pos s
-    calc 3 * (F Q).card ≤ 3 * ((P.card + 3) * addOrderOf s) :=
-          Nat.mul_le_mul_left _ ((cF Q).trans (Nat.mul_le_mul_right _ hQ))
-      _ = addOrderOf s * (3 * P.card + 9) := by ring
-      _ < addOrderOf s * n := Nat.mul_lt_mul_of_pos_left (by omega) h1
-  obtain ⟨u, v, w, uv, vw, uw, Pu, Pv, Pw, -⟩ := exists_three (deg r₁) (F P) ∅
-    (room P (by omega))
   obtain ⟨l1, l2, l3⟩ := far r₁ v u w uv.symm vw uw
   replace l1 := lab l1; replace l2 := lab l2; replace l3 := lab l3
-  obtain ⟨u', v', w', uv', vw', uw', hu, hv, hw, -⟩ := exists_three (deg r₂)
-    (F (P ∪ {u, v, w})) ∅ (room _ ((Finset.card_union_le _ _).trans
-      (Nat.add_le_add_left Finset.card_le_three _)))
+  obtain ⟨u', v', w', uv', vw', uw', off'⟩ := exists_path_away (s := s) (deg r₂)
+    (Q := P ∪ {u, v, w}) (by
+      have := Finset.card_union_le P {u, v, w}
+      have := Finset.card_le_three (a := u) (b := v) (c := w)
+      omega)
   obtain ⟨l4, l5, l6⟩ := far r₂ v' u' w' uv'.symm vw' uw'
   replace l4 := lab l4; replace l5 := lab l5; replace l6 := lab l6
-  replace hu := outF hu; replace hv := outF hv; replace hw := outF hw
+  have hu : ∀ x ∈ P ∪ {u, v, w}, l u' ≠ l x := fun x hx => (lab (off' x hx).1).symm
+  have hv : ∀ x ∈ P ∪ {u, v, w}, l v' ≠ l x := fun x hx => (lab (off' x hx).2.1).symm
+  have hw : ∀ x ∈ P ∪ {u, v, w}, l w' ≠ l x := fun x hx => (lab (off' x hx).2.2).symm
   obtain ⟨hu1, hu2, hu3⟩ := (⟨hu u (by simp), hu v (by simp), hu w (by simp)⟩ :
     l u' ≠ l u ∧ l u' ≠ l v ∧ l u' ≠ l w)
   obtain ⟨hv1, hv2, hv3⟩ := (⟨hv u (by simp), hv v (by simp), hv w (by simp)⟩ :
@@ -264,7 +264,7 @@ theorem exists_state_of_paths {r₁ r₂ : Fin 3} (r12 : r₁ ≠ r₂) (P : Fin
   refine ⟨_, _, _, _, {u, v, w} ∪ {u', v', w'}, S₄, L₄, by omega, fun i g => ?_,
     fun i g p q h => ?_, ⟨u, by simp⟩, (Finset.card_union_le _ _).trans
       (Nat.add_le_add Finset.card_le_three Finset.card_le_three), ⟨u, u', fun t ht => ?_⟩,
-    fun p hp x h => ?_⟩
+    fun p hp x h => ?_, by simp [put, r12]⟩
   · simp only [put_ne_none, ne_eq, not_true_eq_false, or_false]
     omega
   · rcases put_eq h with ⟨-, -, rfl, rfl⟩ | ⟨-, h⟩
@@ -284,9 +284,9 @@ theorem exists_state_of_paths {r₁ r₂ : Fin 3} (r12 : r₁ ≠ r₂) (P : Fin
     · exact Or.inr rfl
     · right; simp [glue]
     · right; simp [glue]
-  · have away : ∀ {t Q}, t ∉ F Q → P ⊆ Q → l p ≠ l t := fun h k e => outF h p (k hp) e.symm
+  · obtain ⟨pu, pv, pw⟩ := off p hp
     have key : l p = l x := glue_apart (glue_apart (glue_apart (glue_apart (fun _ k => k)
-      (away Pu subset_rfl) (away Pv subset_rfl)) (away Pv subset_rfl) (away Pw subset_rfl))
+      (lab pu) (lab pv)) (lab pv) (lab pw))
       (hu p (by simp [hp])).symm (hv p (by simp [hp])).symm) (hv p (by simp [hp])).symm
       (hw p (by simp [hp])).symm x h
     exact (cls _ _).1 key
@@ -306,9 +306,11 @@ theorem isHamiltonDecomposableInto_of_short_layers {G : SimpleGraph T}
     PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.1 (hC r)
   have deg : ∀ r v, ((C r).neighborSet v).encard = 2 := fun r => (ham r).2.2.1.2
   have conn : ∀ r, (C r).Connected := fun r => (ham r).2.2.2
+  obtain ⟨_, _, _, uv, vw, uw, -⟩ := exists_path_away (s := s) (deg 1) (Q := ∅)
+    (by rw [Finset.card_empty]; omega)
   obtain ⟨e₄, σ₄, c₄, δ₄, W, S₄, L₄, k₄, e₄', inW, neW, cW, ⟨u, u', two⟩, -⟩ :=
     exists_state_of_paths (m := m) (r₁ := 1) (r₂ := 2) (by decide) ∅ deg index
-      (by rw [Finset.card_empty]; omega) (by omega) far
+      (by rw [Finset.card_empty]; omega) (by omega) far uv vw uw (by simp)
   -- the steps of the first cycle that are free
   obtain ⟨f, N, R⟩ := exists_isRun (hC 0)
   let ok : ℕ → Bool := fun t => decide (f t ∉ W ∧ f (t + 1) ∉ W)
@@ -445,6 +447,58 @@ theorem isHamiltonDecomposableInto_of_paths_made {G : SimpleGraph T}
     exact tree_univ (D := (tree ok c₅ δ₅ f N).1) (j := N) (fun a b h => tree_label (m₅ a b h))
       (fun t ht h => tree_ok (i := t) ht h.1) h
 
+/-- **The three cycles join in the gap `g`**, after two of them have made their exchanges in the two
+first gaps. The first join is given. -/
+theorem Level.last_gap {e : Fin 3 → ℕ → Option (T × T)}
+    {σ : (Fin (m + 1) × T) × Bool → (Fin (m + 1) × T) × Bool} {c : T → T} {δ : T → Bool}
+    (L : Level m ∅ s e σ c δ) (S : State C m ∅ e σ) (conn : ∀ r, (C r).Connected)
+    (deg : ∀ r v, ((C r).neighborSet v).encard = 2) {r r' r₂ : Fin 3} (rr' : r' ≠ r)
+    (h1 : r₂ ≠ r) (h2 : r₂ ≠ r') (all : ∀ i, i ≠ r ↔ i = r' ∨ i = r₂) {g : ℕ} (hg : g ≤ m)
+    (g2 : 2 ≤ g) (he : ∀ i j, e i j ≠ none ↔ (i = r' ∨ i = r₂) ∧ j < 2) {p q : T}
+    (pq : (C r').Adj p q) (ne : c p ≠ c q) (many : 16 ≤ count c) :
+    ∃ e' σ' c' δ', State C m ∅ e' σ' ∧ Level m ∅ s e' σ' c' δ' ∧ count c' + 3 = count c ∧
+      (∀ i j, e' i j ≠ none ↔ e i j ≠ none ∨ j = g) ∧
+        (∀ i j p q, j < 2 → e' i j = some (p, q) → e i j = some (p, q)) ∧
+          (∀ a b, c a = c b → c' a = c' b) ∧ e' r' g = some (p, q) := by
+  have none₄ : ∀ i, e i g = none := fun i => by
+    by_contra h
+    have := ((he i g).1 h).2
+    omega
+  have c₅ := count_glue ne
+  have cong : ∀ {c : T → T} {x y a b : T}, c a = c b → glue c x y a = glue c x y b :=
+    fun h => by simp only [glue, h]
+  have no : ∀ {i p' q'}, e i g = some (p', q') → False := fun {i p' q'} h => by
+    rw [none₄ i] at h
+    cases h
+  obtain ⟨σ₅, δ₅, S₅, L₅⟩ := L.join S (r := r') (g := g) hg (fun i => none₄ i) pq ne
+  obtain ⟨p₁, q₁, σ₆, δ₆, ne₆, S₆, L₆⟩ := L₅.one_more S₅ (conn r₂) (deg r₂) hg
+    (by simp [put, h2, none₄ r₂]) (F := {p, q}) (fun i p' q' h => by
+      rcases put_eq h with ⟨-, -, rfl, rfl⟩ | ⟨-, h⟩
+      · simp
+      · exact (no h).elim)
+    (by have := Finset.card_le_two (a := p) (b := q); omega)
+  have c₆ := count_glue ne₆
+  obtain ⟨p₂, q₂, σ₇, δ₇, ne₇, S₇, L₇⟩ := L₆.one_more S₆ (conn r) (deg r) hg
+    (by simp [put, h1.symm, rr'.symm, none₄ r])
+    (F := {p, q} ∪ {p₁, q₁}) (fun i p' q' h => by
+      rcases put_eq h with ⟨-, -, rfl, rfl⟩ | ⟨-, h⟩
+      · simp
+      rcases put_eq h with ⟨-, -, rfl, rfl⟩ | ⟨-, h⟩
+      · simp
+      · exact (no h).elim)
+    (by
+      have := Finset.card_union_le {p, q} {p₁, q₁}
+      have := Finset.card_le_two (a := p) (b := q)
+      have := Finset.card_le_two (a := p₁) (b := q₁)
+      omega)
+  have c₇ := count_glue ne₇
+  refine ⟨_, _, _, _, S₇, L₇, by omega, fun i j => ?_, fun i j p' q' hj h => ?_,
+    fun a b h => cong (cong (cong h)), by simp [put, rr', h2.symm]⟩
+  · have hi : i = r ∨ i = r' ∨ i = r₂ := by have := all i; tauto
+    rw [put_ne_none, put_ne_none, put_ne_none]
+    tauto
+  · simpa only [put, show j ≠ g by omega, and_false, ite_false] using h
+
 /-- **Short layers, one even count**: `n` tours and `m + 1` layers of any size from 29 on. Either
 both are odd numbers but `m`, `n ≥ 21` and `m ≥ 11`; or both are even but `m + 1`, `n ≥ 16` and
 `m ≥ 12`. The three cycles have no common colouring of the tours with two colours. -/
@@ -481,9 +535,10 @@ theorem isHamiltonDecomposableInto_of_short_layers_even {G : SimpleGraph T}
     clear pq last
     revert r r'
     decide
-  obtain ⟨e₄, σ₄, c₄, δ₄, W, S₄, L₄, k₄, e₄', inW, neW, cW, ⟨u, u', on⟩, alone⟩ :=
-    exists_state_of_paths (m := m) h2.symm {p, q} deg index
-      (by have := Finset.card_le_two (a := p) (b := q); omega) (by omega) far
+  have pq2 := Finset.card_le_two (a := p) (b := q)
+  obtain ⟨_, _, _, uv, vw, uw, off⟩ := exists_path_away (s := s) (deg r') (Q := {p, q}) (by omega)
+  obtain ⟨e₄, σ₄, c₄, δ₄, W, S₄, L₄, k₄, e₄', inW, neW, cW, ⟨u, u', on⟩, alone, -⟩ :=
+    exists_state_of_paths (m := m) h2.symm {p, q} deg index (by omega) (by omega) far uv vw uw off
   have ne₄ : c₄ p ≠ c₄ q := fun h => ne ((cls p q).2 (alone p (by simp) q h))
   have hm : 11 ≤ m := by omega
   have none₄ : ∀ i g, 2 ≤ g → e₄ i g = none := fun i g hg => by
@@ -502,49 +557,15 @@ theorem isHamiltonDecomposableInto_of_short_layers_even {G : SimpleGraph T}
     cases h
   rcases gaps with ⟨⟨k, hk⟩, ⟨j, hj⟩, n21, m11⟩ | ⟨⟨k, hk⟩, ⟨j, hj⟩, -, m12⟩
   · -- the three cycles join in the last gap
-    obtain ⟨σ₅, δ₅, S₅, L₅⟩ := L₄.join S₄ (r := r') (g := m - 1) (by omega)
-      (fun i => none₄ i _ (by omega)) pq ne₄
-    obtain ⟨p₁, q₁, σ₆, δ₆, ne₆, S₆, L₆⟩ := L₅.one_more S₅ (conn r₂) (deg r₂) (g := m - 1)
-      (by omega) (by simp [put, h2, none₄ r₂ (m - 1) (by omega)]) (F := {p, q}) (fun i p' q' h => by
-        rcases put_eq h with ⟨-, -, rfl, rfl⟩ | ⟨-, h⟩
-        · simp
-        · have := low _ _ _ _ h; omega)
-      (by have := Finset.card_le_two (a := p) (b := q); omega)
-    have c₆ := count_glue ne₆
-    obtain ⟨p₂, q₂, σ₇, δ₇, ne₇, S₇, L₇⟩ := L₆.one_more S₆ (conn r) (deg r) (g := m - 1)
-      (by omega) (by simp [put, h1.symm, rr'.symm, none₄ r (m - 1) (by omega)])
-      (F := {p, q} ∪ {p₁, q₁}) (fun i p' q' h => by
-        rcases put_eq h with ⟨-, -, rfl, rfl⟩ | ⟨-, h⟩
-        · simp
-        rcases put_eq h with ⟨-, -, rfl, rfl⟩ | ⟨-, h⟩
-        · simp
-        · have := low _ _ _ _ h; omega)
-      (by
-        have := Finset.card_union_le {p, q} {p₁, q₁}
-        have := Finset.card_le_two (a := p) (b := q)
-        have := Finset.card_le_two (a := p₁) (b := q₁)
-        omega)
-    have c₇ := count_glue ne₇
+    obtain ⟨e₇, σ₇, c₇, δ₇, S₇, L₇, k₇, e₇', inW', mono, pq'⟩ := L₄.last_gap S₄ conn deg rr' h1 h2
+      all (g := m - 1) (by omega) (by omega) e₄' pq ne₄ (by omega)
     refine isHamiltonDecomposableInto_of_paths_made hC hd size S₇ L₇ (r := r)
       (hi := fun _ => m - 1) (fun _ => ⟨j, by omega⟩) (fun _ => by omega) (fun _ => by omega)
-      (fun i g => ?_) neW cW (fun i g p' q' hg h => ?_)
-      (on₅ fun a b h => cong (cong (cong h))) (k := k - 7) (by omega) (by omega)
-      fun ε h3 h4 => last ε h3 (h4 r' (m - 1) p q ?_)
-    · have hi : i = r ∨ i = r' ∨ i = r₂ := by have := all i; tauto
-      rw [put_ne_none, put_ne_none, put_ne_none, e₄', all]
-      constructor
-      · rintro (h | h | h | h)
-        · exact Or.inr (by omega)
-        · exact Or.inr (by omega)
-        · exact Or.inr (by omega)
-        · exact Or.inl h
-      · rintro (h | h)
-        · exact Or.inr (Or.inr (Or.inr h))
-        · have : g = m - 1 := by omega
-          tauto
-    · simp only [put, show g ≠ m - 1 by omega, and_false, ite_false] at h
-      exact inW _ _ _ _ h
-    · simp [put, rr', h2.symm]
+      (fun i g => ?_) neW cW (fun i g p' q' hg h => inW _ _ _ _ (inW' i g p' q' (by omega) h))
+      (on₅ mono) (k := k - 7) (by omega) (by omega)
+      fun ε h3 h4 => last ε h3 (h4 r' (m - 1) p q pq')
+    rw [e₇', e₄', ← all]
+    omega
   · -- one cycle joins in the two last gaps
     obtain ⟨σ₅, δ₅, S₅, L₅⟩ := L₄.join S₄ (r := r') (g := m - 2) (by omega)
       (fun i => none₄ i _ (by omega)) pq ne₄
@@ -576,55 +597,5 @@ theorem isHamiltonDecomposableInto_of_short_layers_even {G : SimpleGraph T}
     · simp [put, show m - 2 ≠ m - 1 by omega]
 
 end short
-
-/-- **Short layers**, for a step `a` with `n` tours and six steps `L` that generate a subgroup and
-split it into three Hamilton cycles. See the head of the file. -/
-theorem isHamiltonDecomposableInto_of_short_layers_group {A : Type u} [AddCommGroup A] [Finite A]
-    {a : A} {L : Set A} {H : AddSubgroup A} (h0 : 0 ∉ L) (neg : ∀ x ∈ L, -x ∈ L)
-    (hH : AddSubgroup.closure L = H) (hg : AddSubgroup.closure (insert a L) = ⊤)
-    (gaps : Odd (AddSubgroup.zmultiples a).index ∧ Odd H.index ∧
-        15 ≤ (AddSubgroup.zmultiples a).index ∧ 11 ≤ H.index ∨
-      Odd (AddSubgroup.zmultiples a).index ∧ Even H.index ∧
-        21 ≤ (AddSubgroup.zmultiples a).index ∧ 12 ≤ H.index ∨
-      Even (AddSubgroup.zmultiples a).index ∧ Odd H.index ∧
-        16 ≤ (AddSubgroup.zmultiples a).index ∧ 13 ≤ H.index ∧ ∃ x, x + x ∈ L)
-    (size : 29 ≤ Nat.card H)
-    (out : ∀ x ∈ L, x ∉ AddSubgroup.zmultiples a)
-    (apart : ∀ x ∈ L, ∀ y ∈ L, x ≠ y → x - y ∉ AddSubgroup.zmultiples a)
-    (three : PaperLib.SimpleGraph.IsHamiltonDecomposableInto
-      (circulantGraph {t : H | (t : A) ∈ L}) 3) :
-    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (insert a L)) 4 := by
-  classical
-  have := Fintype.ofFinite H
-  refine isHamiltonDecomposableInto_of_layers_group h0 hH hg (by omega) three
-    fun m s C hm hs index h1 h2 h3 => ?_
-  have adj : ∀ {r t t'}, (C r).Adj t t' → ((t' - t : H) : A) ∈ L := fun {r t t'} h => by
-    have : (⨆ r, C r).Adj t t' := iSup_adj.2 ⟨r, h⟩
-    rw [h3, ColourSwitch.circulantGraph_adj' (by simpa using h0)] at this
-    rcases this with h | h
-    · simpa using neg _ h
-    · exact h
-  have low : ∀ {x : H}, x ∈ AddSubgroup.zmultiples s → (x : A) ∈ AddSubgroup.zmultiples a := by
-    rintro _ ⟨k, rfl⟩
-    exact zsmul_mem hs k
-  have far : ∀ r v x y, (C r).Adj v x → (C r).Adj v y → x ≠ y →
-      v - x ∉ AddSubgroup.zmultiples s ∧ v - y ∉ AddSubgroup.zmultiples s ∧
-        x - y ∉ AddSubgroup.zmultiples s := fun r v x y hx hy ne => by
-    refine ⟨fun h => out _ (neg _ (adj hx)) ?_, fun h => out _ (neg _ (adj hy)) ?_, fun h =>
-      apart _ (adj hx) _ (adj hy) (fun k => ne ?_) ?_⟩
-    · simpa using low h
-    · simpa using low h
-    · simpa using k
-    · simpa using low h
-  have size' : 29 ≤ Fintype.card H := by rwa [← Nat.card_eq_fintype_card]
-  have free := exists_adj_same (s := s) h0 hH (by omega) h3
-  rw [index, hm, odd_even_succ.1] at free
-  rw [hm, odd_even_succ.1, odd_even_succ.2] at gaps
-  rcases gaps with ⟨a1, a2, a3, a4⟩ | ⟨a1, a2, a3, a4⟩ | ⟨a1, a2, a3, a4, a5⟩
-  · exact isHamiltonDecomposableInto_of_short_layers h1 h2 index a1 a3 a2 (by omega) size' far
-  · exact isHamiltonDecomposableInto_of_short_layers_even h1 h2 index size'
-      (Or.inl ⟨a1, a2, a3, by omega⟩) far (free (Or.inl a1))
-  · exact isHamiltonDecomposableInto_of_short_layers_even h1 h2 index size'
-      (Or.inr ⟨a1, a2, a3, by omega⟩) far (free (Or.inr ⟨a2, a5⟩))
 
 end LayerStages

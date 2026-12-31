@@ -7,7 +7,7 @@ public import MusicConjectures.Paths.FewerTours
 public import MusicConjectures.Paths.TwoStepsUp
 public import MusicConjectures.Paths.OneEvenStep
 public import MusicConjectures.Paths.RoundsThenZigzag
-public import MusicConjectures.Paths.ShortLayers
+public import MusicConjectures.Paths.TwoZigzags
 public import MusicConjectures.Paths.LeafTour
 public import MusicConjectures.Paths.ZigzagTours
 public import MusicConjectures.Paths.StepInside
@@ -83,9 +83,10 @@ joins the others. This is `RoundsThenZigzag.lean`. Example: the steps 37, 111, 1
 16 872 notes.
 
 **`EightSteps.isHamiltonDecomposableInto_of_shortLayers`** is for a step that shares no class, with
-15 classes or more and layers of 29 elements or more, however short for so many tours, if there are
-11 layers or a few more (`EightSteps.ShortLayers`). This is `ShortLayers.lean`. Example: the steps
-31, 11, 22 and 33 on 341 notes.
+14 classes or a few more, however short the layers are for so many tours: 5 layers or 6 are enough
+if they have 65 elements or more, and 11 to 13 if they have 29 or more (`EightSteps.ShortLayers`).
+This is `ShortLayers.lean` and `TwoZigzags.lean`. Example: the steps 33, 5, 10 and 15 on 495 notes,
+with 33 classes, and 5 for the subgroup of the others.
 
 **`EightSteps.isHamiltonDecomposableInto_of_leafTour`** is for a step with an even number `n` of
 classes, when the others leave 3 classes, or a larger odd number, and generate `n²` elements or
@@ -476,15 +477,18 @@ theorem isHamiltonDecomposableInto_of_rounds [Finite A] [IsAddCyclic A] [Decidab
     (fun h => zeroL (Finset.mem_coe.1 h)) rfl (closure_insert_rest gen y) g1 room odd many size par
     cycles
 
-/-- `y` **has short layers**: it has `n` classes, 15 or more, and the six other steps generate a
-subgroup of 29 elements or more with `M` classes. If `n` and `M` are odd, `M ≥ 11`; if `M` is even,
-`M ≥ 12` and `n ≥ 21`; if `n` is even, `M ≥ 13` and one of the six is twice an element. -/
+/-- `y` **has short layers**: it has `n` classes, and the six other steps generate a subgroup of `h`
+elements, 29 or more, with `M` classes. If `n` and `M` are odd, `n ≥ 15` and `M ≥ 5`; if `M` is
+even, `n ≥ 21` and `M ≥ 6`; if `n` is even, `n ≥ 14`, `M ≥ 5` and one of the six is twice an
+element. If `h` is less than 65, `M` is at least 11, 12 or 13 in these cases, and `n` at least 16 in
+the last one. -/
 def ShortLayers [DecidableEq A] (S : Finset A) (y : A) : Prop :=
   let n := (AddSubgroup.zmultiples y).index
   let M := (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index
-  (Odd n ∧ Odd M ∧ 15 ≤ n ∧ 11 ≤ M ∨ Odd n ∧ Even M ∧ 21 ≤ n ∧ 12 ≤ M ∨
-      Even n ∧ Odd M ∧ 16 ≤ n ∧ 13 ≤ M ∧ ∃ x, x + x ∈ S \ {y, -y}) ∧
-    29 ≤ Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A))
+  let h := Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A))
+  29 ≤ h ∧ (Odd n ∧ Odd M ∧ 15 ≤ n ∧ 5 ≤ M ∧ (11 ≤ M ∨ 65 ≤ h) ∨
+    Odd n ∧ Even M ∧ 21 ≤ n ∧ 6 ≤ M ∧ (12 ≤ M ∨ 65 ≤ h) ∨
+      Even n ∧ Odd M ∧ 14 ≤ n ∧ 5 ≤ M ∧ (16 ≤ n ∧ 13 ≤ M ∨ 65 ≤ h) ∧ ∃ x, x + x ∈ S \ {y, -y})
 
 /-- **Eight neighbours on a note clock, a step with short layers**: this gives the four cycles, or
 the step shares a class. -/
@@ -493,13 +497,13 @@ theorem isHamiltonDecomposableInto_of_shortLayers [Finite A] [IsAddCyclic A] [De
     (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S) (short : ShortLayers S y) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 ∨ SharesClass S y := by
   refine or_iff_not_imp_right.2 fun h => ?_
-  obtain ⟨gaps, size⟩ := short
+  obtain ⟨size, gaps⟩ := short
   obtain ⟨-, zeroL, negL, cycles⟩ := rest eight zero neg hy fun h =>
     add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg y hy (eq_neg_iff_add_eq_zero.1 h)
   have mem : ∀ x, x ∈ S \ {y, -y} ↔ x ∈ S ∧ x ≠ y ∧ x ≠ -y := fun x => by simp
   rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
   refine LayerStages.isHamiltonDecomposableInto_of_short_layers_group
-    (fun h => zeroL (Finset.mem_coe.1 h)) negL rfl (closure_insert_rest gen y) gaps size
+    (fun h => zeroL (Finset.mem_coe.1 h)) negL rfl (closure_insert_rest gen y) size gaps
     (fun x hx h' => ?_) (fun x hx x' hx' e h' => ?_) cycles
   · obtain ⟨h1, h2, h3⟩ := (mem x).1 hx
     exact h ⟨x, h1, h2, h3, Or.inl h'⟩
