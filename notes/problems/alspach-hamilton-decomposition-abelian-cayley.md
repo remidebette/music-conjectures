@@ -475,6 +475,11 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     unlike with long layers. One cycle joins the tours in a zigzag in the two first gaps, but for 8 or 9 of them, which it joins in a
     second zigzag in the two gaps that follow. Layers of 29 to 64 notes are enough if there are 11 of them or a few more. Example:
     the steps 33, 5, 10 and 15 on 495 notes. It is not needed above 18 400 notes; it settles choices below.
+  - *Short layers, and only one step with an even number of tours* (`ShortLayersWrap.lean`,
+    `EightSteps.isHamiltonDecomposableInto_of_shortLayersWrap`): the same when none of the six is twice a note. The last step has
+    `n ≥ 16` tours, `n` even; another step generates alone the subgroup of the six, and so do the four that are left. One exchange
+    more is made from the last layer back to the first, as for *One even step* above; it joins two tours, and an odd number is
+    left. Example: the steps 46, 27, 81 and 135 on 4 968 notes. Also not needed above 18 400 notes.
   - *Not covered*: note clocks of 101 to 18 400 notes, when no theorem above applies, and groups that are not cyclic.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
   six others are in six different classes modulo `y`, none of them the class of 0, and there are 13 classes or more. With four

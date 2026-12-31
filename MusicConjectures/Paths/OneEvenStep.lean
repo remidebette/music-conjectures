@@ -419,6 +419,7 @@ theorem isHamiltonDecomposableInto_of_filled_group {A : Type u} [AddCommGroup A]
       (circulantGraph {t : H | (t : A) ∈ L}) 2)
     (key : ∀ (m : ℕ) (s b' : H) (D : Fin 3 → SimpleGraph H), H.index = m + 1 →
       (AddSubgroup.zmultiples s).index = (AddSubgroup.zmultiples a).index →
+      (s : A) ∈ AddSubgroup.zmultiples a →
       AddSubgroup.zmultiples b' = ⊤ → D 0 = circulantGraph {b'} →
       (∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph
         (circulantGraph {t : H | (t : A) ∈ insert b L}) (D r)) →
@@ -496,7 +497,7 @@ theorem isHamiltonDecomposableInto_of_filled_group {A : Type u} [AddCommGroup A]
     ext t t'
     rw [adj, ← h3]
     simp only [iSup_adj, Fin.exists_fin_succ (n := 2), D, Fin.cons_zero, Fin.cons_succ]
-  have := key m s b' D hm index top rfl hD hd
+  have := key m s b' D hm index (nsmul_mem (AddSubgroup.mem_zmultiples a) _) top rfl hD hd
   rwa [sup, ← hm] at this
 
 /-- **A step with an even number of tours, over layers that one step fills alone**: a step `a` with
@@ -514,7 +515,7 @@ theorem isHamiltonDecomposableInto_of_one_even_step {A : Type u} [AddCommGroup A
   classical
   have n0 : (AddSubgroup.zmultiples a).index ≠ 0 := AddSubgroup.index_ne_zero_of_finite
   refine isHamiltonDecomposableInto_of_filled_group h0 hH hb hbL hg (by omega) (by omega) two
-    fun m s b' D hm index top D0 hD hd => ?_
+    fun m s b' D hm index _ top D0 hD hd => ?_
   obtain ⟨j, hj⟩ := odd
   have R := isRun_nsmul top (by omega)
   rw [← D0] at R

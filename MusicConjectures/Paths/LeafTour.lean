@@ -589,8 +589,9 @@ theorem isHamiltonDecomposableInto_of_leaf {G : SimpleGraph T}
   rw [← main_put, ← main_put] at Z'
   refine isHamiltonDecomposableInto_of_zig hC hd (r := 0)
     (lo := fun ρ => if ρ = 0 ∨ ρ = r' then 2 else 0) (hi := fun _ => m) (fun ρ => ?_)
-    (fun _ => evenm) (fun ρ => ?_) (by simp) (fun _ => le_rfl) (fun ρ g => ?_) (k := k) (by omega)
-    (Or.inl ⟨by omega, by omega⟩) R mono (fun j hj => (lt j hj).1) S₃ o₃ (u₂.put new) Z'
+    (fun _ => evenm) (fun ρ => ?_) (by simp) (fun _ => le_rfl) (fun ρ g _ => ?_)
+    (Or.inl fun i => ?_) (k := k) (by omega) (Or.inl ⟨by omega, by omega⟩) R mono
+    (fun j hj => (lt j hj).1) S₃ o₃ (u₂.put new) Z'
   · split_ifs <;> decide
   · split_ifs <;> omega
   · rw [put_ne_none, put_ne_none]
@@ -606,6 +607,10 @@ theorem isHamiltonDecomposableInto_of_leaf {G : SimpleGraph T}
       · simp only [h0, h1, false_and, ne_eq, not_true_eq_false, or_false, ite_false,
           false_implies, and_true, false_iff]
         omega
+  · by_contra h
+    rw [← ne_eq, put_ne_none, put_ne_none] at h
+    simp only [ne_eq, not_true_eq_false, or_false] at h
+    omega
 
 end all
 
