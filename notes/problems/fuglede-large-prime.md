@@ -211,7 +211,7 @@ With these, the following lengths have common complements.
 | `2 p² q²`, `p < q` odd (450, 882, …) | unused prime | `p q`: keeping one digit, twice; the others: digits, in base `p` for `p q²` and in base `q` otherwise |
 | `4 q² r²`, `q < r` odd (900, 1764, …) | unused prime | `q r`, `3 q r`: one digit in base `r`; `2 q r`: the size `p q r`; `3 r²` when `q = 3`: next section; the others: digits |
 
-Not settled here: 720, for the size 60 (`fuglede-dim-1.md`, "What is missing").
+Not settled by these steps: 720, for the size 60; it is proved by case trees ([fuglede-720.md](fuglede-720.md)).
 
 A search over every set for 12, 18, 20, 24, 28 and 30 pulses finds the same levels for all the sets with
 a common spectrum.

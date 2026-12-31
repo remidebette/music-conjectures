@@ -137,34 +137,34 @@ theorem rowOrth_dig (hrow : RowOrth A B x y (n + 1) z w) (hj1 : 1 ≤ j) (hjn : 
 
 /-! ### Back to a cycle -/
 
-/-- A residue modulo `p ^ 1 * b` with given coordinates. -/
-theorem exists_modP_modB (hpb : p.Coprime b) (s : ZMod (p ^ 1)) (t : ZMod b) :
-    ∃ r : ZMod (p ^ 1 * b), modP (p ^ 1) b r = s ∧ modB (p ^ 1) b r = t := by
-  have hφ : Function.Injective fun r : ZMod (p ^ 1 * b) => (modP (p ^ 1) b r, modB (p ^ 1) b r) :=
-    fun r r' h => (eq_iff_modP_modB (hpb.pow_left 1)).2
+/-- A residue modulo `p ^ m * b` with given coordinates. -/
+theorem exists_modP_modB {m : ℕ} (hpb : p.Coprime b) (s : ZMod (p ^ m)) (t : ZMod b) :
+    ∃ r : ZMod (p ^ m * b), modP (p ^ m) b r = s ∧ modB (p ^ m) b r = t := by
+  have hφ : Function.Injective fun r : ZMod (p ^ m * b) => (modP (p ^ m) b r, modB (p ^ m) b r) :=
+    fun r r' h => (eq_iff_modP_modB (hpb.pow_left m)).2
       ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩
   obtain ⟨r, hr⟩ := ((Fintype.bijective_iff_injective_and_card _).2
     ⟨hφ, by simp [ZMod.card]⟩).2 (s, t)
   exact ⟨r, congrArg Prod.fst hr, congrArg Prod.snd hr⟩
 
 /-- The same for the columns, whose coordinates carry the inverses of `b` and `p`. -/
-theorem exists_dual {κ : Type*} (hpb : p.Coprime b) (ε : κ → ZMod (p ^ 1)) (y : κ → ZMod b) (β : κ) :
-    ∃ r : ZMod (p ^ 1 * b), modP (p ^ 1) b r * (invB p 1 b : ZMod (p ^ 1)) = ε β ∧
-      modB (p ^ 1) b r * (invP (p ^ 1) b : ZMod b) = y β := by
-  have hpb' : (p ^ 1).Coprime b := hpb.pow_left 1
-  obtain ⟨r, h1, h2⟩ := exists_modP_modB hpb (ε β * (b : ZMod (p ^ 1))) (y β * ((p ^ 1 : ℕ) : ZMod b))
+theorem exists_dual {κ : Type*} {m : ℕ} (hpb : p.Coprime b) (ε : κ → ZMod (p ^ m)) (y : κ → ZMod b) (β : κ) :
+    ∃ r : ZMod (p ^ m * b), modP (p ^ m) b r * (invB p m b : ZMod (p ^ m)) = ε β ∧
+      modB (p ^ m) b r * (invP (p ^ m) b : ZMod b) = y β := by
+  have hpb' : (p ^ m).Coprime b := hpb.pow_left m
+  obtain ⟨r, h1, h2⟩ := exists_modP_modB hpb (ε β * (b : ZMod (p ^ m))) (y β * ((p ^ m : ℕ) : ZMod b))
   refine ⟨r, ?_, ?_⟩
   · rw [h1, mul_assoc, invB, ZMod.natCast_zmod_val, ZMod.coe_mul_inv_eq_one b hpb'.symm, mul_one]
   · rw [h2, mul_assoc, invP, ZMod.natCast_zmod_val, ZMod.coe_mul_inv_eq_one _ hpb', mul_one]
 
-/-- Rows and columns orthogonal in coordinates give a spectral pair of `ℤ/pb`. -/
-theorem isSpectralPair_image_of_rowOrth (hpb : p.Coprime b) (hAB : A.card = B.card)
-    (hB : B.card ≠ 0) {δ : ι → ZMod (p ^ 1)} {ε : κ → ZMod (p ^ 1)} (hrow : RowOrth A B x y 1 δ ε)
-    {F : ι → ZMod (p ^ 1 * b)} {G : κ → ZMod (p ^ 1 * b)}
-    (hF : ∀ a ∈ A, ∀ a' ∈ A, modP (p ^ 1) b (F a - F a') = δ a - δ a' ∧
-      modB (p ^ 1) b (F a - F a') = x a - x a')
-    (hG : ∀ β, modP (p ^ 1) b (G β) * (invB p 1 b : ZMod (p ^ 1)) = ε β ∧
-      modB (p ^ 1) b (G β) * (invP (p ^ 1) b : ZMod b) = y β) :
+/-- Rows and columns orthogonal in coordinates give a spectral pair of `ℤ/p^m b`. -/
+theorem isSpectralPair_image_of_rowOrth {m : ℕ} (hpb : p.Coprime b) (hAB : A.card = B.card)
+    (hB : B.card ≠ 0) {δ : ι → ZMod (p ^ m)} {ε : κ → ZMod (p ^ m)} (hrow : RowOrth A B x y m δ ε)
+    {F : ι → ZMod (p ^ m * b)} {G : κ → ZMod (p ^ m * b)}
+    (hF : ∀ a ∈ A, ∀ a' ∈ A, modP (p ^ m) b (F a - F a') = δ a - δ a' ∧
+      modB (p ^ m) b (F a - F a') = x a - x a')
+    (hG : ∀ β, modP (p ^ m) b (G β) * (invB p m b : ZMod (p ^ m)) = ε β ∧
+      modB (p ^ m) b (G β) * (invP (p ^ m) b : ZMod b) = y β) :
     Set.InjOn F A ∧ Set.InjOn G B ∧
       ZMod.IsSpectralPair (A.image F) (B.image G) := by
   classical

@@ -92,7 +92,7 @@ spectral: its Fourier transform vanishes at 4 and 8, and {0, 4, 8} has all its d
   Cor. 1.2, and P. Prajapati, arXiv:2609.22280v1, Thm 1 p. 1 (preprints), who prove (T2) for all tiles.
   Proved in Lean here, `CovenMeyerowitzConjecture.lean`; the argument is in
   [`coven-meyerowitz-t2.md`](coven-meyerowitz-t2.md). What is left of the conjecture on cycles is
-  spectral ⇒ tile.
+  spectral ⇒ tile. What the literature gives: [fuglede-literature.md](fuglede-literature.md).
 - **Reach of the enumeration.** Its cost doubles with each pulse: 36 took about a minute, and 48 is
   4096 times that. The zero sets alone do not settle an order: 78 of 256 on 36, 131 of 512 on 48
   and 665 of 2048 on 72 have the numbers a spectral set that does not tile would need. On 36 the
@@ -344,11 +344,10 @@ The search covers the sources above and those of [fuglede-large-prime.md](fugled
 
 ### What is missing
 
-Below 1000 one length is left, 720, for spectral ⇒ tile. The sizes that no step settles are found by `scripts/fuglede_three_primes.py`.
-
-| Length | Size left | Why |
-|---|---|---|
-| 720 = 2⁴·3²·5, spectral ⇒ tile | 60 | digits would need `80 < 3·20` or `144 < 5·12`; one digit would need `20 < 3·2` or `12 < 5·2` |
+The last length left below 1000 was 720 = 2⁴·3²·5, for spectral ⇒ tile with 60 onsets: digits would need `80 < 3·20` or
+`144 < 5·12`, one digit `20 < 3·2` or `12 < 5·2`. It is proved in Lean by case trees
+(`TilingCanons.fugledeOnClock_sevenTwenty`, [fuglede-720.md](fuglede-720.md)). The sizes that no general step settles are found by
+`scripts/fuglede_three_primes.py`.
 
 The next ones are 1008 = 2⁴·3²·7 (84 onsets), 1080 = 2³·3³·5 (90), 1200, 1260, 1350 and 1440. For some of these
 the steps settle every size, or were not tried, and no theorem puts them together.
