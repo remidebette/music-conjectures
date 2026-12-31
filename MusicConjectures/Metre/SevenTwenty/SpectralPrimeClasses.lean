@@ -806,4 +806,108 @@ theorem card_child_mul_card_eq_of_rowOrth_prime_same_m {ι κ : Type*} [Decidabl
     exact_mod_cast this
   rw [← heq_m]; exact hmu v
 
+/-- **`ZMod (p² * b)` class-size equation for every odd prime `p`.**
+For a spectral pair `(A, B)` of size `p * c` in `ℤ/(p² * b)` (`p` odd prime, `p ∤ b`, `c ≠ 0`),
+for each class `s` modulo `p` of `A` there is a single `m s : ℕ`, common to all `p` children
+modulo `p²`, such that for every `u, t : Fin p` there is `r : ℕ` with
+`|A_{s + p u mod p²}| * |B_{t mod p}| = c * m s + |A| * r`.
+If `m s = 0`, any two elements of `A` in class `s` modulo `p` that lie in distinct classes
+modulo `p²` are orthogonal at level `0`. -/
+theorem exists_card_class_eq_prime {p b c : ℕ} [Fact p.Prime] [NeZero b]
+    (hp3 : 3 ≤ p) (hpb : Nat.Coprime p b)
+    {A B : Finset (ZMod (p ^ (1 + 1) * b))}
+    (h : ZMod.IsSpectralPair A B) (hA : A.card = p * c) (hc : c ≠ 0) :
+    ∃ m : Fin p → ℕ,
+      (∀ s : Fin p, m s = 0 → ∀ a ∈ A, ∀ a' ∈ A,
+        a.val % p = s.val → a'.val % p = s.val → a.val % p ^ 2 ≠ a'.val % p ^ 2 →
+        Qj B (modB (p ^ (1 + 1)) b)
+          (fun t => modB (p ^ (1 + 1)) b t * (invP (p ^ (1 + 1)) b : ZMod b))
+          (fun t => modP (p ^ (1 + 1)) b t * (invB p (1 + 1) b : ZMod (p ^ (1 + 1))))
+          0 0 a a' = 0) ∧
+      ∀ s u t : Fin p, ∃ r : ℕ,
+        (A.filter fun a => a.val % p ^ 2 = s.val + p * u.val).card *
+          (B.filter fun β => β.val % p = t.val).card = c * m s + A.card * r := by
+  have hp : p.Prime := Fact.out
+  have hp0 : 0 < p := hp.pos
+  have hrow := (rowOrth_of_isSpectralPair (e := 1 + 1) hpb h).1
+  have hsum : ∀ a ∈ A, ∀ a' ∈ A, modP (p ^ (1 + 1)) b a = modP (p ^ (1 + 1)) b a' →
+      ∑ β ∈ B, cc (modB (p ^ (1 + 1)) b)
+        (fun t => modB (p ^ (1 + 1)) b t * (invP (p ^ (1 + 1)) b : ZMod b)) a a' β =
+          if a = a' then (A.card : ℂ) else 0 := fun a ha a' ha' hz => by
+    by_cases haa : a = a'
+    · subst haa; simp [cc, h.card_eq]
+    · rw [ite_eq_right haa]
+      have h1 := hrow 1 (fun hd => hp.ne_one (Nat.dvd_one.1 hd)) a ha a' ha' haa
+      simpa only [hz, sub_self, mul_zero, zero_mul, AddChar.map_zero_eq_one, one_mul] using h1
+  choose m hm0 hm using fun s : Fin p => card_child_mul_card_eq_of_rowOrth_prime_same_m hp3 hrow
+    h.card_eq hA hc hsum ((s.val : ℕ) : ZMod (p ^ (1 + 1)))
+  have hsp : ∀ s : Fin p, (((s.val : ℕ) : ZMod (p ^ (1 + 1))).val) % p ^ 1 = s.val := fun s => by
+    rw [ZMod.val_natCast_of_lt (s.isLt.trans_le (Nat.le_self_pow (by norm_num) p)),
+      pow_one, Nat.mod_eq_of_lt s.isLt]
+  have hmodP_val : ∀ a : ZMod (p ^ (1 + 1) * b), (modP (p ^ (1 + 1)) b a).val = a.val % p ^ 2 :=
+    fun a => by
+      rw [modP, ZMod.castHom_apply, ZMod.cast_eq_val, ZMod.val_natCast]
+  have hb_inv_mod : (b * invB p (1 + 1) b) % p = 1 := by
+    have hcop : Nat.Coprime b (p ^ (1 + 1)) := hpb.symm.pow_right (1 + 1)
+    have h1 : ((b : ZMod (p ^ (1 + 1))) * (b : ZMod (p ^ (1 + 1)))⁻¹) = 1 :=
+      ZMod.coe_mul_inv_eq_one b hcop
+    have h2 := congrArg ZMod.val h1
+    have h1lt : 1 < p ^ (1 + 1) := one_lt_pow₀ (by omega : 1 < p) (by norm_num : 1 + 1 ≠ 0)
+    rw [ZMod.val_mul, ZMod.val_natCast, ZMod.val_one'' h1lt.ne'] at h2
+    have h3 : (b * invB p (1 + 1) b) % p ^ 2 = 1 := by
+      simpa [invB, Nat.mod_mul_mod] using h2
+    have h4 := congrArg (· % p) h3
+    rw [Nat.mod_mod_of_dvd _ (dvd_pow_self p (by norm_num : 2 ≠ 0))] at h4
+    simpa [Nat.mod_eq_of_lt (by omega : 1 < p)] using h4
+  refine ⟨m, fun s hs0 a ha a' ha' hmod_a hmod_a' hne => ?_, fun s u t => ?_⟩
+  · have h1 : (modP (p ^ (1 + 1)) b a).val % p ^ 1 =
+        (((s.val : ℕ) : ZMod (p ^ (1 + 1))).val) % p ^ 1 := by
+      rw [hmodP_val, hsp s, pow_one, Nat.mod_mod_of_dvd _ (dvd_pow_self p (by norm_num : 2 ≠ 0)),
+        hmod_a]
+    have h2 : (modP (p ^ (1 + 1)) b a').val % p ^ 1 =
+        (((s.val : ℕ) : ZMod (p ^ (1 + 1))).val) % p ^ 1 := by
+      rw [hmodP_val, hsp s, pow_one, Nat.mod_mod_of_dvd _ (dvd_pow_self p (by norm_num : 2 ≠ 0)),
+        hmod_a']
+    have hne' : (modP (p ^ (1 + 1)) b a).val % p ^ 2 ≠ (modP (p ^ (1 + 1)) b a').val % p ^ 2 := by
+      rw [hmodP_val, hmodP_val, Nat.mod_mod, Nat.mod_mod]; exact hne
+    exact hm0 s hs0 a (mem_cl.2 ⟨ha, h1⟩) a' (mem_cl.2 ⟨ha', h2⟩) hne'
+  · let k : ℕ := invB p (1 + 1) b % p
+    let v : Fin p := ⟨(t.val * k) % p, Nat.mod_lt _ hp0⟩
+    obtain ⟨r, hr⟩ := hm s u v
+    refine ⟨r, ?_⟩
+    rw [← hr]
+    congr 2
+    · refine Finset.filter_congr fun a _ => ?_
+      have hc_val : (child 2 ((s.val : ℕ) : ZMod (p ^ (1 + 1))) u.val).val = s.val + p * u.val := by
+        rw [val_child (by norm_num) (by norm_num) _ u.isLt,
+          show (2 - 1 : ℕ) = 1 from rfl, hsp s, pow_one]
+      have hlt : s.val + p * u.val < p ^ 2 := by
+        have := s.isLt; have := u.isLt
+        nlinarith
+      rw [hmodP_val, hc_val, Nat.mod_mod, Nat.mod_eq_of_lt hlt]
+    · refine Finset.filter_congr fun β _ => ?_
+      have hw : (modP (p ^ (1 + 1)) b β * (invB p (1 + 1) b : ZMod (p ^ (1 + 1)))).val % p =
+          (β.val * k) % p := by
+        rw [ZMod.val_mul, hmodP_val, ZMod.val_natCast,
+          Nat.mod_mod_of_dvd _ (dvd_pow_self p (by norm_num : 2 ≠ 0)),
+          Nat.mul_mod, Nat.mod_mod_of_dvd _ (dvd_pow_self p (by norm_num : 2 ≠ 0)),
+          Nat.mod_mod_of_dvd _ (dvd_pow_self p (by norm_num : 2 ≠ 0)), ← Nat.mul_mod]
+        dsimp only [k]; rw [Nat.mul_mod_mod]
+      have hv := hsp v
+      rw [pow_one] at hv ⊢
+      rw [hw, hv]
+      constructor
+      · intro hβ; dsimp [v]; rw [Nat.mul_mod, hβ, Nat.mod_mod]
+      · intro hβ
+        have hmul : (β.val * k * b) % p = (t.val * k * b) % p := by
+          rw [Nat.mul_mod, hβ, ← Nat.mul_mod]
+        have hkb : (k * b) % p = 1 := by
+          simpa [k, mul_comm, Nat.mul_mod] using hb_inv_mod
+        have h1 : (β.val * k * b) % p = β.val % p := by
+          rw [mul_assoc, Nat.mul_mod, hkb, mul_one, Nat.mod_mod]
+        have h2 : (t.val * k * b) % p = t.val := by
+          rw [mul_assoc, Nat.mul_mod, hkb, mul_one, Nat.mod_mod, Nat.mod_eq_of_lt t.isLt]
+        rw [h1, h2] at hmul
+        exact hmul
+
 end TilingCanons
