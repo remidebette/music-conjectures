@@ -1,0 +1,602 @@
+module
+
+public import MusicConjectures.Paths.StepIndices
+
+/-!
+# Eight neighbours on every large note clock
+
+**`EightSteps.isHamiltonDecomposableInto_of_many_notes`**: `S` is a set of eight elements that
+generates a finite cyclic group of more than 36 785 340 elements, without 0 and with the opposite of
+each element. The graph splits into four Hamilton cycles. Nothing else is asked of the steps.
+
+A step `y` cuts the note clock into *classes*: two notes are in one class if their difference is a
+multiple of `y`. Take the step `a` with the most classes. If it has 87 or fewer, or if some step has
+one class only, `EightNeighboursLargeClocks.lean` and `EightNeighbours.lean` are enough. If not,
+look at the three other steps modulo `a`.
+
+* *One of them is a multiple of `a`* (`Four.of_dvd`). It has as many classes as `a`, so the two make
+  the same tours, and `TwinSteps.lean` does it. If a third step, or its double, is a multiple of `a`
+  too, these three leave many classes, and the last step has few tours for them (`Four.of_side`).
+* *Twice one of them is a multiple of `a`* (`Four.of_half_in`). This is `HalfSteps.lean` or
+  `StepInside.lean`. If a third step is as near, three steps have `4 M`, `2 M` and `M` or `3 M`
+  classes: see below.
+* *Two of them are in one class, or in opposite ones*, and `a` has order 4 or more. This is
+  `TwoInOneClass.lean`, or `EachGenerates.lean` if all three are. One case is left there: the class
+  has order 4. Then three steps have `4 M`, and `M` or `3 M` classes.
+* *Three steps with `4 M`, and `M`, `2 M` or `3 M` classes* (`Four.of_quarters`). If the last step
+  has at most `3 M - 39` classes, it has few tours for the `M` classes of the others. If it has
+  more, it has 88 or more, and it can take the place of `a`: it has no common divisor with `M`, so
+  none of the bad cases happens for it.
+* *Two of them are in one class, or in opposite ones, and `a` has order 3* (`Four.of_order_three`).
+  Let the pair have `g` classes with `a`, and the last step `k`. If `k` is about `2 g` or more, the
+  pair goes up together (`TwoStepsUp.lean`, `SharedGaps.lean`). If it is less than about `3 g`, the
+  last step has few tours. The two ranges overlap, but for small `g` and `k`. There two steps that
+  generate the note clock carry the two others (`EightNeighboursHost.lean`).
+* *None of these*: `a` shares no class, and `EightNeighbours.lean` does it.
+
+The bound comes from the cases with few classes, where the note clock must be large for the numbers
+of tours. On at most 100 notes, `EightNeighboursClocks.lean` is a finite check. Between the two,
+many choices of steps are in one of the theorems used here, but not all are known to be.
+
+This is part of the case of eight neighbours of a question of B. Alspach (Research problem 59,
+*Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4); `EightNeighbours.lean` says
+what else is claimed.
+-/
+
+@[expose] public section
+
+namespace EightSteps
+open SimpleGraph PaperLib.SimpleGraph ColourSwitch
+
+variable {A : Type*} [AddCommGroup A]
+
+namespace Four
+variable {S : Finset A} {a b c d : A} [Finite A] [IsAddCyclic A]
+
+/-- `a` has 88 classes or more and order 4 or more, no other step is a multiple of `a` or half of
+one, and two steps in one class do not have order 4 modulo `a`. -/
+theorem of_far (h : Four S a b c d) (index : 88 ≤ ix a) (four : 4 * ix a ≤ Nat.card A)
+    (b2 : ¬ ix a ∣ 2 * ix b) (c2 : ¬ ix a ∣ 2 * ix c) (d2 : ¬ ix a ∣ 2 * ix d)
+    (bc : SameClass a b c → ix a ≠ 4 * (ix b).gcd (ix a))
+    (bd : SameClass a b d → ix a ≠ 4 * (ix b).gcd (ix a))
+    (cd : SameClass a c d → ix a ≠ 4 * (ix c).gcd (ix a)) : Goal S := by
+  have each : (ix b).gcd (ix a) = (ix c).gcd (ix a) → (ix c).gcd (ix a) = (ix d).gcd (ix a) →
+      Goal S := by
+    intro e f
+    have b1 : (ix b).gcd (ix a) = 1 := by
+      refine Nat.dvd_one.1 (h.gcd_eq ▸ Nat.dvd_gcd (Nat.gcd_dvd_right _ _) (Nat.dvd_gcd
+        (Nat.gcd_dvd_left _ _) (Nat.dvd_gcd ?_ ?_)))
+      · rw [e]; exact Nat.gcd_dvd_left _ _
+      · rw [e, f]; exact Nat.gcd_dvd_left _ _
+    exact h.of_each index four b1 (e ▸ b1) (f ▸ e ▸ b1)
+  by_cases k : SameClass a c d
+  · by_cases l : SameClass a b c
+    · exact each l.gcd k.gcd
+    · exact h.of_two index four b2 c2 l k (cd k)
+  by_cases l : SameClass a b c
+  · by_cases l' : SameClass a b d
+    · exact each l.gcd (l.gcd.symm.trans l'.gcd)
+    · exact h.swap''.swap'.of_two index four d2 b2 (fun k => l' k.symm) l
+        (bc l)
+  · by_cases l' : SameClass a b d
+    · exact h.swap'.of_two index four c2 b2 (fun k => l k.symm) l' (bd l')
+    · exact h.of_many index b2 c2 d2 l l' k
+
+/-- One step has `4 M` classes, two others `M`, `2 M` or `3 M`. -/
+theorem of_quarters (h : Four S a b c d) (large : 36785340 < Nat.card A) {M : ℕ}
+    (hb : ix b = 4 * M) (hc : ix c = M ∨ ix c = 2 * M ∨ ix c = 3 * M)
+    (hd : ix d = M ∨ ix d = 3 * M) (ne : ix c ≠ 3 * M ∨ ix d ≠ 3 * M) (h22 : 22 ≤ M)
+    (one : ix a ≠ 1) (le : ix a ≤ 4 * M) (order : 16 * M ≤ Nat.card A ∨ ix a ≤ 12) : Goal S := by
+  have gM : (ix b).gcd ((ix c).gcd (ix d)) = M := by
+    rw [hb]
+    rcases hc with e | e | e <;> rcases hd with f | f <;> rw [e, f]
+    · simp
+    · simp
+    · simp
+    · rw [Nat.gcd_mul_right, Nat.gcd_mul_right]; norm_num
+    · simp
+    · exact absurd f (ne.resolve_left (absurd e))
+  have cop : (ix a).Coprime M := by have := h.gcd_eq; rwa [gM] at this
+  have small : ∀ k, 0 < k → (ix a).gcd (k * M) ≤ k := fun k hk => by
+    rw [cop.symm.gcd_mul_right_cancel_right]; exact Nat.gcd_le_right _ hk
+  have small' : (ix a).gcd M ≤ 1 := cop.le
+  rcases Nat.lt_or_ge 42 M with h43 | h42
+  · rcases Nat.lt_or_ge (3 * M) (ix a + 39) with far | near
+    · have dvd : ∀ {k}, ix a ∣ k * M → ix a ∣ k := fun h => cop.dvd_of_dvd_mul_right h
+      have no : ∀ {k}, 0 < k → k ≤ 8 → ¬ ix a ∣ k * M := fun k0 k8 h => by
+        have := Nat.le_of_dvd k0 (dvd h); omega
+      have s1 := small 4 (by norm_num)
+      have s2 := small 3 (by norm_num)
+      have s3 := small 2 (by norm_num)
+      refine h.of_far (by omega) (by omega) ?_ ?_ ?_ (fun _ => ?_) (fun _ => ?_) (fun _ => ?_)
+      · rw [hb, ← mul_assoc]; exact no (by norm_num) (by norm_num)
+      · rcases hc with e | e | e <;> rw [e]
+        · exact no (by norm_num) (by norm_num)
+        · rw [← mul_assoc]; exact no (by norm_num) (by norm_num)
+        · rw [← mul_assoc]; exact no (by norm_num) (by norm_num)
+      · rcases hd with e | e <;> rw [e]
+        · exact no (by norm_num) (by norm_num)
+        · rw [← mul_assoc]; exact no (by norm_num) (by norm_num)
+      · rw [Nat.gcd_comm, hb]; omega
+      · rw [Nat.gcd_comm, hb]; omega
+      · rw [Nat.gcd_comm]
+        rcases hc with e | e | e <;> rw [e] <;> omega
+    · exact h.of_side gM one (by omega) near (Or.inr (by rw [hb]; exact ⟨2 * M, by ring⟩))
+  · have g1 : (ix a).gcd (ix b) ≤ 84 := by rw [hb]; exact (small 4 (by norm_num)).trans (by omega)
+    have g2 : (ix a).gcd (ix c) ≤ 84 := by
+      rcases hc with e | e | e <;> rw [e]
+      · omega
+      · exact (small 2 (by norm_num)).trans (by omega)
+      · exact (small 3 (by norm_num)).trans (by omega)
+    have g3 : (ix a).gcd (ix d) ≤ 84 := by
+      rcases hd with e | e <;> rw [e]
+      · omega
+      · exact (small 3 (by norm_num)).trans (by omega)
+    have g4 : (ix b).gcd (ix c) ≤ 84 := by
+      rw [hb]
+      rcases hc with e | e | e <;> rw [e]
+      · simp; omega
+      · rw [Nat.gcd_mul_right]; norm_num; omega
+      · rw [Nat.gcd_mul_right]; norm_num; omega
+    have g5 : (ix b).gcd (ix d) ≤ 84 := by
+      rw [hb]
+      rcases hd with e | e <;> rw [e]
+      · simp; omega
+      · rw [Nat.gcd_mul_right]; norm_num; omega
+    have g6 : (ix c).gcd (ix d) ≤ 84 := by
+      rcases hd with e | e
+      · exact (Nat.gcd_le_right _ (ix_pos d)).trans (by omega)
+      · rcases hc with f | f | f
+        · exact (Nat.gcd_le_left _ (ix_pos c)).trans (by omega)
+        · exact (Nat.gcd_le_left _ (ix_pos c)).trans (by omega)
+        · omega
+    exact h.of_closed (t := 168) (m := 84) (by omega) (by omega) (by omega) (by omega) g1 g2 g3 g4
+      g5 g6 (by omega)
+
+/-- A second step has the same multiples as `a`, and a third step is a multiple of `a` or half of
+one. -/
+theorem of_three_in (h : Four S a b c d) (index : 88 ≤ ix a) (hb : ix b = ix a) (lc : ix c ≤ ix a)
+    (ld : ix d ≤ ix a) (one : ix d ≠ 1) (c2 : ix a ∣ 2 * ix c) : Goal S := by
+  obtain ⟨k, hk⟩ := c2
+  have c0 := ix_pos c
+  have k0 : 0 < k := by rcases Nat.eq_zero_or_pos k with rfl | h; exacts [by omega, h]
+  have k2 : k ≤ 2 := by
+    by_contra h
+    have := Nat.mul_le_mul_left (ix a) (not_le.1 h)
+    omega
+  have all := h.last.gcd_eq
+  obtain rfl | rfl : k = 1 ∨ k = 2 := by omega
+  · -- `c` has half as many classes
+    have ha : ix a = 2 * ix c := by omega
+    have gM : (ix a).gcd ((ix b).gcd (ix c)) = ix c := by
+      rw [hb, ha]; simp
+    exact h.last.of_side gM one (by omega) (by omega) (Or.inr ⟨ix c, by omega⟩)
+  · have hc : ix c = ix a := by omega
+    have gM : (ix a).gcd ((ix b).gcd (ix c)) = ix a := by rw [hb, hc]; simp
+    rw [gM] at all
+    have lt : ix d < ix a := lt_of_le_of_ne ld fun e => by rw [e, Nat.gcd_self] at all; omega
+    rcases Nat.even_or_odd (ix d) with even | odd
+    · rcases Nat.lt_or_ge (Nat.card A) (29 * ix a) with small | size
+      · refine h.last.of_small gM (by omega) ?_ (by omega)
+        obtain ⟨m, hm⟩ := ix_dvd a
+        rw [hm, mul_comm 29] at small
+        rw [hm, mul_comm 28]
+        exact Nat.mul_le_mul_left _ (Nat.le_of_lt_succ (Nat.lt_of_mul_lt_mul_left small))
+      · exact h.last.of_fills even hb (by rw [hc]) lt size
+    · exact h.last.of_side gM one (by omega) (by omega) (Or.inl odd)
+
+/-- `b` is half of a multiple of `a`, and no multiple of `a`. -/
+theorem of_half_in (h : Four S a b c d) (large : 36785340 < Nat.card A) (index : 88 ≤ ix a)
+    (lc : ix c ≤ ix a) (ld : ix d ≤ ix a) (one : ix d ≠ 1) (one' : ix c ≠ 1)
+    (hb : ix a = 2 * ix b) (nc : ¬ ix a ∣ ix c) (nd : ¬ ix a ∣ ix d) : Goal S := by
+  -- one of the two others is half of a multiple of `b`
+  have key : ∀ {c d : A}, Four S a b c d → ix c ≤ ix a → ix d ≤ ix a → ix d ≠ 1 →
+      ¬ ix a ∣ ix c → ix b ∣ 2 * ix c → Goal S := by
+    intro c d h lc ld one nc c2
+    obtain ⟨k, hk⟩ := c2
+    have c0 := ix_pos c
+    have k0 : 0 < k := by rcases Nat.eq_zero_or_pos k with rfl | h; exacts [by omega, h]
+    have k4 : k ≤ 4 := by
+      by_contra h
+      have := Nat.mul_le_mul_left (ix b) (not_le.1 h)
+      omega
+    have n4 : k ≠ 4 := by rintro rfl; exact nc ⟨1, by omega⟩
+    by_cases e2 : k = 2
+    · subst e2
+      have hc : ix c = ix b := by omega
+      have gM : (ix a).gcd ((ix b).gcd (ix c)) = ix b := by rw [hc, hb]; simp
+      exact h.last.of_side gM one (by omega) (by omega) (Or.inr ⟨ix b, by omega⟩)
+    obtain ⟨M, hM⟩ : ∃ M, ix b = 2 * M := by
+      obtain rfl | rfl : k = 1 ∨ k = 3 := by omega
+      · exact ⟨ix c, by omega⟩
+      · exact ⟨ix b / 2, by omega⟩
+    have gM : (ix a).gcd ((ix b).gcd (ix c)) = M := by
+      obtain rfl | rfl : k = 1 ∨ k = 3 := by omega
+      · rw [hb, hM, show ix c = M by omega, Nat.gcd_mul_left_left]
+        exact Nat.gcd_eq_right ⟨4, by ring⟩
+      · rw [hb, hM, show ix c = 3 * M by omega, Nat.gcd_mul_right, ← mul_assoc,
+          Nat.gcd_mul_right]; norm_num
+    refine h.last.of_quarters large (M := M) (by omega) (Or.inr (Or.inl hM)) ?_ (Or.inl (by omega))
+      (by omega) one (by omega) ?_
+    · obtain rfl | rfl : k = 1 ∨ k = 3 := by omega
+      · left; omega
+      · right; omega
+    · -- the order of `a` is 3, or 4 or more
+      have h3 := h.three_le
+      rcases Nat.lt_or_ge (Nat.card A) (16 * M) with lt | ge
+      · right
+        obtain ⟨m, hm⟩ := ix_dvd a
+        have : m = 3 := by
+          have h1 : 3 ≤ m := by
+            by_contra h'
+            have := Nat.mul_le_mul_left (ix a) (Nat.le_of_lt_succ (not_le.1 h'))
+            omega
+          have h2 : m < 4 := by
+            by_contra h'
+            have := Nat.mul_le_mul_left (ix a) (not_lt.1 h')
+            omega
+          omega
+        subst this
+        have all := h.last.gcd_eq
+        rw [gM] at all
+        have dv := ix_dvd d
+        rw [hm, show ix a * 3 = 12 * M by omega] at dv
+        exact Nat.le_of_dvd (by norm_num) (Nat.Coprime.dvd_of_dvd_mul_right all dv)
+      · exact Or.inl ge
+  by_cases c2 : ix b ∣ 2 * ix c
+  · exact key h lc ld one nc c2
+  by_cases d2 : ix b ∣ 2 * ix d
+  · exact key h.swap'' ld lc one' nd d2
+  rcases Nat.lt_or_ge (Nat.card A) (10 * ix b) with small | size
+  · refine h.swap.of_multiple ⟨2, by omega⟩ ?_ c2 d2
+    nlinarith
+  · exact h.swap.of_half hb (by omega) size c2 d2
+
+/-- `c` and `d` are in one class modulo `a`, of order 4. -/
+theorem of_pair_four (h : Four S a b c d) (large : 36785340 < Nat.card A) (index : 88 ≤ ix a)
+    (four : 4 * ix a ≤ Nat.card A) (lb : ix b ≤ ix a) (lc : ix c ≤ ix a) (ld : ix d ≤ ix a)
+    (one : ix b ≠ 1) (cd : SameClass a c d) (e : ix a = 4 * (ix c).gcd (ix a)) : Goal S := by
+  have f := e
+  rw [cd.gcd] at f
+  have key : ∀ {x : A} {M : ℕ}, ix a = 4 * M → (ix x).gcd (ix a) = M → ix x ≤ ix a →
+      ix x = M ∨ ix x = 3 * M := by
+    intro x M h1 h2 h3
+    obtain ⟨j, hj⟩ : M ∣ ix x := h2 ▸ Nat.gcd_dvd_left _ _
+    have M0 : 0 < M := by have := ix_pos a; omega
+    rw [hj, h1, mul_comm 4, Nat.gcd_mul_left] at h2
+    have h2 : j.gcd 4 = 1 := Nat.eq_of_mul_eq_mul_left M0 (by omega)
+    have j4 : j ≤ 4 := by
+      rw [hj, h1, mul_comm 4] at h3
+      exact Nat.le_of_mul_le_mul_left h3 M0
+    interval_cases j
+    · norm_num at h2
+    · left; omega
+    · norm_num at h2
+    · right; omega
+    · norm_num at h2
+  obtain ⟨M, hM⟩ : ∃ M, (ix c).gcd (ix a) = M := ⟨_, rfl⟩
+  rw [hM] at e
+  have hc := key e hM lc
+  have hd := key e (cd.gcd ▸ hM) ld
+  by_cases both : ix c = 3 * M ∧ ix d = 3 * M
+  · obtain ⟨c3, d3⟩ := both
+    have cop : (ix b).Coprime M := by
+      refine Nat.dvd_one.1 (h.gcd_eq ▸ Nat.dvd_gcd ((Nat.gcd_dvd_right _ _).trans ⟨4, by omega⟩)
+        (Nat.dvd_gcd (Nat.gcd_dvd_left _ _) (Nat.dvd_gcd
+          ((Nat.gcd_dvd_right _ _).trans ⟨3, by omega⟩)
+          ((Nat.gcd_dvd_right _ _).trans ⟨3, by omega⟩))))
+    refine h.last.last.of_twins (by omega) (by omega) ?_ ?_ <;> rw [c3]
+    · rintro ⟨k, hk⟩
+      rw [e] at hk
+      have : 8 = 3 * k := Nat.eq_of_mul_eq_mul_right (show 0 < M by omega) (by linarith)
+      omega
+    · intro k
+      have := Nat.le_of_dvd two_pos (cop.symm.dvd_of_dvd_mul_right ((dvd_mul_left M 3).trans k))
+      omega
+  · exact h.swap.of_quarters large e (by tauto) hd (by tauto) (by omega) one (by omega)
+      (Or.inl (by omega))
+
+/-- `a` and `b` generate the group and make few tours, and `d` has order 3. -/
+theorem of_short (h : Four S a b c d) (large : 36785340 < Nat.card A) {g k : ℕ}
+    (hd : Nat.card A = 3 * ix d) (ab : (ix a).gcd (ix b) = 1) (hg : (ix c).gcd (ix d) = g)
+    (hk : (ix a).gcd (ix d) = k) (ag : (ix a).gcd g = 1) (ck : (ix c).gcd k = 1) (k1 : k ≠ 1)
+    (la : ix a ≤ 171) (lb : ix b ≤ 171) (lg : g ≤ 57) : Goal S := by
+  refine h.of_host ab hg ag la lb (by norm_num) (by omega) ?_
+  refine (Nat.even_or_odd g).symm.imp_right fun even u hu v hv e => ?_
+  -- the subgroup of `a` and `d` holds neither `c` nor `2 c`
+  have hH : (AddSubgroup.closure {a, d}).index = k := by rw [index_pair, hk]
+  have ma : a ∈ AddSubgroup.closure {a, d} := AddSubgroup.subset_closure (by simp)
+  have md : d ∈ AddSubgroup.closure {a, d} := AddSubgroup.subset_closure (by simp)
+  generalize AddSubgroup.closure {a, d} = H at hH ma md
+  have c2 : c + c ∉ H := by
+    rw [add_self_mem_iff, hH]
+    intro m
+    have h2 : k ∣ 2 := (Nat.Coprime.symm ck).dvd_of_dvd_mul_right m
+    have := Nat.le_of_dvd two_pos h2
+    have k2 : k = 2 := by
+      have : k ≠ 0 := by rintro rfl; omega
+      omega
+    have h3 : 2 ∣ (ix a).gcd g := Nat.dvd_gcd (k2 ▸ hk ▸ Nat.gcd_dvd_left _ _) even.two_dvd
+    omega
+  have c1 : c ∉ H := fun m => c2 (add_mem m m)
+  have d3 : (3 : ℕ) • d = 0 := by
+    have h1 := ix_mul_order d
+    have : addOrderOf d = 3 := Nat.eq_of_mul_eq_mul_left (ix_pos d) (by linarith)
+    rw [← this]; exact addOrderOf_nsmul_eq_zero d
+  -- three times `g a` is not 0
+  have z : (3 : ℕ) • (v - u) ≠ 0 := by
+    rw [← e, add_sub_cancel_right, ← mul_nsmul']
+    intro h0
+    have h1 := Nat.le_of_dvd (by
+      have := even
+      rcases Nat.eq_zero_or_pos g with rfl | h
+      · have := ix_pos a; rw [Nat.gcd_zero_right] at ag
+        rw [Nat.gcd_eq_zero_iff] at hg; have := ix_pos c; omega
+      · omega) (addOrderOf_dvd_of_nsmul_eq_zero h0)
+    have h2 := ix_mul_order a
+    have := Nat.mul_le_mul la h1
+    omega
+  have m : v - u ∈ H := by rw [← e, add_sub_cancel_right]; exact nsmul_mem ma g
+  have z' : ∀ {x : A}, x = v - u → (3 : ℕ) • x = 0 → False := fun h1 h2 => z (h1 ▸ h2)
+  have dd : ∀ j : ℤ, (3 : ℕ) • (j • d) = 0 := fun j => by rw [smul_comm, d3, smul_zero]
+  have out : ∀ {j : ℤ}, v - u = c + j • d → False := fun {j} h1 => c1 (by
+    rw [h1] at m; simpa using sub_mem m (zsmul_mem md j))
+  have out' : ∀ {j : ℤ}, v - u = -c + j • d → False := fun {j} h1 => c1 (by
+    rw [h1] at m; simpa using sub_mem m (zsmul_mem md j))
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hu hv
+  rcases hu with hu | hu | hu | hu | hu <;> rcases hv with hv | hv | hv | hv | hv <;>
+    rw [hu, hv] at m z' out out' <;> first
+      | exact z' (x := (0 : ℤ) • d) (by module) (dd _)
+      | exact z' (x := (1 : ℤ) • d) (by module) (dd _)
+      | exact z' (x := (-1 : ℤ) • d) (by module) (dd _)
+      | exact z' (x := (2 : ℤ) • d) (by module) (dd _)
+      | exact z' (x := (-2 : ℤ) • d) (by module) (dd _)
+      | exact out (j := 0) (by module)
+      | exact out (j := 1) (by module)
+      | exact out (j := -1) (by module)
+      | exact out' (j := 0) (by module)
+      | exact out' (j := 1) (by module)
+      | exact out' (j := -1) (by module)
+      | exact c2 (by convert m using 1; module)
+      | exact c2 (by convert neg_mem m using 1; module)
+
+/-- A divisor of `3 a` is its common divisor with `a`, or three times that. -/
+theorem eq_or_eq_three_mul {x a : ℕ} (a0 : 0 < a) (h : x ∣ 3 * a) :
+    x = x.gcd a ∨ x = 3 * x.gcd a := by
+  obtain ⟨u, hu⟩ := Nat.gcd_dvd_left x a
+  obtain ⟨w, hw⟩ := Nat.gcd_dvd_right x a
+  have g0 : 0 < x.gcd a := Nat.gcd_pos_of_pos_right _ a0
+  have cop : u.Coprime w := by
+    refine Nat.eq_of_mul_eq_mul_left g0 ?_
+    rw [← Nat.gcd_mul_left, ← hu, ← hw, mul_one]
+  have h3 : u ∣ 3 := by
+    refine cop.dvd_of_dvd_mul_right (Nat.dvd_of_mul_dvd_mul_left g0 ?_)
+    rw [← hu, mul_left_comm, ← hw]; exact h
+  rcases (Nat.dvd_prime Nat.prime_three).1 h3 with rfl | rfl
+  · left; rwa [mul_one] at hu
+  · right; rwa [mul_comm] at hu
+
+/-- `a` has order 3, and `c` and `d` are in one class modulo `a`, or in opposite ones. -/
+theorem of_order_three (h : Four S a b c d) (large : 36785340 < Nat.card A)
+    (order : Nat.card A = 3 * ix a) (b1 : ix b ≠ 1) (c1 : ix c ≠ 1) (d1 : ix d ≠ 1)
+    (cd : SameClass a c d) : Goal S := by
+  obtain ⟨g, hg⟩ : ∃ g, (ix c).gcd (ix a) = g := ⟨_, rfl⟩
+  have hg' : (ix d).gcd (ix a) = g := cd.gcd ▸ hg
+  obtain ⟨k, hk⟩ : ∃ k, (ix b).gcd (ix a) = k := ⟨_, rfl⟩
+  have three : ∀ x : A, ix x = (ix x).gcd (ix a) ∨ ix x = 3 * (ix x).gcd (ix a) := fun x =>
+    eq_or_eq_three_mul (ix_pos a) (order ▸ ix_dvd x)
+  have tb := three b
+  have tc := three c
+  have td := three d
+  rw [hk] at tb
+  rw [hg] at tc
+  rw [hg'] at td
+  have g0 : 0 < g := hg ▸ Nat.gcd_pos_of_pos_left _ (ix_pos c)
+  have ga : g ∣ ix a := hg ▸ Nat.gcd_dvd_right _ _
+  have ka : k ∣ ix a := hk ▸ Nat.gcd_dvd_right _ _
+  have kb : k ∣ ix b := hk ▸ Nat.gcd_dvd_left _ _
+  have k0 : 0 < k := hk ▸ Nat.gcd_pos_of_pos_left _ (ix_pos b)
+  -- not both have three times `g` classes
+  have both : ¬ (ix c = 3 * g ∧ ix d = 3 * g) := by
+    rintro ⟨e, f⟩
+    have zero : ∀ x : A, x ∈ AddSubgroup.zmultiples a → x ∈ AddSubgroup.zmultiples c → x = 0 := by
+      intro x m1 m2
+      refine eq_zero_of_card_dvd_ix ?_
+      have h1 := Nat.lcm_dvd (mem_iff_ix.1 m2) (mem_iff_ix.1 m1)
+      have h2 := Nat.gcd_mul_lcm (ix c) (ix a)
+      rw [hg, e, mul_comm 3, mul_assoc] at h2
+      rw [order, ← Nat.eq_of_mul_eq_mul_left g0 h2, ← mul_comm 3 g, ← e]; exact h1
+    have dc : d ∈ AddSubgroup.zmultiples c := mem_iff_ix.2 (by rw [e, f])
+    have cc := AddSubgroup.mem_zmultiples c
+    rcases cd with m | m
+    · exact h.cd.ne (sub_eq_zero.1 (zero _ m (sub_mem cc dc)))
+    · exact h.cd.ne_neg (zero _ m (add_mem cc dc))
+  have g2 : 2 ≤ g := by
+    by_contra h'
+    obtain rfl : g = 1 := by omega
+    omega
+  have gM : (ix a).gcd ((ix c).gcd (ix d)) = g := by
+    refine Nat.dvd_antisymm (hg ▸ Nat.dvd_gcd ?_ (Nat.gcd_dvd_left _ _)) (Nat.dvd_gcd ga
+      (Nat.dvd_gcd (hg ▸ Nat.gcd_dvd_left _ _) (hg' ▸ Nat.gcd_dvd_left _ _)))
+    exact (Nat.gcd_dvd_right _ _).trans (Nat.gcd_dvd_left _ _)
+  have bg : (ix b).Coprime g := by have := h.swap.gcd_eq; rwa [gM] at this
+  have kg : k.Coprime g := bg.coprime_dvd_left kb
+  have c3 : ix c ∣ 3 * g := by
+    rcases tc with e | e <;> rw [e]
+    exact dvd_mul_left _ _
+  have d3 : ix d ∣ 3 * g := by
+    rcases td with e | e <;> rw [e]
+    exact dvd_mul_left _ _
+  have six : ∀ {x : A}, ix x ∣ 3 * g → k ∣ 2 * ix x → k ≤ 6 := fun {x} h1 h2 => by
+    have h3 : k ∣ 6 * g := h2.trans (by
+      rw [show 6 * g = 2 * (3 * g) by ring]; exact Nat.mul_dvd_mul_left 2 h1)
+    exact Nat.le_of_dvd (by norm_num) (kg.dvd_of_dvd_mul_right h3)
+  -- `b` has three times `k` classes, and `k` is 30 or more
+  have far : ix b = 3 * k → 30 ≤ k → Goal S := by
+    intro e k30
+    have q : ∀ {x : A}, ix x ∣ 3 * g → ix b ≠ 4 * (ix x).gcd (ix b) := fun {x} h1 h2 => by
+      have h3 : (ix x).gcd (ix b) ∣ (3 * g).gcd (3 * k) := Nat.dvd_gcd
+        ((Nat.gcd_dvd_left _ _).trans h1) (e ▸ Nat.gcd_dvd_right _ _)
+      rw [Nat.gcd_mul_left, Nat.gcd_comm g, kg] at h3
+      have := Nat.le_of_dvd (by norm_num) h3
+      omega
+    refine h.swap.of_far (by omega) ?_ ?_ (fun h' => ?_) (fun h' => ?_) (fun _ => ?_) (fun _ => ?_)
+      fun _ => q c3
+    · obtain ⟨w, hw⟩ := ka
+      have h3 := h.swap.three_le
+      have w3 : 3 ≤ w := by
+        rw [order, hw, e] at h3
+        exact Nat.le_of_mul_le_mul_left (by linarith) (show 0 < 3 * k by omega)
+      have n3 : w ≠ 3 := by
+        rintro rfl
+        rw [hw, e, mul_comm k, Nat.gcd_self] at hk
+        omega
+      have := Nat.mul_le_mul_left k (show 4 ≤ w by omega)
+      omega
+    · intro h'
+      have h3 := Nat.dvd_gcd h' (dvd_mul_left (ix b) 2)
+      rw [Nat.gcd_mul_left, Nat.gcd_comm, hk] at h3
+      have := Nat.le_of_dvd (by omega) h3
+      omega
+    · have := six c3 (kb.trans h'); omega
+    · have := six d3 (kb.trans h'); omega
+    · rw [Nat.gcd_comm, hk]; omega
+    · rw [Nat.gcd_comm, hk]; omega
+  by_cases b3 : ix b = 3
+  · rcases Nat.lt_or_ge (Nat.card A) (19 * g) with small | size
+    · exact h.swap.of_small gM g2 (by omega) (by omega)
+    · exact h.swap.of_index_three b3 (by rw [gM]; omega) (by rwa [gM])
+  rcases Nat.lt_or_ge (Nat.card A) (29 * k) with small | size
+  · rcases tb with e | e
+    · refine h.swap.of_multiple (e ▸ ka) (by rw [e]; nlinarith) (fun h' => ?_) (fun h' => ?_)
+      · have := six c3 (kb.trans h'); omega
+      · have := six d3 (kb.trans h'); omega
+    · exact far e (by omega)
+  have evenb : Even (ix b) → Even (ix a) := fun even => by
+    have : Even k := by
+      rcases tb with e | e <;> rw [e] at even
+      · exact even
+      · exact (Nat.even_mul.1 even).resolve_left (by decide)
+    exact even_iff_two_dvd.2 (this.two_dvd.trans ka)
+  by_cases up : ix c + ix d + 38 ≤ 2 * k
+  · refine h.last.last.of_up cd c1 d1 (by rwa [Nat.gcd_comm, hk]) (by rwa [Nat.gcd_comm, hk]) ?_
+    rcases Nat.even_or_odd g with even | odd
+    · exact Or.inr (even_iff_two_dvd.2 (even.two_dvd.trans ga))
+    · have o3 : Odd (3 * g) := Nat.odd_mul.2 ⟨by decide, odd⟩
+      refine Or.inl ⟨?_, ?_⟩
+      · rcases tc with e | e <;> rwa [e]
+      · rcases td with e | e <;> rwa [e]
+  by_cases side : ix b + 39 ≤ 3 * g ∧ 25 ≤ g
+  · exact h.swap.of_side gM b1 side.2 side.1 ((Nat.even_or_odd _).symm.imp_right evenb)
+  by_cases f : ix b = 3 * k ∧ 30 ≤ k
+  · exact far f.1 f.2
+  -- all numbers are small
+  have k1 : k ≠ 1 := by rintro rfl; omega
+  have ck : (ix c).gcd k = 1 := Nat.dvd_one.1 (kg ▸ Nat.dvd_gcd (Nat.gcd_dvd_right _ _)
+    (hg ▸ Nat.dvd_gcd (Nat.gcd_dvd_left _ _) ((Nat.gcd_dvd_right _ _).trans ka)))
+  have dk : (ix d).gcd k = 1 := Nat.dvd_one.1 (kg ▸ Nat.dvd_gcd (Nat.gcd_dvd_right _ _)
+    (hg' ▸ Nat.dvd_gcd (Nat.gcd_dvd_left _ _) ((Nat.gcd_dvd_right _ _).trans ka)))
+  by_cases e : ix c = g
+  · exact h.swap.swap'.swap''.of_short large order (by rw [e]; exact bg) hg' hk bg dk k1 (by omega)
+      (by omega) (by omega)
+  · have f : ix d = g := by omega
+    exact h.swap''.swap.swap'.swap''.of_short large order (by rw [f]; exact bg) hg hk bg ck k1
+      (by omega) (by omega) (by omega)
+
+/-- Another step is a multiple of `a`. -/
+theorem of_dvd (h : Four S a b c d) (index : 88 ≤ ix a) (lb : ix b ≤ ix a) (lc : ix c ≤ ix a)
+    (ld : ix d ≤ ix a) (c1 : ix c ≠ 1) (d1 : ix d ≠ 1) (hb : ix a ∣ ix b) : Goal S := by
+  have e : ix b = ix a := le_antisymm lb (Nat.le_of_dvd (ix_pos b) hb)
+  by_cases c2 : ix a ∣ 2 * ix c
+  · exact h.of_three_in index e lc ld d1 c2
+  by_cases d2 : ix a ∣ 2 * ix d
+  · exact h.swap''.of_three_in index e ld lc c1 d2
+  exact h.of_twins e.symm (by omega) c2 d2
+
+/-- `a` has the most classes. -/
+theorem of_max (h : Four S a b c d) (large : 36785340 < Nat.card A) (lb : ix b ≤ ix a)
+    (lc : ix c ≤ ix a) (ld : ix d ≤ ix a) : Goal S := by
+  by_cases b1 : ix b = 1
+  · exact h.swap.of_one b1
+  by_cases c1 : ix c = 1
+  · exact h.swap'.swap.of_one c1
+  by_cases d1 : ix d = 1
+  · exact h.last.of_one d1
+  rcases Nat.lt_or_ge (ix a) 88 with few | index
+  · have le : ∀ x y : A, ix x ≤ ix a → (ix x).gcd (ix y) ≤ 87 := fun x y l =>
+      (Nat.gcd_le_left _ (ix_pos x)).trans (by omega)
+    exact h.of_closed (t := 87) (m := 87) (by omega) (by omega) (by omega) (by omega)
+      (le _ _ le_rfl) (le _ _ le_rfl) (le _ _ le_rfl) (le _ _ lb) (le _ _ lb) (le _ _ lc) (by omega)
+  -- another step is a multiple of `a`
+  by_cases bn : ix a ∣ ix b
+  · exact h.of_dvd index lb lc ld c1 d1 bn
+  by_cases cn : ix a ∣ ix c
+  · exact h.swap'.of_dvd index lc lb ld b1 d1 cn
+  by_cases dn : ix a ∣ ix d
+  · exact h.swap''.swap'.of_dvd index ld lb lc b1 c1 dn
+  -- or half of one
+  have half : ∀ {x : A}, ix x ≤ ix a → ¬ ix a ∣ ix x → ix a ∣ 2 * ix x → ix a = 2 * ix x := by
+    rintro x l n ⟨j, hj⟩
+    have x0 := ix_pos x
+    have j2 : j ≤ 2 := by
+      by_contra h'
+      have := Nat.mul_le_mul_left (ix a) (not_le.1 h')
+      omega
+    interval_cases j
+    · omega
+    · omega
+    · exact absurd ⟨1, by omega⟩ n
+  by_cases b2 : ix a ∣ 2 * ix b
+  · exact h.of_half_in large index lc ld d1 c1 (half lb bn b2) cn dn
+  by_cases c2 : ix a ∣ 2 * ix c
+  · exact h.swap'.of_half_in large index lb ld d1 b1 (half lc cn c2) bn dn
+  by_cases d2 : ix a ∣ 2 * ix d
+  · exact h.swap''.swap'.of_half_in large index lb lc c1 b1 (half ld dn d2) bn cn
+  have h3 := h.three_le
+  obtain ⟨m, hm⟩ := ix_dvd a
+  have m3 : 3 ≤ m := by
+    rw [hm, mul_comm] at h3
+    exact Nat.le_of_mul_le_mul_left h3 (ix_pos a)
+  rcases Nat.lt_or_ge m 4 with lt | m4
+  · obtain rfl : m = 3 := by omega
+    rw [mul_comm] at hm
+    by_cases cd : SameClass a c d
+    · exact h.of_order_three large hm b1 c1 d1 cd
+    by_cases bd : SameClass a b d
+    · exact h.swap'.of_order_three large hm c1 b1 d1 bd
+    by_cases bc : SameClass a b c
+    · exact h.swap''.swap'.of_order_three large hm d1 b1 c1 bc
+    exact h.of_many index b2 c2 d2 bc bd cd
+  · have four : 4 * ix a ≤ Nat.card A := by
+      rw [hm, mul_comm]; exact Nat.mul_le_mul_left _ m4
+    by_contra no
+    exact no (h.of_far index four b2 c2 d2
+      (fun s e => no (h.swap''.swap'.of_pair_four large index four ld lb lc d1 s e))
+      (fun s e => no (h.swap'.of_pair_four large index four lc lb ld c1 s e))
+      fun s e => no (h.of_pair_four large index four lb lc ld b1 s e))
+
+end Four
+
+/-- **Eight neighbours on a large note clock.** Eight steps that generate a cyclic group of more
+than 36 785 340 elements split its graph into four Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_many_notes [Finite A] [IsAddCyclic A] {S : Finset A}
+    (large : 36785340 < Nat.card A) (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
+    (gen : AddSubgroup.closure (S : Set A) = ⊤) :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  obtain ⟨v, hv, st⟩ := exists_four_of_eight eight neg
+    (add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg)
+  have h : Four S (v 0) (v 1) (v 2) (v 3) :=
+    ⟨eight, neg, gen, hv 0, hv 1, hv 2, hv 3, st _ _ (by decide), st _ _ (by decide),
+      st _ _ (by decide), st _ _ (by decide), st _ _ (by decide), st _ _ (by decide)⟩
+  -- the step with the most classes first
+  rcases (by omega : (ix (v 1) ≤ ix (v 0) ∧ ix (v 2) ≤ ix (v 0) ∧ ix (v 3) ≤ ix (v 0)) ∨
+    (ix (v 0) ≤ ix (v 1) ∧ ix (v 2) ≤ ix (v 1) ∧ ix (v 3) ≤ ix (v 1)) ∨
+    (ix (v 0) ≤ ix (v 2) ∧ ix (v 1) ≤ ix (v 2) ∧ ix (v 3) ≤ ix (v 2)) ∨
+    (ix (v 0) ≤ ix (v 3) ∧ ix (v 1) ≤ ix (v 3) ∧ ix (v 2) ≤ ix (v 3))) with
+    ⟨l, m, n⟩ | ⟨l, m, n⟩ | ⟨l, m, n⟩ | ⟨l, m, n⟩
+  · exact h.of_max large l m n
+  · exact h.swap.of_max large l m n
+  · exact h.swap'.swap.of_max large l m n
+  · exact h.last.of_max large l m n
+
+end EightSteps
