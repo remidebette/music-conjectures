@@ -9,7 +9,7 @@ public import MusicConjectures.Paths.TwoStepsUp
 public import MusicConjectures.Paths.OneEvenStep
 public import MusicConjectures.Paths.RoundsThenZigzag
 public import MusicConjectures.Paths.TwoZigzags
-public import MusicConjectures.Paths.LeafTour
+public import MusicConjectures.Paths.EvenToursThreeLayers
 public import MusicConjectures.Paths.ShortLayersWrap
 public import MusicConjectures.Paths.ZigzagTours
 public import MusicConjectures.Paths.FillingStep
@@ -116,11 +116,10 @@ steps 46, 27, 81 and 135 on 4 968 notes, and the steps 40, 51, 629 and 731 on 2 
 they may all be in one class (`EightSteps.isHamiltonDecomposableInto_of_three_fill`). Example: the
 steps 52, 51, 2703 and 5355 on 10 608 notes.
 
-**`EightSteps.isHamiltonDecomposableInto_of_leafTour`** is for a step with an even number `n` of
-classes, when the others leave 3 classes, or a larger odd number, and generate `11 n` elements or
-more, none of the others being a multiple of the step. If `n` is 10 or less, `n²` and `6 n + 17`
-are enough. This is `LeafTour.lean`. Example: the steps 14, 21, 6 and 12 on 504 notes, with 14 as
-the step.
+**`EightSteps.isHamiltonDecomposableInto_of_evenTours`** is for a step with an even number `n` of
+classes, when the others leave 3 classes, or a larger odd number, and generate `6 n + 17` elements
+or more. The others may be multiples of the step. This is `EvenToursThreeLayers.lean`. Example: the
+steps 14, 21, 6 and 12 on 504 notes, with 14 as the step.
 
 Several of these conditions, with the theorems on few classes, on twin steps and on half steps, are
 enough on every note clock of more than 1 440 notes: this is `LargeNoteClocks.lean`.
@@ -832,28 +831,23 @@ theorem isHamiltonDecomposableInto_of_three_fill [Finite A] [IsAddCyclic A] [Dec
     (odd_or_odd_index gen eq) many size b2 c2 d2
 
 /-- **Eight neighbours on a note clock, an even number of tours and an odd number of layers**, 3 or
-more. The six steps other than `y` and `-y` are no multiples of `y`, one of them is twice an
-element, and they generate at least `11 n` elements, where `n` is the number of classes of `y`; if
-`n` is 10 or less, `n²` and `6 n + 17` elements are enough. -/
-theorem isHamiltonDecomposableInto_of_leafTour [Finite A] [IsAddCyclic A] [DecidableEq A]
+more. One of the six steps other than `y` and `-y` is twice an element, and the six generate at
+least `6 n + 17` elements, where `n` is the number of classes of `y`. -/
+theorem isHamiltonDecomposableInto_of_evenTours [Finite A] [IsAddCyclic A] [DecidableEq A]
     {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
     (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S)
     (even : Even (AddSubgroup.zmultiples y).index) (n4 : 4 ≤ (AddSubgroup.zmultiples y).index)
     (odd : Odd (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index)
     (m3 : 3 ≤ (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index)
     (half : ∃ x, x + x ∈ S \ {y, -y})
-    (size : min (AddSubgroup.zmultiples y).index 11 * (AddSubgroup.zmultiples y).index ≤
-      Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)))
-    (size' : 6 * (AddSubgroup.zmultiples y).index + 17 ≤
-      Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)))
-    (out : ∀ x ∈ S \ {y, -y}, x ∉ AddSubgroup.zmultiples y) :
+    (size : 6 * (AddSubgroup.zmultiples y).index + 17 ≤
+      Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A))) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
   obtain ⟨six, zeroL, negL, cycles⟩ := rest eight zero neg hy fun h =>
     add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg y hy (eq_neg_iff_add_eq_zero.1 h)
   rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
-  exact LayerStages.isHamiltonDecomposableInto_of_leaf_group
-    (fun h => zeroL (Finset.mem_coe.1 h)) negL rfl (closure_insert_rest gen y) even n4 odd m3 half
-    (by rw [Set.ncard_coe_finset, six]) size size' out cycles
+  exact LayerStages.isHamiltonDecomposableInto_of_even_group (fun h => zeroL (Finset.mem_coe.1 h))
+    rfl (closure_insert_rest gen y) even n4 odd m3 half size cycles
 
 /-- `s` **has the multiple** `y`: `y` is a multiple of `s`, neither `s` nor `-s`; the order of `s`
 is `u` times that of `y`, and there are at least `4 u - 2` more classes modulo `s` than elements in

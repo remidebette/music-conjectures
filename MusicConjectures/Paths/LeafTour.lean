@@ -37,6 +37,9 @@ more. Here `M` may be 3, and the layers have `11 n` elements or more.
   element, the graph of all eight splits into four Hamilton cycles. For `n ≤ 10` it is enough that
   the subgroup has `n²` elements and `6 n + 17`.
 
+`EvenToursThreeLayers.lean` has a stronger theorem: `6 n + 17` elements are enough for each `n`,
+and the six steps may be multiples of `a`.
+
 The proof does not rest on any preprint.
 -/
 
