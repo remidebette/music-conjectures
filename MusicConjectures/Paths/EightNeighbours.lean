@@ -7,13 +7,14 @@ public import MusicConjectures.Paths.SixNeighboursAll
 public import MusicConjectures.Paths.TwoTours
 public import MusicConjectures.Paths.OneJoins
 public import MusicConjectures.Paths.EvenOrderAnyIndex
+public import MusicConjectures.Paths.ManyClasses
 public import MusicConjectures.Paths.OddOrderStep
 public import MusicConjectures.Paths.OrderFourStep
 public import MusicConjectures.Paths.OrderThreeStep
 public import MusicConjectures.Paths.ThreeLayersSmall
 
 /-!
-# Eight neighbours: eight families of steps
+# Eight neighbours: ten families of steps
 
 The first: the steps split into two parts that each generate the group. The second: one step goes
 all round. The third: the multiples of one step have index 2, 3 or 4, and the others generate a
@@ -21,7 +22,8 @@ subgroup of even index that is not too small. The fourth: the same with index 3 
 other than the whole group. The fifth: the index of the multiples of one step is not larger than the
 odd index of the subgroup. The sixth: the others generate a subgroup with few elements. The seventh:
 one step has odd order, the others are in different classes modulo it, and there are enough classes.
-The eighth: the same for a step of order 4.
+The eighth: the same for a step of order 4. The ninth: the same for an even order. The tenth: the
+same for any order from 3 on, when there are enough classes.
 
 **`EightSteps.isHamiltonDecomposableInto_of_parts`**: a set of eight elements of a finite
 commutative group, without 0, holds the opposite of each of its elements. It splits into two parts
@@ -100,6 +102,13 @@ modulo 4, the steps (0, 1), (1, 0), (2, 0) and (3, 0) are such a set, with (0, 1
 `EvenOrderAnyIndex.lean`). On 192 notes, the steps 3, 8, 9 and 24 are such a set, with 24 as `y`, of
 order 8 and index 24. On 200 notes, so are the steps 4, 8, 10 and 25, with 25 as `y`, of index 25.
 
+**`EightSteps.isHamiltonDecomposableInto_of_many_classes`**: the same for any `y` that is not
+its own opposite, when it has enough classes for its order (`LiftedTours.EnoughClasses`): 54
+whatever the order, 45 if that is 17 more than the order, or fewer as in the theorems above
+(`ManyClasses.lean`). On 2848 notes, the steps 4, 8,
+12 and 89 are such a set, with 89 as `y`, of order 32 and index 89. On 534 notes, so are the steps
+2, 6, 12 and 89, with 89 as `y`, of order 6.
+
 With fewer classes, the orders 4, 5 and 6 are in `EightNeighboursFew.lean`. A step with two tours,
 when the others generate the whole group, is in `EightNeighboursTwoTours.lean`. A step with few,
 long tours, where the others may share classes, is in `EightNeighboursLongTours.lean`, and with any
@@ -113,8 +122,10 @@ Two pairs of steps that each generate a subgroup with two classes are in `Paired
 steps that generate the group and make two tours each, with two others that generate a subgroup with
 two classes, are in `PairedGenerators.lean`. The same with four tours or more, as many for each of
 the two steps, is in `EqualTours.lean`. Two even numbers of tours, which may differ, are in
-`EvenTours.lean`. Every note clock of at most 100 notes is settled in `EightNeighboursClocks.lean`,
-by a finite check.
+`EvenTours.lean`. Two steps with the same multiples, or one with half the multiples of the other,
+are in `TwinSteps.lean` and `HalfSteps.lean`. Every note clock of at most 100 notes is settled in
+`EightNeighboursClocks.lean`, by a finite check. Every note clock of more than 4 800 notes is
+settled in `LargeNoteClocks.lean`.
 
 These are parts of the case of eight neighbours of a question of B. Alspach (Research problem 59,
 *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4). Many sets of steps are in no
@@ -199,6 +210,22 @@ theorem circulantGraph_sdiff_pair {A : Type*} [AddCommGroup A] [DecidableEq A] {
   have h2 : w - v = -y ↔ v - w = y := by rw [← neg_sub v w, neg_inj]
   tauto
 
+/-- Two, four or six steps split the subgroup that they generate into one, two or three cycles. -/
+theorem isHamiltonDecomposableInto_closure {k : ℕ} (k0 : k ≠ 0) (k3 : k ≤ 3) {L : Finset A}
+    (card : L.card = 2 * k) (zero : 0 ∉ L) (neg : ∀ x ∈ L, -x ∈ L) :
+    IsHamiltonDecomposableInto (circulantGraph
+      {t : AddSubgroup.closure (L : Set A) | (t : A) ∈ (L : Set A)}) k := by
+  classical
+  set H := AddSubgroup.closure (L : Set A) with hH
+  have memH : ∀ x ∈ L, x ∈ H := fun x hx => AddSubgroup.subset_closure hx
+  have coe : {t : H | (t : A) ∈ (L : Set A)} = ((L.subtype (· ∈ H) : Finset H) : Set H) := by
+    ext t; simp
+  rw [coe]
+  exact isHamiltonDecomposableInto_of_le_three (T := L.subtype (· ∈ H)) k0 k3
+    (by rw [Finset.card_subtype, Finset.filter_true_of_mem memH, card])
+    (by simpa using zero) (fun x hx => by simpa using neg _ (Finset.mem_subtype.1 hx))
+    (by rw [← coe]; exact LayerStages.closure_preimage hH.symm)
+
 /-- The steps other than `y` and `-y`: there are six, without 0, with the opposite of each, and they
 split the subgroup that they generate into three cycles. -/
 theorem rest [DecidableEq A] {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S)
@@ -218,18 +245,8 @@ theorem rest [DecidableEq A] {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S
       (Finset.mem_sdiff.1 hx).2 (by simpa using neg₂ _ h)⟩
   have cardL : L.card = 6 := by
     rw [hL, Finset.card_sdiff_of_subset sub, Finset.card_pair ne, eight]
-  refine ⟨cardL, zeroL, negL, ?_⟩
-  classical
-  set H := AddSubgroup.closure (L : Set A) with hH
-  have memH : ∀ x ∈ L, x ∈ H := fun x hx => AddSubgroup.subset_closure hx
-  have six : (L.subtype (· ∈ H)).card = 6 := by
-    rw [Finset.card_subtype, Finset.filter_true_of_mem memH, cardL]
-  have coe : {t : H | (t : A) ∈ (L : Set A)} = ((L.subtype (· ∈ H) : Finset H) : Set H) := by
-    ext t; simp
-  rw [coe]
-  exact AlspachSix.isHamiltonDecomposableInto (S := L.subtype (· ∈ H)) six
-    (by simpa using zeroL) (fun x hx => by simpa using negL _ (Finset.mem_subtype.1 hx))
-    (by rw [← coe]; exact LayerStages.closure_preimage hH.symm)
+  exact ⟨cardL, zeroL, negL,
+    isHamiltonDecomposableInto_closure three_ne_zero le_rfl cardL zeroL negL⟩
 
 omit [Finite A] in
 /-- Without `-y`, the steps still generate. -/
@@ -521,6 +538,27 @@ theorem isHamiltonDecomposableInto_of_order_four [DecidableEq A] {S : Finset A}
   obtain ⟨six, -, negL, -⟩ := rest eight zero neg hy ne
   rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
   exact LiftedTours.isHamiltonDecomposableInto_of_step_of_order_four six negL four index out sep
+    (closure_insert_rest gen y)
+
+/-- **Eight neighbours, one step has enough classes**, and is not its own opposite. The six
+others are in six different classes modulo its multiples, none of them the class of 0. The graph
+splits into four Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_many_classes [DecidableEq A]
+    {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
+    (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S) (ne : y ≠ -y)
+    (index : LiftedTours.EnoughClasses (addOrderOf y) (AddSubgroup.zmultiples y).index)
+    (out : ∀ x ∈ S \ {y, -y}, x ∉ AddSubgroup.zmultiples y)
+    (sep : ∀ x ∈ S \ {y, -y}, ∀ x' ∈ S \ {y, -y}, x - x' ∈ AddSubgroup.zmultiples y → x = x') :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  have h0 : 0 < addOrderOf y := addOrderOf_pos y
+  have h1 : addOrderOf y ≠ 1 := fun h => zero (AddMonoid.addOrderOf_eq_one_iff.1 h ▸ hy)
+  have h2 : addOrderOf y ≠ 2 := fun h => ne (eq_neg_of_add_eq_zero_left (by
+    rw [← two_nsmul, ← h, addOrderOf_nsmul_eq_zero]))
+  rcases (by omega : addOrderOf y = 3 ∨ 4 ≤ addOrderOf y) with h | h
+  · exact isHamiltonDecomposableInto_of_order_three eight zero neg gen hy h out sep
+  obtain ⟨six, -, negL, -⟩ := rest eight zero neg hy ne
+  rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
+  exact LiftedTours.isHamiltonDecomposableInto_of_enough_classes six negL h index out sep
     (closure_insert_rest gen y)
 
 end EightSteps

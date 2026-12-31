@@ -696,8 +696,10 @@ bound beyond counting).
   `a - c` of at most one ordered pair of `S`, and an element of order 2 of at most two (`a - c`
   and `c - a`, since `a + a = c + c` is allowed): `N (N - 1) ≤ n + t - 2`. For `(ℤ / 8) ^ k`,
   `t = 2 ^ k`: at most 3, 8, 23, 64 elements for `k = 1, 2, 3, 4`. Counting in the classes
-  modulo a subgroup gives the same and no more: by the Cauchy–Schwarz inequality it says that
-  a set near the bound is spread evenly over the classes.
+  modulo a subgroup gives the same bound: by the Cauchy–Schwarz inequality it says that
+  a set near the bound is spread evenly over the classes. Since the numbers of elements in the
+  classes are integers it can exclude a little more, next to the bound only (below: 23 for
+  `k = 3`).
 - **The two notions differ here.** The table of searches above was computed with the strict
   notion, where the sums `a + a` are distinct too; its sets are Sidon sets in the sense of
   Babai and Sós, and its values stay lower bounds. With the notion of Babai and Sós itself, a
@@ -1101,6 +1103,115 @@ bound beyond counting).
   Theorem 4, p. 10). On the other side, no bound below `√n` is known for these groups: the count
   of differences, the count by classes above and the programs with two and three points all allow
   `√n`, and the arguments that exclude exact sizes need exact values of character sums.
+- **Sets written with formulas: curves, maps from a cube, tori.** Forey, Fresán and Kowalski show
+  that a curve, less the support of a modulus, is a Sidon set (or a symmetric one) in its
+  generalized Jacobian as soon as that group has dimension at least 2 (Theorem 1, p. 1), of size
+  about the order of the group to the power 1 over the dimension (p. 4); the classical sets of
+  size `√n` are the cases of dimension 2 (p. 5 for the line with a modulus of degree 3, where
+  characteristic 2 gives the Witt vectors of length 2, that is `(ℤ / 4) ^ k`). With `F` the field
+  of `q = 2 ^ k` elements, `(ℤ / 8) ^ k` is the group `W₃(F)` of Witt vectors of length 3, of
+  dimension 3, with coordinates `(x, y, z)` standing for `[x] + 2 [√y] + 4 [z ^ (1 / 4)]` (`[·]`
+  the Teichmüller lift) and the sum
+  `(x₁ + x₂, y₁ + y₂ + x₁ x₂, z₁ + z₂ + y₁ y₂ + x₁ x₂ (y₁ + y₂) + x₁ x₂ (x₁² + x₂²))`. In this
+  reading the Teichmüller set `(x, 0, 0)` is the curve, and `n ^ (1 / 3)` is what a curve gives
+  in dimension 3; a set of `√n` elements needs "dimension one and a half": for `k = 2 f`, three
+  parameters in the field `F₀` of `2 ^ f` elements. Tests (`scripts/sidon_formula_families.py`):
+  - *Maps of degree 3 from a cube.* A map from `(ℤ / 2) ^ a` to a group of exponent 8 that is a
+    polynomial in the sense of Tao and Ziegler takes, up to a translation, values of order 8 only
+    from degree 3 on (Lemma 1.7 (vi), p. 3). Such a map of degree at most 3 into `(ℤ / 8) ^ k` is,
+    up to a constant, `∑ aᵢ xᵢ + 2 ∑ bᵢⱼ xᵢ xⱼ + 4 ∑ cᵢⱼₗ xᵢ xⱼ xₗ` on the points with coordinates
+    0 and 1 (our own computation of the general form); the
+    Teichmüller set is one, with `a = k`. Modulo 2 it is linear, so its image, when it has
+    `2 ^ a` elements and meets every class, has `2 ^ (a - k)` elements in each class modulo 2: it
+    is a union of `2 ^ (a - k)` blocks with one element per class, and `√n` asks for
+    `2 ^ (k / 2)` blocks. For a map of degree 2 the second difference is a map `B(u, v)`, additive
+    in each variable, and a Sidon image needs `B(u, v) ≠ 0` for `u ≠ v` nonzero. As
+    `2 B(u, v) = B(2 u, v) = 0`, the values of `B` are elements of order 2, a group
+    `(ℤ / 2) ^ k`, and `v ↦ B(u, v)` has its kernel inside `{0, u}`: so `a ≤ k + 1` and the image
+    has at most `2 ^ (k + 1)` elements. For the blocks
+    `(x, λ x ^ (2 ^ e), μ x ^ (2 ^ m + 2 ^ n))` (mode `blocks`; the orbits of the Teichmüller
+    units with 0 are `e = 1`, `m = n = 1`): 52 of them are Sidon sets together with the
+    Teichmüller set for `k = 3`, 108 for `k = 4`, 586 for `k = 5`; no union of the Teichmüller set
+    with two of them is a Sidon set for `k = 3, 4`; for `k = 5` there are 15, all made of orbits
+    (the sets of 94 elements above), and none with three.
+  - *Four blocks given by formulas.* A coincidence between four different blocks, each a curve
+    `x ↦ (x, α(x), β(x))`, is a system of three equations in four unknowns of `F`: a curve, with
+    about `q` solutions expected unless it has none for a reason of its own. For orbits the
+    equations are homogeneous and the system has finitely many solutions up to scaling, which is
+    why three orbits can live together and each further one adds conditions that fail with a
+    probability bounded below.
+  - *Classes on a set with distinct sums.* Let `A` be a set of elements of `F` whose sums of two
+    are distinct, and take the elements `(x, y, f_x(y))` with `x` in `A` and `y` in a set `Y`.
+    The first coordinate of a sum then gives the two classes, and for `f_x(y) = h(y) + L(g(x), y)`
+    with `h` quadratic and `L` additive in each variable, a coincidence between two pairs with two
+    different classes on each side is a zero `M(σ, δ) = L(γ, δ)` with `δ ≠ 0`, where
+    `M(σ, δ) = σ δ + B(σ, δ)`, `B` the polar form of `h`, and `γ = g(x₁) + g(x₂)`; inside one
+    class it is a zero `M(σ, δ) = 0` with `σ ≠ 0`. When `Y` is a subspace `V` and the values of
+    `g` are a subspace `C`, the set has none of these coincidences exactly when the map
+    `(V ⊕ C) × V → F`, `((σ, γ), δ) ↦ M(σ, δ) + L(γ, δ)`, has no zero divisor, which forces
+    `dim V + dim C ≤ k`: at most `2 ^ k` elements again. (Our own argument. Mode `reduction`
+    builds the case `h = 0`, `L(γ, δ) = γ δ²`, `V = F₀`, `C = θ F₀` for `k = 4, 6, 8` and finds no
+    coincidence with two classes on both sides; the 1, 6 and 44 that it finds are between a pair
+    in one class and a pair in another, which the argument does not treat.) Without subspaces, a count of the differences
+    inside the classes allows at most `2 ^ (5 k / 4)` elements on `2 ^ (k / 2)` classes, and sets
+    in general position give `2 ^ k`.
+  - *Three parameters.* For `k = 2 f` the sets `{(x, y(x, w), z(x, w)) : x ∈ F, w ∈ F₀}` have
+    `2 ^ (3 k / 2)` elements. With `y` and `z` sums of three and four monomials `c xⁱ wʲ` and a
+    search on the coefficients and exponents that lowers the number of coincidences (mode
+    `families`), the fewest found are 413 for `k = 4` and 32 117 for `k = 6`, where a random set
+    of the same size has about 512 and 32 768: no family of this shape leaves the level of a
+    random set.
+  - *Groups of points over a fixed field.* `(ℤ / 8) ^ k` is also the group of the points of the
+    torus of dimension `k` over the field of 9 elements, and `(ℤ / 8) ^ (2 g)` that of the points
+    over the field of 49 elements of the `g`-th power of a supersingular elliptic curve with 64
+    points. The classical set `{(x, 1 - x)}` (7 elements for `k = 2`) is a line in the first.
+    There the field cannot grow, only the dimension: for `m` parameters the products
+    `ℓᵢ(t) ℓᵢ(u)` of `k` linear forms determine the pair `{t, u}` by linear algebra only when the
+    squares of the forms span the quadratic forms, `k ≥ (m + 1)(m + 2) / 2 - 1`, which gives
+    `9 ^ m` elements in a group of about `8 ^ (m² / 2)`; with about `2 m` forms the equations are
+    as many as the unknowns and nothing makes their solutions fewer than for a random set.
+    Eberhard and Manners list the genus 2 case (their Construction G, p. 14), of size about
+    `√n / 2`, and conjecture that a Sidon set of size `(1 - o(1)) √n` comes from a projective
+    plane on which the group acts (Conjecture 5.1, p. 10); an abelian relative difference set
+    with parameters `(q, q, q, 1)`, `q` even, exists only in a power of `ℤ / 4` (Zhou,
+    Theorem 1.1, p. 2).
+  - *Sum and product in a ring.* The sets `{(u, u)}` in `K* × K`, for a field `K` (the fourth of
+    the classical constructions listed by Eberhard and Manners, pp. 2–3), are Sidon sets because
+    a sum gives `u + v` and `u v`. For a ring `K` whose additive group is a power of
+    `ℤ / 8` a second way to write a sum is a zero `(t - u)(t - v) = 0`, and every such ring has
+    at least as many pairs `(a, b)` with `a b = 0` as it has elements (each `a` in the radical is
+    killed by at least as many elements as the residue ring has), so for a set that fills a
+    constant part of the units one expects at least the number of coincidences of a random set.
+
+  - *Codes over* `ℤ / 8`*.* A Sidon set of `(ℤ / 8) ^ k` is the set of columns of a check matrix
+    of a linear code over `ℤ / 8` with no word `(+1, +1, -1, -1)`; a code of minimum Lee distance
+    at least 5 is a special case, and a lattice packing of Lee spheres of radius 2 (Leung and
+    Zhou, p. 4), with `N ≤ 8 ^ (k / 2) / √2`. The longest linear code of this kind in the sources
+    checked is the one of the Teichmüller set (Ilyas and Yamada, Theorem 4, p. 9); Calderbank
+    and Sloane call the growth of the minimum Lee distance of the lifted BCH codes one of the
+    main unsolved questions (§4, p. 9). Codes that are not linear reach about `8 ^ (k / 2) / 3`
+    (the construction of Orlitsky, binary BCH codes read through the Gray code, as described by
+    Roth and Siegel, pp. 2 and 9 of the authors' version), so the count is of the right order for
+    codes without a check matrix; and no lattice tiles by these spheres in dimension 3 or more
+    (Leung and Zhou, Theorem 1.1, p. 3). Nothing found on linear codes of length a constant
+    times `8 ^ (k / 2)`, in either direction.
+    A binary Sidon set can be carried to `(ℤ / 8) ^ k` digit by digit, through a set `I` of
+    `ℤ / 8` and an injective map `φ` from `I` to a power of `ℤ / 2` such that `x + y = z + w`
+    implies `φ(x) + φ(y) = φ(z) + φ(w)`: the image of a Sidon set of `(ℤ / 2) ^ (2 k)` under the
+    inverse of `φ` on each digit is then a Sidon set. The largest such `I` have 4 elements, for
+    example `{0, 1, 3, 4}` with `φ` onto `(ℤ / 2) ²` (mode `digits`; two elements of the same
+    parity and a midpoint cannot all be in `I`), so two bits per digit out of three: `2 ^ k`
+    elements once more. No map loses nothing, because in `(ℤ / 2) ^ j` a coincidence
+    `a + b = c + d` also gives `a + c = b + d`, and in `ℤ / 8` it does not.
+
+  The common point: each construction that reaches `√n` elsewhere uses, at the last step, that a
+  product is zero only when a factor is (a field, or a map additive in each variable without
+  zero divisors). On `(ℤ / 8) ^ k` every ring has `2 · 4 = 0`, and a map without zero divisors
+  into `(ℤ / 2) ^ k` has a first variable of dimension at most `k`, which is `n ^ (1 / 3)`. The
+  one way out named by these tests is a family whose systems of coincidences have solutions
+  over a larger field only, as for the power functions `x ^ (2 ^ i + 1)` in `(ℤ / 2) ^ (2 k)`,
+  where the extra solutions exist only when `i` and `k` have a common factor; no such family
+  was found for `W₃`.
 - **The same search in `(ℤ / 2) ^ 4 × (ℤ / 3) ^ 4`.** In this group of 1296 elements, written
   `(ℤ / 6) ^ 4`, a Sidon set has at most 36 elements and 28 are known
   (`green31-mixing-testbed.md`). The search among unions of orbits
@@ -1122,7 +1233,8 @@ bound beyond counting).
   this kind there.
 - **Exact search.** A search of all sets that contain 0 and a given element of order 8 (every
   set of more than 8 elements can be moved to one) did not finish for the sizes 19 to 23 in
-  `(ℤ / 8) ^ 3` (90 seconds and 30 to 100 million nodes each): the maximum there is 21, 22 or 23.
+  `(ℤ / 8) ^ 3` (90 seconds and 30 to 100 million nodes each): the maximum there is 21 or 22
+  (23 is excluded by the class sizes, below).
   An estimate of the whole search by random descents (Knuth's method) gives about `3 · 10 ^ 16`
   nodes for 23 and more than `3 · 10 ^ 17` for 22: out of reach as it stands.
 - **A set of 22 has no symmetry of order 3 or 7.** A complete search among the sets that are
@@ -1132,11 +1244,77 @@ bound beyond counting).
   ring). This covers every map `x ↦ A x + b` of order 3 or 7, since the group of these maps has
   `512 · 168 · 2 ^ 18` elements, so its subgroups of order 3 are conjugate, and so are those of
   order 7. The set `T* ∪ 5 T* ∪ 6 T*` of 21 elements has both symmetries (and `x ↦ 5 x`). So a
-  set of 22 or 23 elements, if there is one, is kept only by a group of maps whose order is a
+  set of 22 elements, if there is one, is kept only by a group of maps whose order is a
   power of 2. The same search for two maps of order 2 (`x ↦ 5 x`, `x ↦ 3 x`) did not finish in
   9 minutes (19 and 15 elements reached); `x ↦ -x` keeps at most 2 elements.
+- **Class sizes exclude 23 for `k = 3`.** (Our argument, on paper and by enumeration; not in
+  Lean.) Let `m_x` be the number of elements of `S` in the class `x` of `G / 2 G = (ℤ / 2) ^ k`.
+  The ordered pairs of `S` whose difference is in the class `c` number `Σ_x m_x m_(x + c)`. For
+  `c ≠ 0` the `4 ^ k` elements of the class have order 8 and each is a difference once at most:
+  `Σ_x m_x m_(x + c) ≤ 4 ^ k`; for `c = 0`, `Σ_x m_x (m_x - 1) ≤ 4 ^ k + 2 ^ k - 2`
+  (`SidonClassCount.lean`). Their sum is the counting bound. For `k = 3` and `N = 23` the left
+  sides add to `23 · 22 = 506` and the right sides to 518: write `e_c ≥ 0` for what is missing in
+  the class `c`, so `Σ_c e_c = 12`. For `λ ≠ 0` in `(ℤ / 2) ^ 3` put
+  `f(λ) = Σ_x (-1) ^ (λ · x) m_x`, an odd integer since `N` is odd. Then
+  `f(λ) ^ 2 = Σ_c (-1) ^ (λ · c) Σ_x m_x m_(x + c) = 29 - Σ_c (-1) ^ (λ · c) e_c`, a number
+  between 17 and 41, so `f(λ) = ± 5` for each of the seven `λ`. Hence
+  `8 m_x = 23 + 5 t_x` with `t_x` a sum of seven signs: `t_x` is 5 or -3 and `m_x` is 6 or 1,
+  so three classes have 6 elements and five have 1, and `Σ_x m_x ^ 2 = 113`. But
+  `8 Σ_x m_x ^ 2 = 23 ^ 2 + 7 · 25` gives 88. So `(ℤ / 8) ^ 3` has no Sidon set of 23 elements in
+  the sense of Babai and Sós, and its maximum is 21 or 22. The enumeration of all lists of eight
+  class sizes agrees: none for 23, 18,188 for 22 (37 up to order, from `8, 2, 2, 2, 2, 2, 2, 2`
+  to `3, 3, 3, 3, 3, 3, 2, 2`), and for `k = 2` none for 9 (`scripts/sidon_class_profiles.py
+  classes`).
+- **The same count does not decide 22, and gives nothing for larger `k`.** One digit finer, with
+  the classes modulo `4 G` (at most `2 ^ k` ordered pairs for each class but 0, at most
+  `2 (2 ^ k - 1)` inside the classes), lists of class sizes exist for 22 elements (`finer 3 22`).
+  For `k = 5` a list of class sizes modulo 2 exists at the counting bound 181 (`find 5 181`):
+  the exclusion of 23 uses that only 12 differences may be missing. In general, for a set of
+  `c √n` elements and any subgroup `H`, the pairs counted in a class of `G / H` are on average
+  `c ^ 2` times what the class allows, whatever the size of `H`: for `c < 1` fixed these counts
+  have room at every scale, and passing to a subgroup or to a quotient does not help.
+- **In the literature.** Babai and Sós write that they know no class of groups where fewer than
+  about `√n` elements are forced (Remark 3.3, p. 105). The bound 23 for `(ℤ / 8) ^ 3` is the
+  count of differences (Bajnok, Proposition C.7, p. 152, for the strict notion), and which
+  powers of a cyclic group reach that count is asked there as an open problem (Problem C.22,
+  p. 155). The bounds found with a constant below that count sort the elements by the classes
+  of a subgroup, as above, in groups that are not abelian (Byrne and Tait, Propositions 5 and 6,
+  pp. 16 and 18). The exclusion of 23 by the class sizes was not found in the sources checked.
+- **What a proof of an upper bound below `c √n` would have to use** (our reading). (1) The three
+  digits: the cyclic group of order `8 ^ k`, `(ℤ / 4) ^ (3 k / 2)` and `(ℤ / 2) ^ (3 k)` (`k`
+  even) have the same order and Sidon sets of about `√n` elements, so an argument that does not
+  tell `(ℤ / 8) ^ k` from them fails. (2) More than pairs: every count of differences, with or
+  without characters, is satisfied by the numbers that a set of `0.01 √n` elements would give
+  (above, and the two-point and three-point programmes of `green31-exotic-directions.md`). (3) A
+  way to pass from a thin set to a full one: none was found. A product of two Sidon sets is not
+  a Sidon set (`(a, b) + (a', b') = (a, b') + (a', b)`), so a set of small density in one group
+  gives nothing in a power of it; and a Sidon set may be spread evenly over the classes of
+  every subgroup, so a set that is not spread gives no gain either.
+- **Other ways to a contradiction, tried and left.** (a) *Parity.* Where the sums of two
+  elements with a given sum of classes must fill a whole class of `4 G`, the sum of all of them
+  is the sum of all elements of `(ℤ / 2) ^ k`, which is 0: a condition without unknowns, of the
+  kind that forbids planar functions on groups of even order. It needs a class that is full, so
+  again a set next to the counting bound. For sets that are the image of `(ℤ / 2) ^ a` under a
+  map of degree at most 3 the coincidences are the solutions of `k` equations of degree 2 and `k`
+  of degree 3 in `4 a` unknowns; the divisibility of the number of solutions that follows
+  (Chevalley–Warning) is met by the `2 ^ (2 a)` solutions that are no coincidence. (b) *Digit by
+  digit.* Counting what the sum of two elements tells about them, one digit at a time, gives
+  the counting bound with equality allowed at each digit. (c) *The step from two digits to
+  three as a condition on the third digit.* For a set known modulo 4, the third digits
+  `z_a ∈ (ℤ / 2) ^ k` must make `z_a + z_b + z_c + z_d` differ from a carry for each coincidence
+  `a + b = c + d` modulo 4: conditions "not equal to", which a relation among them cannot
+  contradict when `k ≥ 2`, unless a whole class is filled as in (a). (d) *Sets given by one map of
+  degree 3 on a cube.* A search on the coefficients (`scripts/sidon_cube_degree3.cpp`) finds a
+  Sidon set for `a = k + 1 = 4` (16 elements, checked by a separate program) and stops at 1
+  coincidence for `a = k + 1 = 5`, 12 for
+  `a = k + 1 = 6`; for `a = k + 2` it stays at 361 (`k = 4`) and 797 (`k = 5`), where a random
+  set of that size has about 500 and 1000. The Teichmüller set with one translated copy `(1 + 2 c) T + g` of
+  it, an image of this kind with `a = k + 1`, is a Sidon set for no `c` and `g` when `k = 3, 4`
+  (`scripts/sidon_two_blocks.py`). The search is too weak to conclude: the question
+  whether such an image has at most `2 ^ (k + 1)` elements stays open, and would be a proof of
+  the obstacle for sets given by formulas.
 - **Reading.** In the three cases where the maximum is known or nearly known, it is at or near
-  the counting bound (3 of 3, 8 of 8, at least 21 of 23), so the small cases give no sign of an
+  the counting bound (3 of 3, 8 of 8, 21 or 22 of 23), so the small cases give no sign of an
   upper bound below `c √n`; and no argument beyond counting was found. Since the question allows
   `c = 0.01`, such an argument would have to hold far from the sets of full size, where the
   known obstructions (the relative difference sets of `green31-sidon-open-region.md`) say
@@ -1152,18 +1330,37 @@ Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
 `scripts/sidon_partial_symmetry.cpp`, `scripts/sidon_slice_pattern.cpp`, `scripts/sidon_orbit_unions.cpp`,
 `scripts/sidon_check_words.py`,
 `scripts/sidon_teichmuller_table.py`, `scripts/sidon_cube_orbits_shape.cpp`,
-`scripts/sidon_difference_family_blocks.py`, `scripts/sidon_translated_orbits.cpp`, `scripts/sidon_sum_slices.py`,
+`scripts/sidon_difference_family_blocks.py`, `scripts/sidon_translated_orbits.cpp`, `scripts/sidon_sum_slices.py`, `scripts/sidon_formula_families.py`,
+`scripts/sidon_class_profiles.py`, `scripts/sidon_cube_degree3.cpp`, `scripts/sidon_two_blocks.py`,
 `scripts/sidon_three_orbits_twist.py` (the twists `γ` of the second family) and
 `scripts/sidon_three_orbits_zero.py` (the pairs `(α, b)` of the family with 0).
 
 ## Sources
 
 - L. Babai, V. T. Sós, *Sidon sets in groups and induced subgraphs of Cayley graphs*, European J.
-  Combin. 6 (1985), 101–114: Proposition 4.1, p. 105 (the cube root bound).
+  Combin. 6 (1985), 101–114: Proposition 4.1, p. 105 (the cube root bound); Remark 3.3, p. 105
+  (no class of groups known where fewer elements are forced).
 - C. D. Godsil, W. Imrich, *Embedding graphs in Cayley graphs*, Graphs and Combinatorics 3
   (1987), 39–43: Theorem 3.1, p. 42 (the constants, and the one for abelian groups of odd order).
 - A. Forey, J. Fresán, E. Kowalski, *Sidon sets in algebraic geometry*, arXiv:2301.12878, p. 8
   (the cube root as the best general lower bound) and §8, question (3), p. 16.
+- A. Forey, J. Fresán, E. Kowalski, *Sidon sets in algebraic geometry* (the same paper): Theorem 1,
+  p. 1, the sizes, p. 4, the case of genus 0, p. 5.
+- S. Eberhard, F. Manners, *The apparent structure of dense Sidon sets*, Electron. J. Combin. 30
+  (2023), no. 1, arXiv:2107.05744: the classical constructions, pp. 2–3, Conjecture 5.1,
+  p. 10, Construction G, p. 14 (pages of the arXiv version).
+- T. Tao, T. Ziegler, *The inverse conjecture for the Gowers norm over finite fields in low
+  characteristic*, Ann. Comb. 16 (2012), 121–188, arXiv:1101.1469: Lemma 1.7 (vi), p. 3 (pages of
+  the arXiv version).
+- Y. Zhou, `(2ⁿ, 2ⁿ, 2ⁿ, 1)`*-relative difference sets and their representations*, J. Combin.
+  Des. 21 (2013), 563–584: Theorem 1.1, p. 2 (after Ganley, and Blokhuis, Jungnickel and Schmidt).
+- A. R. Calderbank, N. J. A. Sloane, *Modular and p-adic cyclic codes*, Des. Codes Cryptogr. 6
+  (1995), 21–35, arXiv:math/0311319: §4, p. 9 (pages of the arXiv version).
+- R. M. Roth, P. H. Siegel, *Lee-metric BCH codes and their application to constrained and
+  partial-response channels*, IEEE Trans. Inform. Theory 40 (1994), 1083–1096: pp. 2 and 9 of the
+  authors' version (Orlitsky's construction and its redundancy).
+- K. H. Leung, Y. Zhou, *No lattice tiling of* `ℤⁿ` *by Lee sphere of radius 2*, J. Combin. Theory
+  Ser. A 171 (2020), arXiv:1808.08520: Theorem 1.1, p. 3, and p. 4 (pages of the arXiv version).
 - N. Ilyas, M. Yamada, *Generalized extended Hamming codes over Galois ring of characteristic*
   `2 ^ n`, arXiv:1310.5225 (Gakuto Int. Ser. Math. Sci. Appl. 34 (2011), 139–150): Definition 6, p. 4
   (the check matrix), Theorem 4, p. 9 (minimum Lee weight 6).
@@ -1175,7 +1372,8 @@ Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
 - R. A. Duke, H. Lefmann, V. Rödl, *On uncrowded hypergraphs*, Random Structures Algorithms 6
   (1995), 209–212: Theorem 2, p. 210, Theorem 3, p. 211.
 - B. Bajnok, *Additive combinatorics: a menu of research problems*, arXiv:1705.07444,
-  Conjecture C.29, p. 157 (`c √n` for abelian groups of odd order).
+  Conjecture C.29, p. 157 (`c √n` for abelian groups of odd order); Proposition C.7, p. 152
+  (the count of differences); Problem C.22, p. 155 (the powers of a cyclic group that reach it).
 - J. Verstraëte, C. Wilson, *Independent sets in hypergraphs*, arXiv:2409.19908: Theorem 1,
   p. 2 (the theorem on hypergraphs with no cycle of length 3, whose proof the Lean follows).
 - I. Z. Ruzsa, *An infinite Sidon sequence*, J. Number Theory 68 (1998), 63–71: pp. 64–66 and

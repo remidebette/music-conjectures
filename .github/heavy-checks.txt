@@ -54,3 +54,8 @@ MusicConjectures.Paths.ClockLists.Notes92To96
 KnownResultsPaperLib.Combinatorics.Additive.SpectralEqualThirds.Pat33
 KnownResultsPaperLib.Combinatorics.Additive.SpectralEqualThirds.Pat35
 KnownResultsPaperLib.Combinatorics.Additive.SpectralEqualThirds.Pat37
+MusicConjectures.Paths.LayersAnyShift24
+MusicConjectures.Paths.LayersAnyShift26
+MusicConjectures.Paths.LayersAnyShift27
+MusicConjectures.Paths.LayersAnyShift28
+MusicConjectures.Paths.TourTable

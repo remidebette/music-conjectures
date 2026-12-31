@@ -515,6 +515,35 @@ theorem exists_tours_of_cycles (order : ∀ y : ℤ, y • s = 0 ↔ (m : ℤ) �
 
 end quotient
 
+/-- **One step gives one bundle**, if its class generates the quotient. -/
+theorem exists_tour_multiples [Finite A] {s u : A} (top : AddSubgroup.zmultiples (cls s u) = ⊤) :
+    ∃ c, Tour s (addOrderOf s) (AddSubgroup.zmultiples s).index (fun i => i • u) c := by
+  have c0 : ∀ {x : A}, cls s x = 0 ↔ x ∈ AddSubgroup.zmultiples s := fun {x} =>
+    QuotientAddGroup.eq_zero_iff x
+  have ord : addOrderOf (cls s u) = (AddSubgroup.zmultiples s).index := by
+    rw [← Nat.card_zmultiples, top, AddSubgroup.card_top]; rfl
+  have zero : ∀ i : ℤ, i • u ∈ AddSubgroup.zmultiples s ↔
+      ((AddSubgroup.zmultiples s).index : ℤ) ∣ i := by
+    intro i
+    rw [← ord, addOrderOf_dvd_iff_zsmul_eq_zero, ← c0]; rfl
+  obtain ⟨c, hc⟩ := (zero _).2 (dvd_refl _)
+  refine ⟨c, tour_step (fun y => addOrderOf_dvd_iff_zsmul_eq_zero.symm) hc.symm (fun x => ?_)
+    fun i => (zero i).1⟩
+  obtain ⟨i, hi⟩ : cls s x ∈ AddSubgroup.zmultiples (cls s u) := by rw [top]; trivial
+  refine ⟨i, c0.1 ?_⟩
+  change cls s x - i • cls s u = 0
+  simp only at hi; rw [hi, sub_self]
+
+/-- The edges of a bundle along one step. -/
+theorem graph_multiples {s u : A} {m d : ℕ} {c : ℤ} (hu : u ≠ 0) (hd : 3 ≤ d)
+    (T : Tour s m d (fun i => i • u) c) : graph s (fun i => i • u) = circulantGraph {u} := by
+  ext x x'
+  rw [step_adj hu]
+  obtain ⟨i, y, rfl⟩ := T.surj x
+  rw [graph_adj T hd]
+  simp only [pt, add_smul, sub_smul, one_smul]
+  rw [add_right_comm (i • u), sub_add_eq_add_sub]
+
 /-- **Two steps give two bundles.** Three steps `s`, `r`, `t` that generate the group, neither `2 r`
 nor `2 t` among the multiples of `s`: the edges of `r` and `t` are two bundles of tours modulo
 `s`. -/
@@ -566,30 +595,11 @@ theorem exists_tours [Finite A] {s r t : A} (gen : AddSubgroup.closure {s, r, t}
           · rcases e with h | h
             · rw [← h]; exact hr'
             · rw [← neg_neg (cls s t), ← h]; exact neg_mem hr'
-      have ord : addOrderOf (cls s u) = d := by
-        rw [← Nat.card_zmultiples, top, AddSubgroup.card_top, hN]
-      have zero : ∀ i : ℤ, i • u ∈ AddSubgroup.zmultiples s ↔ (d : ℤ) ∣ i := by
-        intro i
-        rw [← ord, addOrderOf_dvd_iff_zsmul_eq_zero, ← c0]; rfl
-      obtain ⟨c, hc⟩ := (zero d).2 (dvd_refl _)
-      refine ⟨c, tour_step order hc.symm (fun x => ?_) fun i => (zero i).1⟩
-      obtain ⟨i, hi⟩ : cls s x ∈ AddSubgroup.zmultiples (cls s u) := by rw [top]; trivial
-      refine ⟨i, c0.1 ?_⟩
-      change cls s x - i • cls s u = 0
-      simp only at hi; rw [hi, sub_self]
+      exact exists_tour_multiples top
     obtain ⟨c, T⟩ := key (u := r) (Or.inl rfl)
     obtain ⟨c', T'⟩ := key (u := t) (e.imp Eq.symm fun h => by rw [h, neg_neg])
-    have adj : ∀ {u : A} {c : ℤ}, u ≠ 0 → Tour s (addOrderOf s) d (fun i => i • u) c →
-        graph s (fun i => i • u) = circulantGraph {u} := by
-      intro u c hu T
-      ext x x'
-      rw [step_adj hu]
-      obtain ⟨i, y, rfl⟩ := T.surj x
-      rw [graph_adj T (by omega)]
-      simp only [pt, add_smul, sub_smul, one_smul]
-      rw [add_right_comm (i • u), sub_add_eq_add_sub]
-    have G₁ := adj r0 T
-    have G₂ := adj t0 T'
+    have G₁ := graph_multiples r0 (by omega) T
+    have G₂ := graph_multiples t0 (by omega) T'
     refine ⟨_, c, _, c', T, T', ?_, ?_⟩
     · rw [G₁, G₂, disjoint_left]
       intro x x' h h'

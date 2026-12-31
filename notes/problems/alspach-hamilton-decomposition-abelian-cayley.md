@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Id on Left to Solve | `alspach-hamilton-decomposition-abelian-cayley` (open, Lean statement `OMA.S_alspach_hamilton_decomposition_abelian_cayley.main`) |
-| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`). Four neighbours in every finite commutative group, and six when one step goes all round, proved in Lean (`KnownResultsPaperLib/Combinatorics/Graph/FourNeighboursAll.lean`, `DeanSix.lean`). Six neighbours on a note clock proved in Lean for every number of notes (`MusicConjectures/Paths/EvenNoteClock.lean`), and in every finite commutative group, steps equal to their own opposite included (`SixNeighboursAll.lean`, `AlspachSix.isHamiltonDecomposableInto`). Eight neighbours: only when the steps split into two parts that each generate the group, or when one step goes all round and the six others generate a subgroup of 19 elements or more, or of index 2 with 13 or more (`EightNeighbours.lean`); any even number when the number of elements is prime (`HamiltonUnion.lean`). Nothing sent |
+| State here | the hexagonal pads' decomposition proved in Lean (`MusicConjectures/Paths/HexTours.lean`, `isHamiltonDecomposition_hexNotes`, PaperLib's `IsHamiltonDecomposition`); the counts 126, 24, 14 306 and 171 888 computed only (`scripts/hamilton_tours.py`). Four neighbours in every finite commutative group, and six when one step goes all round, proved in Lean (`KnownResultsPaperLib/Combinatorics/Graph/FourNeighboursAll.lean`, `DeanSix.lean`). Six neighbours on a note clock proved in Lean for every number of notes (`MusicConjectures/Paths/EvenNoteClock.lean`), and in every finite commutative group, steps equal to their own opposite included (`SixNeighboursAll.lean`, `AlspachSix.isHamiltonDecomposableInto`). Eight neighbours on every note clock of more than 1 593 notes (`LargeNoteClocks.lean`) and of at most 100 (`EightNeighboursClocks.lean`); otherwise only in some cases, for example when the steps split into two parts that each generate the group, or when one step goes all round and the six others generate a subgroup of 19 elements or more, or of index 2 with 13 or more (`EightNeighbours.lean`); any even number when the number of elements is prime (`HamiltonUnion.lean`). Nothing sent |
 
 ## The question (our words; the site's brief)
 
@@ -245,7 +245,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     first squares avoids one more height. No computer search is used.
   - *Reach*: 4 260 more choices on note clocks of 9 to 100 notes, all with `k = 5`, 50 464 left. None in the other groups of
     9 to 72 elements, which are too small. The order 7 begins at 133 elements.
-  - *What this way does not give*: fewer than `3 k - 2` classes. The even orders are the next item.
+  - *What this way does not give*: fewer than `3 k - 2` classes, but for the item after the next one. The even orders are the next item.
 - **Eight neighbours, one step of even order 8 or more** (`EightNeighbours.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_even_step`): the same for `y` of even order `k ≥ 8`, when its multiples have index
   `3 k - 2` or more. Examples: steps 3, 8, 9, 24 on 192 notes, with `y = 24` of order 8; steps 4, 8, 10, 25 on 200 notes, with
@@ -265,7 +265,284 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Reach*: of the choices of four steps on a note clock, none of them all round, that no earlier theorem settles, in
     random samples: 95 of 452 on 720 notes, 162 of 397 on 5 040, 17 of 91 on 30 030, 36 of 126 on 55 440, 12 of 56 on 180 180
     and 4 of 25 on 720 720.
-  - *What this way does not give*: the order 6, and fewer than `3 k - 2` classes.
+  - *What this way does not give*: the order 6, and fewer than `3 k - 2` classes. The next item has a part of both.
+- **Eight neighbours, one step of order 3 or more and 54 classes or more** (`EightNeighbours.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_many_classes`): the same for any `y` that is not its own opposite, when its multiples have index
+  54 or more. The bound does not grow with `k`. Example: steps 4, 8, 12, 89 on 2 848 notes, with `y = 89` of order 32 and
+  index 89.
+  - *Few exchanges on the tree* (`ManyClasses.lean`): two of the three bundles have at most 8 exchanges each between classes of
+    their own, whatever their numbers of tours. These are between classes of a set `S` with 17 elements or fewer. With exchanges of
+    the first bundle they make a tree on the classes, the one of `ColumnRooms.lean`.
+  - *A stack for the other tours* (`TowerSquares.lean`): the exchanges of a stack are between three classes in a row along the
+    bundle, one at each height, in turn between the first two classes and between the last two. One of the two ways to start
+    keeps one tour of `y`. Heights can be left out two by two.
+  - *Which heights* (`NearbyHeights.lean`, `TowerBundles.lean`): the exchanges of the first bundle go up by one height from a class
+    to the next, until there are as many as tours, and then down and up in turn. So in each of the three classes they touch two
+    places next to one another, and the three classes give three pairs of neighbouring tours to avoid. The stack goes two tours at
+    a time; if it starts at the right tour, it leaves out 8 tours, or 9 if their number is odd, and the tree takes these. The three
+    classes are away from `S` and from the other stacks. For the first stack at most 3 · 17 = 51 places are bad. For the two others,
+    a class of `S` that comes after another one of `S` along the bundle counts once and not three times, and this makes room for
+    the stacks before, with 54 classes.
+  - *Reach*, in random samples as above, of what the other theorems leave: 50 of 235 choices on 5 040 notes, 43 of 74 on 30 030,
+    62 of 90 on 55 440, 33 of 44 on 180 180, 18 of 21 on 720 720, none on 720 notes.
+  - *Fewer classes* (`LiftedTours.EnoughClasses`, `LiftedTours.TwoStacks`): 45 are enough if there are at least 17 more than the
+    order `k` of `y`. Then the first bundle has an exchange in so many columns that it needs no stack, and room is left for the two
+    others. A bundle of `g` tours has 8 exchanges of its own on the tree, 9 if `g` is odd, and never more than `g`. If this is at
+    most `t` for every divisor `g` of `k`, then `4 t + 9` classes are enough, if there are at least `2 t - 1` more than `k`: 41 if
+    every divisor of `k` is even or at most 8, and 33 for the order 6. Examples with `y = 41` and `y = 33`: the steps 2, 6, 12, 41 on
+    656 notes, and 2, 6, 12, 33 on 198.
+  - *Steps that share a class*: the same numbers of classes are enough in the theorems below that ask for 54 classes modulo `s`
+    (`DoubledClass.lean`, `DoubledRows.lean`, `DoubledColumns.lean`, `DoubledSheet.lean`, `OneColumn.lean`, `EachGenerates.lean`,
+    `TwoInOneClass.lean`); the last one leaves out 14, 15 and 25 classes, where rows of 5 or 7 places are too few for its proof.
+  - *Reach of the two last items*, by a program: of the 5 002 choices of four numbers of classes left on the note clocks of 101 to
+    1 593 notes, they settle 2 021, and 2 981 are left (2 154 up to 500 notes, 753 from 501 to 1 000, 74 above). Its answers on these
+    2 021 were compared with the hypotheses of the theorems on 5 191 276 sets of steps, without a mistake.
+  - *A step of order 3 with two others in one class* (`OrderThreeShared.lean`,
+    `LiftedTours.isHamiltonDecomposableInto_of_shared_bundles`): the theorems on steps that share a class modulo `s`, but
+    `EachGenerates.lean`, now ask for order 3 or more, not 4. With order 3 there may be no tour to spare, and the first exchanges
+    need two classes in a row on one bundle, such that the neighbours of the first in a second bundle are not those of the other in
+    the third. Two steps in one class can make these the same, but not along an edge of the step `a` that is alone in its class,
+    unless `a` is `2 b` or `-2 b` up to a multiple of `s`; and then `b` reaches all classes, which `DoubledClass.lean` settles.
+    Example: the steps 531, 59, 9 and 522 on 1 593 notes, with `s = 531`.
+  - *Reach*, by the same program: of the 2 981 choices, 377 more are settled, and 2 604 are left (1 960 up to 500 notes, 617 from 501
+    to 1 000, 27 above). Its answers on these 377 were compared with the hypotheses on 696 542 sets of steps, without a mistake.
+  - *What this way does not give*: orders of 8 or more with fewer classes than that and fewer than `3 k - 2`; the order 6 with 13
+    to 32 classes; the order 7 with fewer than 19 classes; steps that share a class modulo `y`.
+  - *The order 6* (`OrderSixColumns.lean`): no tour is left for a stack, but for the first bundle, and the tree has less room.
+    The classes reached from the path are in a row along the bundle 2, and five marks among six given classes leave room,
+    whatever the order of the six around the bundle 0 (720 orders, a check by the kernel). Example: steps 2, 6, 12, 89 on
+    534 notes, with `y = 89` of order 6 and index 89. In the samples above this settles 26 more of 357 choices on 720 notes,
+    5 of 185 on 5 040, and none on the larger ones. The orders 3, 4, 5 and 7 come from the items before.
+- **Eight neighbours, two steps in one class** (`TwinSteps.lean`): two steps `s` and `y` with the same multiples
+  (`EightSteps.isHamiltonDecomposableInto_of_same_multiples`), or `y` with half the multiples of `s`, or a quarter, or one part in a
+  larger power of 2 (`EightSteps.isHamiltonDecomposableInto_of_pow_two_multiples`). For the two others, neither `2 r` nor `2 t` is among the multiples of
+  `s`, whose index is 3 or more. Nothing is asked of the size. Examples: steps 30, 42, 17, 20 on 102 notes; steps 45, 18, 8, 39 on
+  108 notes; steps 8, 32, 5, 6 on 160 notes.
+  - *Two bundles, two steps*: `r` and `t` make two Hamilton cycles of the classes modulo `s`, and each lifts to a bundle of tours. One
+    bundle takes `s`, the other `y`; each pair is a graph with four neighbours, and splits.
+  - *Half the multiples, or a quarter*: the bundle that takes `y` must have an odd shift. The two shifts have a known sum modulo 2. On a note clock
+    of `n` notes with `g` the greatest common divisor of `s` and `n`, this works when `r + t` is odd, or when `g`, `r` and `t` are.
+  - *Reach*, in random samples, of what the other theorems leave: 77 of 331 choices on 720 notes, 56 of 180 on 5 040, 8 of 31 on
+    30 030, 21 of 28 on 55 440. When the greatest common divisors of the steps with `n` are drawn first, so that steps with few tours are
+    not the only ones seen: 119 of 136 on 720 720 notes, 71 of 75 on 1 441 440, 44 of 47 on 3 603 600.
+  - *What this way does not give*: `y` with a third or less of the multiples of `s` (`StepInside.lean` does, below, when there are
+    many classes); `r` or `t` with its double among the multiples of
+    `s`.
+  - *Half the multiples, two even shifts* (`HalfSteps.lean`, `EightSteps.isHamiltonDecomposableInto_of_half`): no condition of parity,
+    when the index of the multiples of `s` is 9 or more and the order of `y` is 5 or more. Example: steps 9, 12, 16, 18 on 108 notes.
+    One bundle with `s` gives a Hamilton cycle and a cycle `K` that runs along two classes without a break, but for two edges one
+    above the other (`QuietSquares.lean`). The other bundle with `y` falls into two halves; the same two cycles are taken in each, and
+    `K` joins the two copies of each cycle by an exchange in one of the two classes (`TwoHalves.lean`). In the samples with the greatest
+    common divisors drawn first this leaves 6 choices instead of 17 on 720 720 notes, 2 instead of 4 on 1 441 440, 2 instead of 3
+    on 3 603 600.
+  - *Fewer tours than layers* (`FewerTours.lean`, `EightSteps.isHamiltonDecomposableInto_of_hasRoom`): `y` has `n ≥ 2` classes, the
+    six others generate a subgroup with `M` classes and 29 elements or more. If `n ≤ M - 3`, or `n ≤ M - 1` with `M` odd, a note clock is
+    settled, unless `n` is even and none of the six is twice a note. Example: steps 4, 5, 10, 15 on 180 notes. The parity is corrected
+    by an exchange at an edge whose two ends are passed in the same direction. The directions colour the places with two colours; the
+    first exchange is chosen so that this is not a proper colouring of one of the cycles.
+  - *Reach*: none of the choices drawn with the greatest common divisors first is left on 720 720, 1 441 440 and 3 603 600 notes
+    (6, 2 and 2 before). Drawn evenly: 1106 instead of 1225 on 720 notes, 166 instead of 175 on 5040, 12 instead of 20 on 30 030,
+    6 as before on 55 440. In those of the last two, each three of the steps generate a subgroup with few classes.
+  - *Two steps that go up together* (`TwoStepsUp.lean`, `EightSteps.isHamiltonDecomposableInto_of_goUpTogether`): the difference of
+    `x` and `x'` is in the subgroup `K` of the two other steps, so both lead from a layer of `K` to the same next one. If `x` has
+    `n ≥ 2` classes, `x'` has `n' ≥ 2`, and `K` has `n + n' + 7` or more and 29 elements or more, a note clock is settled, unless `n` or
+    `n'` is even and none of the four is twice a note. The gaps between layers are shared: the tours of `x` are joined in the first
+    ones, those of `x'` in the others. Example: steps 3, 14, 28, 87 on 630 notes.
+  - *Reach on large note clocks*: on six note clocks between 38 and 101 million notes, choices of steps that share a class were drawn.
+    Of 443 that no earlier theorem settles, this one settles 279. In 136 of the others there are such steps, but `K` has too few
+    classes; in 28 no two steps have their difference in the subgroup of the two others.
+  - *Joins in the same gap* (`SharedGaps.lean`): all the cycles of a layer join tours in each gap, at edges that share no end; the last
+    13 tours or fewer are joined by one cycle. So a step with `n ≥ 14` tours has room if the six others generate a subgroup with
+    `M ≥ (n + 27) / 3` classes (`LayerStages.isHamiltonDecomposableInto_of_shared_gaps`), and two steps go up together if `K` has
+    `(n + n' + 27) / 2` classes or more, with the same condition of parity. Examples: steps 21, 23, 42, 63 on 966 notes; steps 13,
+    32, 64, 429 on 2080. How many edges are free: the
+    places already used cut the cycle of a layer into as many pieces at most, so with more than twice as many tours as used places,
+    one more edge leads from a tour to another. Of the 443 choices above, 344 are now settled. In 40 of the 99 others an even number of tours meets three odd
+    steps; in 59 the subgroups have too few classes.
+  - *One even step, and a step that fills its layers alone* (`OneEvenStep.lean`,
+    `EightSteps.isHamiltonDecomposableInto_of_oneFills`): `y` has an even number `n` of tours; another step `b` generates alone the
+    subgroup of the six others, and so do the four that are left; this subgroup has 29 elements or more, and `M > n` classes. Then
+    a note clock is settled, even if none of the six is twice a note. Two numbers of classes without a common divisor: so `M` is
+    odd. With one exchange of each cycle in each of the `M - 1` gaps between layers, the number of tours would stay even. One
+    exchange more is made from the last layer back to the first, with the tour of `b`: it passes all its steps in the same direction,
+    and its copies stay in one piece because `M` is odd. Example: steps 2, 3, 9, 15 on 210 notes. This settles the 40 choices above;
+    59 of the 443 are left.
+  - *Few layers, but long ones* (`Zigzag.lean`, `ZigzagTours.lean`, `EightSteps.isHamiltonDecomposableInto_of_longLayers`): one cycle
+    makes nearly all the joins, in two gaps between three layers. Its edges go in the first gap and in the second one in turn, in the
+    order in which it passes them; if their number is even, its three copies stay in one piece. For a step with `n` tours over `M`
+    layers of `h` notes, this needs `h` to be about `6 n` or more, and `M ≥ 3` if `n` and `M` are odd, `M ≥ 4` and `n ≥ 11` if `M` is
+    even, or `M ≥ 5` if `n` is even, with a step among the others that is twice a note. Example: steps 3, 5, 9, 12 on 150 notes. This
+    settles 44 of the 59 choices left above; 15 of the 443 are left. In these, a zigzag would meet two layers only, or three with an
+    even number of tours, or layers that are too short.
+  - *A step that fills alone long layers, even two of them* (`AroundLayers.lean`, `FillingStep.lean`,
+    `EightSteps.isHamiltonDecomposableInto_of_fillsLongLayers`): `y` has `n ≥ 3` tours, even or odd; another step `b` generates alone
+    the subgroup of the six others, with `M ≥ 2` classes, and so do the four that are left. This subgroup has `5 n` notes or more, and
+    `3 n + 26` or more if `M` is not 2. The tour of `b` joins all tours but one in a zigzag in two gaps: the one before the last
+    layer, and the one from the last layer back to the first. So two layers are enough, where the zigzag above takes three. A part
+    of the tour of `b`, moved by `y`, is again a part of it; that is what keeps its copies in one piece. Example: steps 2, 4, 6, 9 on 108
+    notes. In any finite commutative group the same holds if `n` or `M` is odd.
+  - *A step that fills alone long layers, where the two last fill one half* (`KeptSteps.lean`, `KeptLayer.lean`,
+    `LayerStages.isHamiltonDecomposableInto_of_half_layers_group`): `y` has an odd number `n ≥ 3` of tours, `r` generates alone the
+    subgroup `H` of the six others, with `M ≥ 2` classes, and the two last steps, `b` and `c`, generate half of `H` and are no
+    multiples of `y`. `H` has `6 n` notes or more, and `3 n + 26` or more if `M` is not 2. `H` is itself two layers, and `r` goes from
+    one to the other: the two cycles of `b` and `c` in each half are joined by one exchange each, and the climbing cycle keeps all its
+    steps `r` but four. It then joins the tours as in the bullet above, from a start that these four places do not spoil. The two
+    exchanges start next to each other, on chords that do not cross; there are always two such chords, since if not both cycles
+    would lead equally far from every place, and have an edge in common. The last tour is joined with an edge of the two other cycles,
+    found by counting. It holds in any finite commutative group. Example: steps 9, 2, 4, 8 on 108 notes.
+  - *A step that makes two tours of each layer* (`KeptTwoTours.lean`, `LayerStages.isHamiltonDecomposableInto_of_two_tours_group`):
+    the same with `H` generated by `b` and `c` together, by neither of them alone, and `r` generating half of `H`. The exchange that
+    joins the two tours of `r` is the one of the step of index two with six neighbours (`IndexTwo.lean`), here used inside a layer.
+    The climbing cycle then keeps all its steps `r` but two. It holds in any finite commutative group, unless `b` alone and `c` alone
+    generate half of `H` too. Example: steps 9, 4, 6, 20 on 108 notes, with 4 as `r`.
+  - *Reach*, by the program used above for the order 3: of the 2 604 choices it left, the first of these two settles 207 and the
+    second 153 more, and 2 244 are left (1 709 up to 500 notes, 508 from 501 to 1 000, 27 above). Its answers on these 360 were
+    compared with the hypotheses on 966 171 sets of steps, without a mistake.
+  - *A step that is a multiple of another* (`StepInside.lean`, `EightSteps.isHamiltonDecomposableInto_of_multiple`), in any finite
+    commutative group: `y` is a multiple of `s`, of order 3 or more, twice each other step is outside the multiples of `s`, and the
+    index of these is at least the order of `s` plus `4 u - 2`, where the multiples of `s` are `u` times as many as those of `y`. One bundle with `s` gives a Hamilton cycle and a cycle `K` that runs
+    along `s` in many classes, with one gap in each, at a place that can be chosen (`ManyQuiet.lean`). The other bundle with `y`
+    falls into several parts, each the one before moved by `s` (`Tour.exists_parts` in `HalfSteps.lean`); the same two cycles are
+    taken in each, and `K` joins the copies, one class for each join (`ManyParts.lean`). Example: steps 48, 240, 3, 8 on 1200 notes.
+  - *Reach on a small number times a large prime*: the six note clocks above are products of small primes. Another sample took 13
+    note clocks of about 60 million notes, each a number from 4 to 42 times a prime. It gives 536 choices that no other theorem here
+    settles; this one settles 196. The others have a step of small order `s` and two steps in the same class modulo it, or three
+    steps in one small subgroup and a fourth that goes through its classes. These kinds exist for every large prime.
+  - *Two steps in one class modulo a third* (`DoubledClass.lean`, `EightSteps.isHamiltonDecomposableInto_of_doubled_class`), in any
+    finite commutative group: `s` has 54 classes or more, `b - c` is a multiple of `s`, `s` and `b` generate the group, and `2 a`,
+    `a - b` and `a + b` are no multiples of `s`. Modulo `s`, the class of `c` is a Hamilton cycle, and those of `a` and `b` make two
+    more, which have edges in common with it. The bundles above them have no common edge, and are joined as for six different
+    classes; for the orders 3 and 4 of `s`, the squares are chosen away from the common edges. Example: steps 100, 3, 1, 101 on 400
+    notes. In the sample above this settles 137 of the 160 choices of this kind. The others have a class of `b` that does not
+    generate the quotient, for example steps 15 000 085, 6 000 034, 4 687 290 and 10 312 795 on 60 000 340 notes: 5 divides `b`.
+  - *The same, in rows* (`DoubledRows.lean`, `EightSteps.isHamiltonDecomposableInto_of_doubled_rows`), when the class of `b` does not
+    generate the quotient. The classes modulo `s` make `g` rows of `q` classes, along `b`, and `a` goes from row to row. Each row gets a
+    sign. Two ways go once along each row, one with `b` and one with `c`, backwards or forwards as the sign says; the third way takes the
+    steps that are left. It meets every class once if the sum `n` of the signs is prime to `q - 2`, and the rows close if `g a - n b` is a
+    multiple of `s`. So it is enough that `s` has order 4 or more and 54 classes or more, that `g` and `q` are 3 or more, and that there is
+    such an `n = g - 2 u` from `-g` to `g`. For an odd `q` there is one when `g` is `q (q - 2)` or more. Example: steps 300, 1, 60 and 360
+    on 1200 notes, 60 rows of 5 classes. In the sample above this settles 99 of the 203 choices that were left. Of the 104 others, 81 have
+    three steps in a subgroup of 18 to 42 notes, and 23 have few rows (2 to 5) that are long.
+  - *The same, in columns* (`DoubledColumns.lean`, `EightSteps.isHamiltonDecomposableInto_of_doubled_columns`), for few classes in a
+    column along `a`. The classes modulo `s` make `Q` columns of `G` classes, and `b` and `c` go from column to column. Each column gets a
+    sign. The first way goes on with `b`, but turns along the column instead of entering the place 0; the second does so with `c` and
+    the place 1; the third enters each column at these two places only. The first two have `G - 1` strands, which turn by the sum `n` of
+    the signs, and the third has two, which change places in each column. So it is enough that `Q` is odd, that `n` is prime to `G - 1`,
+    and that `Q b - n a` is a multiple of `s`, with `G` and `Q` 3 or more, `s` of order 4 or more and 54 classes or more. For an odd `G`
+    there is such an `n` when `2 Q` is `G (G - 1)` or more. Example: steps 93, 62, 15 and 201 on 372 notes, 31 columns of 3 classes.
+    In the two samples counted below, this settles 45 of the 76 choices that are left. In 21 of the 31 others, `a` generates the
+    quotient, so that there is one column only (next bullet); in 8, three steps are in a subgroup of 14 to 20 notes and the parity is wrong; in 2, `Q`
+    is even.
+  - *The same, when `a` reaches every class* (`OneColumn.lean`, `EightSteps.isHamiltonDecomposableInto_of_one_column`). The `g q` classes
+    modulo `s` are the places of one long circle along `a`, and `b` and `c` are `g T` places on, so each makes `g` circles of `q` places. A
+    stack of `g - 1` squares, one between each circle of `b` and the next, joins these circles into one, by exchanging two edges along
+    `b` and two along `a` in each square. A second stack, beside the first, does so for `c`. The squares alternate between two columns
+    `T` apart, and the long circle along `a` then stays in one piece. So each class has two edges of each of three colours, and each
+    colour joins all classes. Conditions: `s` of order 4 or more and 54 classes or more, `T` prime to `q`, `g ≥ 2`, `q ≥ 8`,
+    `2 T ≤ q - 2`, and `T ≥ 2`, or 1 if `g` is even. Example: steps 91, 122, 105 and 287 on 364 notes, with `g = 7`, `q = 13`, `T = 3`.
+    This settles the 21 choices of the bullet above; 10 are left in the two samples.
+  - *Three steps in a small subgroup* (`EightNeighboursSmallLayers.lean`, `EightSteps.isHamiltonDecomposableInto_of_few_notes`): three
+    steps generate a subgroup of 28 notes or fewer, with `m ≥ 2` classes, and the fourth step goes through these classes and makes `k`
+    tours, at most `3 m - 2`. Up to 18 notes this was known here, with one certificate for each shift, but for one case (next bullet).
+    For 19 to 28 notes a certificate serves every shift with the same `k ≥ 2`
+    (`LayersAnyShift.lean`): the exchanges of the base join the `k` tours whatever the shift is. A search found one for each of the 283
+    choices of three steps up to a unit, each `k` and each parity of `m`, with as few gaps as can be. Example: steps 21, 40, 80 and 120
+    on 840 notes. In two new samples, 19 973
+    choices on large note clocks (about 60 000 000 notes, a multiple of a small number), older theorems leave 994. A step that is a
+    multiple of another settles 296 of them, two steps in one class 257, the rows 211 and the small subgroups 154: 76 are left. A program
+    counts this from the conditions of the theorems; it is no proof.
+  - *The same, three odd steps* (`OddStepLayers.lean`, `LayerStages.settlesOdd_of`): `m` is odd, and the even notes of the subgroup hold
+    the shift `m y` and none of the three steps. Then parity forbids one exchange for each tour in each gap between two layers: the
+    steep steps cannot end as one tour. One exchange more, from the last layer back to the first and at an edge that the first tour
+    runs the same way in both, joins the two steep tours that are left. A search found this for all 27 choices of three odd steps on
+    12 to 28 notes up to a unit, and every even `k`. Example: steps 2, 89, 267 and 445 on 1246 notes.
+  - *Another sample.* 556 254 choices on note clocks of 60 to 69 million notes, most of them a small number times one or two large
+    primes; some have one, two or three steps of small order. The theorems above leave 5. In each of the 5, two steps are in one class
+    modulo a step of order 4 or 6, and the next bullet settles them. A program counts this from the conditions of the theorems; it is
+    no proof.
+  - *Two steps in one class, on a sheet* (`DoubledSheet.lean`, `EightSteps.isHamiltonDecomposableInto_of_doubled_sheet`). As above,
+    `s` has order 4 or more and 54 classes or more, and `b - c` is a multiple of `s`. The classes modulo `s` make `g` rows of `q` places
+    along `b`, and `a` goes from row to row; it makes `h` circles, where `h` is the number of classes of the subgroup of `s` and `a`.
+    Start from the rows of `b`, those of `c` and the circles of `a`. A square with two edges along `b` and two along `a` exchanges its
+    edges between two of the three colours and joins two circles of each. Three patterns of squares join everything: for an odd `g ≥ 3`
+    and `h ≥ 5` (`JoinedSheetOdd.lean`), for an even `g ≥ 4` and an odd `h ≥ 5`, and for `g = 2` and an odd `h ≥ 3`
+    (`JoinedSheetEven.lean`). They stay in the first `h` columns, so it does not matter how the rows close up. The case where `g`
+    and `h` are both even is not treated; it does not occur on a note clock. Example: steps 90, 5, 6 and 96 on 360 notes, `g = 6` and `h = 5`.
+    For `h ≤ 4` see the next bullet.
+  - *Two steps in one class, the other cases* (`TwoInOneClass.lean`, `EightSteps.isHamiltonDecomposableInto_of_two_in_class`). For four
+    circles of `a` or fewer, the squares stay in the first 5 or 6 columns, and a circle may pass this strip several times
+    (`FirstReturn.lean`, `JoinedSheetStrip.lean`). Five patterns are enough (`JoinedSheetFew.lean`): for 2 or 4 circles, for 3 circles or
+    a shift by one place, and for a shift by two places. With the theorems above, this settles the whole kind on a note clock, if `s`
+    has order 3 or more and 54 classes or more and `2 a`, `2 b`, `a - b` and `a + b` are no multiples of `s`, but for one case: rows of
+    `q = 4` places, unless `g` and `h` are both odd. In that case a program finds no three Hamilton cycles on the classes for `g` from 3
+    to 7, so another method is needed. Example: steps 99, 2, 9 and 108 on 396 notes, `g = 9`, `q = 11` and `h = 1`.
+  - *Three steps that each generate the quotient* (`EachGenerates.lean`, `EightSteps.isHamiltonDecomposableInto_of_each_generates`):
+    `s` has order 4 or more and 54 classes or more, and it generates the group with `a`, with `b` and with `c`. The three may be in one
+    class. The bundles of tours have no common edge in the group, and this is all that the theorems on bundles ask. Example: steps
+    88, 1, 89 and 177 on 1408 notes.
+- **Eight neighbours on every note clock of more than 1 440 notes** (`LargeNoteClocks.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_many_notes`; for any finite cyclic group). Nothing is asked of the steps, only that they
+  reach all notes.
+  - *How*: take the step `a` with the most classes. If it has 54 or more, look at the three others modulo `a`. A step that is a
+    multiple of `a`, or whose double is, has as many classes as `a`, or half as many, since no step has more. So few shapes are
+    possible, and each is in one of the theorems above. The proof is a table of cases with divisors only (`StepIndices.lean` puts the
+    conditions of the theorems in these words).
+  - *The two cases that took a new look*: three steps with `4 M`, and `M`, `2 M` or `3 M` classes, where the last step takes the place
+    of `a` if it has too many tours for these; and a step of order 3 with two others in one class, for which see
+    `OrderThreeShared.lean` above.
+  - *Checked first by program*: the table was run on 14 million choices, many made to meet its rare cases, before it was written in
+    Lean.
+  - *All steps with 53 classes or fewer* (`TourTable.lean`, `Four.of_few_tours`): the conditions of the theorems still hold when
+    there are more notes. So for each choice of four numbers of classes it is enough to check the least number of notes above 1 440
+    that they allow: 311 882 choices, checked by the kernel. Two steps without a common divisor carry the two others in nearly every
+    case. If no two do, three steps leave long layers for the last one.
+    For that least number itself, but not for more notes, a step with 45 classes or more, and at least 17 more than its order, is
+    also used, and layers of 28 notes or fewer.
+  - *Three layers and an even number of tours* (`EvenToursThreeLayers.lean`,
+    `EightSteps.isHamiltonDecomposableInto_of_evenTours`): the last step has `n` classes, `n` even and 4 or more, the three others
+    leave an odd number of layers, 3 or more, generate `6 n + 17` notes or more, and one of them has an even number of classes. They
+    may be multiples of the last step. Three layers have three gaps, one for each cycle, and an even number of tours needs one
+    exchange more. A cycle has room for it, unless all its joins lead from one colour of the tours to the other, for some colouring
+    with two colours. If that happens for the three cycles, a second cycle has an edge between two tours of one colour of the first.
+    It joins them there, and makes one more join elsewhere. The first cycle can go around that edge, but for one step, which is put
+    in the other gap. Examples: the steps 14, 21, 6 and 12 on 504 notes; and 4, 6, 9 and 12 on 180 notes, where 12 is a multiple
+    of 4. `LeafTour.lean` has an earlier proof, for `11 n` notes and
+    no multiples.
+  - *Five, seven or nine tours, an even number of layers* (`FewToursEvenLayers.lean`,
+    `EightSteps.isHamiltonDecomposableInto_of_fewToursEvenLayers`): the last step has `n` classes, `n` odd and 5 or more, the three
+    others generate `h` notes and leave an even number of layers, 4 or more, with `h > 40` and `h ≥ 6 n - 1`, and at most one of the
+    three is a multiple of the last step. The three cycles make one exchange each in the last gap, at places that do not touch. The
+    earlier proof found these places by counting tours, and needs 11 of them; here the edges between two tours are counted. If one
+    of the three steps is a multiple of the last one, one of the exchanges waits until a single tour is left, and then changes
+    nothing. Example: the steps 9, 30, 20 and 140 on 1800 notes.
+  - *Where the bound comes from*: on 1 440 notes no theorem used here applies to the steps 45, 40, 24 and 2. The step 45 has 45
+    classes and order 32, so 4 classes too few. The step 2 makes 2 tours
+    only, but the three others reach all notes, so there are no layers to join them in.
+  - *More tours than three cycles can join* (`RoundsThenZigzag.lean`, `EightSteps.isHamiltonDecomposableInto_of_rounds`): three
+    cycles join a part of the tours in the last gaps, and one cycle joins the others in a zigzag in the two first gaps. Example:
+    the steps 37, 74, 111 and 85 on 15 725 notes.
+  - *Short layers, 5 or more* (`FreshPath.lean`, `ShortLayers.lean`, `TwoZigzags.lean`,
+    `EightSteps.isHamiltonDecomposableInto_of_shortLayers`): no other step is a multiple of the last step `y`, and the layers have
+    65 notes or more. With `n` tours and `M` layers it is enough that both are odd, `n ≥ 15` and `M ≥ 5`; or that only `M` is even,
+    `n ≥ 17` and `M ≥ 6`; or that only `n` is even, `n ≥ 14`, `M ≥ 5` and one of the six is twice a note. The number of tours has no
+    upper limit, unlike with long layers. One cycle joins the tours in a zigzag in the two first gaps, but for 8 or 9 of them, which
+    it joins in a second zigzag in the two gaps that follow. Layers of 29 to 64 notes are enough if there are 11 of them or a few
+    more. Example: the steps 33, 5, 10 and 15 on 495 notes.
+  - *Steps in one class* (`FreshPath.lean`): in this theorem the other steps may share classes modulo `y`, if `y` has a few classes
+    more (25 are always enough). The two cycles that begin need a path over three tours each, away from the tours already joined.
+    There are few of these, each next to few others, so with enough tours one is next to none of them. The cycle passes there, and
+    the path is where it reaches a third tour. Example: the steps 22, 20, 90 and 5 on 330 notes, where 20 + 90 is a multiple of 22.
+  - *Short layers that one step fills alone* (`ShortLayersWrap.lean`,
+    `EightSteps.isHamiltonDecomposableInto_of_filledShortLayers`): the same when none of the six is twice a note. The last step has
+    17 tours or more, or 15 or more if the layers are an odd number; another step generates alone the subgroup of the six, and so do
+    the four that are left. For an even number of tours, one exchange more is made from the last layer back to the first, as for
+    *One even step* above; it joins two tours, and an odd number is left. The step that generates alone may be in the class of
+    another one; so may the two last if the last step has classes enough. Examples: the steps 46, 27, 81 and 135 on 4 968 notes, and
+    40, 51, 629 and 731 on 2 040 notes, where 51 + 629 and 731 - 51 are multiples of 40.
+  - *Three steps that each fill the layers* (same file, `EightSteps.isHamiltonDecomposableInto_of_three_fill`): then the three may all
+    be in one class modulo the last step. Example: the steps 52, 51, 2703 and 5355 on 10 608 notes, where 2703 and 5355 are 51
+    modulo 52.
+  - *Not covered*: note clocks of 101 to 1 440 notes, when no theorem above applies, and groups that are not cyclic.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
   six others are in six different classes modulo `y`, none of them the class of 0, and there are 13 classes or more. With four
   heights only in each class, the exchanges are chosen in another order.
@@ -503,7 +780,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *How the lists were found*: by a random search (`scripts/alspach_note_clocks.py`, `.c`). With squares that never share an edge
     the search always succeeded, on 9 821 choices; 11 873 others are multiples of these by a unit.
   - *Reach*: the 15 993 choices on 9 to 100 notes that the theorems above left. None is left there.
-  - *Not covered*: note clocks of more than 100 notes, when no theorem above applies.
+  - *Not covered*: note clocks of 101 to 1 440 notes, when no theorem above applies.
 - **The small groups**, by computer: the theorems above except the last nine leave 19 choices in 5 groups up to 16 elements, 7 up to
   symmetry of the group; 450 in 14 groups up to 24 elements, 97 up to symmetry; 3 356 in 26 groups up to 32 elements, 223 up to
   symmetry. Steps equal to their own opposite are not counted. A list of small groups alone would not finish the

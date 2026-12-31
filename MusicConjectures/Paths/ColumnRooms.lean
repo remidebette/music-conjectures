@@ -15,7 +15,8 @@ on the bundle 0.
   step.
 * `Stem.room_two_half`: at most half as many in the bundle 2.
 * `exists_five`: the marks when both bundles have `m` tours.
-* **`exists_columns`**: the columns, for `m ≥ 8` and at least `3 m - 2` classes.
+* `Stem.exists_columns`: the columns from a path, the classes reached from it and the marks.
+* **`exists_columns`**: the columns, when there are enough classes for the numbers of squares.
 -/
 
 @[expose] public section
@@ -541,22 +542,74 @@ end five
 
 /-! ### The columns -/
 
-/-- **The columns**, for an odd number of classes, `3 m - 2` or more, with `m ≥ 8`: a tree `K`, and
-one more column `q₀` of the bundle 0 between two classes of the same colour. -/
-theorem exists_columns {μ : Fin 3 → Equiv.Perm Q} (round : ∀ r, Round (μ r))
-    (move : ∀ r q, μ r q ≠ q) (odd : Odd (Fintype.card Q)) {m g₁ g₂ : ℕ} (h8 : 8 ≤ m)
-    (hm : 3 * m ≤ Fintype.card Q + 2) (p1 : 0 < g₁) (p2 : 0 < g₂) (d1 : g₁ = m ∨ 2 * g₁ ≤ m)
-    (d2 : g₁ = m ∧ g₂ = m ∨ 2 * g₂ = m ∨ 3 * g₂ = m ∨ 4 * g₂ ≤ m) :
-    ∃ (K : Fin 3 → Finset Q) (q₀ : Q) (κ : Q → Bool), q₀ ∉ K 0 ∧
+/-- **The columns from the marks.** If marks can be chosen, for any first class, such that `P` holds
+for the numbers of squares of the bundle 0 in each class, then there are a tree `K` and one more
+column `q₀` of the bundle 0 with `P`. -/
+theorem Stem.exists_columns {μ : Fin 3 → Equiv.Perm Q} {R N : Finset Q} {o : Q} {idx' : Q → ℕ}
+    {k : ℕ} (T : Stem μ R N o idx' k) (round : Round (μ 0)) (move : ∀ r q, μ r q ≠ q)
+    (hk : k ≤ Fintype.card Q) {P : (Q → ℕ) → Prop}
+    (marks : ∀ z₀ ∈ R ∪ N, ∀ idx, Numbered (μ 0) z₀ idx → ∃ Y Z, Marks idx Y Z ∧ Y ⊆ R ∪ N ∧
+      ∀ a, Few a (R ∪ N) Y Z → P a) :
+    ∃ (K : Fin 3 → Finset Q) (q₀ : Q), q₀ ∉ K 0 ∧
       (⨆ r, cols (μ r) (K r)).IsTree ∧ ∑ r, (K r).card + 1 = Fintype.card Q ∧
-      (∀ r, ∀ q ∈ K r, κ q ≠ κ (μ r q)) ∧ κ q₀ = κ (μ 0 q₀) ∧
+      (Odd (Fintype.card Q) → ∃ κ : Q → Bool,
+        (∀ r, ∀ q ∈ K r, κ q ≠ κ (μ r q)) ∧ κ q₀ = κ (μ 0 q₀)) ∧
+      K 1 = (R.erase o).image (μ 1).symm ∧ K 2 = N.image (μ 2).symm ∧
+      (K 1).card + 1 = k ∧ (K 2).card = N.card ∧
+      (∀ q ∈ K 1, q ∈ R ∪ N ∧ μ 1 q ∈ R ∪ N) ∧ (∀ q ∈ K 2, q ∈ R ∪ N ∧ μ 2 q ∈ R ∪ N) ∧
+      P (endsAt (μ 0) (insert q₀ (K 0))) := by
+  obtain ⟨z₀, hz, all⟩ : ∃ z ∈ R ∪ N, Odd (Fintype.card Q) → ∀ (idx : Q → ℕ) (up : Q → Bool),
+      Dir (μ 0) (R ∪ N) z idx up → ∃ κ : Q → Bool,
+        (∀ r, ∀ q ∈ colSet μ R N o up r, κ q ≠ κ (μ r q)) ∧ κ ((μ 0).symm z) = κ z := by
+    by_cases odd : Odd (Fintype.card Q)
+    · obtain ⟨z, hz, h⟩ := T.exists_same_ends round odd hk move
+      exact ⟨z, hz, fun _ idx up D => (h idx up D).2⟩
+    · exact ⟨o, Finset.mem_union_left _ T.mem_o, fun h => absurd h odd⟩
+  obtain ⟨idx, num⟩ := round.exists_numbered z₀
+  obtain ⟨Y, Z, M, sY, ok⟩ := marks z₀ hz idx num
+  obtain ⟨up, D, F⟩ := M.exists_dir num hz sY
+  obtain ⟨tree, sum⟩ := T.isTree D hk move
+  obtain ⟨-, c1, c2⟩ := T.card_colSet D hk
+  have n0 : (μ 0).symm z₀ ∉ colSet μ R N o up 0 := fun h => by
+    have last : ∀ q, μ 0 q = z₀ → ¬ idx q + 1 < Fintype.card Q := fun q e h => by
+      have := num.succ q h
+      rw [e, num.zero] at this; omega
+    rcases mem_arcCols.1 h with ⟨h1, h2⟩ | ⟨h1, -⟩
+    · exact last _ (by simp) (D.next _ h1 h2).1
+    · exact h1 (by simpa using hz)
+  refine ⟨colSet μ R N o up, (μ 0).symm z₀, n0, tree, sum, fun odd => ?_, rfl, rfl, c1, c2,
+    fun q hq => ?_, fun q hq => ?_, ok _ F⟩
+  · obtain ⟨κ, prop, same⟩ := all odd idx up D
+    exact ⟨κ, prop, by rw [Equiv.apply_symm_apply]; exact same⟩
+  · have h := Stem.mem_one.1 hq
+    have h' := T.symm_mem h.2 h.1
+    rw [Equiv.symm_apply_apply] at h'
+    exact ⟨Finset.mem_union_left _ h', Finset.mem_union_left _ h.2⟩
+  · have h := Stem.mem_two.1 hq
+    have h' := T.cl _ h
+    rw [Equiv.symm_apply_apply] at h'
+    exact ⟨h', Finset.mem_union_right _ h⟩
+/-- **The columns**: a tree `K`, and one more column `q₀` of the bundle 0, between two classes of
+the same colour if the number of classes is odd. The bundles 1 and 2 get `g₁ - 1` and `g₂ - 1`
+columns, with room for squares with `g₁` and `g₂` labels, and `j` places for each label. All of
+them are between classes of a small set `S`. -/
+theorem exists_columns {μ : Fin 3 → Equiv.Perm Q} (round : ∀ r, Round (μ r))
+    (move : ∀ r q, μ r q ≠ q) {m g₁ g₂ : ℕ} (h8 : 8 ≤ m) (p1 : 0 < g₁) (p2 : 0 < g₂)
+    (hm : 2 * g₁ + 5 ≤ Fintype.card Q) (hm' : g₁ + g₂ ≤ Fintype.card Q + 1)
+    (le : g₂ ≤ g₁) (d1 : g₁ < 8 → 2 * g₁ ≤ m)
+    (d2 : g₂ < 8 → 2 * g₂ = m ∨ 3 * g₂ = m ∨ 4 * g₂ ≤ m) :
+    ∃ (K : Fin 3 → Finset Q) (q₀ : Q) (S : Finset Q), q₀ ∉ K 0 ∧
+      (⨆ r, cols (μ r) (K r)).IsTree ∧ ∑ r, (K r).card + 1 = Fintype.card Q ∧
+      (Odd (Fintype.card Q) → ∃ κ : Q → Bool,
+        (∀ r, ∀ q ∈ K r, κ q ≠ κ (μ r q)) ∧ κ q₀ = κ (μ 0 q₀)) ∧
       (K 1).card + 1 = g₁ ∧ (K 2).card + 1 = g₂ ∧
-      (∃ j, 0 < j ∧ j * g₁ ≤ m ∧ LabelRoom g₁ (K 1) fun q =>
+      (S.card + 1 = g₁ + g₂ ∧ (∀ q ∈ K 1, q ∈ S ∧ μ 1 q ∈ S) ∧ ∀ q ∈ K 2, q ∈ S ∧ μ 2 q ∈ S) ∧
+      (∃ j, 0 < j ∧ (j = 1 ∨ g₁ < 8 ∧ j * g₁ ≤ m) ∧ LabelRoom g₁ (K 1) fun q =>
         (endsAt (μ 0) (insert q₀ (K 0)) q + endsAt (μ 0) (insert q₀ (K 0)) (μ 1 q)) / j) ∧
-      ∃ j, 0 < j ∧ j * g₂ ≤ m ∧ LabelRoom g₂ (K 2) fun q =>
+      ∃ j, 0 < j ∧ (j = 1 ∨ g₂ < 8 ∧ j * g₂ ≤ m) ∧ LabelRoom g₂ (K 2) fun q =>
         (endsAt (μ 0) (insert q₀ (K 0)) q + endsAt (μ 1) (K 1) q +
           (endsAt (μ 0) (insert q₀ (K 0)) (μ 2 q) + endsAt (μ 1) (K 1) (μ 2 q))) / j := by
-  have ne : Nonempty Q := Fintype.card_pos_iff.1 odd.pos
+  have ne : Nonempty Q := Fintype.card_pos_iff.1 (by omega)
   obtain ⟨o⟩ := ne
   obtain ⟨idx', num'⟩ := (round 1).exists_numbered o
   have hk : g₁ ≤ Fintype.card Q := by omega
@@ -566,9 +619,11 @@ theorem exists_columns {μ : Fin 3 → Equiv.Perm Q} (round : ∀ r, Round (μ r
   have oR : o ∈ R := (mR o).2 (by rw [num'.zero]; exact p1)
   -- pairs of neighbours, and then the classes `N`
   obtain ⟨n, n1, n2, n3⟩ : ∃ n, 2 * n + 1 ≤ g₂ ∧ 2 * g₁ + 2 * n ≤ Fintype.card Q + 1 ∧
-      ((g₁ = m ∧ g₂ = m ∧ n = 3) ∨ (2 * g₂ = m ∧ n = 1) ∨ 3 * g₂ = m ∨ 4 * g₂ ≤ m) := by
-    rcases d2 with h | h | h | h
+      ((8 ≤ g₁ ∧ 8 ≤ g₂ ∧ n = 3) ∨
+        g₂ < 8 ∧ ((2 * g₂ = m ∧ n = 1) ∨ 3 * g₂ = m ∨ 4 * g₂ ≤ m)) := by
+    by_cases h' : 8 ≤ g₂
     · exact ⟨3, by omega, by omega, by omega⟩
+    rcases d2 (by omega) with h | h | h
     · exact ⟨1, by omega, by omega, by omega⟩
     · exact ⟨0, by omega, by omega, by omega⟩
     · exact ⟨0, by omega, by omega, by omega⟩
@@ -577,32 +632,38 @@ theorem exists_columns {μ : Fin 3 → Equiv.Perm Q} (round : ∀ r, Round (μ r
     rw [Finset.card_union_of_disjoint dX, Finset.card_image_of_injective _ (μ 2).injective]
     omega) (by omega)
   have T : Stem μ R N o idx' g₁ := ⟨round 2, num', p1, mR, dis, cl⟩
-  obtain ⟨z₀, hz, all⟩ := T.exists_same_ends (round 0) odd hk move
-  obtain ⟨idx, num⟩ := (round 0).exists_numbered z₀
   -- the marks
-  obtain ⟨Y, Z, M, sY, ok⟩ : ∃ Y Z, Marks idx Y Z ∧ Y ⊆ R ∪ N ∧ ∀ a, Few a (R ∪ N) Y Z →
-      (∃ j, 0 < j ∧ j * g₁ ≤ m ∧
+  have marks : ∀ z₀ ∈ R ∪ N, ∀ idx, Numbered (μ 0) z₀ idx → ∃ Y Z, Marks idx Y Z ∧ Y ⊆ R ∪ N ∧
+      ∀ a, Few a (R ∪ N) Y Z → (∃ j, 0 < j ∧ (j = 1 ∨ g₁ < 8 ∧ j * g₁ ≤ m) ∧
         LabelRoom g₁ ((R.erase o).image (μ 1).symm) fun q => (a q + a (μ 1 q)) / j) ∧
-      ∃ j, 0 < j ∧ j * g₂ ≤ m ∧ LabelRoom g₂ (N.image (μ 2).symm) fun q => T.load a q / j := by
+      ∃ j, 0 < j ∧ (j = 1 ∨ g₂ < 8 ∧ j * g₂ ≤ m) ∧
+        LabelRoom g₂ (N.image (μ 2).symm) fun q => T.load a q / j := by
+    intro z₀ hz idx num
     have hN : N.card + 1 = g₂ := by omega
     have X1 : ∀ {q}, q ∈ X → q ∈ N := fun h => sX (Finset.mem_union_left _ h)
     have X2 : ∀ {q}, q ∈ X → μ 2 q ∈ N := fun h =>
       sX (Finset.mem_union_right _ (Finset.mem_image_of_mem _ h))
-    rcases n3 with ⟨rfl, rfl, rfl⟩ | n3
-    · obtain ⟨Y, Z, x, hx, h⟩ := exists_five (g := μ 2) num' hk h8 mR dis num.inj hz num.zero cX dX
+    rcases n3 with ⟨h8', h8'', rfl⟩ | ⟨h8'', n3⟩
+    · obtain ⟨Y, Z, x, hx, h⟩ := exists_five (g := μ 2) num' hk h8' mR dis num.inj hz num.zero cX dX
         sX
       rcases h with h | h <;> obtain ⟨z, hz, z0, z1, w, hw, wY⟩ := h.inner
       · exact ⟨Y, Z, h.marks, h.sub, fun a F =>
-          ⟨⟨1, by omega, by omega, T.room_one F h8 hk h.card hz z0 z1 hw wY⟩, 1, by omega, by omega,
-            T.room_two F h.card h.few h8 hN cX dX sX hx (Or.inl ⟨h.mem, h.other⟩)⟩⟩
+          ⟨⟨1, by omega, Or.inl rfl, T.room_one F h8' hk h.card hz z0 z1 hw wY⟩, 1, by omega,
+            Or.inl rfl, T.room_two F h.card h.few h8'' hN cX dX sX hx
+              (Or.inl ⟨h.mem, h.other⟩)⟩⟩
       · exact ⟨Y, Z, h.marks, h.sub, fun a F =>
-          ⟨⟨1, by omega, by omega, T.room_one F h8 hk h.card hz z0 z1 hw wY⟩, 1, by omega, by omega,
-            T.room_two F h.card h.few h8 hN cX dX sX hx (Or.inr ⟨h.mem, h.other⟩)⟩⟩
+          ⟨⟨1, by omega, Or.inl rfl, T.room_one F h8' hk h.card hz z0 z1 hw wY⟩, 1, by omega,
+            Or.inl rfl, T.room_two F h.card h.few h8'' hN cX dX sX hx
+              (Or.inr ⟨h.mem, h.other⟩)⟩⟩
     have half : 2 * g₂ = m ∧ (∃ x ∈ N, μ 2 x ∈ N ∧ x ≠ μ 2 x) ∨ 3 * g₂ = m ∨ 4 * g₂ ≤ m := by
       refine n3.imp_left fun ⟨h1, h2⟩ => ⟨h1, ?_⟩
       obtain ⟨x, hx⟩ := Finset.card_pos.1 (by omega : 0 < X.card)
       exact ⟨x, X1 hx, X2 hx, (move 2 x).symm⟩
-    rcases d1 with rfl | h1
+    have weak : ∀ {P : ℕ → Prop}, (∃ j, 0 < j ∧ j * g₂ ≤ m ∧ P j) →
+        ∃ j, 0 < j ∧ (j = 1 ∨ g₂ < 8 ∧ j * g₂ ≤ m) ∧ P j :=
+      fun ⟨j, h1, h2, h3⟩ => ⟨j, h1, Or.inr ⟨h8'', h2⟩, h3⟩
+    rcases Nat.lt_or_ge g₁ 8 with h1 | h8'
+    rotate_left
     · -- one class of `Z`, inside the path
       obtain ⟨z, hz1, z0, z1⟩ := exists_inner (C := cand idx (R.erase z₀) 0 2) num'.inj
         (fun q hq => (mR q).1 (Finset.mem_of_mem_erase (Finset.filter_subset _ _ hq))) (by
@@ -629,20 +690,23 @@ theorem exists_columns {μ : Fin 3 → Equiv.Perm Q} (round : ∀ r, Round (μ r
         obtain ⟨rfl | rfl, h⟩ := hq
         exacts [rfl, absurd h (Finset.disjoint_left.1 dis yR)]
       refine ⟨{z₀, y}, {z}, Marks.three z2 y2, fun q hq => ?_, fun a F =>
-        ⟨⟨1, by omega, by omega, T.room_one F h8 hk (Finset.card_le_two.trans (by omega)) (z := z)
-          (by simp) z0 z1 hw (by simp [wz, yw.symm])⟩, T.room_two_half F few h8 hN half⟩⟩
+        ⟨⟨1, by omega, Or.inl rfl, T.room_one F h8' hk (Finset.card_le_two.trans (by omega))
+          (z := z) (by simp) z0 z1 hw (by simp [wz, yw.symm])⟩,
+          weak (T.room_two_half F few h8 hN half)⟩⟩
       simp only [Finset.mem_insert, Finset.mem_singleton] at hq
       rcases hq with rfl | rfl
       exacts [hz, Finset.mem_union_left _ yR]
     · refine ⟨{z₀}, ∅, Marks.one z₀, Finset.singleton_subset_iff.2 hz, fun a F =>
-        ⟨⟨2, by omega, h1, T.room_one_half F hk (by simp) (move 1)⟩, T.room_two_half F
-          ((Finset.card_le_card Finset.inter_subset_left).trans (by simp)) h8 hN half⟩⟩
-  obtain ⟨up, D, F⟩ := M.exists_dir num hz sY
-  obtain ⟨n0, κ, prop, same⟩ := all idx up D
-  obtain ⟨tree, sum⟩ := T.isTree D hk move
-  obtain ⟨-, c1, c2⟩ := T.card_colSet D hk
-  obtain ⟨r1, r2⟩ := ok _ F
-  exact ⟨colSet μ R N o up, (μ 0).symm z₀, κ, n0, tree, sum, prop,
-    by rw [Equiv.apply_symm_apply]; exact same, c1, by omega, r1, r2⟩
+        ⟨⟨2, by omega, Or.inr ⟨h1, d1 h1⟩, T.room_one_half F hk (by simp) (move 1)⟩,
+          weak (T.room_two_half F ((Finset.card_le_card Finset.inter_subset_left).trans (by simp))
+            h8 hN half)⟩⟩
+  obtain ⟨K, q₀, n0, tree, sum, ring, e1, e2, c1, c2, S1, S2, r1, r2⟩ :=
+    T.exists_columns (round 0) move hk marks
+  rw [← e1] at r1
+  rw [← e2] at r2
+  refine ⟨K, q₀, R ∪ N, n0, tree, sum, ring, c1, by omega,
+    ⟨by rw [Finset.card_union_of_disjoint dis]; omega, S1, S2⟩, r1, ?_⟩
+  rw [e1]
+  exact r2
 
 end LiftedTours

@@ -118,11 +118,17 @@ theorem exists_dir_of_not_alt {C : SimpleGraph A} {f : ℕ → A} {N : ℕ} (R :
     rw [add_right_comm]
     exact (R.flip h2).2 (by tauto)
 
-/-- **One exchange.** The multiples of `s` are the elements that `φ` sends to 0. -/
-theorem HasCross.isHamiltonDecomposableInto [Finite A] (h : HasCross a b s φ)
+/-- **One exchange.** The multiples of `s` are the elements that `φ` sends to 0. The edges are
+shared out by three connected graphs of degree two, and the last one has all steps `s` but two. -/
+theorem HasCross.exists_tours [Finite A] (h : HasCross a b s φ)
     (φs : φ s = 0) (hs : ∀ x, φ x = 0 → x ∈ AddSubgroup.zmultiples s) (hs2 : s + s ≠ 0)
     (h1 : s ≠ a) (h2 : s ≠ b) (h3 : s + a ≠ 0) (h4 : s + b ≠ 0) :
-    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, a, b}) 3 := by
+    ∃ K₁ K₂ K₃ : SimpleGraph A, ∃ u v, ((∀ x, (K₁.neighborSet x).encard = 2) ∧
+      (∀ x, (K₂.neighborSet x).encard = 2) ∧ ∀ x, (K₃.neighborSet x).encard = 2) ∧
+      (Disjoint K₁ K₂ ∧ Disjoint K₁ K₃ ∧ Disjoint K₂ K₃) ∧
+      (∀ x y, (K₁.Adj x y ∨ K₂.Adj x y ∨ K₃.Adj x y) ↔ (circulantGraph {s, a, b}).Adj x y) ∧
+      (K₁.Connected ∧ K₂.Connected ∧ K₃.Connected) ∧
+      ∀ x, x ≠ u → x ≠ v → K₃.Adj x (x + s) := by
   obtain ⟨C, hC, hd, hsup, f, N, u, v, R, d1, d2, huv⟩ := h
   have deg : ∀ r x, ((C r).neighborSet x).encard = 2 := fun r =>
     (PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.1
@@ -154,20 +160,23 @@ theorem HasCross.isHamiltonDecomposableInto [Finite A] (h : HasCross a b s φ)
       tauto
   have us : φ (u + s) = φ u := by simp [φs]
   have vs : φ (v + s) = φ v := by simp [φs]
-  refine isHamiltonDecomposableInto_square (a := u) (b := v) (c := u + s) (d := v + s)
-    (deg false) (deg true) (fun x => ?_) hd (dis false) (dis true) (fun x y => ?_)
-    (R.adj_of_dir d1) (R.adj_of_dir d2) (K.2 (Or.inl rfl)) (K.2 (Or.inl rfl))
-    (fun h => huv (by rw [← vs, ← h])) (fun h => huv (by rw [← us, ← h])) ?_
-    ((PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.1
-      (hC true)).2.2.2) ?_
-  · rw [show (circulantGraph {s}).neighborSet x = {x + s, x - s} from Set.ext fun y => K,
+  have deg3 : ∀ x, ((circulantGraph {s}).neighborSet x).encard = 2 := fun x => by
+    rw [show (circulantGraph {s}).neighborSet x = {x + s, x - s} from Set.ext fun y => K,
       Set.encard_pair]
     intro h
     rw [eq_sub_iff_add_eq, add_assoc, add_eq_left] at h
     exact hs2 h
-  · rw [← or_assoc, ← sup_adj, hsup, circulantGraph_adj, circulantGraph_adj, circulantGraph_adj]
+  have U : ∀ x y, ((C false).Adj x y ∨ (C true).Adj x y ∨ (circulantGraph {s}).Adj x y) ↔
+      (circulantGraph {s, a, b}).Adj x y := fun x y => by
+    rw [← or_assoc, ← sup_adj, hsup, circulantGraph_adj, circulantGraph_adj, circulantGraph_adj]
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
     tauto
+  obtain ⟨k1, k3, k12, k13, k23, kU⟩ := square_exchange (deg false) deg3 hd (dis false) (dis true) U
+    (R.adj_of_dir d1) (R.adj_of_dir d2) (K.2 (Or.inl rfl)) (K.2 (Or.inl rfl))
+    (fun h => huv (by rw [← vs, ← h])) (fun h => huv (by rw [← us, ← h]))
+  refine ⟨_, _, _, u, v, ⟨k1, deg true, k3⟩, ⟨k12, k13, k23⟩, kU, ⟨?_,
+    (PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.1
+      (hC true)).2.2.2, ?_⟩, fun x xu xv => Or.inl ⟨K.2 (Or.inl rfl), fun h' => ?_⟩⟩
   · -- the cycle stays in one piece
     set G := C false \ sq u v (u + s) (v + s) ⊔ sq u (u + s) v (v + s)
     have flat : ∀ t t', (C false).Adj t t' → s(t, t') ≠ s(u, v) → s(t, t') ≠ s(u + s, v + s) →
@@ -224,6 +233,23 @@ theorem HasCross.isHamiltonDecomposableInto [Finite A] (h : HasCross a b s φ)
       · rw [show x = v + j • s by rw [hj]; abel, ← tv j, tv 0, join]; simp
     exact (connected_iff _).2 ⟨fun x y => ConnectedComponent.exact ((all x).trans (all y).symm),
       ⟨0⟩⟩
+  · -- the steps `s` that are missing start at `u` and at `v`
+    have key : ∀ {z}, x ≠ z → s(x, x + s) ≠ s(z, z + s) := fun {z} hz h => by
+      rcases Sym2.eq_iff.1 h with ⟨h, -⟩ | ⟨h, h'⟩
+      · exact hz h
+      · rw [h, add_assoc] at h'
+        exact hs2 (by simpa using h')
+    rcases (sq_adj.1 h').1 with h | h
+    exacts [key xu h, key xv h]
+
+/-- So the graph of the three steps splits into three Hamilton cycles. -/
+theorem HasCross.isHamiltonDecomposableInto [Finite A] (h : HasCross a b s φ)
+    (φs : φ s = 0) (hs : ∀ x, φ x = 0 → x ∈ AddSubgroup.zmultiples s) (hs2 : s + s ≠ 0)
+    (h1 : s ≠ a) (h2 : s ≠ b) (h3 : s + a ≠ 0) (h4 : s + b ≠ 0) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, a, b}) 3 :=
+  let ⟨_, _, _, _, _, ⟨e₁, e₂, e₃⟩, ⟨d₁₂, d₁₃, d₂₃⟩, U, ⟨c₁, c₂, c₃⟩, _⟩ :=
+    h.exists_tours φs hs hs2 h1 h2 h3 h4
+  Layers.isHamiltonDecomposableInto_three e₁ e₂ e₃ d₁₂ d₁₃ d₂₃ U c₁ c₂ c₃
 
 /-- Both steps lead from one tour of `s` to the other. -/
 theorem hasCross_of_both [Finite A] (st : Steps a b) (hab : AddSubgroup.closure {a, b} = ⊤)

@@ -97,16 +97,23 @@ theorem exists_three_steps {N : ℕ} (hN : 0 < N) {L : Finset (ZMod N)} (six : L
 /-- With fewer than six elements that are not their own opposite, there is nothing to show. -/
 theorem settlesLayer_of_few {T : Type*} [AddCommGroup T] [Fintype T] [DecidableEq T]
     (h : (Finset.univ.filter fun t : T => t + t ≠ 0).card < 6) : SettlesLayer T := by
-  intro L s x six _ own
+  intro s L x six _ own
   have : L.card ≤ (Finset.univ.filter fun t : T => t + t ≠ 0).card :=
     Finset.card_le_card fun t ht => Finset.mem_filter.2 ⟨Finset.mem_univ t, own t ht⟩
   omega
 
-/-- A note clock with 18 notes or fewer. -/
-theorem settlesLayer_zmod {N : ℕ} (hN : 0 < N) (h : N ≤ 18) : SettlesLayer (ZMod N) := by
+/-- Six steps that generate a note clock are three numbers below its half, without a common divisor
+with it. -/
+theorem exists_three_steps_of_closure {N : ℕ} [NeZero N] {L : Finset (ZMod N)} (six : L.card = 6)
+    (neg : ∀ t ∈ L, -t ∈ L) (own : ∀ t ∈ L, t + t ≠ 0)
+    (gen : AddSubgroup.closure (L : Set (ZMod N)) = ⊤) : 7 ≤ N ∧ ∃ p q r : ℕ, 0 < p ∧ p < q ∧
+      q < r ∧ 2 * r < N ∧ Nat.gcd (Nat.gcd (Nat.gcd p q) r) N = 1 ∧
+      circulantGraph (L : Set (ZMod N)) =
+        circulantGraph {(p : ZMod N), (q : ZMod N), (r : ZMod N)} ∧
+      ∀ d, d ∈ L ↔ d ∈ ({(p : ZMod N), (q : ZMod N), (r : ZMod N)} : Set (ZMod N)) ∨
+        -d ∈ ({(p : ZMod N), (q : ZMod N), (r : ZMod N)} : Set (ZMod N)) := by
   classical
-  have : NeZero N := ⟨hN.ne'⟩
-  intro L s x six neg own gen hx few par
+  have hN : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
   have zero : 0 ∉ L := fun h => own 0 h (add_zero 0)
   have seven : 7 ≤ N := by
     have := Finset.card_lt_univ_of_notMem zero
@@ -126,47 +133,65 @@ theorem settlesLayer_zmod {N : ℕ} (hN : 0 < N) (h : N ≤ 18) : SettlesLayer (
     have : ∀ u ∈ ({(p : ZMod N), (q : ZMod N), (r : ZMod N)} : Set (ZMod N)), u ∈ K := by
       rintro u (rfl | rfl | rfl) <;> assumption
     exact ((steps t).1 ht).elim (this t) fun h => neg_mem_iff.1 (this _ h)
+  refine ⟨seven, p, q, r, hp, hpq, hqr, hr, ?_, graph, steps⟩
+  -- the three steps generate the note clock
+  obtain ⟨g, hge⟩ : ∃ g, g = Nat.gcd (Nat.gcd (Nat.gcd p q) r) N := ⟨_, rfl⟩
+  rw [← hge]
+  have d1 : g ∣ Nat.gcd (Nat.gcd p q) r := hge ▸ Nat.gcd_dvd_left _ _
+  have d2 : g ∣ Nat.gcd p q := d1.trans (Nat.gcd_dvd_left _ _)
+  have mem : ∀ {x : ℕ}, g ∣ x → (x : ZMod N) ∈ AddSubgroup.zmultiples (g : ZMod N) := by
+    rintro _ ⟨k, rfl⟩
+    exact ⟨k, by push_cast; simp [mul_comm]⟩
+  have := clo (AddSubgroup.zmultiples (g : ZMod N)) (mem (d2.trans (Nat.gcd_dvd_left _ _)))
+    (mem (d2.trans (Nat.gcd_dvd_right _ _))) (mem (d1.trans (Nat.gcd_dvd_right _ _)))
+  have h1 := index_zmultiples_natCast (a := g) hN
+  rw [this, AddSubgroup.index_top, Nat.gcd_eq_left (hge ▸ Nat.gcd_dvd_right _ _)] at h1
+  exact h1.symm
+
+/-- On a note clock, it is enough to look at three steps below its half. -/
+theorem settlesShift_zmod {N : ℕ} (hN : 0 < N) {s : ZMod N}
+    (h : 7 ≤ N → ∀ a b c x : ℕ, 2 ≤ x → 0 < a → a < b → b < c → 2 * c < N →
+      Nat.gcd (Nat.gcd (Nat.gcd a b) c) N = 1 → Nat.gcd s.val N ≤ 3 * x - 2 →
+      ¬ (Even N ∧ Odd a ∧ Odd b ∧ Odd c ∧ Even s.val ∧ Odd x) →
+      PaperLib.SimpleGraph.IsHamiltonDecomposableInto
+        (flat (circulantGraph {(a : ZMod N), (b : ZMod N), (c : ZMod N)}) x ⊔
+          steep (Equiv.addRight (s.val : ZMod N)) x) 4) : SettlesShift s := by
+  have : NeZero N := ⟨hN.ne'⟩
+  intro L x six neg own gen hx few par
+  obtain ⟨seven, p, q, r, hp, hpq, hqr, hr, cop, graph, steps⟩ :=
+    exists_three_steps_of_closure six neg own gen
   rw [graph, ← ZMod.natCast_zmod_val s]
-  refine settlesThree_le seven h p q r _ x hx hp hpq hqr hr ?_
+  refine h seven p q r x hx hp hpq hqr hr cop
     (by rwa [← index_zmultiples_natCast hN, ZMod.natCast_zmod_val]) ?_
-  · -- the three steps generate the note clock
-    obtain ⟨g, hge⟩ : ∃ g, g = Nat.gcd (Nat.gcd (Nat.gcd p q) r) N := ⟨_, rfl⟩
-    rw [← hge]
-    have d1 : g ∣ Nat.gcd (Nat.gcd p q) r := hge ▸ Nat.gcd_dvd_left _ _
-    have d2 : g ∣ Nat.gcd p q := d1.trans (Nat.gcd_dvd_left _ _)
-    have mem : ∀ {x : ℕ}, g ∣ x → (x : ZMod N) ∈ AddSubgroup.zmultiples (g : ZMod N) := by
-      rintro _ ⟨k, rfl⟩
-      exact ⟨k, by push_cast; simp [mul_comm]⟩
-    have := clo (AddSubgroup.zmultiples (g : ZMod N)) (mem (d2.trans (Nat.gcd_dvd_left _ _)))
-      (mem (d2.trans (Nat.gcd_dvd_right _ _))) (mem (d1.trans (Nat.gcd_dvd_right _ _)))
-    have h1 := index_zmultiples_natCast (a := g) hN
-    rw [this, AddSubgroup.index_top, Nat.gcd_eq_left (hge ▸ Nat.gcd_dvd_right _ _)] at h1
-    exact h1.symm
-  · -- the even notes are the subgroup of index 2
-    rintro ⟨eN, op, oq, or, es, ox⟩
-    have even : ∀ k : ℕ, (k : ZMod N) ∈ AddSubgroup.zmultiples ((2 : ℕ) : ZMod N) ↔ Even k := by
-      intro k
-      constructor
-      · rintro ⟨i, hi⟩
-        have h2 : ((i * 2 - k : ℤ) : ZMod N) = 0 := by
-          push_cast
-          rw [← hi]
-          simp
-        rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h2
-        obtain ⟨w, hw⟩ := h2
-        obtain ⟨u, rfl⟩ := eN
-        have : (k : ℤ) = 2 * (i - u * w) := by push_cast at hw; linarith
-        rw [Nat.even_iff]
-        omega
-      · rintro ⟨i, rfl⟩
-        exact ⟨i, by simp [mul_two]⟩
-    obtain ⟨t, tL, tK⟩ := par ox (AddSubgroup.zmultiples ((2 : ℕ) : ZMod N))
-      (by rw [index_zmultiples_natCast hN]; exact Nat.gcd_eq_left eN.two_dvd)
-      (by rw [← ZMod.natCast_zmod_val s]; exact (even _).2 es)
-    have out : ∀ u ∈ ({(p : ZMod N), (q : ZMod N), (r : ZMod N)} : Set (ZMod N)),
-        u ∉ AddSubgroup.zmultiples ((2 : ℕ) : ZMod N) := by
-      rintro u (rfl | rfl | rfl) <;> rw [even, Nat.not_even_iff_odd] <;> assumption
-    exact ((steps t).1 tL).elim (fun h => out t h tK) fun h => out _ h (neg_mem tK)
+  -- the even notes are the subgroup of index 2
+  rintro ⟨eN, op, oq, or, es, ox⟩
+  have even : ∀ k : ℕ, (k : ZMod N) ∈ AddSubgroup.zmultiples ((2 : ℕ) : ZMod N) ↔ Even k := by
+    intro k
+    constructor
+    · rintro ⟨i, hi⟩
+      have h2 : ((i * 2 - k : ℤ) : ZMod N) = 0 := by
+        push_cast
+        rw [← hi]
+        simp
+      rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h2
+      obtain ⟨w, hw⟩ := h2
+      obtain ⟨u, rfl⟩ := eN
+      have : (k : ℤ) = 2 * (i - u * w) := by push_cast at hw; linarith
+      rw [Nat.even_iff]
+      omega
+    · rintro ⟨i, rfl⟩
+      exact ⟨i, by simp [mul_two]⟩
+  obtain ⟨t, tL, tK⟩ := par ox (AddSubgroup.zmultiples ((2 : ℕ) : ZMod N))
+    (by rw [index_zmultiples_natCast hN]; exact Nat.gcd_eq_left eN.two_dvd)
+    (by rw [← ZMod.natCast_zmod_val s]; exact (even _).2 es)
+  have out : ∀ u ∈ ({(p : ZMod N), (q : ZMod N), (r : ZMod N)} : Set (ZMod N)),
+      u ∉ AddSubgroup.zmultiples ((2 : ℕ) : ZMod N) := by
+    rintro u (rfl | rfl | rfl) <;> rw [even, Nat.not_even_iff_odd] <;> assumption
+  exact ((steps t).1 tL).elim (fun h => out t h tK) fun h => out _ h (neg_mem tK)
+
+/-- A note clock with 18 notes or fewer. -/
+theorem settlesLayer_zmod {N : ℕ} (hN : 0 < N) (h : N ≤ 18) : SettlesLayer (ZMod N) := fun s =>
+  settlesShift_zmod hN fun h7 a b c => settlesThree_le h7 h a b c s.val
 
 /-- Two note clocks whose sizes have no common divisor are one. -/
 theorem settlesLayer_coprime {a b : ℕ} (h : Nat.Coprime a b) (pos : 0 < a * b)
@@ -288,7 +313,7 @@ theorem settlesLayer_of_card_le {T : Type*} [AddCommGroup T] [Finite T] (h : Nat
       have := h4 j
       have := two j
       omega
-    intro L s x six _ own
+    intro s L x six _ own
     obtain ⟨t, ht⟩ := Finset.card_pos.1 (by omega : 0 < L.card)
     refine absurd ?_ (own t ht)
     funext j
@@ -299,13 +324,18 @@ theorem settlesLayer_of_card_le {T : Type*} [AddCommGroup T] [Finite T] (h : Nat
 
 /-! ### Small layers -/
 
-/-- **Eight neighbours, small layers**, in any finite commutative group. -/
-theorem isHamiltonDecomposableInto_of_small_layers_three {A : Type*} [AddCommGroup A] [Finite A]
+/-- **Eight neighbours, six of them in a subgroup** `H`, in any finite commutative group: `done` is
+for the layers, one for each class of `H`, with the shift `s = m a`, where `m` is the index of `H`.
+It makes as many tours as `a`. -/
+theorem isHamiltonDecomposableInto_of_six_in_layers {A : Type*} [AddCommGroup A] [Finite A]
     {a : A} {L : Finset A} (six : L.card = 6) (own : ∀ x ∈ L, x + x ≠ 0) (neg : ∀ x ∈ L, -x ∈ L)
     {H : AddSubgroup A} (hH : AddSubgroup.closure (L : Set A) = H)
-    (hg : AddSubgroup.closure (insert a (L : Set A)) = ⊤) (hN : Nat.card H ≤ 18)
-    (top : H.index ≠ 1) (few : (AddSubgroup.zmultiples a).index ≤ 3 * H.index - 2)
-    (par : Odd H.index → ∀ K : AddSubgroup A, K.index = 2 → a ∈ K → ∃ t ∈ L, t ∈ K) :
+    (hg : AddSubgroup.closure (insert a (L : Set A)) = ⊤) (top : H.index ≠ 1)
+    (done : ∀ (s : H) (L' : Finset H), (s : A) = H.index • a → (∀ t : H, t ∈ L' ↔ (t : A) ∈ L) →
+      (AddSubgroup.zmultiples s).index = (AddSubgroup.zmultiples a).index → L'.card = 6 →
+      (∀ t ∈ L', -t ∈ L') → (∀ t ∈ L', t + t ≠ 0) → AddSubgroup.closure (L' : Set H) = ⊤ →
+      PaperLib.SimpleGraph.IsHamiltonDecomposableInto
+        (flat (circulantGraph (L' : Set H)) H.index ⊔ steep (Equiv.addRight s) H.index) 4) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (insert a (L : Set A))) 4 := by
   classical
   have h0 : H.index ≠ 0 := AddSubgroup.index_ne_zero_of_finite
@@ -322,12 +352,32 @@ theorem isHamiltonDecomposableInto_of_small_layers_three {A : Type*} [AddCommGro
   have coe : {t : H | (t : A) ∈ (L : Set A)} = ((L.subtype (· ∈ H) : Finset H) : Set H) := by
     ext t; simp
   rw [coe]
-  refine settlesLayer_of_card_le hN _ s _
+  refine done s _ rfl (fun t => Finset.mem_subtype) (index_zmultiples_index_nsmul join s rfl)
     (by rw [Finset.card_subtype, Finset.filter_true_of_mem memH, six])
     (fun t ht => by simpa using neg _ (Finset.mem_subtype.1 ht))
     (fun t ht e => own _ (Finset.mem_subtype.1 ht) (congrArg Subtype.val e))
-    (by rw [← coe]; exact closure_preimage hH) (by omega)
-    (by rwa [index_zmultiples_index_nsmul join s rfl]) ?_
+    (by rw [← coe]; exact closure_preimage hH)
+
+/-- **Eight neighbours, layers that are settled**, in any finite commutative group: `done` is for
+the shifts of `H` that make as many tours as `a`. -/
+theorem isHamiltonDecomposableInto_of_settlesShift {A : Type*} [AddCommGroup A] [Finite A]
+    {a : A} {L : Finset A} (six : L.card = 6) (own : ∀ x ∈ L, x + x ≠ 0) (neg : ∀ x ∈ L, -x ∈ L)
+    {H : AddSubgroup A} (hH : AddSubgroup.closure (L : Set A) = H)
+    (hg : AddSubgroup.closure (insert a (L : Set A)) = ⊤)
+    (done : ∀ s : H, (AddSubgroup.zmultiples s).index = (AddSubgroup.zmultiples a).index →
+      SettlesShift s)
+    (top : H.index ≠ 1) (few : (AddSubgroup.zmultiples a).index ≤ 3 * H.index - 2)
+    (par : Odd H.index → ∀ K : AddSubgroup A, K.index = 2 → a ∈ K → ∃ t ∈ L, t ∈ K) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (insert a (L : Set A))) 4 := by
+  have memH : ∀ x ∈ L, x ∈ H := fun x hx => hH ▸ AddSubgroup.subset_closure hx
+  have join : AddSubgroup.zmultiples a ⊔ H = ⊤ := by
+    rw [eq_top_iff, ← hg, AddSubgroup.closure_le, Set.insert_subset_iff]
+    exact ⟨AddSubgroup.mem_sup_left (AddSubgroup.mem_zmultiples a), fun t ht =>
+      AddSubgroup.mem_sup_right (memH t ht)⟩
+  have h0 : H.index ≠ 0 := AddSubgroup.index_ne_zero_of_finite
+  refine isHamiltonDecomposableInto_of_six_in_layers six own neg hH hg top
+    fun s L' hs hL' index six' neg' own' gen' => done s index L' H.index six' neg' own' gen'
+      (by omega) (by rwa [index]) ?_
   -- a subgroup of index 2 of the layer, and the multiples of `a`
   intro ox K K2 sK
   let G : AddSubgroup A := K.map H.subtype ⊔ AddSubgroup.zmultiples a
@@ -347,7 +397,7 @@ theorem isHamiltonDecomposableInto_of_small_layers_three {A : Type*} [AddCommGro
       exact (QuotientAddGroup.eq_zero_iff _).2 jH
     have h2 : u + l • s = t := Subtype.ext (by
       rw [← h]
-      simp only [AddSubgroup.coe_add, AddSubgroup.coe_zsmul, s]
+      simp only [AddSubgroup.coe_add, AddSubgroup.coe_zsmul, hs]
       rw [mul_zsmul' a (H.index : ℤ) l, natCast_zsmul]
       rfl)
     exact h2 ▸ K.add_mem hu (K.zsmul_mem sK l)
@@ -362,7 +412,18 @@ theorem isHamiltonDecomposableInto_of_small_layers_three {A : Type*} [AddCommGro
     change (G.addSubgroupOf H).index = 2
     rw [h2, K2]
   obtain ⟨t, tL, tG⟩ := par ox G G2 aG
-  exact ⟨⟨t, memH t tL⟩, Finset.mem_subtype.2 tL, (meet _).1 tG⟩
+  exact ⟨⟨t, memH t tL⟩, (hL' _).2 tL, (meet _).1 tG⟩
+
+/-- **Eight neighbours, small layers**, in any finite commutative group. -/
+theorem isHamiltonDecomposableInto_of_small_layers_three {A : Type*} [AddCommGroup A] [Finite A]
+    {a : A} {L : Finset A} (six : L.card = 6) (own : ∀ x ∈ L, x + x ≠ 0) (neg : ∀ x ∈ L, -x ∈ L)
+    {H : AddSubgroup A} (hH : AddSubgroup.closure (L : Set A) = H)
+    (hg : AddSubgroup.closure (insert a (L : Set A)) = ⊤) (hN : Nat.card H ≤ 18)
+    (top : H.index ≠ 1) (few : (AddSubgroup.zmultiples a).index ≤ 3 * H.index - 2)
+    (par : Odd H.index → ∀ K : AddSubgroup A, K.index = 2 → a ∈ K → ∃ t ∈ L, t ∈ K) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (insert a (L : Set A))) 4 :=
+  isHamiltonDecomposableInto_of_settlesShift six own neg hH hg
+    (fun s _ => settlesLayer_of_card_le hN s) top few par
 
 /-- In a cyclic group, six steps without 0 that hold their opposites have none that is its own: at
 most one element is, and it would leave five. -/
