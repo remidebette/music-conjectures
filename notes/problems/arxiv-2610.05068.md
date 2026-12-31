@@ -1449,7 +1449,8 @@ edge shared with `F`):
 - *Stage 2 on `C_{4k}(2, b)` vs random `F ⊔ (⨆ T_j)`:* on `C_{4k}(2, b)`, `599 / 599` random `Φ = 0` open rows
   (`n = 12, 16, 20, 24, 44, 48, 60`) dropped `min(Fe, Fo)` at `Φ ≤ 2` using only `F`-edges and **one** tile `T_j`
   (entered by `(+F, −T)`, `(+T, −F)`, or `(+T, −T)`), leaving all `k − 1` other tiles frozen (**`0` failures**,
-  `max_depth = 30`). On random `F ⊔ (⨆ T_j)` graphs with at least one `T`-settled closed row, the `1`-tile lemma passed
+  `max_depth = 30`); a further `1 559 / 1 559` steps across `n = 20, 24, 28, 32` also passed (`0` failures, `0` cuts,
+  `max_depth = 21`). On random `F ⊔ (⨆ T_j)` graphs with at least one `T`-settled closed row, the `1`-tile lemma passed
   at `n = 12, 16` (`400 / 400`, `max_depth = 7, 10`; and `1 621 / 1 621` in a second run), **but fails at `n = 20`**:
   with `T = [[1, 4, 11, 14], [15, 8, 0, 9], [5, 2, 13, 18], [3, 16, 7, 10], [17, 12, 19, 6]]` and
   `r = 9 15 14 1 0 8 7 10 11 4 5 18 19 12 13 2 3 16 17 6` (`Fe = 8, Fo = 1`; `6` `T`-settled closed rows in `F_even`
@@ -1482,6 +1483,45 @@ Consequently, Stage 1 is fully reduced to showing that every row `r` with `Φ(r)
 `deg_H = 1` admits a `Φ ≤ Φ(r) + 2` backbite sequence reaching either smaller `Φ` or an endpoint with `deg_H = 0` at
 `Φ = Φ(r)`. (The `F`-end lemma was also sanity-checked on `5 714 / 5 714` random `F`-end rows across `n = 8, 12, 16, 20`
 with `0` failures.)
+
+**Two further exact consequences (`HH`-neighbour and `F`-closed lemmas, proved on paper).** Keep the same setup:
+`G` is any simple graph whose vertex set is partitioned into `k ≥ 2` vertex-disjoint `4`-cycles `T₀, …, T_{k−1}`
+(`H = ⨆ T_j`), with `F = E(G) \ E(H)` and `Φ(r) = ∑_v |1 − deg_H(v)|`.
+
+- *`HH`-neighbour lemma (at most `2` moves, never above `Φ(r)`):* let `r = v₀ … v_{n−1}` have `deg_H(v₀) = 1` and
+  `Φ(r) = Φ₀ > 0`. If `v₀` has an `F`-neighbour `w = v_j ≠ v_{n−1}` with `deg_H(w) = 2`, then `2 ≤ j ≤ n − 2` (as
+  `v₀ v₁ ∈ H` and `G` is simple) and `v_{j−1} w ∈ H`. Biting `v₀` to `w` adds `v₀ w ∈ F` and removes `v_{j−1} w ∈ H`,
+  keeping `deg_H(v₀) = 1` and lowering `deg_H(w)` from `2` to `1`. If `deg_H(v_{j−1}) = 2` then `Φ` drops to `Φ₀ − 2`
+  in one move; otherwise `deg_H(v_{j−1}) = 1` drops to `0`, so `Φ = Φ₀` with `F`-end `v_{j−1}`, and the `F`-end lemma
+  drops `Φ` to `Φ₀ − 2` in one more move.
+- *`F`-closed lemma (`Φ ≤ Φ(r) + 2`):* if `r = v₀ … v_{n−1}` has `Φ(r) = Φ₀ > 0` and `v₀ v_{n−1} ∈ F`, then backbites
+  staying at `Φ ≤ Φ₀ + 2` lower `Φ` to `Φ₀ − 2`. *Proof.* If either end has `deg_H = 0`, apply the `F`-end lemma.
+  Otherwise `deg_H(v₀) = deg_H(v_{n−1}) = 1`. Since `Φ₀ > 0`, let `i` (`1 ≤ i ≤ n − 2`) be the smallest index with
+  `deg_H(v_i) ≠ 1`. Along the cycle `C = r ∪ {v₀ v_{n−1}}`, the edges before `v_i` strictly alternate `F` and `H`:
+  `v_{n−1} v₀ ∈ F, v₀ v₁ ∈ H, v₁ v₂ ∈ F, …`. For each `t` with `2t + 1 < i`, starting from
+  `r^{(t)} = v_{2t} v_{2t+1} … v_{2t−1}` (with `v_{−1} = v_{n−1}`, `Φ = Φ₀`), two `j = n − 1` backbites rotate the
+  opening forward by two vertices: first `v_{2t−1}` bites `v_{2t}` (adding `v_{2t−1} v_{2t} ∈ F`, removing
+  `v_{2t} v_{2t+1} ∈ H`, raising `Φ` to `Φ₀ + 2`), then `v_{2t}` bites `v_{2t+1}` (adding `v_{2t} v_{2t+1} ∈ H`,
+  removing `v_{2t+1} v_{2t+2} ∈ F`, restoring `Φ = Φ₀`) to reach `r^{(t+1)} = v_{2t+2} … v_{2t+1}`. When `i = 2m` is
+  even, `v_{i−1} v_i ∈ F` forces `deg_H(v_i) = 0`, so `r^{(m)}` has `F`-end `v_i` at `Φ = Φ₀` and the `F`-end lemma
+  drops `Φ` to `Φ₀ − 2`. When `i = 2m + 1` is odd, `v_{2m} v_i ∈ H` forces `deg_H(v_i) = 2`; biting `v_{2m}` from
+  `v_{2m−1}` (`j = n − 1`, removing `v_{2m} v_i ∈ H`) leaves `Φ = Φ₀` with `F`-end `v_{2m}`, and the `F`-end lemma
+  drops `Φ` to `Φ₀ − 2`. ∎
+
+- *Complete corollary for cubic `M ⊔ (⨆ T_j)`:* if `F = M` is a **perfect matching** (so `G` is any simple cubic graph
+  partitioned into a matching `M` and `k ≥ 2` vertex-disjoint `4`-cycles; diagonals of `T_j` are allowed in `M`), then
+  **every** row `r` is linked by backbites staying at `Φ ≤ Φ(r) + 2` to a `T`-settled closed row in `M` (`Φ = 0`).
+  Indeed, if both ends have `deg_H = 1` and `v₀ v_{n−1} ∉ M`, then `v₀`'s unique `M`-neighbour `w ≠ v_{n−1}` has no
+  `M`-edge in `r`, so `deg_H(w) = 2` and the `HH`-neighbour lemma drops `Φ` by `2` never above `Φ₀`; if
+  `v₀ v_{n−1} ∈ M`, the `F`-closed lemma drops `Φ` by `2` at `Φ ≤ Φ₀ + 2`. At `Φ = 0`, all `4k` vertices have `deg_H = 1`,
+  so `r` uses `2k − 1` of the `2k` edges of `M`, and the remaining edge joins its endpoints. (Contrast with `H = ⨆ C₆`
+  or `H = C_n`, where the `F`-end lemma fails and `Φ ≤ Φ₀ + 2` fails in random tests: `2 / 120` on `C₆ + C₆`, `18 / 120`
+  on `C₁₂`, `34 / 150` on `C₂₀`.) Both the cubic theorem (`1 000 / 1 000` rows across `n = 8..24`, `max_total_moves = 21`)
+  and the `F`-closed lemma on random `4`-regular `F ⊔ (⨆ T_j)` (`827 / 827` rows across `n = 8..24`,
+  `max_moves_per_drop = 18`) were sanity-checked constructively with `0` failures.
+
+For `4`-regular `F ⊔ (⨆ T_j)` (including `C_{4k}(2, b)`), Stage 1 is now reduced to rows with `Φ(r) > 0`, both ends
+having `deg_H = 1`, `v₀ v_{n−1} ∉ F`, and no `F`-neighbour of either end having `deg_H = 2`.
 
 ### Open rows: what is known, and where proofs break
 
