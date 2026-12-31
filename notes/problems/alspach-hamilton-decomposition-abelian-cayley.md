@@ -579,6 +579,20 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     theorems (not proved): 59 of 3 000 are left from 9 to 200 elements, 69 of 3 000 from 201 to 500, 35 of 2 500 from 501 to 1 200,
     and 4 of 1 500 from 1 000 to 4 000. That is 167; without this theorem 195 would be left. The conditions that the program uses
     were compared with a second program written from the Lean statements, on separate random choices, without a difference.
+- **Eight neighbours, two steps in one class, a third step doubled modulo them** (`ZigzagWalks.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_zigzag_same_multiples`, `EightSteps.isHamiltonDecomposableInto_of_zigzag_half`): `y` has
+  the same multiples as `s`, or one half of them, and twice a third step `t` is a multiple of `s`, where the theorems above ask that
+  it is not. It is enough that `t` is not in the subgroup of `s` and `r + t`, and that neither `2 r` nor `2 t` is 0. Example: the
+  product of a note clock of 78 notes and one of 2, with the steps `(6, 0)`, `(60, 0)`, `(13, 1)` and `(9, 0)`.
+  - *The way.* Modulo `s`, the classes make a ladder whose rungs are the class of `t`, and its two Hamilton cycles use each rung
+    twice. In the group the two edges of a rung are different, and the two closed walks are written down: `0, t, r + t, r + 2 t, ...`
+    and the same walk moved by `t` (`ClassWalks.exists_walks_zigzag`, for any subgroup in place of the multiples of `s`). Both come
+    back moved by the same element, so the two bundles of tours have the same shift, and the theorems for two steps in one class
+    apply as they are (`TwinSteps.lean`, `HalfSteps.lean`).
+  - *Reach*, in the same four random samples, computed by a program from the conditions of the theorems (not proved): 55 of 3 000
+    are left from 9 to 200 elements, 60 of 3 000 from 201 to 500, 28 of 2 500 from 501 to 1 200, and 1 of 1 500 from 1 000 to 4 000.
+    That is 144, where 167 were left before. The two new conditions were compared with a second program written from the Lean
+    statements, on separate random choices, without a difference.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
   six others are in six different classes modulo `y`, none of them the class of 0, and there are 13 classes or more. With four
   heights only in each class, the exchanges are chosen in another order.
