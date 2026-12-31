@@ -1332,9 +1332,13 @@ bound beyond counting).
   Sidon sets of the abelian 2-groups of order 64, 128 and 256, against the counting bound
   `N (N - 1) ≤ |G| - 1 + t`, with `t` the number of elements of order 2
   (`scripts/sidon_two_group_max.cpp`, table and sets in `scripts/sidon_two_group_max_results.txt`;
-  computed once, by complete searches over the lists of class sizes of a quotient; the program
+  computed, by complete searches over the lists of class sizes of a quotient; the program
   agrees with a plain enumeration on the 12 groups of order 16 and 32, and each set listed is
-  Sidon by the definition). Types are written by their cyclic factors.
+  Sidon by the definition). Types are written by their cyclic factors. A second program,
+  written apart from the first (`scripts/sidon_two_group_max2.cpp`), gives the same values for
+  all the groups of order 64 and 128 and for 11 of those of order 256, among them all those of
+  exponent at most 8; it did not finish `32·2³`, `16·4·2·2` and `16·2⁴`, whose values below
+  rest on the first program alone, nor the eight groups that the first did not settle.
   - Order 64 (all 11 types): the seven of rank at most 3 reach the bound 8; `8·2·2·2` and
     `4·4·2·2` have 8 of 9, `4·2⁴` 8 of 10, `2⁶` 9 of 11.
   - Order 128 (all 15 types): `64·2` and `16·8` reach 11; the cyclic group and `32·4` have 10
@@ -1352,6 +1356,34 @@ bound beyond counting).
   11 for 128 elements), which have Sidon sets of about `√n` elements (point (1) of "What a proof
   of an upper bound" below). So the two elements missing in `(ℤ / 8) ^ 3` are no sign of an
   upper bound below `c √n`.
+- **In `(ℤ / 8) ^ 4`, no set of more than 46 elements has a symmetry of order 5 or 7.**
+  (Computed, one program: `scripts/sidon_invariant_orbit_search.cpp`.) Let an affine map of odd
+  prime order `p` keep a Sidon set of `G = (ℤ / 8) ^ 4`. It has a fixed point, since `4096` is 1
+  modulo 3, 5 and 7, so after a translation it is linear; and the linear maps of odd order of
+  `G` are, up to conjugacy, those of `(ℤ / 2) ^ 4` (the maps that are the identity modulo 2 form
+  a 2-group), where the subgroups of order 3, 5 and 7 form four classes. So the map is, in
+  suitable coordinates, one of four: the multiplication by a unit of order 5 of the Galois ring
+  of `8 ^ 4` elements; by a unit of order 3 of that ring (no fixed point but 0); by a unit of
+  order 7 of the Galois ring of `8 ^ 3` elements on three digits, the fourth digit fixed; a map
+  of order 3 on two digits, the two others fixed. The sets kept by the map are the unions of
+  its orbits, and a complete search over these unions, with exact forbidden elements, gives:
+  - order 15 (the Teichmüller units): the largest sets have 46 elements; there are 512, all
+    images of one another under the units and the automorphisms of the ring;
+  - order 5: the largest sets have 46 elements (`3.0 · 10 ^ 9` nodes; the sets of 46 were not
+    counted);
+  - order 7: the largest sets have 44 elements; there are 24,576, in 4 classes under the maps
+    that commute with the symmetry (the search without the reduction by these maps,
+    `1.8 · 10 ^ 8` nodes, gives 44 too);
+  - order 3: not finished. With a fixed plane, the estimate by random descents is about
+    `2 · 10 ^ 10` nodes to exclude more than 46 (largest set found: 41); without fixed point,
+    about `10 ^ 15`, out of reach of this program (largest set found: 46, the one of order 15).
+
+  Controls: in `(ℤ / 8) ^ 2` with a map of order 3 the search agrees, size by size, with the
+  enumeration of all `2 ^ 22` unions of orbits from the definition (largest 7); in
+  `(ℤ / 8) ^ 3` with the units of order 7 it gives 21; each set reported is Sidon by the
+  definition. So a Sidon set of more than 46 elements of `(ℤ / 8) ^ 4`, if there is one, has no
+  affine symmetry of order 5 or 7: the search by unions of orbits, the only one that reached
+  46, cannot pass it with these symmetries.
 - **The same count does not decide 22, and gives nothing for larger `k`.** One digit finer, with
   the classes modulo `4 G` (at most `2 ^ k` ordered pairs for each class but 0, at most
   `2 (2 ^ k - 1)` inside the classes), lists of class sizes exist for 22 elements (`finer 3 22`).
@@ -1426,7 +1458,8 @@ Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
 `scripts/sidon_teichmuller_table.py`, `scripts/sidon_cube_orbits_shape.cpp`,
 `scripts/sidon_difference_family_blocks.py`, `scripts/sidon_translated_orbits.cpp`, `scripts/sidon_sum_slices.py`, `scripts/sidon_formula_families.py`,
 `scripts/sidon_class_profiles.py`, `scripts/sidon_cube_degree3.cpp`, `scripts/sidon_two_blocks.py`,
-`scripts/sidon_two_group_max.cpp` (the table of the 2-groups of order up to 256),
+`scripts/sidon_two_group_max.cpp` and `scripts/sidon_two_group_max2.cpp` (the table of the 2-groups
+of order up to 256), `scripts/sidon_invariant_orbit_search.cpp` (the sets kept by a map of odd order),
 `scripts/sidon_three_orbits_twist.py` (the twists `γ` of the second family) and
 `scripts/sidon_three_orbits_zero.py` (the pairs `(α, b)` of the family with 0).
 
@@ -1474,7 +1507,8 @@ Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
   difference); Tables 1 and 2, pp. 151–152 (the largest sets in the groups of order at most 183,
   for their notion).
 - D. E. Knuth, *Estimating the efficiency of backtrack programs*, Math. Comp. 29 (1975),
-  121–136 (the estimate of the size of a search tree by random descents).
+  121–136: Section 3, pp. 125–128, with Theorem 1, p. 127 (the estimate of the size of a search
+  tree by random descents: its expected value is the size of the tree).
 - J. Verstraëte, C. Wilson, *Independent sets in hypergraphs*, arXiv:2409.19908: Theorem 1,
   p. 2 (the theorem on hypergraphs with no cycle of length 3, whose proof the Lean follows).
 - I. Z. Ruzsa, *An infinite Sidon sequence*, J. Number Theory 68 (1998), 63–71: pp. 64–66 and
