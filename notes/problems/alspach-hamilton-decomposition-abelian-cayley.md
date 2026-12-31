@@ -380,8 +380,16 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     and that `Q b - n a` is a multiple of `s`, with `G` and `Q` 3 or more, `s` of order 4 or more and 88 classes or more. For an odd `G`
     there is such an `n` when `2 Q` is `G (G - 1)` or more. Example: steps 93, 62, 15 and 201 on 372 notes, 31 columns of 3 classes.
     In the two samples counted below, this settles 45 of the 76 choices that are left. In 21 of the 31 others, `a` generates the
-    quotient, so that there is one column only; in 8, three steps are in a subgroup of 14 to 20 notes and the parity is wrong; in 2, `Q`
+    quotient, so that there is one column only (next bullet); in 8, three steps are in a subgroup of 14 to 20 notes and the parity is wrong; in 2, `Q`
     is even.
+  - *The same, when `a` reaches every class* (`OneColumn.lean`, `EightSteps.isHamiltonDecomposableInto_of_one_column`). The `g q` classes
+    modulo `s` are the places of one long circle along `a`, and `b` and `c` are `g T` places on, so each makes `g` circles of `q` places. A
+    stack of `g - 1` squares, one between each circle of `b` and the next, joins these circles into one, by exchanging two edges along
+    `b` and two along `a` in each square. A second stack, beside the first, does so for `c`. The squares alternate between two columns
+    `T` apart, and the long circle along `a` then stays in one piece. So each class has two edges of each of three colours, and each
+    colour joins all classes. Conditions: `s` of order 4 or more and 88 classes or more, `T` prime to `q`, `g ≥ 2`, `q ≥ 8`,
+    `2 T ≤ q - 2`, and `T ≥ 2`, or 1 if `g` is even. Example: steps 91, 122, 105 and 287 on 364 notes, with `g = 7`, `q = 13`, `T = 3`.
+    This settles the 21 choices of the bullet above; 10 are left in the two samples.
   - *Three steps in a small subgroup* (`EightNeighboursSmallLayers.lean`, `EightSteps.isHamiltonDecomposableInto_of_few_notes`): three
     steps generate a subgroup of 28 notes or fewer, with `m ≥ 2` classes, and the fourth step goes through these classes and makes `k`
     tours, at most `3 m - 2`. Left out: `m` odd, and the even notes hold the fourth step and none of the three. Up to 18 notes this was
@@ -394,7 +402,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     counts this from the conditions of the theorems; it is no proof.
   - *What is left on large note clocks* (`EightNeighboursShared.lean`,
     `EightSteps.isHamiltonDecomposableInto_or_forall_sharesClass`): above 36 785 340 notes, a choice of steps that is not settled has no
-    steps of these nine kinds, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
+    steps of these ten kinds, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
     or the difference of two others is a multiple of it. `EightSteps.SharedClassStatement` names that case; it is a hypothesis, not a
     theorem.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
