@@ -628,7 +628,8 @@ theorem of_odd_share (h : Four S a b c d) (large : 18400 < Nat.card A) (ta : ix 
     omega
   · rcases Nat.lt_or_ge M 5 with lt | m5
     · refine Or.inr ⟨?_, t.resolve_left (by omega)⟩
-      have : ix a * ix a * M ≤ 53 * 53 * 4 := Nat.mul_le_mul (Nat.mul_le_mul ta ta) (by omega)
+      have : min (ix a) 11 * ix a * M ≤ 11 * 53 * 4 :=
+        Nat.mul_le_mul (Nat.mul_le_mul (min_le_right _ _) ta) (by omega)
       omega
     · exact Or.inl m5
 

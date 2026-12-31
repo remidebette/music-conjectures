@@ -8,7 +8,7 @@ public import MusicConjectures.Paths.ZigzagTours
 A step `a` makes `n` tours of `M` layers, and each layer has three Hamilton cycles. In
 `ZigzagTours.lean` one cycle joins the tours in the two first gaps between layers. If `n` is even,
 its joins are an odd number, and that file uses two more gaps for this, so that `M` has to be 5 or
-more. Here `M` may be 3, and the layers have `n²` elements or more.
+more. Here `M` may be 3, and the layers have `11 n` elements or more.
 
 * If one of the three cycles has, for each colouring of the tours with two colours, an edge with
   both ends in one colour, it makes one exchange more at such an edge. If not, the edges of the
@@ -20,15 +20,22 @@ more. Here `M` may be 3, and the layers have `n²` elements or more.
 * The first cycle makes all these joins but the one of the leaf. The second cycle joins the leaf in
   one gap, and makes an exchange at `p q` in the other. That one leaves the tours as they are,
   because `p` and `q` are passed in the same direction.
-* These two edges have to be apart from the joins of the first cycle in the same gap, fewer than
-  `n / 2`. Such a join has one end only of the colour of `p` and `q`, so it rules out two
-  translates of `p q` at most. None of these joins has an end in the leaf, so an edge from the leaf
-  is ruled out by its other end only.
+* These two edges have to be apart from the joins of the first cycle in the same gap. The joins make
+  a tree, so two joins at one tour lead to two different tours, by two of the six steps: at most six
+  joins have an end in a given tour (`card_touch_le`). At the tours of `p` and `q` there are at most
+  five, since no join leads from the one to the other. So they rule out 10 translates of `p q` at
+  most, and a tour has 11 places or more.
+* None of these joins has an end in the leaf, so an edge from the leaf is ruled out by its other end
+  only. That one is in one of six tours, with 36 ends of joins at most in the two gaps, so 18 at
+  most in one of them. The second cycle has two edges at each place of the leaf, so 22 or more
+  (`exists_adj_off`). The leaf is joined in that gap, and the exchange at `p q` is in the other.
+* If `n` is 10 or less, `n` places in a tour are enough: a gap has fewer than `n / 2` joins.
 
 * **`isHamiltonDecomposableInto_of_leaf_group`**: a step `a` with `n ≥ 4` tours, `n` even, and six
-  steps, none of them a multiple of `a`, that generate a subgroup of `n²` elements or more, and of
-  `6 n + 17` or more, with `M ≥ 3` classes, `M` odd, and split it into three Hamilton cycles. If
-  one of the six is twice an element, the graph of all eight splits into four Hamilton cycles.
+  steps, none of them a multiple of `a`, that generate a subgroup of `11 n` elements or more, with
+  `M ≥ 3` classes, `M` odd, and split it into three Hamilton cycles. If one of the six is twice an
+  element, the graph of all eight splits into four Hamilton cycles. For `n ≤ 10` it is enough that
+  the subgroup has `n²` elements and `6 n + 17`.
 
 The proof does not rest on any preprint.
 -/
@@ -137,18 +144,116 @@ theorem exists_leaf {l : T → T} {κ : T → Bool} {J : Finset ℕ} {f : ℕ �
 
 end leaf
 
+section few
+
+variable [AddCommGroup T] [DecidableEq T] {l : T → T} {L : Finset T}
+
+/-- **Few joins at a tour.** The steps `K` of a run join tours, by steps of `L`, and each leads from
+one colour to the other. Then at most `L.card` of them have an end in the tour of `t`, and a step
+`x` with `t` and `t + x` of one colour does not count. -/
+theorem card_touch_le {ok : ℕ → Bool} {δ κ : T → Bool} {f : ℕ → T}
+    (same : ∀ a b, l a = l b → κ a = κ b) (add : ∀ a b x, l a = l b → l (a + x) = l (b + x))
+    {K : Finset ℕ} (joins : ∀ i ∈ K, Joins ok l δ f i)
+    (step : ∀ i ∈ K, f (i + 1) - f i ∈ L ∧ f i - f (i + 1) ∈ L)
+    (flip : ∀ i ∈ K, κ (f i) ≠ κ (f (i + 1))) (t : T) :
+    (K.filter fun i => l (f i) = l t ∨ l (f (i + 1)) = l t).card ≤
+      (L.filter fun x => κ (t + x) ≠ κ t).card := by
+  have key : ∀ i ∈ K.filter fun i => l (f i) = l t ∨ l (f (i + 1)) = l t,
+      ∃ x ∈ L.filter fun x => κ (t + x) ≠ κ t,
+        l (f i) = l t ∧ l (f (i + 1)) = l (t + x) ∨ l (f (i + 1)) = l t ∧ l (f i) = l (t + x) := by
+    intro i hi
+    obtain ⟨hi, h⟩ := Finset.mem_filter.1 hi
+    have ne := flip i hi
+    rcases h with h | h
+    · have e := add _ _ (f (i + 1) - f i) h
+      rw [add_sub_cancel] at e
+      exact ⟨_, Finset.mem_filter.2 ⟨(step i hi).1, by
+        rw [← same _ _ e, ← same _ _ h]; exact ne.symm⟩, Or.inl ⟨h, e⟩⟩
+    · have e := add _ _ (f i - f (i + 1)) h
+      rw [add_sub_cancel] at e
+      exact ⟨_, Finset.mem_filter.2 ⟨(step i hi).2, by
+        rw [← same _ _ e, ← same _ _ h]; exact ne⟩, Or.inr ⟨h, e⟩⟩
+  choose! g hg hx using key
+  -- a second join by the same step would find the two tours joined
+  have late : ∀ i ∈ K.filter fun i => l (f i) = l t ∨ l (f (i + 1)) = l t,
+      ∀ j ∈ K.filter fun i => l (f i) = l t ∨ l (f (i + 1)) = l t, i < j → g i ≠ g j := by
+    intro i hi j hj lt e
+    have h1 := hx i hi
+    have h2 := hx j hj
+    rw [← e] at h2
+    have J := joins j (Finset.mem_filter.1 hj).1
+    have G := tree_ok (c := l) (δ := δ) (f := f) lt (joins i (Finset.mem_filter.1 hi).1).1
+    refine J.2 ?_
+    rcases h1 with ⟨a1, a2⟩ | ⟨a1, a2⟩ <;> rcases h2 with ⟨b1, b2⟩ | ⟨b1, b2⟩
+    · exact (tree_label (b1.trans a1.symm)).trans (G.trans (tree_label (a2.trans b2.symm)))
+    · exact (tree_label (b2.trans a2.symm)).trans (G.symm.trans (tree_label (a1.trans b1.symm)))
+    · exact (tree_label (b1.trans a1.symm)).trans (G.symm.trans (tree_label (a2.trans b2.symm)))
+    · exact (tree_label (b2.trans a2.symm)).trans (G.trans (tree_label (a1.trans b1.symm)))
+  refine Finset.card_le_card_of_injOn g hg fun i hi j hj e => ?_
+  rcases lt_trichotomy i j with h | h | h
+  exacts [absurd e (late i hi j hj h), h, absurd e.symm (late j hj i hi h)]
+
+open Finset in
+/-- **An edge to a tour, away from some places.** `D` has two edges at each place, with steps of
+`L`. If its edges from the places `B` of the tour of `b` all went to places of `W`, these would be
+`2 B.card`, and at most two at each place of `W`, and at most one for each step `x` of `L` and each
+place of `W` in the tour of `b + x`. -/
+theorem exists_adj_off {D : SimpleGraph T} (deg : ∀ v, (D.neighborSet v).encard = 2)
+    (add : ∀ a b x, l a = l b → l (a + x) = l (b + x)) (step : ∀ v w, D.Adj v w → w - v ∈ L)
+    {B W : Finset T} {b : T} (hB : ∀ t ∈ B, l t = l b)
+    (few : 2 * W.card < 2 * B.card ∨
+      ∑ x ∈ L, (W.filter fun a => l a = l (b + x)).card < 2 * B.card) :
+    ∃ a, ∃ b' ∈ B, D.Adj a b' ∧ a ∉ W := by
+  classical
+  by_contra no
+  push Not at no
+  have le : ∀ (s : Finset T) v, (s.filter fun w => D.Adj v w).card ≤ 2 := fun s v => by
+    have h : ((s.filter fun w => D.Adj v w : Finset T) : Set T).encard ≤ 2 :=
+      (Set.encard_le_encard fun w hw => (Finset.mem_filter.1 (Finset.mem_coe.1 hw)).2).trans_eq
+        (deg v)
+    rw [Set.encard_coe_eq_coe_finsetCard] at h
+    exact_mod_cast h
+  have ge : ∀ v ∈ B, 2 ≤ (W.filter fun a => D.Adj a v).card := fun v hv => by
+    have h : 2 ≤ ((W.filter fun a => D.Adj a v : Finset T) : Set T).encard :=
+      (deg v).symm.trans_le (Set.encard_le_encard fun w hw =>
+        Finset.mem_coe.2 (Finset.mem_filter.2 ⟨no w v hv (adj_symm D hw), adj_symm D hw⟩))
+    rw [Set.encard_coe_eq_coe_finsetCard] at h
+    exact_mod_cast h
+  have all : 2 * B.card ≤ ∑ a ∈ W, (B.filter fun v => D.Adj a v).card := by
+    have h := Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (s := W) (t := B) D.Adj
+    simp only [Finset.bipartiteAbove, Finset.bipartiteBelow] at h
+    rw [h, mul_comm, ← smul_eq_mul, ← Finset.sum_const]
+    exact Finset.sum_le_sum ge
+  rcases few with few | few
+  · have := all.trans (Finset.sum_le_sum fun a _ => le B a)
+    rw [Finset.sum_const, smul_eq_mul] at this
+    omega
+  · refine absurd (all.trans ?_) (not_le.2 few)
+    have h := Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (s := L) (t := W)
+      fun x a => l a = l (b + x)
+    simp only [Finset.bipartiteAbove, Finset.bipartiteBelow] at h
+    rw [h]
+    refine Finset.sum_le_sum fun a _ => Finset.card_le_card_of_injOn (fun v => a - v)
+      (fun v hv => ?_) fun v _ w _ h => sub_right_injective h
+    obtain ⟨hv, h⟩ := Finset.mem_filter.1 hv
+    refine Finset.mem_coe.2 (Finset.mem_filter.2 ⟨step _ _ h.symm, ?_⟩)
+    rw [← add _ _ _ (hB v hv), add_sub_cancel]
+
+end few
+
 section all
 
 variable [AddCommGroup T] [Fintype T] [DecidableEq T] {C : Fin 3 → SimpleGraph T} {s : T}
 
-/-- **An even number of tours, few layers**: `n` tours, `m + 1` layers of `n²` elements or more,
-`n` and `m` even. See the head of the file. -/
+/-- **An even number of tours, few layers**: `n` tours, `m + 1` layers of `11 n` elements or more,
+or of `n²` or more, `n` and `m` even, with six steps `L` in the layer. See the head of the file. -/
 theorem isHamiltonDecomposableInto_of_leaf {G : SimpleGraph T}
     (hC : ∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G (C r))
     (hd : ∀ r r', r ≠ r' → Disjoint (C r) (C r')) {n : ℕ}
     (index : (AddSubgroup.zmultiples s).index = n) (even : Even n) (n4 : 4 ≤ n) (evenm : Even m)
-    (m2 : 2 ≤ m) (size : n * n ≤ Fintype.card T)
-    (size' : 6 * n + 17 ≤ Fintype.card T)
+    (m2 : 2 ≤ m) (size : min n 11 * n ≤ Fintype.card T)
+    (size' : 6 * n + 17 ≤ Fintype.card T) {L : Finset T} (six : L.card ≤ 6)
+    (steps : ∀ r v w, (C r).Adj v w → w - v ∈ L)
     (far : ∀ r v w, (C r).Adj v w → w - v ∉ AddSubgroup.zmultiples s)
     (shift : ∀ r v w, (C r).Adj v w → ∃ r', (C r').Adj (v + s) (w + s))
     (free : ∀ ε : T → Bool, (∀ t, ε (t + s) = ε t) → ∃ r a b, (C r).Adj a b ∧ ε a = ε b) :
@@ -285,45 +390,117 @@ theorem isHamiltonDecomposableInto_of_leaf {G : SimpleGraph T}
   -- the translates
   have T0 : addOrderOf s * n = Fintype.card T := by
     rw [← index, ← Nat.card_zmultiples, AddSubgroup.card_mul_index, Nat.card_eq_fintype_card]
-  have long : n ≤ addOrderOf s :=
+  have long : min n 11 ≤ addOrderOf s :=
     Nat.le_of_mul_le_mul_right (size.trans_eq T0.symm) (by omega)
   have inj : ∀ v : T, Set.InjOn (fun j : ℕ => v + j • s) (Finset.range (addOrderOf s)) :=
     fun v i hi j hj h => nsmul_injOn_Iio_addOrderOf (by simpa using hi) (by simpa using hj)
       (add_left_cancel h)
   have labs : ∀ v (j : ℕ), l (v + j • s) = l v := fun v j => ((cls v _).2 ⟨j, rfl⟩).symm
-  -- an edge of one colour, away from the joins of the first gap
-  obtain ⟨j₀, hp, hq⟩ : ∃ j₀ : ℕ, p + j₀ • s ∉ W 0 ∧ q + j₀ • s ∉ W 0 := by
+  have add : ∀ a b x, l a = l b → l (a + x) = l (b + x) := fun a b x h => by
+    obtain ⟨i, rfl⟩ := (cls a b).1 h
+    exact (cls _ _).2 ⟨i, add_right_comm _ _ _⟩
+  -- the joins that have an end in the tour of `t`, by gap
+  let A : ℕ → T → Finset ℕ := fun g t => (Finset.range k).filter fun i =>
+    l (f (x (2 * i + g))) = l t ∨ l (f (x (2 * i + g) + 1)) = l t
+  let E : ℕ → T → ℕ := fun g t => ((W g).filter fun a => l a = l t).card
+  have EA : ∀ g < 2, ∀ t, E g t ≤ (A g t).card := fun g hg t => by
+    refine (Finset.card_le_card (t := (A g t).image fun i =>
+      if l (f (x (2 * i + g))) = l t then f (x (2 * i + g)) else f (x (2 * i + g) + 1))
+        fun a ha => ?_).trans Finset.card_image_le
+    obtain ⟨ha, e⟩ := Finset.mem_filter.1 ha
+    obtain ⟨i, hi, ha⟩ := Finset.mem_biUnion.1 ha
+    have hi' := Finset.mem_range.1 hi
+    have ne := k0 _ _ (adj _ (lt (2 * i + g) (by omega)).1)
+    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
+    rcases ha with rfl | rfl
+    · exact Finset.mem_image.2 ⟨i, Finset.mem_filter.2 ⟨hi, Or.inl e⟩, ite_eq_left e⟩
+    · exact Finset.mem_image.2 ⟨i, Finset.mem_filter.2 ⟨hi, Or.inr e⟩,
+        ite_eq_right fun h => ne (sameκ _ _ (h.trans e.symm))⟩
+  have Ek : ∀ g < 2, ∀ t, E g t ≤ k := fun g hg t =>
+    (EA g hg t).trans ((Finset.card_filter_le _ _).trans_eq (Finset.card_range k))
+  have xi : ∀ i j, i < 2 * k → j < 2 * k → x i = x j → i = j := fun i j hi hj h => by
+    rcases lt_trichotomy i j with h' | h' | h'
+    · have := mono i j h' hj; omega
+    · exact h'
+    · have := mono j i h' hi; omega
+  have E2 : ∀ t, E 0 t + E 1 t ≤ (L.filter fun x => κ (t + x) ≠ κ t).card := fun t => by
+    have K := card_touch_le (ok := ok) (δ := fun _ => false) (f := f) (L := L) sameκ add
+      (K := (Finset.range (2 * k)).image x)
+      (fun i hi => by
+        obtain ⟨j, hj, rfl⟩ := Finset.mem_image.1 hi
+        exact (lt j (Finset.mem_range.1 hj)).2)
+      (fun i hi => by
+        obtain ⟨j, hj, rfl⟩ := Finset.mem_image.1 hi
+        have h := adj _ (lt j (Finset.mem_range.1 hj)).1
+        exact ⟨steps _ _ _ h, steps _ _ _ h.symm⟩)
+      (fun i hi => by
+        obtain ⟨j, hj, rfl⟩ := Finset.mem_image.1 hi
+        exact k0 _ _ (adj _ (lt j (Finset.mem_range.1 hj)).1)) t
+    refine le_trans ?_ K
+    have im : ∀ g < 2, (A g t).card = ((A g t).image fun i => x (2 * i + g)).card := fun g hg =>
+      (Finset.card_image_of_injOn fun i hi j hj h => by
+        have hi := Finset.mem_range.1 (Finset.mem_filter.1 hi).1
+        have hj := Finset.mem_range.1 (Finset.mem_filter.1 hj).1
+        have := xi _ _ (by omega) (by omega) h
+        omega).symm
+    refine (add_le_add (EA 0 two_pos t) (EA 1 one_lt_two t)).trans ?_
+    rw [im 0 two_pos, im 1 one_lt_two, ← Finset.card_union_of_disjoint]
+    · refine Finset.card_le_card (Finset.union_subset ?_ ?_) <;> intro i hi <;>
+        obtain ⟨j, hj, rfl⟩ := Finset.mem_image.1 hi <;>
+        obtain ⟨hj, h⟩ := Finset.mem_filter.1 hj <;> have hj := Finset.mem_range.1 hj <;>
+        exact Finset.mem_filter.2
+          ⟨Finset.mem_image_of_mem _ (Finset.mem_range.2 (by omega)), h⟩
+    · rw [Finset.disjoint_left]
+      intro i h1 h2
+      obtain ⟨j, hj, rfl⟩ := Finset.mem_image.1 h1
+      obtain ⟨j', hj', h⟩ := Finset.mem_image.1 h2
+      have hj := Finset.mem_range.1 (Finset.mem_filter.1 hj).1
+      have hj' := Finset.mem_range.1 (Finset.mem_filter.1 hj').1
+      have := xi _ _ (by omega) (by omega) h
+      omega
+  have five : ∀ {p q}, (C r₁).Adj p q → κ p = κ q → E 0 p + E 1 p ≤ 5 := fun {p q} h e => by
+    have := Finset.card_lt_card (Finset.filter_ssubset.2 ⟨q - p, steps _ _ _ h, by
+      rw [add_sub_cancel]; exact not_not.2 e.symm⟩ : (L.filter fun x => κ (p + x) ≠ κ p) ⊂ L)
+    have := E2 p
+    omega
+  -- the gap `y` for the join of the leaf, the gap `z` for the other exchange
+  obtain ⟨y, z, hy, hz, yz, few, few'⟩ : ∃ y z, y < 2 ∧ z < 2 ∧ y ≠ z ∧
+      (2 * (W y).card < 2 * addOrderOf s ∨ ∑ x ∈ L, E y (b + x) < 2 * addOrderOf s) ∧
+        E z p + E z q < addOrderOf s := by
+    rcases Nat.lt_or_ge (addOrderOf s) 11 with o | o
+    · have := cW 1
+      have := Ek 0 two_pos p
+      have := Ek 0 two_pos q
+      exact ⟨1, 0, one_lt_two, two_pos, one_ne_zero, Or.inl (by omega), by omega⟩
+    · have h1 := five pq eq
+      have h2 := five pq.symm eq.symm
+      have h3 : ∑ x ∈ L, (E 0 (b + x) + E 1 (b + x)) ≤ 6 * 6 :=
+        (Finset.sum_le_card_nsmul _ _ 6 fun x _ =>
+          (E2 _).trans ((Finset.card_filter_le _ _).trans six)).trans
+          (Nat.mul_le_mul_right 6 six)
+      rw [Finset.sum_add_distrib] at h3
+      rcases Nat.lt_or_ge (∑ x ∈ L, E 1 (b + x)) (2 * addOrderOf s) with h | h
+      · exact ⟨1, 0, one_lt_two, two_pos, one_ne_zero, Or.inr h, by omega⟩
+      · exact ⟨0, 1, two_pos, one_lt_two, zero_ne_one, Or.inr (by omega), by omega⟩
+  -- an edge of one colour, away from the joins of the gap `z`
+  obtain ⟨j₀, hp, hq⟩ : ∃ j₀ : ℕ, p + j₀ • s ∉ W z ∧ q + j₀ • s ∉ W z := by
     by_contra no
     push Not at no
-    -- each join has one end only of this colour
-    have half : ((W 0).filter fun t => κ t = κ p).card ≤ k := by
-      refine (Finset.card_le_card (t := (Finset.range k).image fun i =>
-        if κ (f (x (2 * i + 0))) = κ p then f (x (2 * i + 0)) else f (x (2 * i + 0) + 1))
-          fun t ht => ?_).trans (Finset.card_image_le.trans_eq (Finset.card_range k))
-      obtain ⟨ht, e⟩ := Finset.mem_filter.1 ht
-      obtain ⟨i, hi, ht⟩ := Finset.mem_biUnion.1 ht
-      have hi' := Finset.mem_range.1 hi
-      have ne := k0 _ _ (adj _ (lt (2 * i + 0) (by omega)).1)
-      refine Finset.mem_image.2 ⟨i, hi, ?_⟩
-      simp only [Finset.mem_insert, Finset.mem_singleton] at ht
-      rcases ht with rfl | rfl
-      · rw [ite_eq_left e]
-      · rw [ite_eq_right fun h => ne (h.trans e.symm)]
-    have few : ∀ v : T, κ v = κ p →
-        ((Finset.range (addOrderOf s)).filter fun j => v + j • s ∈ W 0).card ≤ k := fun v hv =>
-      (Finset.card_le_card_of_injOn (fun j => v + j • s) (fun j hj => Finset.mem_filter.2
-        ⟨(Finset.mem_filter.1 hj).2, (sameκ _ _ (labs v j)).trans hv⟩)
-        fun i hi j hj h => inj v (Finset.mem_filter.1 hi).1 (Finset.mem_filter.1 hj).1 h).trans half
+    have le : ∀ v : T,
+        ((Finset.range (addOrderOf s)).filter fun j => v + j • s ∈ W z).card ≤ E z v := fun v =>
+      Finset.card_le_card_of_injOn (fun j => v + j • s) (fun j hj => Finset.mem_filter.2
+        ⟨(Finset.mem_filter.1 hj).2, labs v j⟩)
+        fun i hi j hj h => inj v (Finset.mem_filter.1 hi).1 (Finset.mem_filter.1 hj).1 h
     have sub : Finset.range (addOrderOf s) ⊆
-        ((Finset.range (addOrderOf s)).filter fun j => p + j • s ∈ W 0) ∪
-          (Finset.range (addOrderOf s)).filter fun j => q + j • s ∈ W 0 := fun j hj => by
+        ((Finset.range (addOrderOf s)).filter fun j => p + j • s ∈ W z) ∪
+          (Finset.range (addOrderOf s)).filter fun j => q + j • s ∈ W z := fun j hj => by
       rw [Finset.mem_union, Finset.mem_filter, Finset.mem_filter]
-      by_cases h : p + j • s ∈ W 0
+      by_cases h : p + j • s ∈ W z
       exacts [Or.inl ⟨hj, h⟩, Or.inr ⟨hj, no j h⟩]
     have h1 := (Finset.card_le_card sub).trans (Finset.card_union_le _ _)
     rw [Finset.card_range] at h1
-    have h2 := few p rfl
-    have h3 := few q eq.symm
+    have h2 := le p
+    have h3 := le q
     omega
   obtain ⟨r', pq'⟩ : ∃ r', (C r').Adj (p + j₀ • s) (q + j₀ • s) := by
     clear hp hq
@@ -339,52 +516,25 @@ theorem isHamiltonDecomposableInto_of_leaf {G : SimpleGraph T}
   generalize q + j₀ • s = q' at *
   have eq' : κ p' = κ q' := (sameκ _ _ lp).trans (eq.trans (sameκ _ _ lq).symm)
   have r0 : r' ≠ 0 := by rintro rfl; exact k0 _ _ pq' eq'
-  -- an edge to the leaf, away from the joins of the second gap
-  obtain ⟨a, b', ab, aW, bW, lb⟩ : ∃ a b', (C r').Adj a b' ∧ a ∉ W 1 ∧ b' ∉ W 1 ∧ l b' = l b := by
+  -- an edge to the leaf, away from the joins of the gap `y`
+  obtain ⟨a, b', ab, aW, bW, lb⟩ : ∃ a b', (C r').Adj a b' ∧ a ∉ W y ∧ b' ∉ W y ∧ l b' = l b := by
     -- no join has an end in the leaf
-    have clear : ∀ t, l t = l b → t ∉ W 1 := fun t ht h => by
+    have clear : ∀ t, l t = l b → t ∉ W y := fun t ht h => by
       obtain ⟨i, hi, h⟩ := Finset.mem_biUnion.1 h
       have hi := Finset.mem_range.1 hi
-      have o := (hok _).1 (lt (2 * i + 1) (by omega)).2.1
+      have o := (hok _).1 (lt (2 * i + y) (by omega)).2.1
       simp only [Finset.mem_insert, Finset.mem_singleton] at h
       rcases h with rfl | rfl
       exacts [o.2.1 ht, o.2.2 ht]
-    by_contra no
-    obtain ⟨f', N', R'⟩ := exists_isRun (hC r')
-    choose idx i1 iN hidx using R'.surj
-    -- the place after each place of the leaf
-    have next : ∀ t, ∃ a, (C r').Adj a t ∧ f' (idx t - 1) = a := fun t => by
-      refine ⟨_, R'.adj.2 ⟨idx t - 1, by have := i1 t; have := iN t; omega, ?_⟩, rfl⟩
-      rw [Nat.sub_add_cancel (i1 t), hidx]
-    choose nx hnx enx using next
-    have nxi : Function.Injective nx := fun t t' h => by
-      rw [← enx, ← enx] at h
-      have a1 := i1 t
-      have a2 := iN t
-      have a3 := i1 t'
-      have a4 := iN t'
-      have key : idx t = idx t' := by
-        have wrap : ∀ {y}, idx y = 1 → f' (idx y - 1) = f' N' := fun e => by
-          rw [e, R'.closed]
-        by_cases e : idx t = 1 <;> by_cases e' : idx t' = 1
-        · omega
-        · rw [wrap e] at h
-          have := R'.inj (by omega) le_rfl (by omega) (by omega) h
-          omega
-        · rw [wrap e'] at h
-          have := R'.inj (by omega) (by omega) (by omega) le_rfl h
-          omega
-        · have := R'.inj (by omega) (by omega) (by omega) (by omega) h
-          omega
-      rw [← hidx t, key, hidx]
-    have h1 : (Finset.range (addOrderOf s)).card ≤ (W 1).card :=
-      Finset.card_le_card_of_injOn (fun j => nx (b + j • s)) (fun j _ => by
-        by_contra h
-        exact no ⟨_, _, hnx (b + j • s), h, clear _ (labs b j), labs b j⟩)
-        fun i hi j hj h => inj b hi hj (nxi h)
-    rw [Finset.card_range] at h1
-    have := cW 1
-    omega
+    let B := (Finset.range (addOrderOf s)).image fun j => b + j • s
+    have cB : B.card = addOrderOf s :=
+      (Finset.card_image_of_injOn (inj b)).trans (Finset.card_range _)
+    have hB : ∀ t ∈ B, l t = l b := fun t ht => by
+      obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 ht
+      exact labs b j
+    obtain ⟨a, b', hb, h, ha⟩ := exists_adj_off (deg r') add (steps r') hB (W := W y)
+      (by rwa [cB])
+    exact ⟨a, b', h, ha, clear _ (hB _ hb), hB _ hb⟩
   have la : l a ≠ l b := lb ▸ lab (far _ _ _ ab)
   have ne : D₁ a ≠ D₁ b' := fun h => la (alone a ((labD lb).symm.trans h.symm)).symm
   have other : ∀ {i g u v P Q}, (C r').Adj u v → e₁ i g = some (P, Q) → s(u, v) ≠ s(P, Q) := by
@@ -398,25 +548,25 @@ theorem isHamiltonDecomposableInto_of_leaf {G : SimpleGraph T}
       rwa [← mem_edgeSet, k, mem_edgeSet] at h
     exact (disjoint_left.1 (hd r' 0 r0)) _ _ h2 h1
   -- the join of the leaf
-  have f₁ : e₁ (r', 0) 1 = none := none₁ _ _ (Or.inl r0)
-  have h₁ : ∀ i : Fin 3 × ℕ, i ≠ (r', 0) → ∀ P Q, e₁ i 1 = some (P, Q) →
+  have f₁ : e₁ (r', 0) y = none := none₁ _ _ (Or.inl r0)
+  have h₁ : ∀ i : Fin 3 × ℕ, i ≠ (r', 0) → ∀ P Q, e₁ i y = some (P, Q) →
       a ≠ P ∧ a ≠ Q ∧ b' ≠ P ∧ b' ≠ Q := fun i _ P Q h => by
-    obtain ⟨-, h1, h2⟩ := inW _ _ _ _ one_lt_two h
+    obtain ⟨-, h1, h2⟩ := inW _ _ _ _ hy h
     refine ⟨?_, ?_, ?_, ?_⟩ <;> rintro rfl <;> contradiction
   obtain ⟨w1, w2⟩ := S₁.whole_pair_of f₁ h₁ (by omega)
   have S₂ := S₁.put_of f₁ h₁ (by omega) ab (by simp) fun g' P Q _ h => other ab h
-  have L₂ := L₁.merge S₁ (r := (r', 0)) (g := 1) (by omega) w1 w2 ne
-  have u₂ : Turns (LayerStages.put e₁ (r', 0) 1 a b') := u₁.put fun i g P Q h => other ab h
+  have L₂ := L₁.merge S₁ (r := (r', 0)) (g := y) (by omega) w1 w2 ne
+  have u₂ : Turns (LayerStages.put e₁ (r', 0) y a b') := u₁.put fun i g P Q h => other ab h
   -- the exchange that leaves the tours as they are
-  have f₂ : LayerStages.put e₁ (r', 0) 1 a b' (r', 0) 0 = none := by
-    simp [LayerStages.put, none₁ (r', 0) 0 (Or.inl r0)]
+  have f₂ : LayerStages.put e₁ (r', 0) y a b' (r', 0) z = none := by
+    simp [LayerStages.put, yz.symm, none₁ (r', 0) z (Or.inl r0)]
   have h₂ : ∀ i : Fin 3 × ℕ, i ≠ (r', 0) → ∀ P Q,
-      LayerStages.put e₁ (r', 0) 1 a b' i 0 = some (P, Q) →
+      LayerStages.put e₁ (r', 0) y a b' i z = some (P, Q) →
         p' ≠ P ∧ p' ≠ Q ∧ q' ≠ P ∧ q' ≠ Q := fun i hi P Q h => by
     simp only [LayerStages.put, hi, false_and, ite_false] at h
-    obtain ⟨-, h1, h2⟩ := inW _ _ _ _ two_pos h
+    obtain ⟨-, h1, h2⟩ := inW _ _ _ _ hz h
     refine ⟨?_, ?_, ?_, ?_⟩ <;> rintro rfl <;> contradiction
-  have new : ∀ i g P Q, LayerStages.put e₁ (r', 0) 1 a b' i g = some (P, Q) →
+  have new : ∀ i g P Q, LayerStages.put e₁ (r', 0) y a b' i g = some (P, Q) →
       s(p', q') ≠ s(P, Q) := fun i g P Q h => by
     rcases put_eq h with ⟨-, -, rfl, rfl⟩ | ⟨-, h⟩
     · intro k
@@ -434,8 +584,8 @@ theorem isHamiltonDecomposableInto_of_leaf {G : SimpleGraph T}
   have o₃ := L₂.neutral S₂ (by omega) w3 w4 pq'.ne (by
     change turned D₁ _ a b' p' = turned D₁ _ a b' q'
     simp only [turned, together, dir]) all
-  have Z' := (Z.put_other (i₀ := (r', 0)) r0 (g₀ := 1) (p₀ := a) (q₀ := b')).put_other
-    (i₀ := (r', 0)) r0 (g₀ := 0) (p₀ := p') (q₀ := q')
+  have Z' := (Z.put_other (i₀ := (r', 0)) r0 (g₀ := y) (p₀ := a) (q₀ := b')).put_other
+    (i₀ := (r', 0)) r0 (g₀ := z) (p₀ := p') (q₀ := q')
   rw [← main_put, ← main_put] at Z'
   refine isHamiltonDecomposableInto_of_zig hC hd (r := 0)
     (lo := fun ρ => if ρ = 0 ∨ ρ = r' then 2 else 0) (hi := fun _ => m) (fun ρ => ?_)
@@ -466,7 +616,9 @@ theorem isHamiltonDecomposableInto_of_leaf_group {A : Type u} [AddCommGroup A] [
     (hH : AddSubgroup.closure L = H) (hg : AddSubgroup.closure (insert a L) = ⊤)
     (even : Even (AddSubgroup.zmultiples a).index) (n4 : 4 ≤ (AddSubgroup.zmultiples a).index)
     (odd : Odd H.index) (m3 : 3 ≤ H.index) (half : ∃ x, x + x ∈ L)
-    (size : (AddSubgroup.zmultiples a).index * (AddSubgroup.zmultiples a).index ≤ Nat.card H)
+    (six : L.ncard ≤ 6)
+    (size : min (AddSubgroup.zmultiples a).index 11 * (AddSubgroup.zmultiples a).index ≤
+      Nat.card H)
     (size' : 6 * (AddSubgroup.zmultiples a).index + 17 ≤ Nat.card H)
     (out : ∀ x ∈ L, x ∉ AddSubgroup.zmultiples a)
     (three : PaperLib.SimpleGraph.IsHamiltonDecomposableInto
@@ -482,9 +634,17 @@ theorem isHamiltonDecomposableInto_of_leaf_group {A : Type u} [AddCommGroup A] [
     simp
   refine isHamiltonDecomposableInto_of_leaf h1 h2 index even n4
     (by rwa [hm, odd_even_succ.1] at odd) (by omega) (by rwa [← Nat.card_eq_fintype_card])
-    (by rwa [← Nat.card_eq_fintype_card])
-    (fun r v w h => ?_) (fun r v w h => ?_)
+    (by rwa [← Nat.card_eq_fintype_card]) (L := Finset.univ.filter fun t : H => (t : A) ∈ L) ?_
+    (fun r v w h => ?_) (fun r v w h => ?_) (fun r v w h => ?_)
     (exists_adj_same h0 hH one h3 (Or.inr ⟨odd, half⟩))
+  · rw [← Set.ncard_coe_finset]
+    refine le_trans ?_ six
+    refine Set.ncard_le_ncard_of_injOn (Subtype.val : H → A) (fun t ht => ?_)
+      Subtype.val_injective.injOn (Set.toFinite L)
+    simpa using ht
+  · refine Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩
+    rcases (adj v w).1 ⟨r, h⟩ with h | h
+    exacts [by simpa using neg _ h, h]
   · rintro ⟨k, k'⟩
     have low : (w : A) - v ∈ AddSubgroup.zmultiples a := by
       have := congrArg (Subtype.val : H → A) k'

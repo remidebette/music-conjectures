@@ -372,7 +372,7 @@ theorem of_layers (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (i
 either `M` is 5 or more, or none of the others is a multiple of `a`. -/
 theorem of_odd_layers (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix d)) = M)
     (h3 : 3 ≤ ix a) (odd : Odd M) (m3 : 3 ≤ M) (size : (6 * ix a + 29) * M ≤ Nat.card A)
-    (parity : Odd (ix a) ∨ Even (ix b) ∧ (5 ≤ M ∨ ix a * ix a * M ≤ Nat.card A ∧
+    (parity : Odd (ix a) ∨ Even (ix b) ∧ (5 ≤ M ∨ min (ix a) 11 * ix a * M ≤ Nat.card A ∧
       ¬ ix a ∣ ix b ∧ ¬ ix a ∣ ix c ∧ ¬ ix a ∣ ix d)) : Goal S := by
   classical
   have card := le_card_rest (x := b) (y := c) (z := d) (hM.symm ▸ size)
