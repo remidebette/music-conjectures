@@ -96,9 +96,10 @@ This is `ShortLayers.lean` and `TwoZigzags.lean`. Example: the steps 33, 5, 10 a
 with 33 classes, and 5 for the subgroup of the others.
 
 **`EightSteps.isHamiltonDecomposableInto_of_leafTour`** is for a step with an even number `n` of
-classes, when the others leave 3 classes, or a larger odd number, and generate `n²` elements or
-more, and `6 n + 17` or more, none of the others being a multiple of the step. This is
-`LeafTour.lean`. Example: the steps 10, 6, 9 and 15 on 1 800 notes, with 10 as the step.
+classes, when the others leave 3 classes, or a larger odd number, and generate `11 n` elements or
+more, none of the others being a multiple of the step. If `n` is 10 or less, `n²` and `6 n + 17`
+are enough. This is `LeafTour.lean`. Example: the steps 14, 21, 6 and 12 on 504 notes, with 14 as
+the step.
 
 Several of these conditions, with the theorems on few classes, on twin steps and on half steps, are
 enough on every note clock of more than 18 400 notes: this is `LargeNoteClocks.lean`.
@@ -569,8 +570,8 @@ theorem isHamiltonDecomposableInto_of_shortLayers [Finite A] [IsAddCyclic A] [De
 
 /-- **Eight neighbours on a note clock, an even number of tours and an odd number of layers**, 3 or
 more. The six steps other than `y` and `-y` are no multiples of `y`, one of them is twice an
-element, and they generate at least `n²` and `6 n + 17` elements, where `n` is the number of
-classes of `y`. -/
+element, and they generate at least `11 n` elements, where `n` is the number of classes of `y`; if
+`n` is 10 or less, `n²` and `6 n + 17` elements are enough. -/
 theorem isHamiltonDecomposableInto_of_leafTour [Finite A] [IsAddCyclic A] [DecidableEq A]
     {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
     (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S)
@@ -578,18 +579,18 @@ theorem isHamiltonDecomposableInto_of_leafTour [Finite A] [IsAddCyclic A] [Decid
     (odd : Odd (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index)
     (m3 : 3 ≤ (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index)
     (half : ∃ x, x + x ∈ S \ {y, -y})
-    (size : (AddSubgroup.zmultiples y).index * (AddSubgroup.zmultiples y).index ≤
+    (size : min (AddSubgroup.zmultiples y).index 11 * (AddSubgroup.zmultiples y).index ≤
       Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)))
     (size' : 6 * (AddSubgroup.zmultiples y).index + 17 ≤
       Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)))
     (out : ∀ x ∈ S \ {y, -y}, x ∉ AddSubgroup.zmultiples y) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
-  obtain ⟨-, zeroL, negL, cycles⟩ := rest eight zero neg hy fun h =>
+  obtain ⟨six, zeroL, negL, cycles⟩ := rest eight zero neg hy fun h =>
     add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg y hy (eq_neg_iff_add_eq_zero.1 h)
   rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
   exact LayerStages.isHamiltonDecomposableInto_of_leaf_group
     (fun h => zeroL (Finset.mem_coe.1 h)) negL rfl (closure_insert_rest gen y) even n4 odd m3 half
-    size size' out cycles
+    (by rw [Set.ncard_coe_finset, six]) size size' out cycles
 
 /-- `s` **has the multiple** `y`: `y` is a multiple of `s`, neither `s` nor `-s`; there are at least
 three times as many classes modulo `s` as elements in one; and two other steps, neither equal nor

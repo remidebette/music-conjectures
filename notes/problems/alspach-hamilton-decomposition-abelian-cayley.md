@@ -457,11 +457,12 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     without common divisors, two by two, have a product of 105 or more. So two of the three common divisors have one together, and
     three steps leave an odd number of layers, 3 or more. The last step has few tours for them.
   - *Three layers and an even number of tours* (`LeafTour.lean`, `EightSteps.isHamiltonDecomposableInto_of_leafTour`): the last step
-    has `n` classes, `n` even, the three others generate `n²` notes and `6 n + 17` notes or more, one of them has an even number of classes, and none is a
-    multiple of the last step. Three layers have three gaps, one for each cycle, and an even number of tours needs one exchange more. A
+    has `n` classes, `n` even, the three others generate `11 n` notes or more, one of them has an even number of classes, and none is a
+    multiple of the last step. For `n ≤ 10`, `n²` notes and `6 n + 17` are enough. Three layers have three gaps, one for each cycle, and an even number of tours needs one exchange more. A
     cycle has room for it, unless all its joins lead from one colour of the tours to the other, for some colouring with two
-    colours. If that happens for the three cycles, a tour that is joined at one end only is joined elsewhere. Example: the steps 10, 6,
-    12 and 15 on 1 800 notes.
+    colours. If that happens for the three cycles, a tour that is joined at one end only is joined elsewhere. The joins make a
+    tree, by six steps only, so at most six of them touch one tour, however many tours there are. Example: the steps 14, 21, 6 and
+    12 on 504 notes.
   - *Where the bound comes from*: three steps with as many classes as each other, up to 53, and a last step with an even
     number of them. Example of the hardest kind: steps with 53, 53, 53 and 52 classes.
   - *More tours than three cycles can join* (`RoundsThenZigzag.lean`, `EightSteps.isHamiltonDecomposableInto_of_rounds`): three
