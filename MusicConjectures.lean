@@ -427,6 +427,10 @@ public import MusicConjectures.Paths.JoinedSheet
 public import MusicConjectures.Paths.JoinedSheetOdd
 public import MusicConjectures.Paths.JoinedSheetEven
 public import MusicConjectures.Paths.DoubledSheet
+public import MusicConjectures.Paths.FirstReturn
+public import MusicConjectures.Paths.JoinedSheetStrip
+public import MusicConjectures.Paths.JoinedSheetFew
+public import MusicConjectures.Paths.TwoInOneClass
 public import MusicConjectures.Paths.DoubledRows
 public import MusicConjectures.Paths.LayersAnyShift
 public import MusicConjectures.Paths.LayersAnyShift19

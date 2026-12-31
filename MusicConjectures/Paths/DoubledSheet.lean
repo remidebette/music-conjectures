@@ -65,6 +65,25 @@ theorem index_eq_gcd [Finite A] (gen : AddSubgroup.closure {s, a, b} = ⊤) {t :
     rw [sub_add_cancel] at this
     exact Int.natCast_dvd_natCast.1 this
 
+/-- The rows close up with a shift of `t` places, less than the length of a row. -/
+theorem exists_rowShift [Finite A] (gen : AddSubgroup.closure {s, a, b} = ⊤)
+    (b2 : b + b ∉ AddSubgroup.zmultiples s) : ∃ t : ℕ, t < addOrderOf (cls s b) ∧
+      (AddSubgroup.closure {s, b}).index • a - (t : ℤ) • b ∈ AddSubgroup.zmultiples s := by
+  have q3 := EightSteps.three_le_addOrderOf_cls b2
+  have h := (EightSteps.zsmul_mem_closure_pair_iff gen _).2 (dvd_refl _)
+  obtain ⟨l, n, h⟩ := AddSubgroup.mem_closure_pair.1 h
+  have q0 : (0 : ℤ) < addOrderOf (cls s b) := by omega
+  have n0 := Int.emod_nonneg n q0.ne'
+  have n1 := Int.emod_lt_of_pos n q0
+  refine ⟨(n % addOrderOf (cls s b)).toNat, by omega, ?_⟩
+  rw [Int.toNat_of_nonneg n0]
+  have := add_mem (zsmul_mem (AddSubgroup.mem_zmultiples s) l)
+    ((EightSteps.zsmul_mem_zmultiples_iff (s := s) (b := b) _).2
+      (dvd_mul_right _ (n / addOrderOf (cls s b))))
+  convert this using 1
+  rw [← natCast_zsmul, ← h, ← sub_eq_iff_eq_add'.2 (Int.emod_add_mul_ediv n _).symm, sub_smul]
+  abel
+
 /-- **Two steps in one class modulo a third, on a sheet.** Four steps `s`, `a`, `b`, `c`: `s` has
 order 4 or more and 88 classes or more, `s`, `a` and `b` generate the group, `b - c` is a multiple
 of `s`, and `2 a`, `2 b`, `a - b` and `a + b` are not. The subgroup of `s` and `b` has `g ≥ 2`
@@ -82,22 +101,7 @@ theorem isHamiltonDecomposableInto_of_sheet [Finite A] (four : 4 ≤ addOrderOf 
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, a, b, c}) 4 := by
   have q3 := EightSteps.three_le_addOrderOf_cls b2
   have : NeZero (addOrderOf (cls s b)) := ⟨by omega⟩
-  -- the shift
-  obtain ⟨t, tq, wrap⟩ : ∃ t : ℕ, t < addOrderOf (cls s b) ∧
-      (AddSubgroup.closure {s, b}).index • a - (t : ℤ) • b ∈ AddSubgroup.zmultiples s := by
-    have h := (EightSteps.zsmul_mem_closure_pair_iff gen _).2 (dvd_refl _)
-    obtain ⟨l, n, h⟩ := AddSubgroup.mem_closure_pair.1 h
-    have q0 : (0 : ℤ) < addOrderOf (cls s b) := by omega
-    have n0 := Int.emod_nonneg n q0.ne'
-    have n1 := Int.emod_lt_of_pos n q0
-    refine ⟨(n % addOrderOf (cls s b)).toNat, by omega, ?_⟩
-    rw [Int.toNat_of_nonneg n0]
-    have := add_mem (zsmul_mem (AddSubgroup.mem_zmultiples s) l)
-      ((EightSteps.zsmul_mem_zmultiples_iff (s := s) (b := b) _).2
-        (dvd_mul_right _ (n / addOrderOf (cls s b))))
-    convert this using 1
-    rw [← natCast_zsmul, ← h, ← sub_eq_iff_eq_add'.2 (Int.emod_add_mul_ediv n _).symm, sub_smul]
-    abel
+  obtain ⟨t, tq, wrap⟩ := exists_rowShift gen b2
   have hh := index_eq_gcd gen wrap
   have t0 : (AddSubgroup.closure {s, b}).index = 2 → t ≠ 0 := by
     rintro h rfl

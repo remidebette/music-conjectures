@@ -299,9 +299,9 @@ theorem apart_of {p r : ℕ → ℕ → Prop} {h t : ℕ} (sp : ∀ j k, p j k �
   exact (H j hj k h1).2.2.1 (eq_of_cast (q := q) (by omega) (by omega) h3 ▸ h2)
 
 /-- `JoinsRows` with numbers: the columns are counted from 0 to `q`, where `q` is 0 again, and the
-shift `t` leaves room for the `h` columns of the squares. -/
-theorem joinsRows_of [NeZero q] {p : ℕ → ℕ → Prop} {h t : ℕ} (small : ∀ j k, p j k → k + 1 < h)
-    (hq : t + h ≤ q)
+shift `t` leaves room for the squares above the last row. -/
+theorem joinsRows_of_last [NeZero q] {p : ℕ → ℕ → Prop} {h t : ℕ} (small : ∀ j k, p j k → k + 1 < h)
+    (hl : h ≤ q) (hq : ∀ j k, j + 1 = g → p j k → t + k + 1 ≤ q)
     (H : ∀ R : ℕ × ℕ → ℕ × ℕ → Prop, Equivalence R → (∀ j, R (j, q) (j, 0)) →
       (∀ j < g, ∀ k < q, ¬ p j k → (∀ i, j = i + 1 → ¬ p i k) →
         (j = 0 → ∀ i, i + 1 = g → ∀ k', p i k' → k ≠ t + k') → R (j, k) (j, k + 1)) →
@@ -326,7 +326,9 @@ theorem joinsRows_of [NeZero q] {p : ℕ → ℕ → Prop} {h t : ℕ} (small : 
       · simp only [Prod.mk.injEq] at e
         exact h2 i e.1.symm (eq_of_cast (q := q) (by omega) hk e.2 ▸ h4)
       · simp only [Prod.mk.injEq] at e
-        refine h3 e.1.symm i (by simp only at hi; omega) k' h4 ?_
+        have hi' : i + 1 = g := by simp only at hi; omega
+        have := hq i k' hi' h4
+        refine h3 e.1.symm i hi' k' h4 ?_
         refine eq_of_cast (q := q) hk (by omega) ?_
         rw [← e.2]; push_cast; ring
   · have := link (j, k) (by simp only; omega) ⟨k, hp, rfl⟩
@@ -339,6 +341,17 @@ theorem joinsRows_of [NeZero q] {p : ℕ → ℕ → Prop} {h t : ℕ} (small : 
     refine ⟨?_, ?_⟩
     · convert this.1 using 2; push_cast; ring
     · convert this.2 using 2; push_cast; ring
+
+/-- `joinsRows_of_last` when the shift leaves room for all the `h` columns of the squares. -/
+theorem joinsRows_of [NeZero q] {p : ℕ → ℕ → Prop} {h t : ℕ} (small : ∀ j k, p j k → k + 1 < h)
+    (hq : t + h ≤ q)
+    (H : ∀ R : ℕ × ℕ → ℕ × ℕ → Prop, Equivalence R → (∀ j, R (j, q) (j, 0)) →
+      (∀ j < g, ∀ k < q, ¬ p j k → (∀ i, j = i + 1 → ¬ p i k) →
+        (j = 0 → ∀ i, i + 1 = g → ∀ k', p i k' → k ≠ t + k') → R (j, k) (j, k + 1)) →
+      (∀ j k, j + 1 < g → p j k → R (j, k) (j + 1, k) ∧ R (j, k + 1) (j + 1, k + 1)) →
+      (∀ j k, j + 1 = g → p j k → R (j, k) (0, t + k) ∧ R (j, k + 1) (0, t + k + 1)) →
+      ∀ j < g, ∀ k < q, R (0, 0) (j, k)) : JoinsRows g (q := q) t (On p) :=
+  joinsRows_of_last small (by omega) (fun j k _ hp => by have := small j k hp; omega) H
 
 /-- Going on by `T` from `C`, with one step missing, reaches all of the circle. -/
 theorem turn_joined {R : ZMod q → ZMod q → Prop} (eq : Equivalence R) {C T : ZMod q} [NeZero q]
