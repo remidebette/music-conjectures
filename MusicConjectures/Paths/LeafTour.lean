@@ -8,7 +8,7 @@ public import MusicConjectures.Paths.ZigzagTours
 A step `a` makes `n` tours of `M` layers, and each layer has three Hamilton cycles. In
 `ZigzagTours.lean` one cycle joins the tours in the two first gaps between layers. If `n` is even,
 its joins are an odd number, and that file uses two more gaps for this, so that `M` has to be 5 or
-more. Here `M` may be 3, and the layers have `3 n²` elements or more.
+more. Here `M` may be 3, and the layers have `n²` elements or more.
 
 * If one of the three cycles has, for each colouring of the tours with two colours, an edge with
   both ends in one colour, it makes one exchange more at such an edge. If not, the edges of the
@@ -19,13 +19,16 @@ more. Here `M` may be 3, and the layers have `3 n²` elements or more.
   other colour would have two of the `n - 1` joins or more, so exactly two, but `n - 1` is odd.
 * The first cycle makes all these joins but the one of the leaf. The second cycle joins the leaf in
   one gap, and makes an exchange at `p q` in the other. That one leaves the tours as they are,
-  because `p` and `q` are passed in the same direction. There are enough translates of these edges
-  to keep them apart from the others.
+  because `p` and `q` are passed in the same direction.
+* These two edges have to be apart from the joins of the first cycle in the same gap, fewer than
+  `n / 2`. Such a join has one end only of the colour of `p` and `q`, so it rules out two
+  translates of `p q` at most. None of these joins has an end in the leaf, so an edge from the leaf
+  is ruled out by its other end only.
 
 * **`isHamiltonDecomposableInto_of_leaf_group`**: a step `a` with `n ≥ 4` tours, `n` even, and six
-  steps, none of them a multiple of `a`, that generate a subgroup of `3 n²` elements or more with
-  `M ≥ 3` classes, `M` odd, and split it into three Hamilton cycles. If one of the six is twice an
-  element, the graph of all eight splits into four Hamilton cycles.
+  steps, none of them a multiple of `a`, that generate a subgroup of `n²` elements or more, and of
+  `6 n + 17` or more, with `M ≥ 3` classes, `M` odd, and split it into three Hamilton cycles. If
+  one of the six is twice an element, the graph of all eight splits into four Hamilton cycles.
 
 The proof does not rest on any preprint.
 -/
@@ -138,13 +141,14 @@ section all
 
 variable [AddCommGroup T] [Fintype T] [DecidableEq T] {C : Fin 3 → SimpleGraph T} {s : T}
 
-/-- **An even number of tours, few layers**: `n` tours, `m + 1` layers of `3 n²` elements or more,
+/-- **An even number of tours, few layers**: `n` tours, `m + 1` layers of `n²` elements or more,
 `n` and `m` even. See the head of the file. -/
 theorem isHamiltonDecomposableInto_of_leaf {G : SimpleGraph T}
     (hC : ∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G (C r))
     (hd : ∀ r r', r ≠ r' → Disjoint (C r) (C r')) {n : ℕ}
     (index : (AddSubgroup.zmultiples s).index = n) (even : Even n) (n4 : 4 ≤ n) (evenm : Even m)
-    (m2 : 2 ≤ m) (size : 3 * n * n ≤ Fintype.card T)
+    (m2 : 2 ≤ m) (size : n * n ≤ Fintype.card T)
+    (size' : 6 * n + 17 ≤ Fintype.card T)
     (far : ∀ r v w, (C r).Adj v w → w - v ∉ AddSubgroup.zmultiples s)
     (shift : ∀ r v w, (C r).Adj v w → ∃ r', (C r').Adj (v + s) (w + s))
     (free : ∀ ε : T → Bool, (∀ t, ε (t + s) = ε t) → ∃ r a b, (C r).Adj a b ∧ ε a = ε b) :
@@ -163,8 +167,6 @@ theorem isHamiltonDecomposableInto_of_leaf {G : SimpleGraph T}
     exact h (nsmul_mem (AddSubgroup.mem_zmultiples s) k)
   have S₀ : State C m ∅ (fun _ _ => none) fun a => (a.1, !a.2) := State.start
   have L₀ := Level.start (ι := Fin 3) (m := m) hs fun t t' => (cls t t').1
-  have n12 : 12 * n ≤ Fintype.card T :=
-    (Nat.mul_le_mul_right n (by omega : 12 ≤ 3 * n)).trans size
   obtain ⟨j, hj⟩ := even
   by_cases h : ∃ r, ∀ ε : T → Bool, (∀ t, ε (t + s) = ε t) → ∃ a b, (C r).Adj a b ∧ ε a = ε b
   · obtain ⟨r, hr⟩ := h
@@ -283,7 +285,7 @@ theorem isHamiltonDecomposableInto_of_leaf {G : SimpleGraph T}
   -- the translates
   have T0 : addOrderOf s * n = Fintype.card T := by
     rw [← index, ← Nat.card_zmultiples, AddSubgroup.card_mul_index, Nat.card_eq_fintype_card]
-  have long : 3 * n ≤ addOrderOf s :=
+  have long : n ≤ addOrderOf s :=
     Nat.le_of_mul_le_mul_right (size.trans_eq T0.symm) (by omega)
   have inj : ∀ v : T, Set.InjOn (fun j : ℕ => v + j • s) (Finset.range (addOrderOf s)) :=
     fun v i hi j hj h => nsmul_injOn_Iio_addOrderOf (by simpa using hi) (by simpa using hj)
@@ -293,11 +295,25 @@ theorem isHamiltonDecomposableInto_of_leaf {G : SimpleGraph T}
   obtain ⟨j₀, hp, hq⟩ : ∃ j₀ : ℕ, p + j₀ • s ∉ W 0 ∧ q + j₀ • s ∉ W 0 := by
     by_contra no
     push Not at no
-    have few : ∀ v : T, ((Finset.range (addOrderOf s)).filter fun j => v + j • s ∈ W 0).card ≤
-        2 * k := fun v =>
-      (Finset.card_le_card_of_injOn (fun j => v + j • s) (fun j hj => (Finset.mem_filter.1 hj).2)
-        fun i hi j hj h => inj v (Finset.mem_filter.1 hi).1 (Finset.mem_filter.1 hj).1 h).trans
-        (cW 0)
+    -- each join has one end only of this colour
+    have half : ((W 0).filter fun t => κ t = κ p).card ≤ k := by
+      refine (Finset.card_le_card (t := (Finset.range k).image fun i =>
+        if κ (f (x (2 * i + 0))) = κ p then f (x (2 * i + 0)) else f (x (2 * i + 0) + 1))
+          fun t ht => ?_).trans (Finset.card_image_le.trans_eq (Finset.card_range k))
+      obtain ⟨ht, e⟩ := Finset.mem_filter.1 ht
+      obtain ⟨i, hi, ht⟩ := Finset.mem_biUnion.1 ht
+      have hi' := Finset.mem_range.1 hi
+      have ne := k0 _ _ (adj _ (lt (2 * i + 0) (by omega)).1)
+      refine Finset.mem_image.2 ⟨i, hi, ?_⟩
+      simp only [Finset.mem_insert, Finset.mem_singleton] at ht
+      rcases ht with rfl | rfl
+      · rw [ite_eq_left e]
+      · rw [ite_eq_right fun h => ne (h.trans e.symm)]
+    have few : ∀ v : T, κ v = κ p →
+        ((Finset.range (addOrderOf s)).filter fun j => v + j • s ∈ W 0).card ≤ k := fun v hv =>
+      (Finset.card_le_card_of_injOn (fun j => v + j • s) (fun j hj => Finset.mem_filter.2
+        ⟨(Finset.mem_filter.1 hj).2, (sameκ _ _ (labs v j)).trans hv⟩)
+        fun i hi j hj h => inj v (Finset.mem_filter.1 hi).1 (Finset.mem_filter.1 hj).1 h).trans half
     have sub : Finset.range (addOrderOf s) ⊆
         ((Finset.range (addOrderOf s)).filter fun j => p + j • s ∈ W 0) ∪
           (Finset.range (addOrderOf s)).filter fun j => q + j • s ∈ W 0 := fun j hj => by
@@ -306,8 +322,8 @@ theorem isHamiltonDecomposableInto_of_leaf {G : SimpleGraph T}
       exacts [Or.inl ⟨hj, h⟩, Or.inr ⟨hj, no j h⟩]
     have h1 := (Finset.card_le_card sub).trans (Finset.card_union_le _ _)
     rw [Finset.card_range] at h1
-    have h2 := few p
-    have h3 := few q
+    have h2 := few p rfl
+    have h3 := few q eq.symm
     omega
   obtain ⟨r', pq'⟩ : ∃ r', (C r').Adj (p + j₀ • s) (q + j₀ • s) := by
     clear hp hq
@@ -324,20 +340,51 @@ theorem isHamiltonDecomposableInto_of_leaf {G : SimpleGraph T}
   have eq' : κ p' = κ q' := (sameκ _ _ lp).trans (eq.trans (sameκ _ _ lq).symm)
   have r0 : r' ≠ 0 := by rintro rfl; exact k0 _ _ pq' eq'
   -- an edge to the leaf, away from the joins of the second gap
-  obtain ⟨a, b', -, ab, -, -, aW, bW, -, bE, -⟩ := exists_three (deg r') (W 1)
-    (Finset.univ.filter fun t => l t ≠ l b) (by
-      have h1 : ((Finset.univ.filter fun t => l t ≠ l b) ∪
-          (Finset.range (addOrderOf s)).image fun j => b + j • s).card ≤ Fintype.card T :=
-        Finset.card_le_univ _
-      rw [Finset.card_union_of_disjoint, Finset.card_image_of_injOn (inj b),
-        Finset.card_range] at h1
-      · have := cW 1
-        omega
-      · rw [Finset.disjoint_left]
-        intro t ht h
-        obtain ⟨j, -, rfl⟩ := Finset.mem_image.1 h
-        exact (Finset.mem_filter.1 ht).2 (labs b j))
-  have lb : l b' = l b := by simpa using bE
+  obtain ⟨a, b', ab, aW, bW, lb⟩ : ∃ a b', (C r').Adj a b' ∧ a ∉ W 1 ∧ b' ∉ W 1 ∧ l b' = l b := by
+    -- no join has an end in the leaf
+    have clear : ∀ t, l t = l b → t ∉ W 1 := fun t ht h => by
+      obtain ⟨i, hi, h⟩ := Finset.mem_biUnion.1 h
+      have hi := Finset.mem_range.1 hi
+      have o := (hok _).1 (lt (2 * i + 1) (by omega)).2.1
+      simp only [Finset.mem_insert, Finset.mem_singleton] at h
+      rcases h with rfl | rfl
+      exacts [o.2.1 ht, o.2.2 ht]
+    by_contra no
+    obtain ⟨f', N', R'⟩ := exists_isRun (hC r')
+    choose idx i1 iN hidx using R'.surj
+    -- the place after each place of the leaf
+    have next : ∀ t, ∃ a, (C r').Adj a t ∧ f' (idx t - 1) = a := fun t => by
+      refine ⟨_, R'.adj.2 ⟨idx t - 1, by have := i1 t; have := iN t; omega, ?_⟩, rfl⟩
+      rw [Nat.sub_add_cancel (i1 t), hidx]
+    choose nx hnx enx using next
+    have nxi : Function.Injective nx := fun t t' h => by
+      rw [← enx, ← enx] at h
+      have a1 := i1 t
+      have a2 := iN t
+      have a3 := i1 t'
+      have a4 := iN t'
+      have key : idx t = idx t' := by
+        have wrap : ∀ {y}, idx y = 1 → f' (idx y - 1) = f' N' := fun e => by
+          rw [e, R'.closed]
+        by_cases e : idx t = 1 <;> by_cases e' : idx t' = 1
+        · omega
+        · rw [wrap e] at h
+          have := R'.inj (by omega) le_rfl (by omega) (by omega) h
+          omega
+        · rw [wrap e'] at h
+          have := R'.inj (by omega) (by omega) (by omega) le_rfl h
+          omega
+        · have := R'.inj (by omega) (by omega) (by omega) (by omega) h
+          omega
+      rw [← hidx t, key, hidx]
+    have h1 : (Finset.range (addOrderOf s)).card ≤ (W 1).card :=
+      Finset.card_le_card_of_injOn (fun j => nx (b + j • s)) (fun j _ => by
+        by_contra h
+        exact no ⟨_, _, hnx (b + j • s), h, clear _ (labs b j), labs b j⟩)
+        fun i hi j hj h => inj b hi hj (nxi h)
+    rw [Finset.card_range] at h1
+    have := cW 1
+    omega
   have la : l a ≠ l b := lb ▸ lab (far _ _ _ ab)
   have ne : D₁ a ≠ D₁ b' := fun h => la (alone a ((labD lb).symm.trans h.symm)).symm
   have other : ∀ {i g u v P Q}, (C r').Adj u v → e₁ i g = some (P, Q) → s(u, v) ≠ s(P, Q) := by
@@ -419,16 +466,15 @@ theorem isHamiltonDecomposableInto_of_leaf_group {A : Type u} [AddCommGroup A] [
     (hH : AddSubgroup.closure L = H) (hg : AddSubgroup.closure (insert a L) = ⊤)
     (even : Even (AddSubgroup.zmultiples a).index) (n4 : 4 ≤ (AddSubgroup.zmultiples a).index)
     (odd : Odd H.index) (m3 : 3 ≤ H.index) (half : ∃ x, x + x ∈ L)
-    (size : 3 * (AddSubgroup.zmultiples a).index * (AddSubgroup.zmultiples a).index ≤ Nat.card H)
+    (size : (AddSubgroup.zmultiples a).index * (AddSubgroup.zmultiples a).index ≤ Nat.card H)
+    (size' : 6 * (AddSubgroup.zmultiples a).index + 17 ≤ Nat.card H)
     (out : ∀ x ∈ L, x ∉ AddSubgroup.zmultiples a)
     (three : PaperLib.SimpleGraph.IsHamiltonDecomposableInto
       (circulantGraph {t : H | (t : A) ∈ L}) 3) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (insert a L)) 4 := by
   classical
   have := Fintype.ofFinite H
-  have one : Nat.card H ≠ 1 := by
-    have := Nat.mul_le_mul (Nat.mul_le_mul_left 3 n4) n4
-    omega
+  have one : Nat.card H ≠ 1 := by omega
   refine isHamiltonDecomposableInto_of_layers_group h0 hH hg (by omega) three
     fun m s C hm hs index h1 h2 h3 => ?_
   have adj : ∀ t t', (∃ r, (C r).Adj t t') ↔ (t : A) - t' ∈ L ∨ (t' : A) - t ∈ L := fun t t' => by
@@ -436,6 +482,7 @@ theorem isHamiltonDecomposableInto_of_leaf_group {A : Type u} [AddCommGroup A] [
     simp
   refine isHamiltonDecomposableInto_of_leaf h1 h2 index even n4
     (by rwa [hm, odd_even_succ.1] at odd) (by omega) (by rwa [← Nat.card_eq_fintype_card])
+    (by rwa [← Nat.card_eq_fintype_card])
     (fun r v w h => ?_) (fun r v w h => ?_)
     (exists_adj_same h0 hH one h3 (Or.inr ⟨odd, half⟩))
   · rintro ⟨k, k'⟩
