@@ -414,6 +414,7 @@ public import MusicConjectures.Paths.BundleFill
 public import MusicConjectures.Paths.OrderFourStep
 public import MusicConjectures.Paths.EightNeighbours
 public import MusicConjectures.Paths.EightNeighboursShared
+public import MusicConjectures.Paths.EightNeighboursSharedGroups
 public import MusicConjectures.Paths.SixNeighboursAll
 public import MusicConjectures.Paths.Strands
 public import MusicConjectures.Paths.LayerStages
