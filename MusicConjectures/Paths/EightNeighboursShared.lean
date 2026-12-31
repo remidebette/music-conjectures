@@ -98,8 +98,11 @@ with 33 classes, and 5 for the subgroup of the others.
 
 **`EightSteps.isHamiltonDecomposableInto_of_shortLayersWrap`** is the same for a step with 16
 classes or more when it is the only one with an even number of them, if one of the others generates
-alone the subgroup of the others, and the two last together do (`EightSteps.ShortLayersWrap`). This
-is `ShortLayersWrap.lean`. Example: the steps 46, 27, 81 and 135 on 4 968 notes.
+alone the subgroup of the others, and the two last together do (`EightSteps.ShortLayersWrap`). Only
+these two must be in different classes. This is `ShortLayersWrap.lean`. Example: the steps 46, 27,
+81 and 135 on 4 968 notes. If each of the three others generates alone their subgroup, they may all
+be in one class (`EightSteps.isHamiltonDecomposableInto_of_three_fill`). Example: the steps 52, 51,
+2703 and 5355 on 10 608 notes.
 
 **`EightSteps.isHamiltonDecomposableInto_of_leafTour`** is for a step with an even number `n` of
 classes, when the others leave 3 classes, or a larger odd number, and generate `11 n` elements or
@@ -108,7 +111,7 @@ are enough. This is `LeafTour.lean`. Example: the steps 14, 21, 6 and 12 on 504 
 the step.
 
 Several of these conditions, with the theorems on few classes, on twin steps and on half steps, are
-enough on every note clock of more than 18 400 notes: this is `LargeNoteClocks.lean`.
+enough on every note clock of more than 4 800 notes: this is `LargeNoteClocks.lean`.
 `EightSteps.SharesClass` is the word for a step that the first theorem does not reach.
 
 This is part of the case of eight neighbours of a question of B. Alspach (Research problem 59,
@@ -120,6 +123,7 @@ what else is claimed.
 
 namespace EightSteps
 open SimpleGraph PaperLib.SimpleGraph
+open ColourSwitch (Steps)
 
 variable {A : Type*} [AddCommGroup A]
 
@@ -587,14 +591,17 @@ def ShortLayersWrap [DecidableEq A] (S : Finset A) (y b : A) : Prop :=
             29 ≤ Nat.card (AddSubgroup.zmultiples b) ∧ 11 ≤ (AddSubgroup.zmultiples b).index)
 
 /-- **Eight neighbours on a note clock, a step with short layers that another one fills alone**, and
-the only one with an even number of classes: this gives the four cycles, or the step shares a
-class. -/
+the only one with an even number of classes. This gives the four cycles if twice each other step is
+no multiple of `y`, and the two last steps are neither in one class nor in opposite ones. The step
+`b` may be in the class of one of them. -/
 theorem isHamiltonDecomposableInto_of_shortLayersWrap [Finite A] [IsAddCyclic A] [DecidableEq A]
     {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
     (gen : AddSubgroup.closure (S : Set A) = ⊤) {y b : A} (hy : y ∈ S) (hb : b ∈ S)
-    (short : ShortLayersWrap S y b) :
-    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 ∨ SharesClass S y := by
-  refine or_iff_not_imp_right.2 fun h => ?_
+    (short : ShortLayersWrap S y b)
+    (twice : ∀ x ∈ S, x ≠ y → x ≠ -y → x + x ∉ AddSubgroup.zmultiples y)
+    (apart : ∀ x ∈ (S \ {y, -y}) \ {b, -b}, ∀ x' ∈ (S \ {y, -y}) \ {b, -b}, x' ≠ x → x' ≠ -x →
+      x - x' ∉ AddSubgroup.zmultiples y) :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
   obtain ⟨ne, ne', even, n16, eq, size⟩ := short
   have own := add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg
   obtain ⟨card, zeroL, negL, graph⟩ := rest_two eight zero neg own hy hb ne ne'
@@ -604,24 +611,63 @@ theorem isHamiltonDecomposableInto_of_shortLayersWrap [Finite A] [IsAddCyclic A]
     closure_insert_two gen y b
   have odd : Odd (AddSubgroup.zmultiples b).index :=
     (odd_or_odd_index genL eq).resolve_left (Nat.not_odd_iff_even.2 even)
-  have mem : ∀ {x}, x = b ∨ x = -b ∨ x ∈ (L : Set A) → x ∈ S ∧ x ≠ y ∧ x ≠ -y := by
-    rintro x (rfl | rfl | hx)
-    · exact ⟨hb, ne, ne'⟩
-    · exact ⟨neg _ hb, fun h => ne' (neg_eq_iff_eq_neg.1 h), fun h => ne (neg_injective h)⟩
-    · simp only [hL, Finset.mem_coe, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton,
-        not_or] at hx
-      exact hx.1
-  refine LayerStages.isHamiltonDecomposableInto_of_short_layers_wrap_group
-    (fun h => zeroL (Finset.mem_coe.1 h)) negL rfl eq ⟨by simp [hL], by simp [hL]⟩ genL even n16
-    (eq ▸ odd) (eq ▸ size) (fun x hx h' => ?_) (fun x x' hx hx' e h' => ?_)
+  have twice' : ∀ x ∈ L, x + x ∉ AddSubgroup.zmultiples y := fun x hx => by
+    simp only [hL, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or] at hx
+    exact twice x hx.1.1 hx.1.2.1 hx.1.2.2
+  obtain ⟨C, hC⟩ := isHamiltonDecomposableInto_iff.1
     (isHamiltonDecomposableInto_closure two_ne_zero (by omega) card zeroL negL)
-  · obtain ⟨h1, h2, h3⟩ := mem hx
-    exact h ⟨x, h1, h2, h3, Or.inl h'⟩
-  · obtain ⟨h1, h2, h3⟩ := mem hx
-    obtain ⟨g1, g2, g3⟩ := mem hx'
-    by_cases e' : x' = -x
-    · exact h ⟨x, h1, h2, h3, Or.inr (Or.inl (by rwa [e', sub_neg_eq_add] at h'))⟩
-    · exact h ⟨x, h1, h2, h3, Or.inr (Or.inr ⟨x', g1, g2, g3, Ne.symm e, e', h'⟩)⟩
+  refine LayerStages.isHamiltonDecomposableInto_of_short_layers_wrap_group
+    (fun h => zeroL (Finset.mem_coe.1 h)) rfl eq ⟨by simp [hL], by simp [hL]⟩ genL even n16
+    (eq ▸ odd) (eq ▸ size) (twice b hb ne ne') hC fun r v x x' hx hx' e => ?_
+  have adj : ∀ {t}, (C r).Adj v t → ((v - t : AddSubgroup.closure (L : Set A)) : A) ∈ L :=
+    fun {t} h => by
+      have := ((isHamiltonDecomposition_iff.1 hC).1 r).le h
+      rw [circulantGraph_adj] at this
+      rcases this.2 with h | h
+      · exact h
+      · have := negL _ h
+        rwa [← AddSubgroup.coe_neg, neg_sub] at this
+  refine ⟨fun h => twice' _ (adj hx) (add_mem h h), fun h => ?_⟩
+  have h1 := adj hx
+  have h2 := adj hx'
+  have sub : ((x - x' : AddSubgroup.closure (L : Set A)) : A) = ((v - x' :
+      AddSubgroup.closure (L : Set A)) : A) - ((v - x : AddSubgroup.closure (L : Set A)) : A) := by
+    rw [← AddSubgroup.coe_sub, sub_sub_sub_cancel_left]
+  rw [sub] at h
+  by_cases k : ((v - x : AddSubgroup.closure (L : Set A)) : A) =
+      -((v - x' : AddSubgroup.closure (L : Set A)) : A)
+  · rw [k, sub_neg_eq_add] at h
+    exact twice' _ h2 h
+  · exact apart _ h2 _ h1 (fun k' => e (sub_right_injective (Subtype.ext k'))) k h
+
+/-- **Eight neighbours on a note clock, three steps with the same multiples.** The step `a` has an
+even number of classes, 16 or more; each of the three others generates alone the same subgroup, with
+65 elements or more and 5 classes or more, or 29 elements or more and 11 classes or more; and twice
+each of them is no multiple of `a`. Two of them, or all, may be in one class modulo `a`. -/
+theorem isHamiltonDecomposableInto_of_three_fill [Finite A] [IsAddCyclic A] [DecidableEq A]
+    {S : Finset A} (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) {a b c d : A} (ha : a ∈ S)
+    (hb : b ∈ S) (hc : c ∈ S) (hd : d ∈ S) (ab : Steps a b) (cd : Steps c d) (ac : Steps a c)
+    (ad : Steps a d) (bc : Steps b c) (bd : Steps b d)
+    (gen : AddSubgroup.closure {a, b, c, d} = ⊤)
+    (hbc : AddSubgroup.zmultiples c = AddSubgroup.zmultiples b)
+    (hbd : AddSubgroup.zmultiples d = AddSubgroup.zmultiples b)
+    (even : Even (AddSubgroup.zmultiples a).index) (n16 : 16 ≤ (AddSubgroup.zmultiples a).index)
+    (size : 65 ≤ Nat.card (AddSubgroup.zmultiples b) ∧ 5 ≤ (AddSubgroup.zmultiples b).index ∨
+      29 ≤ Nat.card (AddSubgroup.zmultiples b) ∧ 11 ≤ (AddSubgroup.zmultiples b).index)
+    (b2 : b + b ∉ AddSubgroup.zmultiples a) (c2 : c + c ∉ AddSubgroup.zmultiples a)
+    (d2 : d + d ∉ AddSubgroup.zmultiples a) :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  rw [EdgeColours.circulantGraph_eq eight neg ha hb hc hd ab cd ac ad bc bd]
+  have n : ∀ {x y : A}, Steps x y → x ≠ y ∧ x ≠ -y := fun st =>
+    ⟨st.ne, fun e => st.ne_neg (by rw [e, neg_add_cancel])⟩
+  have eq : AddSubgroup.zmultiples b = AddSubgroup.closure {c, d} := by
+    refine le_antisymm ?_ ?_
+    · rw [← hbc, AddSubgroup.zmultiples_le]
+      exact AddSubgroup.subset_closure (by simp)
+    · rw [AddSubgroup.closure_le, Set.insert_subset_iff, Set.singleton_subset_iff]
+      exact ⟨hbc ▸ AddSubgroup.mem_zmultiples c, hbd ▸ AddSubgroup.mem_zmultiples d⟩
+  exact LayerStages.isHamiltonDecomposableInto_of_three_fill rfl hbc hbd (n bc) (n bd) (n cd) gen
+    even n16 ((odd_or_odd_index gen eq).resolve_left (Nat.not_odd_iff_even.2 even)) size b2 c2 d2
 
 /-- **Eight neighbours on a note clock, an even number of tours and an odd number of layers**, 3 or
 more. The six steps other than `y` and `-y` are no multiples of `y`, one of them is twice an
