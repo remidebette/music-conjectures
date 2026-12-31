@@ -750,6 +750,19 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Reach*, in the same four random samples, computed by a program from the conditions of the theorems (not proved): 30 of 3 000
     are left from 9 to 200 elements, 11 of 3 000 from 201 to 500, 8 of 2 500 from 501 to 1 200, and 1 of 1 500 from 1 000 to 4 000.
     That is 50, where 55 were left before. Most of them have two or three large layers.
+- **Eight neighbours in any group: three statements made for note clocks** (`EightNeighboursSharedGroups.lean`): the theorems
+  on two steps in one class modulo a third (`EightSteps.isHamiltonDecomposableInto_of_two_in_class_group`), on a step that
+  fills alone the long layers of another one (`EightSteps.isHamiltonDecomposableInto_of_fillsLongLayers_group`) and on a step
+  with short layers (`EightSteps.isHamiltonDecomposableInto_of_shortLayers_group`) were stated on a note clock. Their proofs
+  use the note clock for two facts only: no step is its own opposite, and of two subgroups that generate everything one has
+  an odd number of classes. With these two facts as conditions, the same proofs give the statements in every finite
+  commutative group. Example: the product of note clocks of 30 and 3 notes, with the steps `(6, 0)`, `(5, 0)`, `(27, 1)` and
+  `(15, 1)`: the step `(6, 0)` has order 5 and 18 classes, and the two last steps differ by twice it.
+  - *Not covered*: a step that fills the long layers when it and the other step both have an even number of classes, which
+    happens in groups that are not cyclic.
+  - *Reach*, in the same four random samples, computed by a program from the conditions of the theorems (not proved): 28 of 3 000
+    are left from 9 to 200 elements, 4 of 3 000 from 201 to 500, 7 of 2 500 from 501 to 1 200, and none of 1 500 from 1 000 to
+    4 000. That is 39, where 50 were left before.
 - **Eight neighbours, a step with two tours when the others generate everything** (`EightNeighboursTwoTours.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_two_tours`): the multiples of `y` are a subgroup `E` of index 2; `z` is outside `E`,
   has odd index `g` and order 6 or more; the two other steps are in `E` and generate it. On 30 notes: steps 2, 4, 5 and 6, with
