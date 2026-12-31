@@ -406,6 +406,35 @@ Still open: showing that every tight closed row without a box above the fewest r
 `ZipWalk` prefix and ending, returning to a closed row at level at most `L`, and reaching some closed
 row from an arbitrary open row.
 
+### Low closed rows winding once with `L = d + 2` (`BackbiteLowWinding.lean`)
+
+These are steps toward closing case `(C)` of the two-step reduction on rail-and-rung graphs
+(`Backbite.Rails`, `d ≥ 2`, `N ≥ 3`); they do **not** yet link all rows of a graph.
+For a closed row winding once around the `d` lines, every pair of neighbouring lines has an odd
+number of rungs, so the smallest case above the minimum `L = d` is `L = d + 2`: one pair of
+neighbouring lines is crossed `3` times and every other pair once.
+
+- **`same_dir_box_closes` / `same_dir_box_closes_to_min`:** opening a closed row with `L` rungs at
+  a rung `a₀ → a₁` of a same-direction box `(a, c)`
+  (`a₁ :: M₁ ++ [c₀, c₁] ++ M₂ ++ [a₀]`, with rails `a₁ c₁` and `a₀ c₀`) closes in `1` backbite
+  at level at most `L` to a path with `L - 2` rungs and level `L - 2` whose ends `c₀, a₀` are
+  joined by the rail `a₀ c₀`. For `L = d + 2`, the resulting closed row has `d` rungs.
+- **`triple_crossing_unzip` / `triple_crossing_unzip_to_min`:** opening a closed row with `L`
+  rungs at `a₀ → a₁` in the configuration
+  `a₁ :: M₁ ++ [b₁, b₀] ++ M₂ ++ [c₀, c₁] ++ M₃ ++ [p', p] ++ M₄ ++ [a₀]`
+  (rungs `a₀ a₁`, `b₁ b₀`, `c₀ c₁`; rails `a₁ p`, `p' p`, `a₀ b₀`, `b₁ c₁`; `b₁` on the line of
+  `a₁`) reaches `L - 3` rungs and level `L - 2` in `3` backbites staying at level at most `L`.
+  For `L = d + 2`, this reaches `d - 1` rungs directly.
+- **`winding_d_add_two_cases`:** on `N ≥ 3` columns (with `r = 0`, distinct columns `a, b, c`, and
+  the first interval of line `0` being `{0, …, a}` with `a + 2 < N`), every cyclic-interval
+  partition of line `1` into an arc from `a` to `b` avoiding `c` and the complement starting at
+  `c` falls into either a same-direction box `(a, c)` (`(b, c) = (N - 1, a + 1)` or
+  `(a, b, c) = (0, 1, N - 1)`) or the unique triple-crossing unzip geometry
+  `(a, b, c, p) = (N - 3, N - 2, N - 1, N - 4)` with `4 ≤ N`.
+
+Still open in Lean: formalizing the bridge from an arbitrary closed row winding once with
+`L = d + 2` to these hypotheses, plus all of `(C)` for `L ≥ d + 4`, `(A)`, and `(B)`.
+
 ### Steps 1 and 3, 1 and 4 (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`)
 
 **On any number n of notes, backbites link all rows of steps 1 and 3** (`backbiteLinked_one_three`), **and all rows of steps 1 and
@@ -607,7 +636,25 @@ are `2(d − 1) − 1 − (d − 2) = d − 1` rungs. ∎
 `scripts/backbite_boxes.py nested` follows these moves on random closed rows of this kind.
 
 **When the closed row winds round the lines** it goes round once, since twice needs `2d` rungs. If `L = d`, it has
-`d − 1` rungs when opened at a rung. For `d + 2 ≤ L ≤ 2(d − 1)` we could not prove (C).
+`d − 1` rungs when opened at a rung.
+
+**For `L = d + 2` (paper proof; its moves and interval classification are in `BackbiteLowWinding.lean`).**
+The crossings between neighbouring lines are `(3, 1, …, 1)`. Without loss of generality pair `(0, 1)` has three
+rungs `a (0 → 1)`, `b (1 → 0)`, `c (0 → 1)`, and the remaining `d − 1` single crossings form a chain
+`p(1) → … → r(0)`. Up to translation and reflection of `ℤ/N`, fix `r = 0` so line `0` splits into the arc
+`{0, …, a}` (`a + 2 < N`) and the complement `{a + 1, …, N − 1}`.
+
+- If `b = N − 1` and `c = a + 1`, then `a` and `c` are consecutive on both lines and read in the same direction,
+  so opening at `a` gives a same-direction box (`same_dir_box_closes_to_min`) closing in `1` backbite to `d` rungs.
+- If `b = a + 1` and `c = N − 1`, the arc on line `1` from `a` to `b` avoiding `c` cannot go downwards (it would
+  hit `c = N − 1`), so it is `[a, a + 1]`. If `a = 0`, then `a = 0` and `c = N − 1` are consecutive modulo `N` in
+  the same direction (`same_dir_box_closes_to_min`). If `a ≥ 1`, then necessarily `a = N − 3`, `b = N − 2`,
+  `c = N − 1`, and `p = N − 4` (`4 ≤ N`, with the remaining arc `{N − 1, 0, …, N − 4}` of length `N − 2 ≥ 2`),
+  and opening at `a` applies `triple_crossing_unzip_to_min`: `3` backbites at level at most `d + 2` reach `d − 1`
+  rungs directly (and `level = d`).
+
+This completely settles case (C) for **`d = 4`** (`L ∈ {4, 6}`) and **`d = 5`** (`L ∈ {5, 7}`), and for `L = d + 2`
+at every `d ≥ 4`, `N ≥ 3`, and every shift. For `d + 4 ≤ L ≤ 2(d − 1)` (starting at `d = 6`, `L = 10`), (C) remains open.
 
 ### Separate boxes (paper proof with a finite check by computer, not in Lean)
 
@@ -821,7 +868,10 @@ fewer edges of `E`, nor with as many and fewer other rungs, and none closes (`ba
 2` allowed, 8 moves lead to a row with fewer. On smaller rings the form with `m + 1` had no exception: not on about 15
 000 rows where the first rule stops, on 12 rings of 44 to 120 notes (7 moves or fewer), nor in a search for the
 slowest rows, with over 70 million rows tried on rings of 16 to 80 notes. With one end kept fixed it already stops on
-rings of 28 notes, on 40 to 760 rows. **OPEN:** is there a number `b` such that `m + b` is always enough? For `b = 2`
+rings of 28 notes, on 40 to 760 rows. In the 240-note row the two ends form separate nested traps: one end reaches
+616 rows (128 with `m = 28`, 488 with `m = 29`) touching 119 of the 240 notes, and the other reaches 596 rows (64 with
+`m = 28`, 532 with `m = 29`) touching 107 notes. One-end traps already appear on `d = 3` without extra edges: on
+`N = 12, s = 5`, a single end is trapped in 53 rows touching 29 of the 36 notes. **OPEN:** is there a number `b` such that `m + b` is always enough? For `b = 2`
 we found no exception, not even with one end kept fixed.
 
 **Counting the plain rungs too.** Let `m₁` be the number of edges of `E` in a row and `m₀` its number of other rungs.
@@ -1367,7 +1417,9 @@ repository's history (commit `eca7a25`).
    for all n for steps a and 3a, a and 4a, 2a and 3a (`BackbiteOneThree.lean`, `BackbiteOneFour.lean`,
    `BackbiteTwoThree.lean`), a coprime to n, and for a few pairs on 12 to 18 notes (`BackbiteFew.lean`). Proved for thirds, steps
    3a and 4a, a coprime to n, for all n (`BackbiteThirdsAll.lean`; "Thirds" above). For the
-   other pairs: "One end fixed" above, and the reduction to three statements, two of them open and one open in part,
+   other pairs: "One end fixed" above, and the reduction to three statements, two of them open and one open in part
+   (with `L = d + 2`, covering `d = 4` and `d = 5`, settled on paper and its local moves and interval classification
+   in `BackbiteLowWinding.lean`; `d + 4 ≤ L ≤ 2(d − 1)` still open),
    in "Two steps: paper proofs towards all rows". No plan yet for the other triples of moves.
 4. **For the site**: a corrected Lean statement of the conjecture, by GitHub issue, on the maintainer's go-ahead
    only.
