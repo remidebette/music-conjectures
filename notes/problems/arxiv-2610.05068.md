@@ -1293,6 +1293,99 @@ path of two to four edges does this (by computation; no script is kept).
   there are four lines of five notes, and the row 1 17 13 9 5 14 10 6 2 18 7 3 19 8 12 16 0 4 15 11 has three full
   ones. Backbites that keep three full lines reach four rows, none of them closed.
 
+### Tiles and a cycle, for steps 2 and an odd step on `4k` notes (paper proof, not in Lean)
+
+After `BackbiteTwoOdd.lean` (even `n`, two odd steps), the remaining cases are `n` odd, and `n` even with one even step
+and one odd step. The smallest open family of the second kind is `n = 4k` (`k ≥ 2`) with steps `a = 2` and `b` odd,
+`1 ≤ b < 2k` (the two-line graphs that also contain the rows stopping bounded-extra shift elimination on `44`, `48`,
+and `240` notes).
+
+Call edges of step `±2` **rails**, edges `+b` from an even note to an odd note **`M₀` rungs**, and edges `-b` from an
+even note to an odd note **`M₁` rungs**.
+
+**Decomposition.** The `2n` edges partition into `k` vertex-disjoint (hence edge-disjoint) 4-cycles **tiles** covering
+all `4k` notes, and one spanning cycle `F` of length `4k`:
+
+- For `j = 0, …, k − 1`, the tile `T_j` is the cycle `4j`, `4j + 2`, `4j + 2 + b`, `4j + b` (two rails and two `M₀`
+  rungs). The four residues modulo `4` are distinct since `b` is odd, so the `k` tiles are vertex-disjoint and cover
+  all `4k` notes and `4k` edges.
+- The remaining `4k` edges form a single cycle `F`: starting at `4j + 2`, the four steps
+  `4j + 2 →(+2) 4j + 4 →(−b) 4j + 4 − b →(+2) 4j + 6 − b →(+b) 4(j + 1) + 2`
+  advance `j` by `1` modulo `k` and visit four distinct residues modulo `4` (since `4 − b ≡ 2 + b (mod 4)` for odd
+  `b`). Thus `F` alternates between the `2k` remaining rails (`F_even`) and all `2k` `M₁` rungs (`F_odd`).
+
+Call a closed row `C` **`T`-settled** if it uses two opposite edges of every tile `T_j` (either both rails or both `M₀`
+rungs). Every note lies in exactly one `T_j` and has two edges in `F`, so `C ∩ F` is a perfect matching of the single
+cycle `F` — hence either `F_even` or `F_odd`.
+
+**Theorem (second half: all `T`-settled closed rows are linked).** For every `k ≥ 2` and every odd `b` with
+`1 ≤ b < 2k`, all `T`-settled closed rows of steps `2` and `b` on `4k` notes are linked by backbites.
+
+*Proof.*
+
+1. **`C ∩ F = F_even`.** Then `C` uses no `M₁` rungs, so it is a closed row of the pure prism `C_{2k} □ K_2` (rails and
+   `M₀` rungs). All `T`-settled rows here have exactly one tile using its `M₀` rungs and `k − 1` using their rails
+   (`0` gives the two cycles of even and odd notes; `m ≥ 2` gives `m` cycles). By `BackbiteLadder.lean`, all of them
+   are linked to the closed row `C₀` with two `M₀` rungs (`0, 2, …, 4k − 2, 4k − 2 + b, …, b`).
+2. **`C ∩ F = F_odd`.** Contract the `2k` edges of `F_odd`: the tiles `T_0, …, T_{k−1}` become the vertices of the
+   4-regular circulant `Q = C_k(p, q)` with `p = (b − 1)/2` and `q = (b + 1)/2` (`q = p + 1`, `0 ≤ p < q ≤ k`).
+   Checking the four corners of `T_j` modulo `4k`:
+   - `4j − b = 4(j − q) + 2 + b` (joins `4j` in `T_j` to `4(j − q) + 2 + b` in `T_{j−q}`),
+   - `4j + 2 − b = 4(j − p) + b` (joins `4j + 2` in `T_j` to `4(j − p) + b` in `T_{j−p}`),
+   - `4j + 2b = 4(j + p) + 2` (joins `4j + b` in `T_j` to `4(j + p) + 2` in `T_{j+p}`),
+   - `4j + 2 + 2b = 4(j + q)` (joins `4j + 2 + b` in `T_j` to `4(j + q)` in `T_{j+q}`).
+
+   A `T`-settled closed row with `C ∩ F = F_odd` is an Euler tour of `Q` passing each `T_j` by its two rails
+   (`{4j, 4j + 2}` and `{4j + b, 4j + 2 + b}`) or its two `M₀` rungs (`{4j, 4j + b}` and `{4j + 2, 4j + 2 + b}`).
+   Write the four half-edges at `T_j` as `−q` (`4j`), `−p` (`4j + 2`), `+p` (`4j + b`), and `+q` (`4j + 2 + b`).
+   - *All-rails cycle.* Choosing both rails in every `T_j` gives the cycle advancing
+     `4j →(+2) 4j + 2 →(−b) 4j + 2 − b →(+2) 4j + 4 − b →(+b) 4(j + 1)`, which visits all `4k` notes (since
+     `2 − b ≡ b (mod 4)`) and uses no `M₀` rungs. It is a closed row of the pure prism `C_{2k} □_{-b} K_2` (rails and
+     `M₁` rungs), hence linked by `BackbiteLadder.lean` to the closed row `C₁` with two `M₁` rungs
+     (`0, 2, …, 4k − 2, 4k − 2 − b, …, −b`). Opened at a rung, both `C₀` and `C₁` have one rung — the fewest possible —
+     so `BackbiteFewestRungs.lean` links `C₀` and `C₁`.
+   - *If `b = 1` (`p = 0`) or `b = 2k − 1` (`q = k ≡ 0 mod k`).* Then one step is a self-loop on every `T_j`, so
+     turning any `T_j` only reverses the traversal of that self-loop edge relative to the rest of the tour and never
+     disconnects it. Every tile is free, and turning the `M₀`-rung tiles one by one reaches the all-rails cycle.
+   - *Otherwise `p, q ≢ 0 (mod k)`: some tile is free.* As in Step 2 of `BackbiteTwoOdd.lean`, suppose no `T_j` is
+     free. Then in each `T_j` its two used edges are read in opposite directions: whether `T_j` uses its two rails or
+     its two `M₀` rungs, it either enters on both of `±q` and leaves on both of `±p` (`way(T_j) = +1`), or enters on
+     both of `±p` and leaves on both of `±q` (`way(T_j) = −1`). Every `+p` edge goes from `+p` to `−p` and every `+q`
+     edge goes from `+q` to `−q`, so both steps `p` and `q` flip `way`. Going from `T₀` to `T_{pq}` by `q` steps of
+     `p` flips `way` `q` times, while `p` steps of `q` flips it `p` times — impossible since `q = p + 1`.
+   - *Otherwise `p, q ≢ 0 (mod k)`: the alternating graph is connected.* As in Step 3 of `BackbiteTwoOdd.lean`, if it
+     were disconnected, a minimal-arc component would give a nonempty proper subset `R ⊊ V(Q)` with at most `2`
+     boundary edges in `Q`.
+     - If `2p ≢ 0`, `2q ≢ 0`, and `p ≢ −q (mod k)`, the `p`- and `q`-cycles are disjoint, each has length at least
+       `3`, and each crosses the cut an even number of times. One step (say `q`) crosses `0` times, so `R` is a union
+       of `q`-cycles; any `p`-edge leaving `R` then shifts along its whole `q`-cycle to give at least `3` leaving
+       edges, hence at least `4` boundary edges (as the cut size is even).
+     - If `p ≡ −q (mod k)` (i.e. `b = k`), `Q` is `C_k(p)` with doubled edges (`gcd(p, k) = 1` as `2p + 1 = k`), so
+       every cut has size at least `4`.
+     - If `2p ≡ 0 (mod k)` (`k = 2p`, `q = p + 1`, `p ≥ 2` since `q ≢ 0 mod k`), the `p`-edges are doubled matchings
+       `j ↔ j + p`. If `R` cuts a `p`-pair (at least `2` edges), it must be a union of `q`-cycles: impossible if `p` is
+       even (`gcd(p + 1, 2p) = 1`), and if `p ≥ 3` is odd the two `q`-cycles are even and odd indices, so every
+       `p`-pair crosses between them (`2p ≥ 6` edges). If `R` cuts no `p`-pair, it is a nonempty proper union of
+       `p`-pairs, and the quotient by `p`-pairs is a cycle with doubled edges, so the cut has size at least `4`. The
+       case `2q ≡ 0 (mod k)` is symmetric.
+   - *Linking to all-rails.* Step 4 of `BackbiteTwoOdd.lean` (turning one free tile, or two alternating tiles via a
+     shortest path to a free tile and back) uses only the two previous bullets and reduces the number of tiles where `C`
+     differs from the all-rails cycle until they agree. ∎
+
+This bypasses the bounded-extra `m₁ + 1` traps on `44`, `48`, and `240` notes because landing in `F_odd` (`m₁ = 2k`) is
+just as good as landing in `F_even` (`m₁ = 0`).
+
+**Verified by script (not in Lean):** all assertions above — disjointness and coverage of `T_j`, `F` being one
+alternating `4k`-cycle, the `Q = C_k(p, q)` half-edges, the `k` Hamiltonian cycles in `F_even`, the all-rails cycle and
+every tile free in it, single-tile-flip connectivity of all `F_odd` `T`-settled cycles, and absence of `2`-edge cuts
+in `Q` — were checked exhaustively for all `54` pairs `(k, b)` with `2 ≤ k ≤ 10` and `b` odd, `1 ≤ b < 2k`.
+
+**First half: OPEN.** To complete `n = 4k`, `a = 2`, `b` odd, it remains to prove that every row of `C_{4k}(2, b)` is
+linked to a `T`-settled closed row (equivalently, closed with `Φ(r) = ∑_v |1 − deg_T(v)| = 0`). Strictly monotone
+`Φ`-descent can stall (for instance on `12` notes with step `3` at `Φ = 2`, and on the `44`- and `48`-note rows above
+at `Φ = 6`), and a simple random walk along `F` hits closed rows with `deg_T(v) ∈ {0, 1}` everywhere (no `deg_T = 2`
+corner to open at). What is needed is a deterministic `pending`-edge rule that also handles the single cycle `F`.
+
 ### Open rows: what is known, and where proofs break
 
 **The state of (A).** By computation (`scripts/backbite_levels.cpp open`), on 7.7 million random rows of 13 layouts
@@ -2017,7 +2110,9 @@ repository's history (commit `eca7a25`).
    other pairs: "One end fixed" above, and the reduction to two statements in "Two steps: paper proofs towards all rows": every row is linked
    to a closed row, and every closed row above the least number of rungs is linked to a closed row with fewer (on
    paper, to an open row with two rungs fewer). For two odd steps on an even number of notes all rows are linked
-   (`BackbiteTwoOdd.lean`); the two statements are open for the other steps. No plan yet for the other triples of moves.
+   (`BackbiteTwoOdd.lean`). For `n = 4k`, steps `2` and `b` odd, a tile-and-cycle decomposition links all `T`-settled
+   closed rows on paper ("Tiles and a cycle, for steps 2 and an odd step on `4k` notes"); reaching a `T`-settled closed
+   row from an arbitrary row remains open, as do the other non-bipartite pairs. No plan yet for the other triples of moves.
 4. **For the site**: a corrected Lean statement of the conjecture, by GitHub issue, on the maintainer's go-ahead
    only.
 
