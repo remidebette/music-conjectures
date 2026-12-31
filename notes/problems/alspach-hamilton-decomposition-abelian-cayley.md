@@ -417,11 +417,17 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     and `h ≥ 5` (`JoinedSheetOdd.lean`), for an even `g ≥ 4` and an odd `h ≥ 5`, and for `g = 2` and an odd `h ≥ 3`
     (`JoinedSheetEven.lean`). They stay in the first `h` columns, so it does not matter how the rows close up. The case where `g`
     and `h` are both even is not treated; it does not occur on a note clock. Example: steps 90, 5, 6 and 96 on 360 notes, `g = 6` and `h = 5`.
-    For `h ≤ 4` the three theorems above settle a part of the cases only. For example, `g = 9`, `q = 11` and `9 a = 2 b` modulo `s`, with
-    `h = 1`, is not settled.
+    For `h ≤ 4` see the next bullet.
+  - *Two steps in one class, the other cases* (`TwoInOneClass.lean`, `EightSteps.isHamiltonDecomposableInto_of_two_in_class`). For four
+    circles of `a` or fewer, the squares stay in the first 5 or 6 columns, and a circle may pass this strip several times
+    (`FirstReturn.lean`, `JoinedSheetStrip.lean`). Five patterns are enough (`JoinedSheetFew.lean`): for 2 or 4 circles, for 3 circles or
+    a shift by one place, and for a shift by two places. With the theorems above, this settles the whole kind on a note clock, if `s`
+    has order 4 or more and 88 classes or more and `2 a`, `2 b`, `a - b` and `a + b` are no multiples of `s`, but for one case: rows of
+    `q = 4` places, unless `g` and `h` are both odd. In that case a program finds no three Hamilton cycles on the classes for `g` from 3
+    to 7, so another method is needed. Example: steps 99, 2, 9 and 108 on 396 notes, `g = 9`, `q = 11` and `h = 1`.
   - *What is left on large note clocks* (`EightNeighboursShared.lean`,
     `EightSteps.isHamiltonDecomposableInto_or_forall_sharesClass`): above 36 785 340 notes, a choice of steps that is not settled has no
-    steps of these eleven kinds, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
+    steps of these kinds, has a step with 88 classes or more, and each such step shares a class: another step, or twice another step,
     or the difference of two others is a multiple of it. `EightSteps.SharedClassStatement` names that case; it is a hypothesis, not a
     theorem.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the

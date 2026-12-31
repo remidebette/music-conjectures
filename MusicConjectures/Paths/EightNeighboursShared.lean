@@ -8,9 +8,7 @@ public import MusicConjectures.Paths.TwoStepsUp
 public import MusicConjectures.Paths.OneEvenStep
 public import MusicConjectures.Paths.ZigzagTours
 public import MusicConjectures.Paths.StepInside
-public import MusicConjectures.Paths.DoubledColumns
-public import MusicConjectures.Paths.OneColumn
-public import MusicConjectures.Paths.DoubledSheet
+public import MusicConjectures.Paths.TwoInOneClass
 
 /-!
 # Eight neighbours on a large note clock: what is left
@@ -61,34 +59,13 @@ must generate the note clock, and the fourth step `a` must be such that `2 a`, `
 are no multiples of `s` (`EightSteps.HasDoubledClass`). This is `DoubledClass.lean`. Example: the
 steps 100, 3, 1 and 101 on 400 notes, with 100 as `s`.
 
-**`EightSteps.isHamiltonDecomposableInto_of_hasDoubledRows`** is for the same steps when `s` and `b`
-do not generate the note clock. The classes modulo `s` then make `g` rows of `q` classes, one row
-for each class of the subgroup of `s` and `b`. The step `s` must have order 4 or more, `g` and `q`
-must be 3 or more, and `g a` must be `n b` up to a multiple of `s`, for a number `n = g - 2 u` from
-`-g` to `g` that is prime to `q - 2` (`EightSteps.HasDoubledRows`). If `q` is odd and `g` is at
-least `q (q - 2)`, there is such a number. This is `DoubledRows.lean`. Example: the steps 300, 1, 60
-and 360 on 1200 notes, with 300 as `s` and 60 rows of 5 classes.
-
-**`EightSteps.isHamiltonDecomposableInto_of_hasDoubledColumns`** takes the same classes the other
-way round, as `Q` columns of `G` classes along `a`. The step `s` must have order 4 or more, `G` and
-`Q` must be 3 or more, `Q` must be odd, and `Q b` must be `n a` up to a multiple of `s`, for a
-number `n = Q - 2 u` from `-Q` to `Q` that is prime to `G - 1` (`EightSteps.HasDoubledColumns`). If
-`G` is odd and `2 Q` is at least `G (G - 1)`, there is such a number. This is `DoubledColumns.lean`.
-Example: the steps 93, 62, 15 and 201 on 372 notes, with 93 as `s` and 31 columns of 3 classes.
-
-**`EightSteps.isHamiltonDecomposableInto_of_hasOneColumn`** is for the same steps when `s` and `a`
-alone generate the note clock. The step `s` must have order 4 or more and `g q` classes, and `b`
-must be `g T` times `a` up to a multiple of `s`, with `T` prime to `q`. Here `g` is at least 2, `q`
-at least 8, `2 T` at most `q - 2`, and `T` at least 2, or 1 if `g` is even
-(`EightSteps.HasOneColumn`). This is `OneColumn.lean`. Example: the steps 91, 122, 105 and 287 on
-364 notes, with 91 as `s`, `g = 7`, `q = 13` and `T = 3`.
-
-**`EightSteps.isHamiltonDecomposableInto_of_hasDoubledSheet`** is for the same steps when `s` and
-`b` generate a subgroup with `g` classes, 2 or more, and `s` and `a` one with `h` classes, 5 or
-more, or 3 or more when `g` is 2 (`EightSteps.HasDoubledSheet`). The step `s` must have order 4 or
-more, and `2 a`, `2 b`, `a - b` and `a + b` must be no multiples of `s`. There is no condition on
-how the classes close up. This is `DoubledSheet.lean`. Example: the steps 90, 5, 6 and 96 on 360
-notes, with 90 as `s`, `g = 6` and `h = 5`.
+**`EightSteps.isHamiltonDecomposableInto_of_hasTwoInClass`** is for the same steps when `s` and `b`
+need not generate the note clock. The step `s` must have order 4 or more and 88 classes or more, and
+`2 a`, `2 b`, `a - b` and `a + b` must be no multiples of `s`. One case is left out: `4 b` is a
+multiple of `s`, unless the subgroup of `s` and `b` and that of `s` and `a` both have an odd number
+of classes (`EightSteps.HasTwoInClass`). This is `TwoInOneClass.lean`, which puts together
+`DoubledClass.lean`, `DoubledRows.lean`, `OneColumn.lean`, `DoubledSheet.lean` and
+`JoinedSheetFew.lean`. Example: the steps 99, 2, 9 and 108 on 396 notes, with 99 as `s`.
 
 **`EightSteps.isHamiltonDecomposableInto_of_smallLayers`** is for a step `y` such that the six
 others generate a subgroup of 28 elements or fewer, with `m ≥ 2` classes. If `y` has `3 m - 2`
@@ -101,7 +78,7 @@ So one kind of case is left:
 **`EightSteps.isHamiltonDecomposableInto_or_forall_sharesClass`**: on a note clock of more than 36
 785 340 notes, eight steps that generate it give four Hamilton cycles, or no step has room, no two
 steps go up together, no step fills the layers of an even one alone, no step has long layers, no
-step has another as such a multiple, no step has two others in one class in these five senses, no
+step has another as such a multiple, no step has two others in one class in these two senses, no
 step has small layers, some step has 88 classes or more, and each such step *shares a class*
 (`EightSteps.SharesClass`): another step is a multiple of it, or twice another step is, or the
 difference of two others.
@@ -509,99 +486,26 @@ theorem isHamiltonDecomposableInto_of_hasDoubledClass [Finite A] [DecidableEq A]
   exact isHamiltonDecomposableInto_of_doubled_class eight neg hs ha hb hc (own s hs) index gb a2 n1
     n2 bc ne
 
-/-- `s` **has doubled rows**, along `b`: `s` has order 4 or more and 88 classes or more, `2 b` is no
-multiple of `s`, another step `c` differs from `b` by one, and `s` and `b` generate a subgroup with
-`g` classes, 3 or more. With a step `a` they generate the group, and `g a` is `(g - 2 u) b` up to a
-multiple of `s`, for some `u` from 0 to `g`, where `g - 2 u` is prime to `q - 2` if `b` has order
-`q` modulo `s`. -/
-def HasDoubledRows (S : Finset A) (s b : A) : Prop :=
-  4 ≤ addOrderOf s ∧ 88 ≤ (AddSubgroup.zmultiples s).index ∧ b + b ∉ AddSubgroup.zmultiples s ∧
-    3 ≤ (AddSubgroup.closure {s, b}).index ∧
-    (∃ c ∈ S, b ≠ c ∧ b - c ∈ AddSubgroup.zmultiples s) ∧
-    ∃ a ∈ S, AddSubgroup.closure {s, a, b} = ⊤ ∧ ∃ u ≤ (AddSubgroup.closure {s, b}).index,
-      (AddSubgroup.closure {s, b}).index • a -
-        (((AddSubgroup.closure {s, b}).index : ℤ) - 2 * u) • b ∈ AddSubgroup.zmultiples s ∧
-      IsCoprime (((AddSubgroup.closure {s, b}).index : ℤ) - 2 * u)
-        ((addOrderOf (LiftedTours.cls s b) : ℤ) - 2)
+/-- `s` **has two in a class**: `s` has order 4 or more and 88 classes or more, and three other
+steps `a`, `b` and `c` are such that `b - c` is a multiple of `s`, and `2 a`, `2 b`, `a - b` and
+`a + b` are not, and that `s`, `a` and `b` generate the group. If `b` has order 4 modulo `s`, the
+subgroup of `s` and `b` and that of `s` and `a` have an odd number of classes. -/
+def HasTwoInClass (S : Finset A) (s : A) : Prop :=
+  4 ≤ addOrderOf s ∧ 88 ≤ (AddSubgroup.zmultiples s).index ∧ ∃ a ∈ S, ∃ b ∈ S, ∃ c ∈ S,
+    AddSubgroup.closure {s, a, b} = ⊤ ∧ b ≠ c ∧ b - c ∈ AddSubgroup.zmultiples s ∧
+    a + a ∉ AddSubgroup.zmultiples s ∧ b + b ∉ AddSubgroup.zmultiples s ∧
+    a - b ∉ AddSubgroup.zmultiples s ∧ a + b ∉ AddSubgroup.zmultiples s ∧
+    (addOrderOf (LiftedTours.cls s b) ≠ 4 ∨
+      Odd (AddSubgroup.closure {s, b}).index ∧ Odd (AddSubgroup.closure {s, a}).index)
 
-/-- **Eight neighbours, two steps in one class modulo a third, in rows**: this gives the four
+/-- **Eight neighbours on a note clock, two steps in one class modulo a third**: this gives the four
 cycles. -/
-theorem isHamiltonDecomposableInto_of_hasDoubledRows [Finite A] [DecidableEq A] {S : Finset A}
-    (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) {s b : A} (hs : s ∈ S) (hb : b ∈ S)
-    (rows : HasDoubledRows S s b) : IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
-  obtain ⟨four, index, b2, g3, ⟨c, hc, ne, bc⟩, a, ha, gen, u, hu, wrap, co⟩ := rows
-  exact isHamiltonDecomposableInto_of_doubled_rows eight neg hs ha hb hc four index gen g3 b2 bc ne
-    hu wrap co
-
-/-- `s` **has doubled columns**, along `a`: `s` has order 4 or more and 88 classes or more, `2 a` is
-no multiple of `s`, and `s` and `a` generate a subgroup with an odd number `Q` of classes, 3 or
-more. With a step `b` they generate the group, another step `c` differs from `b` by a multiple of
-`s`, and `Q b` is `(Q - 2 u) a` up to a multiple of `s`, for some `u` from 0 to `Q`, where `Q - 2 u`
-is prime to `G - 1` if `a` has order `G` modulo `s`. -/
-def HasDoubledColumns (S : Finset A) (s a : A) : Prop :=
-  4 ≤ addOrderOf s ∧ 88 ≤ (AddSubgroup.zmultiples s).index ∧ a + a ∉ AddSubgroup.zmultiples s ∧
-    3 ≤ (AddSubgroup.closure {s, a}).index ∧ Odd (AddSubgroup.closure {s, a}).index ∧
-    ∃ b ∈ S, AddSubgroup.closure {s, a, b} = ⊤ ∧
-      (∃ c ∈ S, b ≠ c ∧ b - c ∈ AddSubgroup.zmultiples s) ∧
-      ∃ u ≤ (AddSubgroup.closure {s, a}).index, (AddSubgroup.closure {s, a}).index • b -
-        (((AddSubgroup.closure {s, a}).index : ℤ) - 2 * u) • a ∈ AddSubgroup.zmultiples s ∧
-        IsCoprime (((AddSubgroup.closure {s, a}).index : ℤ) - 2 * u)
-          ((addOrderOf (LiftedTours.cls s a) : ℤ) - 1)
-
-/-- **Eight neighbours, two steps in one class modulo a third, in columns**: this gives the four
-cycles. -/
-theorem isHamiltonDecomposableInto_of_hasDoubledColumns [Finite A] [DecidableEq A] {S : Finset A}
-    (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) {s a : A} (hs : s ∈ S) (ha : a ∈ S)
-    (columns : HasDoubledColumns S s a) :
-    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
-  obtain ⟨four, index, a2, Q3, odd, b, hb, gen, ⟨c, hc, ne, bc⟩, u, hu, wrap, co⟩ := columns
-  exact isHamiltonDecomposableInto_of_doubled_columns eight neg hs ha hb hc four index gen Q3 odd a2
-    bc ne hu wrap co
-
-/-- `s` **has one column**, along `a`: `s` has order 4 or more and `g q` classes, 88 or more, and
-`s` and `a` generate the group. A step `b` is `g T` times `a` up to a multiple of `s`, where `T` is
-prime to `q`, and another step `c` differs from `b` by a multiple of `s`. Here `g` is at least 2,
-`q` at least 8, `2 T` at most `q - 2`, and `T` at least 2, or 1 if `g` is even. -/
-def HasOneColumn (S : Finset A) (s a : A) : Prop :=
-  4 ≤ addOrderOf s ∧ 88 ≤ (AddSubgroup.zmultiples s).index ∧ AddSubgroup.closure {s, a} = ⊤ ∧
-    ∃ b ∈ S, (∃ c ∈ S, b ≠ c ∧ b - c ∈ AddSubgroup.zmultiples s) ∧
-      ∃ g q T : ℕ, (AddSubgroup.zmultiples s).index = g * q ∧
-        b - (g * T) • a ∈ AddSubgroup.zmultiples s ∧ T.Coprime q ∧ 2 ≤ g ∧ 8 ≤ q ∧
-        (2 ≤ T ∨ T = 1 ∧ Even g) ∧ 2 * T + 2 ≤ q
-
-/-- **Eight neighbours, two steps in one class modulo a third, and a fourth that reaches every
-class**: this gives the four cycles. -/
-theorem isHamiltonDecomposableInto_of_hasOneColumn [Finite A] [DecidableEq A] {S : Finset A}
-    (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) {s a : A} (hs : s ∈ S) (ha : a ∈ S)
-    (column : HasOneColumn S s a) :
-    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
-  obtain ⟨four, index, gen, b, hb, ⟨c, hc, ne, bc⟩, g, q, T, cl, hbT, co, g2, q8, T0, T2⟩ := column
-  exact isHamiltonDecomposableInto_of_one_column eight neg hs ha hb hc four index gen cl bc ne hbT
-    co g2 q8 T0 T2
-
-/-- `s` **has a doubled sheet**, with rows along `b`: `s` has order 4 or more and 88 classes or
-more, another step `c` differs from `b` by a multiple of `s`, and with a step `a` they generate the
-group; `2 a`, `2 b`, `a - b` and `a + b` are no multiples of `s`. The subgroup of `s` and `b` has
-`g ≥ 2` classes, and that of `s` and `a` has 5 or more, or 3 or more if `g = 2`; the two numbers are
-not both even. -/
-def HasDoubledSheet (S : Finset A) (s b : A) : Prop :=
-  4 ≤ addOrderOf s ∧ 88 ≤ (AddSubgroup.zmultiples s).index ∧ b + b ∉ AddSubgroup.zmultiples s ∧
-    2 ≤ (AddSubgroup.closure {s, b}).index ∧ (∃ c ∈ S, b ≠ c ∧ b - c ∈ AddSubgroup.zmultiples s) ∧
-    ∃ a ∈ S, AddSubgroup.closure {s, a, b} = ⊤ ∧ a + a ∉ AddSubgroup.zmultiples s ∧
-      a - b ∉ AddSubgroup.zmultiples s ∧ a + b ∉ AddSubgroup.zmultiples s ∧
-      (5 ≤ (AddSubgroup.closure {s, a}).index ∨
-        (AddSubgroup.closure {s, b}).index = 2 ∧ 3 ≤ (AddSubgroup.closure {s, a}).index) ∧
-      (Odd (AddSubgroup.closure {s, b}).index ∨ Odd (AddSubgroup.closure {s, a}).index)
-
-/-- **Eight neighbours, two steps in one class modulo a third, on a sheet**: this gives the four
-cycles. -/
-theorem isHamiltonDecomposableInto_of_hasDoubledSheet [Finite A] [DecidableEq A] {S : Finset A}
-    (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) {s b : A} (hs : s ∈ S) (hb : b ∈ S)
-    (sheet : HasDoubledSheet S s b) :
-    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
-  obtain ⟨four, index, b2, g2, ⟨c, hc, ne, bc⟩, a, ha, gen, a2, ab, ab', h5, odd⟩ := sheet
-  exact isHamiltonDecomposableInto_of_doubled_sheet eight neg hs ha hb hc four index gen a2 b2 ab
-    ab' bc ne g2 h5 odd
+theorem isHamiltonDecomposableInto_of_hasTwoInClass [Finite A] [IsAddCyclic A] [DecidableEq A]
+    {S : Finset A} (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) {s : A} (hs : s ∈ S)
+    (two : HasTwoInClass S s) : IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  obtain ⟨four, index, a, ha, b, hb, c, hc, gen, ne, bc, a2, b2, ab, ab', four'⟩ := two
+  exact isHamiltonDecomposableInto_of_two_in_class eight neg hs ha hb hc four index gen a2 b2 ab ab'
+    bc ne four'
 
 /-- `y` **has small layers**: the six other steps generate a subgroup of 28 elements or fewer and
 index `m ≥ 2`, and `y` has `3 m - 2` classes or fewer. -/
@@ -626,10 +530,8 @@ theorem isHamiltonDecomposableInto_of_smallLayers [Finite A] [IsAddCyclic A] [De
 and the eight steps generate it. Then the graph splits into four Hamilton cycles, or no step has
 room, no two steps go up together, no step fills alone the layers of an even one, no step has long
 layers, no step has another as a multiple in the sense of `HasMultiple`, no step has a doubled class
-in the sense of `HasDoubledClass`, doubled rows in that of `HasDoubledRows`, doubled columns in that
-of `HasDoubledColumns`, one column in that of `HasOneColumn` or a doubled sheet in that of
-`HasDoubledSheet`, no step has small layers, one of the steps has 88 classes or more, and each such
-step shares a class. -/
+in the sense of `HasDoubledClass`, or two in a class in that of `HasTwoInClass`, no step has small
+layers, one of the steps has 88 classes or more, and each such step shares a class. -/
 theorem isHamiltonDecomposableInto_or_forall_sharesClass [Finite A] [IsAddCyclic A]
     [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
@@ -638,10 +540,7 @@ theorem isHamiltonDecomposableInto_or_forall_sharesClass [Finite A] [IsAddCyclic
       (∀ y ∈ S, ¬ HasRoom S y) ∧ (∀ x ∈ S, ∀ x' ∈ S, ¬ GoUpTogether S x x') ∧
         (∀ y ∈ S, ∀ b ∈ S, ¬ OneFills S y b) ∧ (∀ y ∈ S, ¬ LongLayers S y) ∧
         (∀ s ∈ S, ∀ y ∈ S, ¬ HasMultiple S s y) ∧ (∀ s ∈ S, ∀ b ∈ S, ¬ HasDoubledClass S s b) ∧
-        (∀ s ∈ S, ∀ b ∈ S, ¬ HasDoubledRows S s b) ∧
-        (∀ s ∈ S, ∀ a ∈ S, ¬ HasDoubledColumns S s a) ∧
-        (∀ s ∈ S, ∀ a ∈ S, ¬ HasOneColumn S s a) ∧
-        (∀ s ∈ S, ∀ b ∈ S, ¬ HasDoubledSheet S s b) ∧ (∀ y ∈ S, ¬ SmallLayers S y) ∧
+        (∀ s ∈ S, ¬ HasTwoInClass S s) ∧ (∀ y ∈ S, ¬ SmallLayers S y) ∧
         (∃ y ∈ S, 88 ≤ (AddSubgroup.zmultiples y).index) ∧
         ∀ y ∈ S, 88 ≤ (AddSubgroup.zmultiples y).index → SharesClass S y := by
   have own := add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg
@@ -651,11 +550,8 @@ theorem isHamiltonDecomposableInto_or_forall_sharesClass [Finite A] [IsAddCyclic
     (isHamiltonDecomposableInto_of_oneFills eight zero neg gen hy hb f), fun y hy long => h
     (isHamiltonDecomposableInto_of_longLayers eight zero neg gen hy long), fun s hs y hy mult => h
     (isHamiltonDecomposableInto_of_hasMultiple eight neg gen own hs hy mult), fun s hs b hb two => h
-    (isHamiltonDecomposableInto_of_hasDoubledClass eight neg own hs hb two), fun s hs b hb r => h
-    (isHamiltonDecomposableInto_of_hasDoubledRows eight neg hs hb r), fun s hs a ha r => h
-    (isHamiltonDecomposableInto_of_hasDoubledColumns eight neg hs ha r), fun s hs a ha r => h
-    (isHamiltonDecomposableInto_of_hasOneColumn eight neg hs ha r), fun s hs b hb r => h
-    (isHamiltonDecomposableInto_of_hasDoubledSheet eight neg hs hb r), fun y hy small => h
+    (isHamiltonDecomposableInto_of_hasDoubledClass eight neg own hs hb two), fun s hs two => h
+    (isHamiltonDecomposableInto_of_hasTwoInClass eight neg hs two), fun y hy small => h
     (isHamiltonDecomposableInto_of_smallLayers eight zero neg gen hy small), ?_, fun y hy index =>
     (isHamiltonDecomposableInto_or_sharesClass eight neg gen own hy index).resolve_left h⟩
   by_contra hh
@@ -665,20 +561,16 @@ theorem isHamiltonDecomposableInto_or_forall_sharesClass [Finite A] [IsAddCyclic
 
 /-- **The statement that is left**, on a note clock of `n` notes: no step has room, no two steps go
 up together, no step fills alone the layers of an even one, no step has long layers, no step has
-another as a multiple (`HasMultiple`), a doubled class (`HasDoubledClass`), doubled rows
-(`HasDoubledRows`), doubled columns (`HasDoubledColumns`), one column (`HasOneColumn`) or a doubled
-sheet (`HasDoubledSheet`), no step has small layers, some step has 88 classes or more, and each such
-step shares a class. -/
+another as a multiple (`HasMultiple`), a doubled class (`HasDoubledClass`) or two in a class
+(`HasTwoInClass`), no step has small layers, some step has 88 classes or more, and each such step
+shares a class. -/
 def SharedClassStatement (n : ℕ) : Prop :=
   ∀ S : Finset (ZMod n), S.card = 8 → 0 ∉ S → (∀ x ∈ S, -x ∈ S) →
     AddSubgroup.closure (S : Set (ZMod n)) = ⊤ →
     (∀ y ∈ S, ¬ HasRoom S y) → (∀ x ∈ S, ∀ x' ∈ S, ¬ GoUpTogether S x x') →
     (∀ y ∈ S, ∀ b ∈ S, ¬ OneFills S y b) → (∀ y ∈ S, ¬ LongLayers S y) →
     (∀ s ∈ S, ∀ y ∈ S, ¬ HasMultiple S s y) → (∀ s ∈ S, ∀ b ∈ S, ¬ HasDoubledClass S s b) →
-    (∀ s ∈ S, ∀ b ∈ S, ¬ HasDoubledRows S s b) →
-    (∀ s ∈ S, ∀ a ∈ S, ¬ HasDoubledColumns S s a) →
-    (∀ s ∈ S, ∀ a ∈ S, ¬ HasOneColumn S s a) → (∀ s ∈ S, ∀ b ∈ S, ¬ HasDoubledSheet S s b) →
-    (∀ y ∈ S, ¬ SmallLayers S y) →
+    (∀ s ∈ S, ¬ HasTwoInClass S s) → (∀ y ∈ S, ¬ SmallLayers S y) →
     (∃ y ∈ S, 88 ≤ (AddSubgroup.zmultiples y).index) →
     (∀ y ∈ S, 88 ≤ (AddSubgroup.zmultiples y).index → SharesClass S y) →
     IsHamiltonDecomposableInto (circulantGraph (S : Set (ZMod n))) 4
@@ -690,7 +582,7 @@ theorem isHamiltonDecomposableInto_of_sharedClassStatement {n : ℕ} (large : 36
     IsHamiltonDecomposableInto (circulantGraph (S : Set (ZMod n))) 4 := by
   have : NeZero n := ⟨by omega⟩
   rcases isHamiltonDecomposableInto_or_forall_sharesClass eight zero neg gen
-    (by rwa [Nat.card_zmod]) with h | ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩
-  exacts [h, H S eight zero neg gen h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12]
+    (by rwa [Nat.card_zmod]) with h | ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
+  exacts [h, H S eight zero neg gen h0 h1 h2 h3 h4 h5 h6 h7 h8 h9]
 
 end EightSteps
