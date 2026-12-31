@@ -339,6 +339,7 @@ public import MusicConjectures.Paths.TwoTourStep
 public import MusicConjectures.Paths.EightNeighboursTwoTours
 public import MusicConjectures.Paths.AbsorbSquares
 public import MusicConjectures.Paths.PlaceSquares
+public import MusicConjectures.Paths.PlannedLayers
 public import MusicConjectures.Paths.GrowSquares
 public import MusicConjectures.Paths.PairOfSquares
 public import MusicConjectures.Paths.FewTours
