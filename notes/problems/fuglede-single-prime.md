@@ -43,9 +43,8 @@ does not reach them.
 
 ## Ideas that do not suffice
 
-* **Sizes alone.** The equations (1) with `m ≥ 1` have many solutions with some `r_ij ≥ 1`. Unordered pairs of size
-  patterns, counted by computer: 314 for 60 onsets on 720 pulses at `p = 5`, 402 for 84 on 1008 at `p = 7`, 3,260 for 120
-  on 1440 at `p = 5`.
+* **Sizes alone.** The equations (1) with `m ≥ 1` have many solutions with some `r_ij ≥ 1`. The table in "The smallest
+  counterexample" counts them.
 * **A bound of uncertainty type.** A function on `A_i` with its transform on `L_j` needs `|A_i| |L_j| ≥ p c`. This is what (1)
   says already.
 * **Matrices without the cycle.** In `ℤ/3 × (ℤ/2)^12` a real Hadamard matrix of order 12 gives a pair with all its elements
@@ -64,10 +63,16 @@ does not reach them.
   `e(a (l - l') / M)` over the classes `A_i` are all equal; if they are in one class, these sums add up to 0. Such a sum
   depends on `l - l'` only through its order `d` in the cycle of `M` pulses, as to whether it is 0. So all the `r_ij` are 0
   if the sizes are equal and each order found inside a class of `L` is also found between two classes. This uses the cycle.
-  It is not enough alone: on 24 pulses (`p = 3`, size 6) some true pairs have an order found only inside the classes.
+  Call the other orders *escaping*. For an escaping order `d`, what is missing is exactly this: the sum over `A_i` at the
+  order `d` is the same for all `i`. As these sums add up to 0, each is then 0.
+  On 24, 30, 42 and 60 pulses (`p = 3`, size 6; on 60 a sample) the escaping order is always 2. A proof was tried for `M`
+  with two primes: read modulo `d`, the sum of the `A_i` is made of regular polygons with a prime number of points, and if
+  no polygon takes points of two different classes, each `A_i` is made of polygons and the sums are 0. The condition on
+  `A` fails for every escaping order found (334 of 334): the classes do overlap there. So this condition is dead. For
+  `M` a power of a prime, the sizes close the case (step 6); no replacement was found for two primes.
 * **Periodic classes, or classes in one coset** (no exception found, but no proof). For spectral pairs on 12, 18, 24, 36 and
-  72 pulses, sizes 4 to 8, some by sample: `A` or `L` repeats, or `A` lies in one class modulo a prime. This is seen where all is known. For a pair
-  with some `r_ij ≥ 1` the classes are not spectral, and the check says nothing of them.
+  72 pulses, sizes 4 to 8, some by sample: `A` or `L` repeats, or `A` lies in one class modulo a prime. This is seen where
+  all is known. For a pair with some `r_ij ≥ 1` the classes are not spectral, and the check says nothing of them.
 * **Sands and Tijdeman on tilings** (does not apply directly). A function on `A_i` counted by `r_ij` has the transform 0 on
   the other classes `L_j'` only, not on the rest of the `M` frequencies. So it gives no tiling of the cycle.
 * **The uncertainty principle of Meshulam** (does not apply, for the same reason): it bounds the number of all the
@@ -76,6 +81,49 @@ does not reach them.
 * **A function with whole values counted by `r_ij`** (dead as stated). Multiplying by a unit `u` sends the functions for `L`
   to those for `u L`, which is another spectrum. So the space for one `L` need not have a basis with whole values. And whole
   values alone exclude nothing: the glued example has real entries 1 and -1, so its space has such a basis.
+
+* **The determinant of step 8 modulo a prime `r` that divides the size** (dead by itself). The matrix has the eigenvalues
+  0, `c` and `p c`. If `r` divides `c`, all are 0 modulo `r`, so the determinant is 0 modulo `r` whatever the `r_ij` are. If
+  `A` and `L` split into `r` parts, every part of `A` with every part of `L` a spectral pair of size `p c / r` that `r` does not
+  divide, step 8 applies to the parts. It gives equal sizes, and the orthogonality of two frequencies of `L_j` in one part.
+  For two parts it gives nothing. So equal classes modulo `r` are not enough.
+* **Step 8 for `r = 2`, sizes that are odd** (open). The determinant argument works for `r = 2`. What is missing is the
+  first step, that the pair stays a spectral pair when the power of 2 is dropped from `M`. For an odd prime this uses the
+  other roots of unity of order `r`; for 2 there is only -1, and two sums that should be 0 are only known to be equal. No
+  counterexample was found on 12 to 90 pulses with odd sizes (all the rhythms for 12, 18 and 24, and for sizes 3 and 5
+  on 30; random rhythms for the others; the search for a spectrum was cut after a number of steps). A proof would settle the statement for 45 onsets on 1620 pulses, 75 on 2160 and 63 on 2268.
+
+## The smallest counterexample
+
+On `p M` pulses, `p` an odd prime, a counterexample of smallest length has these properties.
+
+1. Neither `A` nor `L` repeats after `p M / q` pulses, `q` a prime that divides `M` (step 7).
+2. Every odd prime that divides `M` divides the size (step 8).
+3. Neither `A` nor `L` lies in one class modulo a prime `q` that divides `M` (on paper only). Suppose that `L` does. Move it so
+   that `L = q L'`. Then `A`, read modulo `p M / q`, keeps its size and has the spectrum `L'`. The sums over `A_i` at two
+   frequencies of `L_j` are those of the shorter pair, so they are 0. The same holds with `A` and `L` exchanged.
+4. The size can be larger than `M` as far as we know. Then the classes have equal sizes and, when `M` has at most two prime
+   factors, `c > p` (steps 4 and 5).
+
+The lengths up to 5,000 with three primes were listed with the steps known for Fuglede's conjecture
+(`scripts/fuglede_next_lengths.py`), keeping the sizes that have property 2. The list starts at 1440, with both sizes, 60
+and 120. Then come 1512 (126), 1584 (132), 1620 (45), 2016 (84, 168), 2160 (60, 75, 90, 180), 2268 (63), 2376 (198). No size of
+the list is larger than `M`. The lengths where no odd
+prime occurs once, such as 1800, are outside this note.
+
+The size patterns that the equations leave with some `r_ij ≥ 1`, for the classes modulo `p` of `A` and `L`, not counting the
+exchange of `A` and `L`. No class of `A` or `L` is larger than the bound, from `card_class_le`:
+
+| Length, size, `p` | bound | patterns | both sides equal | one side equal | none |
+|---|---:|---:|---:|---:|---:|
+| 1440, 60, 5 | 36 | 127 | 1 | 99 | 27 |
+| 1440, 120, 5 | 72 | 1,351 | 1 | 948 | 402 |
+| 1620, 45, 5 | 36 | 57 | 1 | 50 | 6 |
+| 2016, 84, 7 | 36 | 111 | 1 | 104 | 6 |
+| 2160, 75, 5 | 27 | 73 | 1 | 72 | 0 |
+
+With both sides equal, `c = m + p r` for one number `r`: on 1440 pulses, `(m, r)` is (7, 1) or (2, 2) for 60 onsets, and
+(19, 1), (14, 2), (9, 3) or (4, 4) for 120.
 
 ## Checked by computer
 
