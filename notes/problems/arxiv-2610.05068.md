@@ -1384,7 +1384,36 @@ in `Q` — were checked exhaustively for all `54` pairs `(k, b)` with `2 ≤ k �
 linked to a `T`-settled closed row (equivalently, closed with `Φ(r) = ∑_v |1 − deg_T(v)| = 0`). Strictly monotone
 `Φ`-descent can stall (for instance on `12` notes with step `3` at `Φ = 2`, and on the `44`- and `48`-note rows above
 at `Φ = 6`), and a simple random walk along `F` hits closed rows with `deg_T(v) ∈ {0, 1}` everywhere (no `deg_T = 2`
-corner to open at). What is needed is a deterministic `pending`-edge rule that also handles the single cycle `F`.
+corner to open at).
+
+A two-stage `Φ`-bounded approach works on every row tested so far (computed, **not** proved on paper):
+
+- *Stage 1 (`Φ > 0 → Φ = 0`).* Allowing `Φ ≤ Φ(r) + 2`, every one of `250` random rows (`25` each across `n = 12` with
+  `b = 3, 5`; `n = 16` with `b = 3, 5`; `n = 20` with `b = 5, 7`; `n = 24` with `b = 5, 7`; `n = 44` with `b = 7`; and
+  `n = 48` with `b = 5`) reached a strictly lower `Φ`, exploring at most `154` rows. Both the `44`-note `(2, 7)` and
+  `48`-note `(2, 5)` rows that stop bounded-extra shift elimination dropped from `Φ = 14` straight to `Φ = 0` in `7`
+  drops each.
+- *Stage 2 (`Φ = 0` open → `T`-settled closed).* Write `Fe` and `Fo` for the numbers of edges of `F_even` and `F_odd`
+  in `r`. At `Φ = 0`, if `min(Fe, Fo) = 0` then `r` uses `2k` `T`-edges and `2k − 1` edges of one `2k`-edge matching of
+  `F`, so its two ends are automatically joined by the single missing edge of that matching — `r` is already a
+  `T`-settled closed row. Dropping `min(Fe, Fo)` at `Φ ≤ 2` uses three local `F`-slides (and their `Fe ↔ Fo` mirrors):
+  - *`C1` (1 move, `Φ = 0 → 0`):* if the front `f` has `Fe`-neighbour `v₁` and the used `Fo`-edge `v₁ v₂` has `v₂`
+    before `v₁` in `r`, add `f v₁` and remove `v₁ v₂`. Then `f` moves to `v₂` and `Fo` drops by `1`.
+  - *`C2a` (3 moves, `Φ = 0 → 2 → 2 → 0`):* if `w` (in `T(v₁) = (v₁, w, u, z)`) comes before `v₁` and `z` comes before
+    `u` seen from `w`, do `(+f v₁, −v₁ w)`, `(+w u, −u z)`, `(+z v₁, −v₁ v₂)`. This flips `T(v₁)` and replaces
+    `v₁ v₂ ∈ Fo` with `f v₁ ∈ Fe`.
+  - *`C2b` (4 moves, `Φ = 0 → 2 → 2 → 0 → 0`):* in the cases checked (`n = 12, 16`), a 3-move flip of the tile
+    `T(Fo_nbr[f])` reverses the middle stretch and turns `C2b` into `C1`.
+  Among `60` random `Φ = 0` open rows for each of `9` pairs (`n = 12` with `b = 3, 5`; `n = 16` with `b = 3, 5`;
+  `n = 20` with `b = 5, 7`; `n = 24` with `b = 5`; `n = 44` with `b = 7`; `n = 48` with `b = 5`), all `420` rows on
+  `n = 12..24` dropped `min(Fe, Fo)` in at most `5` moves at `Φ ≤ 2` (`4` moves except `5` rows on `n = 20, b = 5`).
+  The `3` rows on `n = 44, 48` that needed more than `6` moves all still dropped `min(Fe, Fo)` at `Φ ≤ 2`:
+  - `n = 44, b = 7` (`Fe = 20, Fo = 1`): `26 24 22 29 31 33 35 37 39 41 43 36 34 32 30 28 21 19 17 15 13 11 9 7 5 3 1 38 40 42 0 2 4 6 8 10 12 14 16 18 20 27 25 23` reaches closed `T`-settled `(21, 0)` in `10` moves (`1 805` rows) by a 3-move periodic `F`-slide (`+26-19(Fo), -21-19(T3); +23-21(Fe), -21-28(Fo); +21-19(T3), -17-19(Fe)`, repeated on `17-24 / 28-26 / 26-24`, then finishing at `T5`).
+  - `n = 48, b = 5` (`Fe = 18, Fo = 5`): drops to `(19, 4)` in `8` moves (`382` rows) and reaches closed `T`-settled `(23, 0)` in `17` moves (`22 967` rows).
+  - `n = 48, b = 5` (`Fe = 16, Fo = 7`): drops to `(17, 6)` in `7` moves (`166` rows).
+
+What remains open is proving Stage 1 (why `Φ ≤ Φ(r) + 2` always drops `Φ`, or finding a larger counterexample) and
+Stage 2 (ruling out cycles in the `C2b` / 3-move periodic `F`-slide cases).
 
 ### Open rows: what is known, and where proofs break
 
