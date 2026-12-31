@@ -21,7 +21,7 @@ the theorems on eight neighbours can be written with divisors only.
   `Four.of_side`: if `b`, `c` and `d` leave `M ≥ 25` classes and `a` has at most `3 M - 27`, the
   graph splits into four Hamilton cycles, up to a condition of parity.
 
-`TourTable.lean` and `LargeNoteClocks.lean` use them for every note clock of more than 2 160 notes.
+`TourTable.lean` and `LargeNoteClocks.lean` use them for every note clock of more than 1 800 notes.
 -/
 
 @[expose] public section
@@ -134,6 +134,54 @@ theorem exists_add_self {x : A} (h : Even (ix x)) : ∃ z, z + z = x := by
   obtain ⟨j, rfl⟩ : (2 : ℤ) ∣ i :=
     (by exact_mod_cast h : (2 : ℤ) ∣ (i.gcd (addOrderOf g) : ℤ)).trans (Int.gcd_dvd_left _ _)
   exact ⟨j • g, by module⟩
+
+/-- If the order of `a` is even, `ix a` times a note `x` is `k` times `a`, where `k` is odd exactly
+when `x` has an odd number of classes. -/
+theorem exists_zsmul_of_even {a : A} (even : Even (addOrderOf a)) (x : A) :
+    ∃ k : ℤ, ix a • x = k • a ∧ (Odd k ↔ Odd (ix x)) := by
+  obtain ⟨g, hg⟩ := isAddCyclic_iff_exists_zmultiples_eq_top.1 ‹IsAddCyclic A›
+  obtain ⟨i, rfl⟩ : a ∈ AddSubgroup.zmultiples g := hg ▸ AddSubgroup.mem_top a
+  obtain ⟨j, rfl⟩ : x ∈ AddSubgroup.zmultiples g := hg ▸ AddSubgroup.mem_top x
+  simp only at even ⊢
+  have card := addOrderOf_eq_card_of_zmultiples_eq_top hg
+  have hN := ix_mul_order (i • g)
+  have pos := ix_pos (i • g)
+  have ea : ix (i • g) = i.gcd (addOrderOf g) := AddSubgroup.index_zmultiples_zsmul hg i
+  have ex : ix (j • g) = j.gcd (addOrderOf g) := AddSubgroup.index_zmultiples_zsmul hg j
+  rw [← card] at hN
+  have bez := Int.gcd_eq_gcd_ab i (addOrderOf g)
+  rw [← ea] at bez
+  obtain ⟨i', hi'⟩ : (ix (i • g) : ℤ) ∣ i := ea ▸ Int.gcd_dvd_left _ _
+  generalize i.gcdA (addOrderOf g) = u at bez
+  generalize i.gcdB (addOrderOf g) = v at bez
+  generalize ix (i • g) = D at *
+  obtain ⟨m, hm⟩ := even
+  have hN' : (addOrderOf g : ℤ) = D * (m + m) := by rw [← hN, hm]; push_cast; ring
+  have one : i' * u + (m + m) * v = 1 := by
+    have : (D : ℤ) ≠ 0 := by exact_mod_cast pos.ne'
+    apply mul_left_cancel₀ this
+    rw [hN'] at bez
+    linear_combination (-1 : ℤ) * bez - u * hi'
+  have ou : Odd u := by
+    have : Odd (i' * u) := ⟨-(m * v), by linear_combination one⟩
+    exact (Int.odd_mul.1 this).2
+  refine ⟨j * u, ?_, ?_⟩
+  · rw [← natCast_zsmul, smul_smul, smul_smul, ← sub_eq_zero, ← sub_smul,
+      show (D : ℤ) * j - j * u * i = (j * v) * (addOrderOf g : ℤ) by linear_combination j * bez,
+      mul_smul, natCast_zsmul, addOrderOf_nsmul_eq_zero, smul_zero]
+  · rw [Int.odd_mul, and_iff_left ou, ex, ← not_iff_not, Int.not_odd_iff_even,
+      Nat.not_odd_iff_even, even_iff_two_dvd, even_iff_two_dvd]
+    have two : (2 : ℤ) ∣ (addOrderOf g : ℤ) := ⟨D * m, by rw [hN']; ring⟩
+    exact ⟨fun h => by exact_mod_cast Int.dvd_coe_gcd h two,
+      fun h => (Int.natCast_dvd_natCast.2 h).trans (Int.gcd_dvd_left _ _)⟩
+
+omit [IsAddCyclic A] in
+/-- If `b` has `u` times as many classes as `a`, the order of `a` is `u` times that of `b`. -/
+theorem order_of_part {a b : A} {u : ℕ} (e : ix b = u * ix a) :
+    addOrderOf a = u * addOrderOf b := by
+  have h1 := ix_mul_order a
+  rw [← ix_mul_order b, e, mul_comm u, mul_assoc] at h1
+  exact Nat.eq_of_mul_eq_mul_left (ix_pos a) h1
 
 end Cyclic
 
@@ -462,26 +510,48 @@ theorem of_half (h : Four S a b c d) (e : ix b = 2 * ix a) (h9 : 9 ≤ ix a)
     (c2 : ¬ ix a ∣ 2 * ix c) (d2 : ¬ ix a ∣ 2 * ix d) : Goal S := by
   classical
   refine isHamiltonDecomposableInto_of_half h.eight h.neg h.gen h.ha h.hb h.hc h.hd
-    (mem_iff_ix.2 (by rw [e]; exact dvd_mul_left _ _)) ?_ ((order_le_iff b 5).2 (by omega)) h9
-    ?_ ?_ h.cd.ne h.cd.ne_neg
-  · have h1 := ix_mul_order a
-    rw [← ix_mul_order b, e, mul_comm 2, mul_assoc] at h1
-    exact Nat.eq_of_mul_eq_mul_left (ix_pos a) h1
+    (mem_iff_ix.2 (by rw [e]; exact dvd_mul_left _ _)) (order_of_part e)
+    ((order_le_iff b 5).2 (by omega)) h9 ?_ ?_ h.cd.ne h.cd.ne_neg
   · rwa [add_self_mem_iff_ix]
   · rwa [add_self_mem_iff_ix]
 
-theorem of_multiple (h : Four S a b c d) (e : ix a ∣ ix b) (size : 3 * Nat.card A ≤ ix a * ix a)
+theorem of_multiple (h : Four S a b c d) {u : ℕ} (e : ix b = u * ix a)
+    (size : 4 * u * ix a + Nat.card A ≤ (ix a + 2) * ix a)
     (c2 : ¬ ix a ∣ 2 * ix c) (d2 : ¬ ix a ∣ 2 * ix d) : Goal S := by
   classical
   refine isHamiltonDecomposableInto_of_hasMultiple h.eight h.neg h.gen h.own h.ha h.hb
-    ⟨mem_iff_ix.2 e, h.ab.ne.symm, fun e => h.ab.ne_neg (by rw [e, add_neg_cancel]), ?_,
+    ⟨mem_iff_ix.2 (e ▸ dvd_mul_left _ _), h.ab.ne.symm,
+      fun e => h.ab.ne_neg (by rw [e, add_neg_cancel]), ⟨u, order_of_part e, ?_⟩,
       c, h.hc, d, h.hd, h.cd.ne, h.cd.ne_neg, ?_, ?_⟩
   · rw [← ix_mul_order a] at size
-    change _ ≤ ix a
-    exact Nat.le_of_mul_le_mul_left (show ix a * (3 * addOrderOf a) ≤ ix a * ix a by linarith)
-      (ix_pos a)
+    change _ ≤ ix a + 2
+    exact Nat.le_of_mul_le_mul_left
+      (show ix a * (4 * u + addOrderOf a) ≤ ix a * (ix a + 2) by linarith) (ix_pos a)
   · rwa [add_self_mem_iff_ix]
   · rwa [add_self_mem_iff_ix]
+
+/-- The multiples of `b` are one part in a power of 2 of those of `a`. Nothing is asked about the
+size, but the numbers of classes of `c` and `d` must have an odd sum, or those of `a`, `c` and `d`
+be odd. -/
+theorem of_pow_two (h : Four S a b c d) {k : ℕ} (k1 : 1 ≤ k) (e : ix b = 2 ^ k * ix a)
+    (h3 : 3 ≤ ix a) (c2 : ¬ ix a ∣ 2 * ix c) (d2 : ¬ ix a ∣ 2 * ix d)
+    (odd : Odd (ix c + ix d) ∨ Odd (ix a) ∧ Odd (ix c) ∧ Odd (ix d)) : Goal S := by
+  classical
+  have part := order_of_part e
+  have even : Even (addOrderOf a) := by
+    rw [part]; exact ((even_two.pow_of_ne_zero (by omega)).mul_right _)
+  obtain ⟨i, hi, oi⟩ := exists_zsmul_of_even even c
+  obtain ⟨j, hj, oj⟩ := exists_zsmul_of_even even d
+  refine isHamiltonDecomposableInto_of_pow_two_multiples h.eight h.neg h.gen h.ha h.hb h.hc h.hd
+    (mem_iff_ix.2 (by rw [e]; exact dvd_mul_left _ _)) k1 part
+    ((order_le_iff b 3).2 h.swap.three_le) h3 ?_ ?_ h.cd.ne h.cd.ne_neg hi hj ?_
+  · rwa [add_self_mem_iff_ix]
+  · rwa [add_self_mem_iff_ix]
+  · rcases odd with o | ⟨oa, oc, od⟩
+    · left
+      rw [Int.odd_add, oi, ← Int.not_odd_iff_even, oj, Nat.not_odd_iff_even]
+      exact Nat.odd_add.1 o
+    · exact Or.inr ⟨oa, oi.2 oc, oj.2 od⟩
 
 omit [Finite A] [IsAddCyclic A] in
 /-- A step may be replaced by its opposite. -/

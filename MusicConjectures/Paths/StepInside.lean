@@ -16,11 +16,13 @@ second bundle and `y` fall into several parts, copies of one group with two step
 joins the copies (`ManyParts.lean`).
 
 * **`EightSteps.isHamiltonDecomposableInto_of_multiple`**: four Hamilton cycles, when `y` has order
-  3 or more and the number of classes modulo `s` is at least three times the order of `s`. On 1200
-  notes, the steps 100, 300, 3 and 8 are such a set, with 100 as `s` and 300 as `y`.
+  3 or more and the multiples of `s` are `u` times as many as those of `y`, if the number of classes
+  modulo `s` is at least the order of `s` plus `4 u - 2`. On 1200 notes, the steps 48, 240, 3 and 8
+  are such a set, with 48 as `s` and 240 as `y`: 48 classes, an order of 25, and `u = 5`.
 
-`TwinSteps.lean` and `HalfSteps.lean` have the cases where the multiples of `y` are those of `s`, or
-half of them, with fewer classes.
+`TwinSteps.lean` has the case where the multiples of `y` are those of `s`, and the case where `u` is
+a power of 2, under a condition on parity. `HalfSteps.lean` has the case `u = 2`. They need few
+classes.
 -/
 
 @[expose] public section
@@ -31,14 +33,16 @@ open SimpleGraph Layers Strands
 variable {A : Type*} [AddCommGroup A] {s : A} {m d : ℕ} {c c' : ℤ} {p q : ℤ → A}
 
 /-- **Two bundles, the step `s` and a multiple `w • s`**, where `2 ≤ w ≤ m - 3`, and the number of
-classes is at least three times the order `m` of `s`. -/
+classes is at least `m + 4 u - 2`, where `m` is the order of `s` and `u` its greatest common divisor
+with `w`. -/
 theorem isHamiltonDecomposableInto_of_multiple_tours [Finite A] (T : Tour s m d p c)
     (T' : Tour s m d q c') (hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d) {w : ℕ}
-    (w2 : 2 ≤ w) (wm : w + 3 ≤ m) (hd : 3 * m ≤ d) (y3 : 3 ≤ addOrderOf (w • s))
+    (w2 : 2 ≤ w) (wm : w + 3 ≤ m) (hd : 4 * w.gcd m + m ≤ d + 2) (y3 : 3 ≤ addOrderOf (w • s))
     (D : Disjoint (graph s p) (graph s q)) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
       (graph s p ⊔ circulantGraph {s} ⊔ (graph s q ⊔ circulantGraph {w • s})) 4 := by
   classical
+  have u0 : 0 < w.gcd m := Nat.gcd_pos_of_pos_left _ (by omega)
   let _ : Fintype (A ⧸ AddSubgroup.zmultiples s) := Fintype.ofFinite _
   obtain ⟨ν, μ, L, hν, H, hμ, move, round, nz, order⟩ :=
     exists_ways (by omega) (by omega) fun _ : Fin 3 => T
@@ -63,15 +67,8 @@ theorem isHamiltonDecomposableInto_of_multiple_tours [Finite A] (T : Tour s m d 
     (x := x * Int.gcdA w m) (z := x * Int.gcdB w m) (e := Int.gcdB (Int.gcd w m) c')
     (by linear_combination b1 + x * b2) (by rwa [natCast_zsmul])
   rw [natCast_zsmul] at next hφ
-  have small : 3 * (n + 1) ≤ m := by
-    obtain ⟨m', hm'⟩ := Int.natCast_dvd_natCast.1 gM
-    obtain ⟨w', hw'⟩ := Int.natCast_dvd_natCast.1 gw
-    have h0 : 0 < m' := Nat.pos_of_ne_zero fun h => by rw [h] at hm'; omega
-    have := y3.trans (Nat.le_of_dvd h0 (addOrderOf_dvd_of_nsmul_eq_zero (x := w • s) (by
-      rw [smul_smul, hw', show m' * ((n + 1) * w') = w' * m by rw [hm']; ring, mul_smul, ← order,
-        addOrderOf_nsmul_eq_zero, smul_zero])))
-    rw [hm', mul_comm]
-    exact Nat.mul_le_mul_left _ this
+  have small : n + 1 ≤ w.gcd m := Nat.le_of_dvd (Nat.gcd_pos_of_pos_left _ (by omega))
+    (Nat.dvd_gcd (Int.natCast_dvd_natCast.1 gw) (Int.natCast_dvd_natCast.1 gM))
   obtain ⟨κ, inj, quiet⟩ := exists_many_quiet (H 0) (by omega) (hμ 0) (round 0) (move 0)
     (n := 2 * n) (by rw [← Nat.card_eq_fintype_card, hN]; omega)
   -- the two cycles of a part
@@ -177,20 +174,31 @@ theorem isHamiltonDecomposableInto_of_multiple_tours [Finite A] (T : Tour s m d 
 
 /-- **A step that is a multiple of another.** Four steps `s`, `y`, `r`, `t` that generate the group:
 `y` is a multiple of `s`, of order 3 or more, neither `s` nor `-s`, and neither `2 r` nor `2 t` is
-one. The multiples of `s` have an index at least three times the order of `s`. -/
+one. The order of `s` is `u` times that of `y`, and at least `4 u - 2` less than the index of the
+multiples of `s`. -/
 theorem isHamiltonDecomposableInto_of_multiple [Finite A] {r t y : A}
     (gen : AddSubgroup.closure {s, r, t} = ⊤)
-    (large : 3 * addOrderOf s ≤ (AddSubgroup.zmultiples s).index)
+    {u : ℕ} (hu : addOrderOf s = u * addOrderOf y)
+    (large : 4 * u + addOrderOf s ≤ (AddSubgroup.zmultiples s).index + 2)
     (hr : r + r ∉ AddSubgroup.zmultiples s) (ht : t + t ∉ AddSubgroup.zmultiples s) (h1 : r ≠ t)
     (h2 : r + t ≠ 0) (hy : y ∈ AddSubgroup.zmultiples s) (y3 : 3 ≤ addOrderOf y) (n1 : y ≠ s)
     (n2 : y ≠ -s) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, y, r, t}) 4 := by
   have m0 := addOrderOf_pos s
+  have u0 : 0 < u := Nat.pos_of_ne_zero (by rintro rfl; omega)
+  have m3 := y3.trans (Nat.le_mul_of_pos_left _ u0)
+  rw [← hu] at m3
   obtain ⟨p, c, q, c', T, T', D, hG⟩ := exists_tours gen (by omega) hr ht h1 h2
   obtain ⟨k, hk⟩ := mem_multiples_iff_mem_zmultiples.2 hy
   obtain ⟨w, wm, rfl⟩ : ∃ w < addOrderOf s, y = w • s :=
     ⟨k % addOrderOf s, Nat.mod_lt _ m0, by rw [mod_addOrderOf_nsmul]; exact hk.symm⟩
   have w0 : w ≠ 0 := by rintro rfl; simp at y3
+  have gu : (addOrderOf s).gcd w = u := by
+    rw [addOrderOf_nsmul] at hu y3
+    refine Nat.eq_of_mul_eq_mul_right (show 0 < addOrderOf s / (addOrderOf s).gcd w by omega) ?_
+    rw [← hu, mul_comm, Nat.div_mul_cancel (Nat.gcd_dvd_left _ _)]
+  have gu' : (addOrderOf s - w).gcd (addOrderOf s) = u := by
+    rw [Nat.gcd_comm, Nat.gcd_self_sub_right wm.le, gu]
   have w1 : w ≠ 1 := by rintro rfl; simp at n1
   have back : (addOrderOf s - w) • s = -(w • s) := by
     rw [eq_neg_iff_add_eq_zero, ← add_smul, Nat.sub_add_cancel wm.le, addOrderOf_nsmul_eq_zero]
@@ -210,10 +218,11 @@ theorem isHamiltonDecomposableInto_of_multiple [Finite A] {r t y : A}
     tauto
   rw [← circulantGraph_twins (by rw [sup_comm, hG]), sup_comm]
   rcases Nat.lt_or_ge (w + 2) (addOrderOf s) with h | h
-  · exact isHamiltonDecomposableInto_of_multiple_tours T T' rfl (by omega) (by omega) large y3 D
+  · exact isHamiltonDecomposableInto_of_multiple_tours T T' rfl (by omega) (by omega)
+      (by rwa [Nat.gcd_comm, gu]) y3 D
   · rw [← flip, ← back]
-    exact isHamiltonDecomposableInto_of_multiple_tours T T' rfl (by omega) (by omega) large
-      (by rwa [back, addOrderOf_neg]) D
+    exact isHamiltonDecomposableInto_of_multiple_tours T T' rfl (by omega) (by omega)
+      (by rwa [gu']) (by rwa [back, addOrderOf_neg]) D
 
 end LiftedTours
 
@@ -223,12 +232,14 @@ open SimpleGraph
 variable {A : Type*} [AddCommGroup A] {s y r t : A}
 
 /-- **Eight neighbours, a step that is a multiple of another.** `y` is a multiple of `s`, of order 3
-or more, neither `s` nor `-s`; `2 r` and `2 t` are no multiples of `s`; the index of the multiples
-of `s` is at least three times their number. The graph splits into four Hamilton cycles. -/
+or more, neither `s` nor `-s`; `2 r` and `2 t` are no multiples of `s`; the order of `s` is
+`u` times that of `y`, and at least `4 u - 2` less than the index of the multiples of `s`. The graph
+splits into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_multiple [Finite A] [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (gen : AddSubgroup.closure (S : Set A) = ⊤)
     (hs : s ∈ S) (hy : y ∈ S) (hr : r ∈ S) (ht : t ∈ S) (hy' : y ∈ AddSubgroup.zmultiples s)
-    (y3 : 3 ≤ addOrderOf y) (large : 3 * addOrderOf s ≤ (AddSubgroup.zmultiples s).index)
+    (y3 : 3 ≤ addOrderOf y) {u : ℕ} (hu : addOrderOf s = u * addOrderOf y)
+    (large : 4 * u + addOrderOf s ≤ (AddSubgroup.zmultiples s).index + 2)
     (n1 : y ≠ s) (n2 : y ≠ -s) (r2 : r + r ∉ AddSubgroup.zmultiples s)
     (t2 : t + t ∉ AddSubgroup.zmultiples s) (h1 : r ≠ t) (h2 : r + t ≠ 0) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
@@ -238,6 +249,6 @@ theorem isHamiltonDecomposableInto_of_multiple [Finite A] [DecidableEq A] {S : F
       rw [nsmul_left_comm, addOrderOf_nsmul_eq_zero, smul_zero]))
   obtain ⟨g, h⟩ := four_steps eight neg gen hs hy hr ht hy' y3 le n1 n2 r2 t2 h1 h2
   rw [h]
-  exact LiftedTours.isHamiltonDecomposableInto_of_multiple g large r2 t2 h1 h2 hy' y3 n1 n2
+  exact LiftedTours.isHamiltonDecomposableInto_of_multiple g hu large r2 t2 h1 h2 hy' y3 n1 n2
 
 end EightSteps

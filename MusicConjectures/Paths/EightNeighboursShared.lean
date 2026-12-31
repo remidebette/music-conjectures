@@ -60,10 +60,11 @@ classes of `y`, and if `n` is even, one of the six other steps must be twice a n
 notes; the step 5 has 5 classes, and the subgroup of the others has 3.
 
 **`EightSteps.isHamiltonDecomposableInto_of_hasMultiple`** is for a step `s` with another step among
-its multiples. The number of classes modulo `s` must be at least three times the order of `s`, and
-two steps `r` and `t`, neither equal nor opposite, must be such that `2 r` and `2 t` are no
-multiples of `s` (`EightSteps.HasMultiple`). This is `StepInside.lean`. Example: the steps 100, 300,
-3 and 8 on 1200 notes.
+its multiples. If the multiples of `s` are `u` times as many as those of the other step, the number
+of classes modulo `s` must be at least the order of `s` plus `4 u - 2`. Two steps `r` and `t`,
+neither equal nor opposite, must be such that `2 r` and `2 t` are no multiples of `s`
+(`EightSteps.HasMultiple`). This is `StepInside.lean`. Example: the steps 48, 240, 3 and 8 on 1200
+notes.
 
 **`EightSteps.isHamiltonDecomposableInto_of_hasDoubledClass`** is for a step `s` with 54 classes or
 more and two other steps `b` and `c` whose difference is a multiple of `s`. The steps `s` and `b`
@@ -115,7 +116,7 @@ are enough. This is `LeafTour.lean`. Example: the steps 14, 21, 6 and 12 on 504 
 the step.
 
 Several of these conditions, with the theorems on few classes, on twin steps and on half steps, are
-enough on every note clock of more than 2 160 notes: this is `LargeNoteClocks.lean`.
+enough on every note clock of more than 1 800 notes: this is `LargeNoteClocks.lean`.
 `EightSteps.SharesClass` is the word for a step that the first theorem does not reach.
 
 This is part of the case of eight neighbours of a question of B. Alspach (Research problem 59,
@@ -818,12 +819,14 @@ theorem isHamiltonDecomposableInto_of_leafTour [Finite A] [IsAddCyclic A] [Decid
     (fun h => zeroL (Finset.mem_coe.1 h)) negL rfl (closure_insert_rest gen y) even n4 odd m3 half
     (by rw [Set.ncard_coe_finset, six]) size size' out cycles
 
-/-- `s` **has the multiple** `y`: `y` is a multiple of `s`, neither `s` nor `-s`; there are at least
-three times as many classes modulo `s` as elements in one; and two other steps, neither equal nor
-opposite, are no multiples of `s`, nor are their doubles. -/
+/-- `s` **has the multiple** `y`: `y` is a multiple of `s`, neither `s` nor `-s`; the order of `s`
+is `u` times that of `y`, and there are at least `4 u - 2` more classes modulo `s` than elements in
+one; and two other steps, neither equal nor opposite, are no multiples of `s`, nor are their
+doubles. -/
 def HasMultiple (S : Finset A) (s y : A) : Prop :=
   y ∈ AddSubgroup.zmultiples s ∧ y ≠ s ∧ y ≠ -s ∧
-    3 * addOrderOf s ≤ (AddSubgroup.zmultiples s).index ∧
+    (∃ u, addOrderOf s = u * addOrderOf y ∧
+      4 * u + addOrderOf s ≤ (AddSubgroup.zmultiples s).index + 2) ∧
     ∃ r ∈ S, ∃ t ∈ S, r ≠ t ∧ r + t ≠ 0 ∧ r + r ∉ AddSubgroup.zmultiples s ∧
       t + t ∉ AddSubgroup.zmultiples s
 
@@ -832,8 +835,9 @@ theorem isHamiltonDecomposableInto_of_hasMultiple [Finite A] [DecidableEq A] {S 
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (gen : AddSubgroup.closure (S : Set A) = ⊤)
     (own : ∀ x ∈ S, x + x ≠ 0) {s y : A} (hs : s ∈ S) (hy : y ∈ S) (mult : HasMultiple S s y) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
-  obtain ⟨hy', n1, n2, large, r, hr, t, ht, h1, h2, r2, t2⟩ := mult
-  refine isHamiltonDecomposableInto_of_multiple eight neg gen hs hy hr ht hy' ?_ large n1 n2 r2 t2
+  obtain ⟨hy', n1, n2, ⟨u, hu, large⟩, r, hr, t, ht, h1, h2, r2, t2⟩ := mult
+  refine isHamiltonDecomposableInto_of_multiple eight neg gen hs hy hr ht hy' ?_ hu large n1 n2
+    r2 t2
     h1 h2
   by_contra h
   have := addOrderOf_pos y

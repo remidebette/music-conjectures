@@ -5,12 +5,12 @@ public import MusicConjectures.Paths.StepIndices
 /-!
 # Eight neighbours on a note clock: four steps with few tours
 
-`Four.of_few_tours`: a note clock of more than 2 160 notes, and four steps with 53 tours or fewer
+`Four.of_few_tours`: a note clock of more than 1 800 notes, and four steps with 53 tours or fewer
 each. The graph splits into four Hamilton cycles. This is a part of `LargeNoteClocks.lean`.
 
 The conditions of the theorems in `StepIndices.lean` are written with the numbers of tours `a`, `b`,
 `c`, `d` and the number of notes, and they still hold if there are more notes. So it is enough to
-check them for the least multiple of the four numbers above 2 160. That is a finite table, which the
+check them for the least multiple of the four numbers above 1 800. That is a finite table, which the
 kernel checks.
 
 * Two steps without a common divisor carry the two others (`pair`), in nearly every case.
@@ -53,13 +53,18 @@ def rounds (N x M g : ℕ) : Bool :=
   Nat.ble 1 g && Nat.ble (g + 3) M && Nat.beq ((M - g) % 2) 1 && Nat.ble (3 * g + 8) x &&
     Nat.ble ((6 * x + 17) * M) (N + 18 * g * M)
 
+/-- The step with `x` tours, 25 or more, over `M` short layers: `of_short`. -/
+def short (N x M : ℕ) : Bool :=
+  Nat.ble 25 x && Nat.ble 5 M && Nat.ble (29 * M) N && (Nat.ble 13 M || Nat.ble (65 * M) N)
+
 /-- The step with `x` tours, over the `M` layers that the three others leave: `of_hasRoom`,
-`of_rounds`, `of_longLayers` or `of_leaf`. -/
+`of_rounds`, `of_short`, `of_longLayers` or `of_leaf`. -/
 def lone (N x y z w M : ℕ) : Bool :=
   (Nat.beq (x % 2) 1 || half y z w) && (
     (Nat.ble (29 * M) N && (Nat.ble (x + 3) M || Nat.beq (M % 2) 1 && Nat.ble (x + 1) M ||
         Nat.ble 14 x && Nat.ble (x + 27) (3 * M)) && Nat.ble 2 x) ||
       rounds N x M (gaps x M) ||
+      (Nat.ble 1 (y % x) && Nat.ble 1 (z % x) && Nat.ble 1 (w % x) && short N x M) ||
       bif Nat.beq (x % 2) 1 then
         (Nat.beq (M % 2) 1 && Nat.ble 3 M && Nat.ble 3 x && Nat.ble ((6 * x + 11) * M) N &&
           Nat.ble ((2 * x + 27) * M) N) ||
@@ -89,7 +94,8 @@ def filled (N x p q e : ℕ) : Bool :=
 /-- The other cases, for `a ≥ b ≥ c ≥ d`: `of_filled`, `of_fills`, `of_twins` and `of_half`. -/
 def rest (N a b c d : ℕ) : Bool :=
   filled N a b c d || filled N b a c d ||
-    (Nat.beq (d % 2) 0 && Nat.beq b a && Nat.beq c a && Nat.ble (d + 1) a && Nat.ble (29 * a) N) ||
+    (Nat.beq (d % 2) 0 && Nat.beq b c && Nat.beq (a % b) 0 && Nat.ble (d + 1) b &&
+      Nat.ble (29 * b) N) ||
     (Nat.beq a b && Nat.ble 3 a && Nat.ble 1 (2 * c % a) && Nat.ble 1 (2 * d % a)) ||
     (Nat.beq b c && Nat.ble 3 b && Nat.ble 1 (2 * a % b) && Nat.ble 1 (2 * d % b)) ||
     (Nat.beq c d && Nat.ble 3 c && Nat.ble 1 (2 * a % c) && Nat.ble 1 (2 * b % c)) ||
@@ -104,8 +110,8 @@ def settled (N a b c d : ℕ) : Bool :=
     pair N c d a b || lone N a b c d (b.gcd (c.gcd d)) || lone N b a c d (a.gcd (c.gcd d)) ||
     lone N c a b d (a.gcd (b.gcd d)) || lone N d a b c (a.gcd (b.gcd c)) || rest N a b c d
 
-/-- The least multiple of `l` above 2 160. -/
-def size (l : ℕ) : ℕ := l * (2160 / l + 1)
+/-- The least multiple of `l` above 1 800. -/
+def size (l : ℕ) : ℕ := l * (1800 / l + 1)
 
 /-- `f` holds from 2 to `n + 1`. -/
 def below (f : ℕ → Bool) (n : ℕ) : Bool := Nat.rec true (fun k ih => f (k + 2) && ih) n
@@ -128,7 +134,7 @@ theorem below_iff {f : ℕ → Bool} {n : ℕ} :
     · exact h.2 k h1 (by omega)
     · rw [show k = n + 2 by omega]; exact h.1
 
-theorem size_le {l n : ℕ} (h : l ∣ n) (large : 2160 < n) : size l ≤ n := by
+theorem size_le {l n : ℕ} (h : l ∣ n) (large : 1800 < n) : size l ≤ n := by
   obtain ⟨k, rfl⟩ := h
   have l0 : 0 < l := Nat.pos_of_ne_zero (by rintro rfl; omega)
   exact Nat.mul_le_mul_left l ((Nat.div_lt_iff_lt_mul l0).2 (by linarith))
@@ -138,10 +144,6 @@ theorem half_iff {y z w : ℕ} : half y z w = true ↔ Even y ∨ Even z ∨ Eve
 
 /-- For any three others that suit the parity of `x`: the step with `x` tours, over `M` layers. -/
 def wide (N x M : ℕ) : Bool := lone N x 0 0 0 M
-
-/-- The step with `x` tours, 25 or more, over `M` short layers: `of_short`. -/
-def short (N x M : ℕ) : Bool :=
-  Nat.ble 25 x && Nat.ble 5 M && Nat.ble (29 * M) N && (Nat.ble 13 M || Nat.ble (65 * M) N)
 
 /-- A step of order 3, two others that leave `g` classes with it, and a last one that has `b` tours
 and leaves `k` classes with it. The last step has few tours for the `g` layers (`wide`), or one of
@@ -159,7 +161,7 @@ theorem table_three : below (fun g => below (fun k =>
 set_option maxRecDepth 4000 in
 /-- The table for at most 53 tours, over 14 to 26 layers. -/
 theorem table_wide : below (fun M => Nat.ble M 13 || below (fun x => !Nat.beq (x.gcd M) 1 ||
-    wide (size (x * M)) x M) 52) 25 = true := by decide +kernel
+    wide (size (x * M)) x M || short (size (x * M)) x M) 52) 25 = true := by decide +kernel
 
 /-- The table for the first numbers of tours from `l` to `h - 1`. In parts, so that the kernel needs
 less memory. -/
@@ -231,6 +233,28 @@ theorem of_pair_true (h : Four S a b c d) {N : ℕ} (le : N ≤ Nat.card A) (ab 
   · exact h.of_carry_true le t.1 le_rfl ab le_rfl cd z
   · exact h.swap.of_carry_true le (by rw [Nat.gcd_comm]; exact t.1) ab le_rfl le_rfl cd z
 
+/-- `a` has 25 tours or more, over short layers. -/
+theorem of_short_true (h : Four S a b c d) {N M : ℕ} (le : N ≤ Nat.card A)
+    (hM : (ix b).gcd ((ix c).gcd (ix d)) = M)
+    (parity : Odd (ix a) ∨ Even (ix b) ∨ Even (ix c) ∨ Even (ix d)) (nb : ¬ ix a ∣ ix b)
+    (nc : ¬ ix a ∣ ix c) (nd : ¬ ix a ∣ ix d) (t : short N (ix a) M = true) : Goal S := by
+  simp only [short, Bool.and_eq_true, Bool.or_eq_true, Nat.ble_eq] at t
+  obtain ⟨⟨⟨n25, g5⟩, s29⟩, s65⟩ := t
+  have s65 : 13 ≤ M ∨ 65 * M ≤ Nat.card A := s65.imp_right (·.trans le)
+  refine h.of_short hM (s29.trans le) ?_ (Or.inl n25) nb nc nd
+  rcases Nat.even_or_odd (ix a) with even | odd
+  · have og : Odd M := Nat.not_even_iff_odd.1 fun eg => by
+      have all := h.gcd_eq
+      rw [hM] at all
+      have := Nat.dvd_gcd even.two_dvd eg.two_dvd
+      rw [all] at this
+      omega
+    exact Or.inr (Or.inr ⟨even, og, by omega, g5, s65.imp_left fun h => ⟨by omega, h⟩,
+      parity.resolve_left (Nat.not_odd_iff_even.2 even)⟩)
+  · rcases Nat.even_or_odd M with ⟨w, hw⟩ | og
+    · exact Or.inr (Or.inl ⟨odd, ⟨w, hw⟩, by omega, by omega, s65.imp_left fun h => by omega⟩)
+    · exact Or.inl ⟨odd, og, by omega, g5, s65.imp_left fun h => by omega⟩
+
 theorem of_lone_true (h : Four S a b c d) {N M : ℕ} (le : N ≤ Nat.card A)
     (hM : (ix b).gcd ((ix c).gcd (ix d)) = M)
     (t : lone N (ix a) (ix b) (ix c) (ix d) M = true) : Goal S := by
@@ -238,7 +262,7 @@ theorem of_lone_true (h : Four S a b c d) {N M : ℕ} (le : N ≤ Nat.card A)
     rw [Nat.dvd_iff_mod_eq_zero.1 h2] at h1; omega
   simp only [lone, rounds, Bool.and_eq_true, Bool.or_eq_true, Nat.beq_eq, Nat.ble_eq,
     half_iff] at t
-  obtain ⟨hf, (t | t) | t⟩ := t
+  obtain ⟨hf, ((t | t) | t) | t⟩ := t
   · exact h.of_hasRoom hM (by omega) (t.1.1.trans le) (by rw [Nat.odd_iff]; omega)
       (hf.imp_left Nat.odd_iff.2)
   · obtain ⟨⟨⟨⟨g1, g3⟩, odd⟩, many⟩, size⟩ := t
@@ -250,6 +274,8 @@ theorem of_lone_true (h : Four S a b c d) {N M : ℕ} (le : N ≤ Nat.card A)
     · exact h.swap'.of_rounds (by rw [← hM, Nat.gcd_left_comm]) g1 g3 odd many size (Or.inr hf)
     · exact h.swap''.swap'.of_rounds (by rw [← hM, Nat.gcd_comm, Nat.gcd_assoc]) g1 g3 odd many
         size (Or.inr hf)
+  · obtain ⟨⟨⟨n1, n2⟩, n3⟩, t⟩ := t
+    exact h.of_short_true le hM (hf.imp_left Nat.odd_iff.2) (dv n1) (dv n2) (dv n3) t
   rcases Nat.mod_two_eq_zero_or_one (ix a) with e | e
   · have hf := hf.resolve_left (by omega)
     simp only [e, show Nat.beq 0 1 = false from rfl, Bool.cond_false, Bool.and_eq_true,
@@ -284,7 +310,7 @@ theorem of_wide_true (h : Four S a b c d) {N M : ℕ} (le : N ≤ Nat.card A)
   rw [lone, hf]
   simp only [Bool.or_true, Bool.true_and, Bool.and_false, Bool.false_and, Bool.or_false] at t ⊢
   simp only [Bool.or_eq_true] at t ⊢
-  refine t.imp_right fun t => ?_
+  refine t.imp Or.inl fun t => ?_
   generalize Nat.beq (ix a % 2) 1 = k at t ⊢
   cases k
   · exact (Bool.or_eq_true _ _).mpr (Or.inl t)
@@ -331,7 +357,8 @@ theorem of_rest_true (h : Four S a b c d) {N : ℕ} (le : N ≤ Nat.card A)
   · exact h.of_filled_true le t
   · exact h.swap.of_filled_true le t
   · obtain ⟨⟨⟨⟨t1, t2⟩, t3⟩, t4⟩, t5⟩ := t
-    exact h.last.of_fills (Nat.even_iff.2 t1) t2 (by rw [t3]) t4 (t5.trans le)
+    exact h.last.swap'.swap''.of_fills (Nat.even_iff.2 t1) t2.symm (Nat.dvd_of_mod_eq_zero t3) t4
+      (t5.trans le)
   · obtain ⟨⟨⟨t1, t2⟩, t3⟩, t4⟩ := t
     exact h.of_twins t1 t2 (dv t3) (dv t4)
   · obtain ⟨⟨⟨t1, t2⟩, t3⟩, t4⟩ := t
@@ -343,8 +370,8 @@ theorem of_rest_true (h : Four S a b c d) {N : ℕ} (le : N ≤ Nat.card A)
   · obtain ⟨⟨⟨⟨t1, t2⟩, t3⟩, t4⟩, t5⟩ := t
     exact h.swap'.swap.of_half t1 t2 (t3.trans le) (dv t4) (dv t5)
 
-/-- **No step has more than 53 tours**, and the note clock has more than 2 160 notes. -/
-theorem of_few_tours (h : Four S a b c d) (large : 2160 < Nat.card A)
+/-- **No step has more than 53 tours**, and the note clock has more than 1 800 notes. -/
+theorem of_few_tours (h : Four S a b c d) (large : 1800 < Nat.card A)
     (d1 : ix d ≠ 1) (ta : ix a ≤ 53) (ab : ix b ≤ ix a)
     (bc : ix c ≤ ix b) (cd : ix d ≤ ix c) : Goal S := by
   have pa := ix_pos a
