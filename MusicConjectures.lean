@@ -430,6 +430,8 @@ public import MusicConjectures.Paths.ManyParts
 public import MusicConjectures.Paths.StepInside
 public import MusicConjectures.Paths.DoubledClass
 public import MusicConjectures.Paths.OrderThreeShared
+public import MusicConjectures.Paths.KeptSteps
+public import MusicConjectures.Paths.KeptLayer
 public import MusicConjectures.Paths.DoubledColumns
 public import MusicConjectures.Paths.TwoNeighbours
 public import MusicConjectures.Paths.OneColumn

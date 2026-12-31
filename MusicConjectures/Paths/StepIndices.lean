@@ -3,6 +3,7 @@ module
 public import MusicConjectures.Paths.EachGenerates
 public import MusicConjectures.Paths.EightNeighboursHost
 public import MusicConjectures.Paths.EightNeighboursShared
+public import MusicConjectures.Paths.KeptLayer
 
 /-!
 # Eight neighbours on a note clock, by numbers of classes
@@ -19,7 +20,8 @@ the theorems on eight neighbours can be written with divisors only.
   and they generate the group.
 * The theorems `EightSteps.Four.of_...` are earlier theorems in these words. For example
   `Four.of_side`: if `b`, `c` and `d` leave `M ≥ 25` classes and `a` has at most `3 M - 27`, the
-  graph splits into four Hamilton cycles, up to a condition of parity.
+  graph splits into four Hamilton cycles, up to a condition of parity. `Four.of_half_layers` has
+  its proof here only: it is `KeptLayer.lean` in these words.
 
 `TourTable.lean` and `LargeNoteClocks.lean` use them for every note clock of more than 1 440 notes.
 -/
@@ -840,6 +842,34 @@ theorem of_fillsLong (h : Four S a b c d) (h3 : 3 ≤ ix a) (hb : (ix c).gcd (ix
       size'.imp_right le⟩
   rw [h.closure_rest_two]
   refine le_antisymm (le_iff_index_dvd.2 ?_) (le_iff_index_dvd.2 ?_) <;> rw [index_pair, hb]
+
+/-- `a` has an odd number of classes, `b` generates `c` and `d`, and these two generate half of
+what `b` does (`KeptLayer.lean`). Two layers are enough. -/
+theorem of_half_layers (h : Four S a b c d) (h3 : 3 ≤ ix a) (odd : Odd (ix a)) (b2 : 2 ≤ ix b)
+    (hb : (ix c).gcd (ix d) = 2 * ix b) (nc : ¬ ix a ∣ ix c) (nd : ¬ ix a ∣ ix d)
+    (size : 6 * ix a * ix b ≤ Nat.card A)
+    (size' : ix b = 2 ∨ (3 * ix a + 26) * ix b ≤ Nat.card A) : Goal S := by
+  classical
+  have le : ∀ {k}, k * ix b ≤ Nat.card A → k ≤ Nat.card (AddSubgroup.zmultiples b) := fun h => by
+    rw [Nat.card_zmultiples]; exact (order_le_iff _ _).2 h
+  have div : ix b ∣ (ix c).gcd (ix d) := hb ▸ dvd_mul_left _ _
+  have hH : AddSubgroup.closure {b, c, d} = AddSubgroup.zmultiples b := by
+    refine le_antisymm ?_ (AddSubgroup.zmultiples_le.2 (AddSubgroup.subset_closure (by simp)))
+    rw [AddSubgroup.closure_le]
+    rintro x (rfl | rfl | rfl)
+    exacts [AddSubgroup.mem_zmultiples _, mem_iff_ix.2 (div.trans (Nat.gcd_dvd_left _ _)),
+      mem_iff_ix.2 (div.trans (Nat.gcd_dvd_right _ _))]
+  have graph : circulantGraph (S : Set A) = circulantGraph (insert a {b, c, d}) := by
+    ext v w
+    have key : ∀ x : A, x ∈ S ↔ x ∈ (insert a {b, c, d} : Set A) ∨
+        -x ∈ (insert a {b, c, d} : Set A) := h.mem_iff
+    rw [circulantGraph_adj, circulantGraph_adj]
+    simp only [Finset.mem_coe, key, neg_sub]
+    tauto
+  rw [Goal, graph]
+  exact LayerStages.isHamiltonDecomposableInto_of_half_layers_group rfl hH
+    (by rw [index_pair, hb]) h.cd h.closure_all b2 h3 odd (by rwa [mem_iff_ix])
+    (by rwa [mem_iff_ix]) (le size) (size'.imp_right le)
 
 /-- The step `b` fills the short layers of `a` alone (`FilledShortLayers`). Either twice `c` and
 twice `d` are no multiples of `a`, and `c` and `d` are in different classes modulo `a` or fill the

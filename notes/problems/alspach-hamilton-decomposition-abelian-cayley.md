@@ -381,6 +381,18 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     layer, and the one from the last layer back to the first. So two layers are enough, where the zigzag above takes three. A part
     of the tour of `b`, moved by `y`, is again a part of it; that is what keeps its copies in one piece. Example: steps 2, 4, 6, 9 on 108
     notes. In any finite commutative group the same holds if `n` or `M` is odd.
+  - *A step that fills alone long layers, where the two last fill one half* (`KeptSteps.lean`, `KeptLayer.lean`,
+    `LayerStages.isHamiltonDecomposableInto_of_half_layers_group`): `y` has an odd number `n ≥ 3` of tours, `r` generates alone the
+    subgroup `H` of the six others, with `M ≥ 2` classes, and the two last steps, `b` and `c`, generate half of `H` and are no
+    multiples of `y`. `H` has `6 n` notes or more, and `3 n + 26` or more if `M` is not 2. `H` is itself two layers, and `r` goes from
+    one to the other: the two cycles of `b` and `c` in each half are joined by one exchange each, and the climbing cycle keeps all its
+    steps `r` but four. It then joins the tours as in the bullet above, from a start that these four places do not spoil. The two
+    exchanges start next to each other, on chords that do not cross; there are always two such chords, since if not both cycles
+    would lead equally far from every place, and have an edge in common. The last tour is joined with an edge of the two other cycles,
+    found by counting. It holds in any finite commutative group. Example: steps 9, 2, 4, 8 on 108 notes.
+  - *Reach*, by the program used above for the order 3: of the 2 604 choices it left, this settles 207, and 2 397 are left (1 810 up
+    to 500 notes, 560 from 501 to 1 000, 27 above). Its answers on these 207 were compared with the hypotheses on 673 008 sets of
+    steps, without a mistake.
   - *A step that is a multiple of another* (`StepInside.lean`, `EightSteps.isHamiltonDecomposableInto_of_multiple`), in any finite
     commutative group: `y` is a multiple of `s`, of order 3 or more, twice each other step is outside the multiples of `s`, and the
     index of these is at least the order of `s` plus `4 u - 2`, where the multiples of `s` are `u` times as many as those of `y`. One bundle with `s` gives a Hamilton cycle and a cycle `K` that runs
