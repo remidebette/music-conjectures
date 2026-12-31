@@ -284,7 +284,14 @@ public import MusicConjectures.Paths.ShiftParity
 public import MusicConjectures.Paths.TwinSteps
 public import MusicConjectures.Paths.QuietSquares
 public import MusicConjectures.Paths.TwoHalves
+public import MusicConjectures.Paths.ClassWalks
+public import MusicConjectures.Paths.WalkHalves
 public import MusicConjectures.Paths.HalfSteps
+public import MusicConjectures.Paths.HalvesPaired
+public import MusicConjectures.Paths.ThreeGaps
+public import MusicConjectures.Paths.MixedLayers
+public import MusicConjectures.Paths.CrossedHalves
+public import MusicConjectures.Paths.ZigzagWalks
 public import MusicConjectures.Paths.OddSplit
 public import MusicConjectures.Paths.LiftedEvenIndex
 public import MusicConjectures.Paths.LiftedPattern
@@ -457,6 +464,7 @@ public import MusicConjectures.Paths.StepIndices
 public import MusicConjectures.Paths.TourTable
 public import MusicConjectures.Paths.LargeNoteClocks
 public import MusicConjectures.Paths.LiftedWalks
+public import MusicConjectures.Paths.DoubledCube
 public import MusicConjectures.Paths.ClockPatterns
 public import MusicConjectures.Paths.ClockPatterns.Choices
 public import MusicConjectures.Paths.ClockPatterns.Notes4To6

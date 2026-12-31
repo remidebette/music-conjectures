@@ -562,6 +562,37 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     so squares, as on 100 notes or fewer. `scripts/alspach_clock_patterns.js` finds and writes them. Its test with separate code (20
     sets of steps for each choice, on all `n` notes) passes, and it fails when one square or one order of the steps is changed.
   - *Not covered*: groups that are not cyclic.
+- **Eight neighbours, two steps with half of the subgroup of both** (`CrossedHalves.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_crossed_halves`): twice `s` is a multiple of `c` and twice `c` a multiple of `s`, but
+  neither is a multiple of the other. Neither is its own opposite, their subgroup `K` has 9 classes or more, and twice neither of
+  the two other steps `a` and `b` is in `K`. This does not happen on a note clock. Example: the product of a note clock of 9 notes and the
+  pairs of residues modulo 8 and modulo 2, with `s = (0, (1, 0))` and `c = (0, (1, 1))`.
+  - *The way.* Modulo `K`, `a` and `b` make two Hamilton cycles; each is lifted to the group as a closed walk whose end is an
+    element of `K` (`ClassWalks.lean`). One walk takes the step `s`, the other one `c`. A walk and its step make one piece or two
+    halves, by its end (`WalkHalves.lean`), and each piece is a copy of a group with two steps, two Hamilton cycles by the theorem of
+    Bermond, Favaron and Maheo. If both make one piece, nothing is left to do. If one makes two halves, a cycle of the other joins them
+    (`MixedLayers.lean`). If both do, each pair of halves is joined by a cycle of the other (`HalvesPaired.lean`), or the two walks
+    trade their steps.
+  - *Shared work*: the lifts modulo one step (`LiftedOdd.lean`) and the parts of a bundle (`HalfSteps.lean`) are now cases of the
+    lifts modulo a subgroup.
+  - *Reach*, in four random samples of choices in groups that are not cyclic, computed by a program from the conditions of the
+    theorems (not proved): 59 of 3 000 are left from 9 to 200 elements, 69 of 3 000 from 201 to 500, 35 of 2 500 from 501 to 1 200,
+    and 4 of 1 500 from 1 000 to 4 000. That is 167; without this theorem 195 would be left. The conditions that the program uses
+    were compared with a second program written from the Lean statements, on separate random choices, without a difference.
+- **Eight neighbours, two steps in one class, a third step doubled modulo them** (`ZigzagWalks.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_zigzag_same_multiples`, `EightSteps.isHamiltonDecomposableInto_of_zigzag_half`): `y` has
+  the same multiples as `s`, or one half of them, and twice a third step `t` is a multiple of `s`, where the theorems above ask that
+  it is not. It is enough that `t` is not in the subgroup of `s` and `r + t`, and that neither `2 r` nor `2 t` is 0. Example: the
+  product of a note clock of 78 notes and one of 2, with the steps `(6, 0)`, `(60, 0)`, `(13, 1)` and `(9, 0)`.
+  - *The way.* Modulo `s`, the classes make a ladder whose rungs are the class of `t`, and its two Hamilton cycles use each rung
+    twice. In the group the two edges of a rung are different, and the two closed walks are written down: `0, t, r + t, r + 2 t, ...`
+    and the same walk moved by `t` (`ClassWalks.exists_walks_zigzag`, for any subgroup in place of the multiples of `s`). Both come
+    back moved by the same element, so the two bundles of tours have the same shift, and the theorems for two steps in one class
+    apply as they are (`TwinSteps.lean`, `HalfSteps.lean`).
+  - *Reach*, in the same four random samples, computed by a program from the conditions of the theorems (not proved): 55 of 3 000
+    are left from 9 to 200 elements, 60 of 3 000 from 201 to 500, 28 of 2 500 from 501 to 1 200, and 1 of 1 500 from 1 000 to 4 000.
+    That is 144, where 167 were left before. The two new conditions were compared with a second program written from the Lean
+    statements, on separate random choices, without a difference.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
   six others are in six different classes modulo `y`, none of them the class of 0, and there are 13 classes or more. With four
   heights only in each class, the exchanges are chosen in another order.
@@ -596,6 +627,19 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     78 184 left. Of these, 35 259 and 69 120 have no step with six different classes modulo it: that is the larger part.
   - *Not covered*: the even orders from 6 on, but for the order 6 with 12 classes or fewer; odd orders `k ≥ 7` with fewer than
     `3 k - 2` classes; steps that are their own opposites, when there are 12 classes or fewer.
+- **Eight neighbours, a doubled cube** (`DoubledCube.lean`, `FourWalks.isHamiltonDecomposableInto_of_doubled_cube`): four steps
+  that generate the group, twice each a multiple of twice the first one, whose multiples have 16 classes. This does not happen on a
+  note clock. Example: the product of a note clock of 4 notes, or of 10, and three of 2 notes, with any four steps that generate it
+  and are not their own opposites.
+  - *The way.* Modulo twice the first step, each step is its own opposite and the classes are the 16 corners of a cube of dimension
+    4, where a step and its opposite are two edges between the same corners. The cube splits into two Hamilton cycles. Each is
+    walked twice, the second time with the opposite of every step, so the four walks share out the edges; the signs are chosen so
+    that the moves of each walk add up to twice the first step, or to its opposite. The four walks then lift to four Hamilton cycles
+    of the group (`LiftedWalks.lean`). The kernel checks the walks on the cube once, for all these groups.
+  - *Reach*, computed by a program from the conditions of the theorems (not proved): in the sample of 3 000 random choices in
+    groups of 9 to 200 elements that are not cyclic, 10 of the choices left are settled by this theorem; none in the three samples
+    of larger groups, where such groups are rare. The condition was compared with a second program written from the Lean
+    statement, on separate random choices, without a difference.
 - **Eight neighbours, a step with two tours when the others generate everything** (`EightNeighboursTwoTours.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_two_tours`): the multiples of `y` are a subgroup `E` of index 2; `z` is outside `E`,
   has odd index `g` and order 6 or more; the two other steps are in `E` and generate it. On 30 notes: steps 2, 4, 5 and 6, with
