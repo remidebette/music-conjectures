@@ -114,8 +114,55 @@ of `k` signs or roots of unity of order `2^j` is 0 only if `k` is even. The step
   one are empty, so the sum of the last one is 0, and its size is even. But its size is a power of `q`. With two primes in
   `m`, a class modulo `q^(t-1)` can split at a level outside `S`, and the argument stops there.
 * **Complete check by a solver** (`A` and `L` both unknown, no rhythm left out). The step holds for every odd size up to `N/2` on
-  12, 20, 24, 28, 36, 40, 44, 48 and 60 pulses. It also holds for the sizes 15 and 45 on 90 and on 180, 15 on 120 and 210, 21
-  and 63 on 126, 15 and 75 on 150.@@
+  12, 20, 24, 28, 36, 40, 44, 48 and 60 pulses. It also holds for the sizes 15 and 45 on 90,
+  9, 15 and 45 on 180, 15 on 120, 21 and 63 on 126, 15 and 75 on 150, 15, 21, 35 and 105 on 210, 63 on 252 and 45 on 270.
+  For 33 on 330 the solver did not finish.
 
 The step stays open for `m` with two primes, which is what 1620, 2160 and 2268 need.
 
+## The smallest counterexample
+
+On `p M` pulses, `p` an odd prime, a counterexample of smallest length has these properties.
+
+1. Neither `A` nor `L` repeats after `p M / q` pulses, `q` a prime that divides `M` (step 7).
+2. Every odd prime that divides `M` divides the size (step 8).
+3. Neither `A` nor `L` lies in one class modulo a prime `q` that divides `M` (on paper only). Suppose that `L` does. Move it so
+   that `L = q L'`. Then `A`, read modulo `p M / q`, keeps its size and has the spectrum `L'`. The sums over `A_i` at two
+   frequencies of `L_j` are those of the shorter pair, so they are 0. The same holds with `A` and `L` exchanged.
+4. The size can be larger than `M` as far as we know. Then the classes have equal sizes and, when `M` has at most two prime
+   factors, `c > p` (steps 4 and 5).
+
+The lengths up to 5,000 with three primes were listed with the steps known for Fuglede's conjecture
+(`scripts/fuglede_next_lengths.py`), keeping the sizes that have property 2. The list starts at 1440, with both sizes, 60
+and 120. Then come 1512 (126), 1584 (132), 1620 (45), 2016 (84, 168), 2160 (60, 75, 90, 180), 2268 (63), 2376 (198). No size of
+the list is larger than `M`. The lengths where no odd
+prime occurs once, such as 1800, are outside this note.
+
+The size patterns that the equations leave with some `r_ij ≥ 1`, for the classes modulo `p` of `A` and `L`, not counting the
+exchange of `A` and `L`. No class of `A` or `L` is larger than the bound, from `card_class_le`:
+
+| Length, size, `p` | bound | patterns | both sides equal | one side equal | none |
+|---|---:|---:|---:|---:|---:|
+| 1440, 60, 5 | 36 | 127 | 1 | 99 | 27 |
+| 1440, 120, 5 | 72 | 1,351 | 1 | 948 | 402 |
+| 1620, 45, 5 | 36 | 57 | 1 | 50 | 6 |
+| 2016, 84, 7 | 36 | 111 | 1 | 104 | 6 |
+| 2160, 75, 5 | 27 | 73 | 1 | 72 | 0 |
+
+With both sides equal, `c = m + p r` for one number `r`: on 1440 pulses, `(m, r)` is (7, 1) or (2, 2) for 60 onsets, and
+(19, 1), (14, 2), (9, 3) or (4, 4) for 120.
+
+**The 27 patterns of 1440 with 60 onsets and no equal side, by pair counts** (not closed). The search of
+`scripts/fuglede_pair_clauses.py`, which closed 1008, was run with the class sizes modulo 5 added. No pattern was closed. For
+(21, 21, 6, 6, 6) with (28, 8, 8, 8, 8), and (18, 18, 18, 3, 3) with (24, 24, 4, 4, 4), it found a choice of orders that the
+counts do not refute. Fourteen others reached the limit of 30 minutes, and eleven had only a run of 45 seconds. Each pattern
+was tried with its two sides in one order only. So the light method, as it is, is not enough for these two in that order.
+
+## Checked by computer
+
+All the pairs of these kinds, for `A` and `L` containing 0 (at most 60 spectra for each `A`), have spectral classes: 12, 20,
+24, 30 and 42 pulses with sizes from 3 to 10. For 12 on 24, 10 on 30, and 5 and 6 on 60, a part of the rhythms was taken.
+
+On 21 kinds of spectral pairs (lengths 30 to 180, `p` = 3, 5, 7, about 52,000 random pairs made from tiles) the
+eigenvalues of the blocks are 0, `1/p` or 1 to 15 decimals, `m = c`, and no eigenvalue 1 occurs. These are lengths where
+Fuglede's conjecture is known: the check is on the equations, not on the open statement.
