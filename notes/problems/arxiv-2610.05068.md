@@ -17,7 +17,8 @@ for graphs of any size under either of two added hypotheses, for wheels of any s
 graphs of any size. On any number of notes they link all rows of
 steps 1 and 3, 1 and 4, 2 and 3, and 3 and 4 (proved), on any even number of notes those of two steps that add up to half the octave (proved), on any
 multiple of three those of any step with a third of the octave (proved), and
-on at most 33 notes those of any two steps (proved).
+on at most 33 notes those of any two steps (proved). On any even number of notes they link all rows of two odd steps
+(no common divisor with the number of notes, four different neighbours), by a proof on paper that is not in Lean yet.
 
 ## The question
 
@@ -503,9 +504,10 @@ What is wanted: for any two steps on any number of notes, backbites link all row
 fewest times are linked (`BackbiteFewestRungs.lean`), so it is enough to bring every row down to them. This section
 splits that into two statements, closing and lowering, proves on paper what we can of them, and says where the proofs stop. **Nothing in
 this section is proved in Lean**, unless a Lean name is given; the open statements are marked OPEN. On paper: with two
-odd steps every row is linked to a closed row, and for any two steps every closed row that has more than the least
-number of rungs is linked to a row with two rungs fewer. ("Two odd steps" is always said of an even number of notes.)
-We could not prove the last step, and we found no counterexample.
+odd steps every row is linked to a closed row and all closed rows are linked, so **all rows are linked**; and for any
+two steps every closed row that has more than the least number of rungs is linked to a row with two rungs fewer. ("Two
+odd steps" is always said of an even number of notes.) For an odd number of notes, or steps of different parity, we
+could not prove the last step, and we found no counterexample.
 
 ### The words
 
@@ -533,7 +535,8 @@ Two statements, for `d ≥ 1` lines (with `d = 1` all the notes are on one line,
 - **(I) Closing.** Every row is linked to a closed row. Proved below when the number of notes is even and both steps are
   odd ("Every row closes, for two odd steps"); **OPEN** otherwise.
 - **(II) Lowering. OPEN.** Every closed row with `L > d` rungs is linked, never above the level `L`, to a closed row
-  with fewer rungs or to a row with `d − 1` rungs.
+  with fewer rungs or to a row with `d − 1` rungs. For two odd steps it is not needed any more: "All closed rows are
+  linked, for two odd steps".
 
 **(I) and (II) together give that all rows are linked.** Proof. By (I) a row is linked to a closed row, and by (II), used
 again and again, to a row with `d − 1` rungs or to a closed row with `L ≤ d`. Such a closed row, opened well, has `d − 1`
@@ -1035,6 +1038,165 @@ three branches in (4) and the end of (5) cannot be met on examples: they rest on
 **Where it uses the two colours.** With one odd and one even step, or `n` odd, a note is a cell and a point at once.
 Whether every row closes is then OPEN.
 
+### All closed rows are linked, for two odd steps (paper proof, not in Lean)
+
+**Theorem.** Let `n` be even, `a` and `b` odd with no common divisor of `a`, `b` and `n`, and let every note have four
+different neighbours. Then any two closed rows are linked.
+
+**Corollary.** Under the same hypotheses all rows are linked: by "Every row closes, for two odd steps", every row is
+linked to a closed row.
+
+It says nothing of the number of rungs on the way, and it does not use "Every closed row comes down". Here a rail
+joins `x` and `x + a`, a rung `x` and `x + b`.
+
+**Tiles.** For each even note `x` take the cycle of four notes `x`, `x + a`, `x + a + b`, `x + b`, the **tile** of
+`x`: two rails and two rungs. Its corners are four different notes, since `a ≠ ± b`. There are `n/2` tiles: the black
+squares of a chessboard on the torus. (Two tiles can share two opposite corners, as on 8 notes; this changes nothing
+below.) An even note `x` is a corner of the tiles of `x`, with its edges `+a` and `+b`, and of `x − a − b`, with its
+edges `−a` and `−b`. An odd note `y` is a corner of the tiles of `y − a`, with its edges `−a` and `+b`, and of
+`y − b`, with its edges `+a` and `−b`. So every edge is in exactly one tile, and every note is a corner of exactly two
+different tiles; in each it has two of its four edges, in one of them the edge `−a` and in the other the edge `+a`.
+
+A tile is **settled** in a closed row `C` if `C` uses exactly two opposite edges of it, the two rails or the two
+rungs. `C` is settled if all its tiles are.
+
+**Step 1: every closed row is linked to a settled one.** At a note, the numbers of edges of `C` in its two tiles add
+up to 2. A tile has at most three edges of `C`, as `n > 4`. One that is not settled has
+
+- no edge: its four corners have the number 0;
+- one edge: two neighbouring corners have 0, the others 1;
+- two edges with a common corner: this corner has 2, the opposite one 0, the others 1;
+- three edges: two neighbouring corners have 2, the others 1.
+
+Call a note with the numbers 2 and 0 a **link** between its two tiles. A tile that is not settled has two links, or
+four if it has no edge; then pair its corners as neighbours. So the links form closed trails through the tiles. Follow
+a trail. A link is met *with two edges ahead*, or *with none ahead*. A tile with two edges keeps this kind, one with
+three changes "two ahead" into "none ahead", one with no edge or one changes "none ahead" into "two ahead". So a trail
+with a tile of the last sort also has one with three edges; this is why the two starts below are enough.
+
+*Start.* If the trail has a tile with three edges, `v y u w` in this order, open `C` at `y u`. The end `y` stays; the
+other end, the **front**, is `u`, and the tile is settled, by `v y` and `u w`. Go on at `u`, none ahead. If not, take
+a tile with the edges `u y` and `y v`, and `w` opposite to `y`. Open `C` at `y u`; `y` stays, and the front `u` is
+next to `w`. Go on at `w`, two ahead; the edge `u w`, once added, settles the tile.
+
+*Two ahead, at `y`.* The front is next to `y`, by an unused edge of the tile just left; `y` has two edges `y u`, `y v`
+in the new tile. Add the edge from the front to `y`; one of these two is removed.
+
+- The tile had two edges. The front is `u` or `v`, next to the opposite corner `w` by an unused edge of the tile,
+  which will settle it. Go on at `w`, two ahead.
+- It had three, `v y u w`. If `y u` goes, the front is `u`, and `v y`, `u w` are left. If `y v` goes, the front is
+  `v`, and from it the row reads `v … y u w …`; add `v w`, and `u w` goes: the front is `u`, and `y u`, `v w` are
+  left. The tile is settled. Go on at `u`, none ahead.
+
+*None ahead, at `y`.* The front is `y`, without an edge in the new tile.
+
+- The tile has two edges `u w`, `w v`. Of `u` and `v` let `u` be the one that comes after `w`, seen from the front.
+  Add `y u`; `u w` goes, the front is `w`, and the tile is settled by `y u` and `v w`. Go on at `w`, none ahead.
+- It has no edge or one. Let `z` be the corner paired with `y`, or the other corner without an edge. It is next to `y`
+  by an unused edge. Go on at `z`, two ahead. With `y z` a tile that had one edge is settled, and one that had none
+  has one edge; it is settled at the second visit, at its other two corners.
+
+Every edge added is an unused edge of the tile at hand or of the one just left, so each of these steps is a backbite.
+An edge is in one tile only, so nothing is disturbed that is met later. The end that stayed is a corner of the first
+tile and of one other tile only, which is passed last; if that one had no edge and is passed twice, the earlier visit
+uses its other two corners. So no step but the last meets this end. There two edges are ahead, those of the first tile
+as it was: the front is next to the end that stayed, by an unused edge, and the row closes. All tiles of the trail are
+settled now, but for a tile that had no edge and that another trail visits too: it has one edge, and waits for that
+trail with its other two corners. Tiles outside the trail are as before. Do this for each trail. ∎
+
+**Turning a tile.** From here on closed rows are settled. Each note has one edge in each of its tiles, and the `n`
+edges of the row are its **places**, two for each tile; neighbouring places have a note in common. To *turn* a tile is
+to exchange its two rails for its two rungs, or back. The tile is **free** if this gives one cycle. That is so exactly
+when its two edges are read by the same step (both rails to the right or both to the left; both rungs down or both
+up). Then the two closed rows are linked: open the first at one of the edges, and one backbite adds one new edge and
+removes the other old one; the ends are joined by the other new edge.
+
+**Step 2: some tile is free.** Say that a note is passed to the right if the row goes from its tile with the edge `−a`
+to its tile with the edge `+a`, and to the left if not. If a tile is not free, its edges are read in opposite
+directions, and, for two rails as for two rungs, the corners `x` and `x + a` are passed one way, `x + b` and
+`x + a + b` the other way. Suppose that no tile is free. Every edge is in a tile, so for every note, even or odd, a
+step `a` keeps the way and a step `b` changes it. Go from `x` to `x + ab` by `b` steps `a`: the way is the same. Go
+there by `a` steps `b`: it is the other, as `a` is odd. A contradiction.
+
+**Step 3: the tiles hang together.** Two tiles **alternate** if their places alternate round the row. Join them then;
+*the graph of all tiles is connected*. Suppose not. Two different components do not cross: all the places of one lie
+between two neighbouring places of the other. For let `T` be a component and `t` a tile outside. No tile of `T`
+alternates with `t`, so each has both its places on one side of `t`; tiles on different sides do not alternate, so, as
+`T` is connected, all of `T` is on one side of `t`. So the two places of `t` lie in one arc between neighbouring
+places of `T`. And a tile that alternates with `t` then has its places in the same arc. Among the arcs between two
+neighbouring places of one component that hold at least one place, take one with the fewest. A component `R` with a
+place in it has all its places there, and between them there is no other place, by the choice of the arc. So the
+places of `R` follow each other on the row, and only the two notes at the ends of this stretch join a tile of `R` to a
+tile outside.
+
+Now count these notes in another way. Give a tile the name of its even note `x`. The even notes join the tiles `x` and
+`x − p`, the odd ones `x` and `x + q`, with `p = a + b` and `q = b − a`; neither is 0 modulo `n`. The tiles `x`,
+`x + p`, `x + 2p`, … come back to `x`; on such a round one leaves `R` as often as one enters it, and the same with
+`q`. So the two notes are on one round, say of `p` (the other case is the same). Then no step `q` leaves `R` or enters
+it. If the step from `x` to `x + p` leaves `R`, so does the one from `x + q` to `x + q + p`, by another note. In the
+same way two notes at least enter `R`. That is four notes, not two. ∎
+
+**Step 4: any two settled closed rows `A` and `B` are linked.** *What a turn does.* Turning a free tile `m` reads one
+of the two arcs between its places backwards. A tile that alternates with `m` has one place on it: it becomes free if
+it was not, and not free if it was. Two tiles that both alternate with `m` begin to alternate with each other, or
+stop. Nothing else changes; `m` stays free. And if two tiles alternate and neither is free, turning both gives one
+cycle: the first cuts the row in two cycles, and the second has one place on each.
+
+Let `S` be the set of the tiles in which `A` and `B` differ; suppose it is not empty. If a tile of `S` is free in `A`,
+turn it: `S` has one tile less. If none is, two tiles `e`, `f` of `S` alternate. For if not, some tile `s` of `S` has
+no other place of `S` on one of the two arcs between its places; turning `s` closes this arc into a cycle, no other
+tile of `S` touches it, and `B` is not one cycle.
+
+*To turn both `e` and `f`.* By steps 2 and 3 there is a shortest path `r₁, …, r_k` of tiles, each alternating with the
+next, from a tile `r₁` that alternates with `e` or `f` to a free tile `r_k`; neither `e` nor `f` is on it, as the part
+after it would be a shorter one, and the last tile is free. As it is shortest, `r₁, …, r_(k−1)` are not free,
+`r₂, …, r_k` do not alternate with `e` or `f`, and only neighbours on the path alternate.
+
+1. *Out.* Turn `r_k`, then `r_(k−1)`, and so on to `r₁`. When `r_j` is turned, `j ≥ 2`, the only one of `e`, `f`,
+   `r₁, …, r_(j−1)` that alternates with it is `r_(j−1)`. So `r_(j−1)` becomes free, and among these tiles nothing
+   else changes, neither which are free nor which alternate. So each is free when its turn comes.
+2. *The two.* If `r₁` alternates with one of `e`, `f` only, say `e`, then `e` is free now, `f` is not, and they still
+   alternate: turn `e`, which frees `f`, and turn `f`. If `r₁` alternates with both, both are free now and no longer
+   alternate: turn `e`, then `f`.
+3. *Back.* Turn `r₁, r₂, …, r_k` in this order. After `r₁, …, r_(j−1)` are back, `j ≥ 2`, the row differs by `e` and
+   `f` from the one that had `r_j, …, r_k` turned on the way out (from `A` itself at the end). In that one `e` and `f`
+   alternate and are not free, so with both turned it is one cycle.
+
+Every row on the way is one cycle, so every turn is a link. Now `S` has two tiles less. After finitely many rounds `A`
+has become `B`. ∎
+
+**Older work on steps 2 to 4.** Take the tiles as vertices and the notes as edges: a graph with four edges at each
+vertex. A settled closed row is an Euler tour of it that passes each tile by its two rails or by its two rungs, never
+from a corner to the opposite one.
+
+- *Three ways through each vertex.* If all three are allowed, changes at one vertex link all Euler tours. This is
+  Kotzig's theorem (A. Kotzig, "Eulerian lines in finite 4-valent graphs and their transformations", in: Theory of
+  Graphs, Proc. Colloq., Tihany, 1966, Academic Press, 1968, pp. 219-230), as stated by L. Traldi, "On the linear
+  algebra of local complementation", [arXiv:1101.1246v4](https://arxiv.org/abs/1101.1246v4), Theorem 7, p. 3. Turning
+  a free tile is such a change. What it does to the graph of the tiles that alternate, with a loop at each free tile,
+  is the local complement of Definition 10 there, p. 4.
+- *Two ways.* If two are allowed at each vertex, the tours are the feasible sets of a delta-matroid: C. Chun, I.
+  Moffatt, S. D. Noble, R. Rueckriemen, "Matroids, delta-matroids and embedded graphs", J. Combin. Theory Ser. A 167
+  (2019), 7-59, [arXiv:1403.0920v3](https://arxiv.org/abs/1403.0920v3), pp. 17-18, who credit A. Bouchet. Its exchange
+  axiom (Axiom 2.1, p. 4) links them by changes at one or two vertices. "If none is free, two tiles of `S` alternate",
+  in step 4, is a case of it, proved here directly.
+- *Two ways that respect directions of the edges.* Then no change at one vertex gives one tour (from Corollary 4.10
+  there, p. 20). Changes at two vertices link all tours: R. Arratia, B. Bollobás, G. B. Sorkin, "The interlace
+  polynomial of a graph", J. Combin. Theory Ser. B 92 (2004), 199-233,
+  [arXiv:math/0209045v2](https://arxiv.org/abs/math/0209045v2), Lemma 4, p. 3, who credit E. Ukkonen and P. Pevzner.
+
+Step 2 says that two odd steps are not of the last kind, and the round of step 4 makes a change at two tiles out of
+changes at one tile, as backbites need. We did not find in these sources a condition under which changes at one vertex
+are enough.
+
+By computation (`scripts/backbite_two_odd.py`), step 1 was followed backbite by backbite, and step 4 turn by turn,
+each turn tested to give one cycle, from every closed row with 8 to 14 notes, for every such pair of steps in both
+orders (7 114 rows), and between 4 500 random pairs of closed rows with 16 to 90 notes. Steps 2 and 3 were tested at
+every settled row that step 4 starts a round from.
+
+**Where the two colours are used.** The tiles need them: "the tile of each even note" has no meaning without them.
+Step 2 needs that `a` is odd. With `n` odd, or one odd and one even step, whether all closed rows are linked is OPEN.
+
 ### A run of a closed row grows (paper proof, not in Lean)
 
 **Lemma.** Let a closed row contain a piece `S` of `k` rails of one line, `k ≤ N − 2`. Then it is linked, by opening
@@ -1053,20 +1215,21 @@ step `a`, and all openings of that are linked.
 
 ### What is left, on two routes
 
-**First route: closing and lowering.** (I) when the number of notes is odd or a step is even, and (II) for all steps, as stated in
-"The reduction". For two odd steps (I) is proved, so (II) alone is left; there it is even enough without the limit
-on the level. By computation (II) holds for every pair of steps with 7 to 18 notes, for 1 017 689 openings of closed
-rows with more than `d` rungs. Theorem 2 gives a row with two rungs fewer, but that row is open, and closing it
-again can cost rungs.
+**First route: closing and lowering.** (I) when the number of notes is odd or a step is even, and (II) for all steps,
+as stated in "The reduction". For two odd steps nothing is left on paper: "All closed rows are linked, for two odd
+steps" takes the place of (II). For the other steps (II) is even enough without the limit on the level. By computation
+(II) holds for every pair of steps with 7 to 18 notes, for 1 017 689 openings of closed rows with more than `d` rungs.
+Theorem 2 gives a row with two rungs fewer, but that row is open, and closing it again can cost rungs.
 
 **Second route: closing without breaking a run. OPEN.** Let `n` be even, `a` and `b` odd, `a` with no common divisor
-with `n`, and let a row contain a piece `S` of rails of the step `a`. *Then backbites that never remove an edge of
-`S` lead to a closed row.* With the lemma above this gives all rows for these steps. It asks for more than that all
-rows are linked. The proof of the last part does not carry over: an end that touches `S` may not be free to move.
-That `S` is straight must be used: with a bent path of five edges in its place, some rows do not close. On 12 notes
-with steps 1 and 5, keep the path 0 1 2 3 4 9 (four steps of 1, then one of 5): from the row 8 7 0 1 2 3 4 9 10 5 6 11,
-backbites that keep it reach one other row, and neither closes. On these 12 notes no bent path of two to four edges
-does this (by computation; no script is kept).
+with `n`, and let a row contain a piece `S` of rails of the step `a`. All rows are linked for these steps ("All closed
+rows are linked, for two odd steps"), but keeping `S` is a question of its own. *Then backbites that never remove an
+edge of `S` lead to a closed row.* With the lemma above this would give all rows for these steps a second time. It
+asks for more than that all rows are linked. The proof that every row closes does not carry over: an end that touches
+`S` may not be free to move. That `S` is straight must be used: with a bent path of five edges in its place, some rows
+do not close. On 12 notes with steps 1 and 5, keep the path 0 1 2 3 4 9 (four steps of 1, then one of 5): from the row
+8 7 0 1 2 3 4 9 10 5 6 11, backbites that keep it reach one other row, and neither closes. On these 12 notes no bent
+path of two to four edges does this (by computation; no script is kept).
 
 **Two shortcuts that fail.**
 
@@ -1803,8 +1966,9 @@ repository's history (commit `eca7a25`).
    `BackbiteTwoThree.lean`), a coprime to n, and for a few pairs on 12 to 18 notes (`BackbiteFew.lean`). Proved for thirds, steps
    3a and 4a, a coprime to n, for all n (`BackbiteThirdsAll.lean`; "Thirds" above). For the
    other pairs: "One end fixed" above, and the reduction to two statements in "Two steps: paper proofs towards all rows": every row is linked
-   to a closed row (paper proof for an even number of notes and two odd steps, open otherwise), and every closed row above the least number of
-   rungs is linked to a closed row with fewer (open; on paper, to an open row with two rungs fewer). No plan yet for the other triples of moves.
+   to a closed row, and every closed row above the least number of rungs is linked to a closed row with fewer (on
+   paper, to an open row with two rungs fewer). For two odd steps on an even number of notes all rows are linked, by a
+   paper proof; the two statements are open for the other steps. No plan yet for the other triples of moves.
 4. **For the site**: a corrected Lean statement of the conjecture, by GitHub issue, on the maintainer's go-ahead
    only.
 
