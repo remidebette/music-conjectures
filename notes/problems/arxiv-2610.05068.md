@@ -1386,7 +1386,9 @@ linked to a `T`-settled closed row (equivalently, closed with `Φ(r) = ∑_v |1 
 at `Φ = 6`), and a simple random walk along `F` hits closed rows with `deg_T(v) ∈ {0, 1}` everywhere (no `deg_T = 2`
 corner to open at).
 
-A two-stage `Φ`-bounded approach works on every row tested so far (computed, **not** proved on paper):
+A two-stage `Φ`-bounded approach works on every row of the samples below (computed, **not** proved on paper). Run over
+every row of the small note clocks, Stage 2 needs the bound `Φ ≤ 4` in place of `Φ ≤ 2`: see "Every row, 8 to 32
+notes" below.
 
 - *Stage 1 (`Φ > 0 → Φ = 0`).* Allowing `Φ ≤ Φ(r) + 2`, every one of `250` random rows (`25` each across `n = 12` with
   `b = 3, 5`; `n = 16` with `b = 3, 5`; `n = 20` with `b = 5, 7`; `n = 24` with `b = 5, 7`; `n = 44` with `b = 7`; and
@@ -1435,7 +1437,22 @@ What remains open is proving that the `C1` / `C2a` `F`-walk (and the `Φ ≤ 2` 
 `C2b`) cannot cycle without hitting a `deg_T ≠ 1` defect (Stage 1) or returning to `T(v₁)` with smaller `min(Fe, Fo)`
 (Stage 2).
 
-**Stronger clue: both stages appear to be geometry-free.** Testing completely random 4-regular simple graphs
+**Every row, 8 to 32 notes: Stage 2 needs `Φ ≤ 4`.** A run over every row of the note clocks of this family with 8 to
+32 notes, in place of samples, gives:
+
+- Stage 1 (`Φ ≤ Φ(r) + 2`) holds for every row.
+- Stage 2 with `Φ ≤ 2` stops on 32 notes with `b = 7`, on the open row
+  `0 2 4 11 9 7 5 30 23 25 27 29 31 1 3 28 21 14 16 18 20 22 24 26 19 12 10 8 6 13 15 17` (`Φ = 0`, `Fe = 12`,
+  `Fo = 3`): through rows with `Φ ≤ 2`, backbites at either end reach only 19 rows (a row and its reverse counted
+  once), and none of them with `Φ = 0` has `min(Fe, Fo)` below 3. With `Φ ≤ 4` a `T`-settled closed row is reached,
+  among about 2.1 million rows. Two programs written apart agree on this row.
+- Stage 2 with `Φ ≤ 4` holds for every row tested.
+
+So the statement left to prove for Stage 2 is the one with `Φ ≤ 4`; the samples with `Φ ≤ 2`, above and below, do not
+meet this row.
+
+**Stronger clue: both stages appear to be geometry-free.** (For Stage 2 these tests use the bound `Φ ≤ 2`, which stops
+on the 32-note row above; they were not run again with `Φ ≤ 4`.) Testing completely random 4-regular simple graphs
 `G = F ⊔ (⨆_{j=0}^{k−1} T_j)` (a `4k`-cycle `F` plus `k` arbitrary vertex-disjoint `4`-cycles covering `V(F)`, with no
 edge shared with `F`):
 
