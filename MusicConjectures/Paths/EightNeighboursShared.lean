@@ -9,6 +9,7 @@ public import MusicConjectures.Paths.OneEvenStep
 public import MusicConjectures.Paths.RoundsThenZigzag
 public import MusicConjectures.Paths.TwoZigzags
 public import MusicConjectures.Paths.LeafTour
+public import MusicConjectures.Paths.ShortLayersWrap
 public import MusicConjectures.Paths.ZigzagTours
 public import MusicConjectures.Paths.FillingStep
 public import MusicConjectures.Paths.StepInside
@@ -94,6 +95,11 @@ joins the others. This is `RoundsThenZigzag.lean`. Example: the steps 37, 111, 1
 if they have 65 elements or more, and 11 to 13 if they have 29 or more (`EightSteps.ShortLayers`).
 This is `ShortLayers.lean` and `TwoZigzags.lean`. Example: the steps 33, 5, 10 and 15 on 495 notes,
 with 33 classes, and 5 for the subgroup of the others.
+
+**`EightSteps.isHamiltonDecomposableInto_of_shortLayersWrap`** is the same for a step with 16
+classes or more when it is the only one with an even number of them, if one of the others generates
+alone the subgroup of the others, and the two last together do (`EightSteps.ShortLayersWrap`). This
+is `ShortLayersWrap.lean`. Example: the steps 46, 27, 81 and 135 on 4 968 notes.
 
 **`EightSteps.isHamiltonDecomposableInto_of_leafTour`** is for a step with an even number `n` of
 classes, when the others leave 3 classes, or a larger odd number, and generate `11 n` elements or
@@ -564,6 +570,55 @@ theorem isHamiltonDecomposableInto_of_shortLayers [Finite A] [IsAddCyclic A] [De
     exact h ⟨x, h1, h2, h3, Or.inl h'⟩
   · obtain ⟨h1, h2, h3⟩ := (mem x).1 hx
     obtain ⟨g1, g2, g3⟩ := (mem x').1 hx'
+    by_cases e' : x' = -x
+    · exact h ⟨x, h1, h2, h3, Or.inr (Or.inl (by rwa [e', sub_neg_eq_add] at h'))⟩
+    · exact h ⟨x, h1, h2, h3, Or.inr (Or.inr ⟨x', g1, g2, g3, Ne.symm e, e', h'⟩)⟩
+
+/-- `y` **has short layers that** `b` **fills alone**: `y` has an even number of classes, 16 or
+more, `b` is another step, and the multiples of `b` are the subgroup that the four steps other than
+`y`, `b` and their opposites generate. This subgroup has 65 elements or more and 5 classes or more,
+or 29 elements or more and 11 classes or more. -/
+def ShortLayersWrap [DecidableEq A] (S : Finset A) (y b : A) : Prop :=
+  b ≠ y ∧ b ≠ -y ∧ Even (AddSubgroup.zmultiples y).index ∧
+    16 ≤ (AddSubgroup.zmultiples y).index ∧
+      AddSubgroup.zmultiples b =
+        AddSubgroup.closure (((S \ {y, -y}) \ {b, -b} : Finset A) : Set A) ∧
+          (65 ≤ Nat.card (AddSubgroup.zmultiples b) ∧ 5 ≤ (AddSubgroup.zmultiples b).index ∨
+            29 ≤ Nat.card (AddSubgroup.zmultiples b) ∧ 11 ≤ (AddSubgroup.zmultiples b).index)
+
+/-- **Eight neighbours on a note clock, a step with short layers that another one fills alone**, and
+the only one with an even number of classes: this gives the four cycles, or the step shares a
+class. -/
+theorem isHamiltonDecomposableInto_of_shortLayersWrap [Finite A] [IsAddCyclic A] [DecidableEq A]
+    {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
+    (gen : AddSubgroup.closure (S : Set A) = ⊤) {y b : A} (hy : y ∈ S) (hb : b ∈ S)
+    (short : ShortLayersWrap S y b) :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 ∨ SharesClass S y := by
+  refine or_iff_not_imp_right.2 fun h => ?_
+  obtain ⟨ne, ne', even, n16, eq, size⟩ := short
+  have own := add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg
+  obtain ⟨card, zeroL, negL, graph⟩ := rest_two eight zero neg own hy hb ne ne'
+  rw [graph]
+  set L := (S \ {y, -y}) \ {b, -b} with hL
+  have genL : AddSubgroup.closure (insert y (insert b (L : Set A))) = ⊤ :=
+    closure_insert_two gen y b
+  have odd : Odd (AddSubgroup.zmultiples b).index :=
+    (odd_or_odd_index genL eq).resolve_left (Nat.not_odd_iff_even.2 even)
+  have mem : ∀ {x}, x = b ∨ x = -b ∨ x ∈ (L : Set A) → x ∈ S ∧ x ≠ y ∧ x ≠ -y := by
+    rintro x (rfl | rfl | hx)
+    · exact ⟨hb, ne, ne'⟩
+    · exact ⟨neg _ hb, fun h => ne' (neg_eq_iff_eq_neg.1 h), fun h => ne (neg_injective h)⟩
+    · simp only [hL, Finset.mem_coe, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton,
+        not_or] at hx
+      exact hx.1
+  refine LayerStages.isHamiltonDecomposableInto_of_short_layers_wrap_group
+    (fun h => zeroL (Finset.mem_coe.1 h)) negL rfl eq ⟨by simp [hL], by simp [hL]⟩ genL even n16
+    (eq ▸ odd) (eq ▸ size) (fun x hx h' => ?_) (fun x x' hx hx' e h' => ?_)
+    (isHamiltonDecomposableInto_closure two_ne_zero (by omega) card zeroL negL)
+  · obtain ⟨h1, h2, h3⟩ := mem hx
+    exact h ⟨x, h1, h2, h3, Or.inl h'⟩
+  · obtain ⟨h1, h2, h3⟩ := mem hx
+    obtain ⟨g1, g2, g3⟩ := mem hx'
     by_cases e' : x' = -x
     · exact h ⟨x, h1, h2, h3, Or.inr (Or.inl (by rwa [e', sub_neg_eq_add] at h'))⟩
     · exact h ⟨x, h1, h2, h3, Or.inr (Or.inr ⟨x', g1, g2, g3, Ne.symm e, e', h'⟩)⟩

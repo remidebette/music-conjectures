@@ -347,8 +347,8 @@ theorem Rest.isHamiltonDecomposableInto (H : Rest C k s f z W e σ) {G : SimpleG
     · subst ha; rw [H.top] at h; cases h
     · obtain ⟨j, hj, h1, -, h2, h3⟩ := win ha h
       exact ⟨j, hj, h1, h2, h3⟩
-  refine H.state.isHamiltonDecomposableInto_around (π := Prod.fst) hC hd (by omega) hs H.turns
-    (fun i p q h => ?_) (fun i i' p q p' q' hi h h' => ?_) H.one fun ρ => ?_
+  refine H.state.isHamiltonDecomposableInto_around (π := Prod.fst) hC hd (by omega)
+    (Or.inl hs) H.turns (fun i p q h => ?_) (fun i i' p q p' q' hi h h' => ?_) H.one fun ρ => ?_
   · obtain ⟨j, hj, rfl, rfl, rfl⟩ := last h
     exact shift j hj
   · obtain ⟨j, hj, rfl, rfl, rfl⟩ := last h
@@ -999,7 +999,7 @@ theorem isHamiltonDecomposableInto_of_filled_layers_group {A : Type u} [AddCommG
   classical
   have := Fintype.ofFinite H
   refine isHamiltonDecomposableInto_of_filled_group h0 hH hb hbL hg (by omega) two' two
-    fun m s b' D hm index top D0 hD hd => ?_
+    fun m s b' D hm index _ top D0 hD hd => ?_
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
   rw [Nat.card_eq_fintype_card] at size size'
   refine isHamiltonDecomposableInto_of_filled hD hd top D0 index n3 (fun hk => ?_) size

@@ -329,7 +329,8 @@ theorem isHamiltonDecomposableInto_of_two_zigzags [AddCommGroup T] [Fintype T]
     {σ : (Fin (m + 1) × T) × Bool → (Fin (m + 1) × T) × Bool}
     (S : State C m ∅ e σ) (L : Level m ∅ s e σ c δ) {r : Fin 3} {hi : Fin 3 → ℕ}
     (even : ∀ i, Even (hi i)) (h4 : ∀ i, 4 ≤ hi i) (le : ∀ i, hi i ≤ m)
-    (he : ∀ i g, e i g ≠ none ↔ i ≠ r ∧ g < 2 ∨ hi i ≤ g ∧ g < m) {W : Finset T}
+    (he : ∀ i g, g ≠ m → (e i g ≠ none ↔ i ≠ r ∧ g < 2 ∨ hi i ≤ g ∧ g < m))
+    (hl : LastGap C m s r e) {W : Finset T}
     (neW : W.Nonempty) (cW : W.card ≤ 6)
     (inW : ∀ i g p q, g < 2 → e i g = some (p, q) → p ∈ W ∧ q ∈ W) {u u' : T}
     (two : ∀ t ∈ W, c t = c u ∨ c t = c u') {k : ℕ} (k1 : 1 ≤ k)
@@ -341,9 +342,10 @@ theorem isHamiltonDecomposableInto_of_two_zigzags [AddCommGroup T] [Fintype T]
   have deg : ∀ r v, ((C r).neighborSet v).encard = 2 := fun r =>
     (PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.1
       (hC r)).2.2.1.2
-  have none₀ : ∀ i g, ¬ (i ≠ r ∧ g < 2 ∨ hi i ≤ g ∧ g < m) → e i g = none := fun i g h => by
-    by_contra h'
-    exact h ((he i g).1 h')
+  have none₀ : ∀ i g, g < 4 → ¬ (i ≠ r ∧ g < 2 ∨ hi i ≤ g ∧ g < m) → e i g = none :=
+    fun i g h4 h => by
+      by_contra h'
+      exact h ((he i g (by omega)).1 h')
   obtain ⟨f, N, R⟩ := exists_isRun (hC r)
   let ok : ℕ → Bool := fun t => decide (f t ∉ W ∧ f (t + 1) ∉ W)
   have hok : ∀ t, ok t = true ↔ f t ∉ W ∧ f (t + 1) ∉ W := fun t => by simp [ok]
@@ -376,8 +378,9 @@ theorem isHamiltonDecomposableInto_of_two_zigzags [AddCommGroup T] [Fintype T]
       obtain ⟨i, j⟩ := i
       obtain rfl : i = r := hi'
       have := h4 i
-      simp only [main, none₀ i g (by simp only [ne_eq, not_true_eq_false, false_and, false_or]
-                                     omega), ite_self])
+      simp only [main, none₀ i g (by omega) (by
+        simp only [ne_eq, not_true_eq_false, false_and, false_or]
+        omega), ite_self])
     (fun t _ ht i g p q hg h' => by
       obtain ⟨h1, h2⟩ := inW _ _ _ _ (by omega) (main_eq h').2
       obtain ⟨h3, h4⟩ := (hok t).1 (Bool.and_eq_true_iff.1 ht).1
@@ -386,7 +389,7 @@ theorem isHamiltonDecomposableInto_of_two_zigzags [AddCommGroup T] [Fintype T]
   have high₁ : ∀ i g, 2 ≤ g → e₁ i g = main e i g := Z₁.high
   have main₀ : ∀ i g, 2 ≤ g → g < 4 → main e i g = none := fun i g h1 h2 => by
     have := h4 i.1
-    simp only [main, none₀ i.1 g (by omega), ite_self]
+    simp only [main, none₀ i.1 g h2 (by omega), ite_self]
   have keep : ∀ i g p q, e i g = some (p, q) → e₁ (i, 0) g = some (p, q) := fun i g p q h => by
     have h : main e (i, 0) g = some (p, q) := by simpa [main] using h
     rcases Nat.lt_or_ge g 2 with hg | hg
@@ -431,10 +434,7 @@ theorem isHamiltonDecomposableInto_of_two_zigzags [AddCommGroup T] [Fintype T]
   have at₄ : ∀ i g, 4 ≤ g → e₂ i g = main e i g := fun i g hg => by
     rw [Z₂.other i g (Or.inr hg), high₁ i g (by omega)]
   have H₂ : Held C m s r 4 W₂ e₂ σ₂ := by
-    refine ⟨S₂, o₂, u₂, fun i => ?_, fun i g h h' => ?_, fun i g h hg => ?_⟩
-    · have := h4 i.1
-      rw [at₄ i m hm]
-      simp only [main, none₀ i.1 m (by omega), ite_self]
+    refine ⟨S₂, o₂, u₂, fun i g h h' => ?_, fun i g h hg => ?_⟩
     · refine h.elim (fun h => ?_) id
       obtain ⟨⟨p, q⟩, h'⟩ := Option.ne_none_iff_exists'.1 h'
       rcases Nat.lt_or_ge g 2 with g2 | g2
@@ -455,7 +455,7 @@ theorem isHamiltonDecomposableInto_of_two_zigzags [AddCommGroup T] [Fintype T]
       · rw [at₄ i g g4] at h'
         exact absurd (main_eq h').1 (h.resolve_right (by omega))
   -- the gaps that are left
-  obtain ⟨e₃, σ₃, H₃, z₃, one⟩ := H₂.fill_all deg (lo := fun ρ => if ρ = r then 4 else 2)
+  obtain ⟨e₃, σ₃, H₃, z₃, y₃, one⟩ := H₂.fill_all deg (lo := fun ρ => if ρ = r then 4 else 2)
     (hi := hi) (fun ρ => by split_ifs <;> decide) even
     (fun ρ => by have := h4 ρ; split_ifs <;> omega) (by simp) le
     (fun {ρ g e σ} H ev hl => by
@@ -484,11 +484,11 @@ theorem isHamiltonDecomposableInto_of_two_zigzags [AddCommGroup T] [Fintype T]
               obtain ⟨j, -, h, -⟩ := at₂ _ _ _ _ g2 g4 h
               have := h1 (congrArg Prod.fst h)
               omega
-            rw [none₀ ρ g (by omega), h]
+            rw [none₀ ρ g g4 (by omega), h]
           · rw [at₄ _ g g4]
             simp [main]
       have := h4 ρ
-      rw [old, he]
+      rw [old, he _ _ h2.ne]
       by_cases h : ρ = r
       · have := h1 h
         simp only [h, ne_eq, not_true_eq_false, false_and, false_or, ite_true]
@@ -496,14 +496,23 @@ theorem isHamiltonDecomposableInto_of_two_zigzags [AddCommGroup T] [Fintype T]
         omega
       · simp only [h, ne_eq, not_false_eq_true, true_and, ite_false]
         omega
-  refine H₃.state.isHamiltonDecomposableInto_several (π := Prod.fst) hC hd (by omega) H₃.last
-    H₃.turns H₃.one fun ρ => ?_
-  by_cases h : ρ = r
-  · subst h
-    refine connected_two_zigzags (hC ρ) hm R k1 (l := 4) (by omega) mono (fun j hj => (lt j hj).1)
-      mono' lt' (fun j hj => ⟨(ρ, j / 2), rfl, ?_⟩) (fun j hj => ⟨(ρ, j / 2), rfl, ?_⟩)
+  refine H₃.state.isHamiltonDecomposableInto_last hC hd (by omega) H₃.turns H₃.one hl
+    (fun i g h => ?_) ?_ fun ρ h g hg => one ρ g (fun k => absurd k h) hg
+  · rcases Nat.lt_or_ge g 4 with g4 | g4
+    · have h := h.resolve_right (by omega)
+      have g2 : g < 2 := by
+        by_contra g2
+        exact h (main₀ i g (by omega) g4)
+      obtain ⟨⟨p, q⟩, k⟩ := Option.ne_none_iff_exists'.1 h
+      have k' : e₂ i g = some (p, q) := by
+        rw [Z₂.other i g (Or.inl g2)]
+        exact (Z₁.low _ _ _ _ g2).2 (Or.inr k)
+      rw [y₃ i g (Or.inl (by rw [k']; simp)), k', k]
+    · rw [y₃ i g (h.imp_left fun h => by rwa [at₄ i g g4]), at₄ i g g4]
+  · refine connected_two_zigzags (hC r) hm R k1 (l := 4) (by omega) mono (fun j hj => (lt j hj).1)
+      mono' lt' (fun j hj => ⟨(r, j / 2), rfl, ?_⟩) (fun j hj => ⟨(r, j / 2), rfl, ?_⟩)
       (fun i g hg p q h h' => ?_) (fun i g h1 h2 p q h h' => ?_)
-      fun g h1 h2 => one ρ g (fun _ => h1) h2
+      fun g h1 h2 => one r g (fun _ => h1) h2
     · have hj' := Nat.mod_lt j two_pos
       rw [z₃ _ _ rfl (by omega), Z₂.other _ _ (Or.inl hj')]
       exact (Z₁.low _ _ _ _ hj').2 (Or.inl ⟨j, Finset.mem_range.2 hj, rfl, rfl, rfl, rfl⟩)
@@ -512,15 +521,15 @@ theorem isHamiltonDecomposableInto_of_two_zigzags [AddCommGroup T] [Fintype T]
       exact (Z₂.here _ _ _ _ hj').2 (Or.inl ⟨j, Finset.mem_range.2 hj, rfl, rfl, rfl, rfl⟩)
     · rw [z₃ _ _ h (by omega)] at h'
       obtain ⟨j, hj, -, h1⟩ := (at₀ _ _ _ _ hg h').resolve_right fun h1 => by
-        have := h4 ρ
-        rw [h, none₀ ρ g (by simp only [ne_eq, not_true_eq_false, false_and, false_or]
-                             omega)] at h1
+        have := h4 r
+        rw [h, none₀ r g (by omega) (by
+          simp only [ne_eq, not_true_eq_false, false_and, false_or]
+          omega)] at h1
         cases h1.2
       exact ⟨j, hj, h1⟩
     · rw [z₃ _ _ h h2] at h'
       obtain ⟨j, hj, -, h3⟩ := at₂ _ _ _ _ h1 h2 h'
       exact ⟨j, hj, h3⟩
-  · exact connected_single (hC ρ) (by omega) fun g hg => one ρ g (fun k => absurd k h) hg
 
 end made
 
@@ -555,10 +564,14 @@ theorem isHamiltonDecomposableInto_of_five_layers {G : SimpleGraph T}
       exists_state_of_paths (m := m) (r₁ := 1) (r₂ := 2) (by decide) ∅ deg index
         (by rw [Finset.card_empty]; omega) (by omega) far uv vw uw (by simp)
     refine isHamiltonDecomposableInto_of_two_zigzags hC hd size S L (r := 0) (hi := fun _ => m)
-      (fun _ => even) (fun _ => m4) (fun _ => le_rfl) (fun i g => ?_) neW cW
-      (fun i g p q _ => inW i g p q) on (k := k - 6) (by omega) (Or.inl (by omega))
-    rw [e']
-    omega
+      (fun _ => even) (fun _ => m4) (fun _ => le_rfl) (fun i g _ => ?_)
+      (Or.inl fun i => ?_) neW cW (fun i g p q _ => inW i g p q) on (k := k - 6) (by omega)
+      (Or.inl (by omega))
+    · rw [e']
+      omega
+    · by_contra h
+      have := ((e' i m).1 h).2
+      omega
   have free := free.resolve_left fun h => by
     rcases gaps with ⟨h', -⟩ | ⟨-, h', -⟩
     exacts [Nat.not_even_iff_odd.2 h.1 h', Nat.not_even_iff_odd.2 h' h.2]
@@ -592,11 +605,14 @@ theorem isHamiltonDecomposableInto_of_five_layers {G : SimpleGraph T}
       exists_state_of_paths (m := m) h2.symm ∅ deg index
         (by rw [Finset.card_empty]; omega) (by omega) far pq qw wp (by simp)
     refine isHamiltonDecomposableInto_of_two_zigzags hC hd size S L (r := r) (hi := fun _ => m)
-      (fun _ => even) (fun _ => m4) (fun _ => le_rfl) (fun i g => ?_) neW cW
-      (fun i g p q _ => inW i g p q) on (k := k - 6) (by omega)
+      (fun _ => even) (fun _ => m4) (fun _ => le_rfl) (fun i g _ => ?_)
+      (Or.inl fun i => ?_) neW cW (fun i g p q _ => inW i g p q) on (k := k - 6) (by omega)
       (Or.inr ⟨by omega, fun ε h3 h4 => last ε h3 (h4 r' 0 p q first)⟩)
-    rw [e', ← all]
-    omega
+    · rw [e', ← all]
+      omega
+    · by_contra h
+      have := ((e' i m).1 h).2
+      omega
   · -- the three cycles join in the last gap
     have pq2 := Finset.card_le_two (a := p) (b := q)
     obtain ⟨_, _, _, uv, vw, uw, off⟩ := exists_path_away (s := s) (deg r') (Q := {p, q}) (by omega)
@@ -607,11 +623,17 @@ theorem isHamiltonDecomposableInto_of_five_layers {G : SimpleGraph T}
       all (g := m - 1) (by omega) (by omega) e₄' pq ne₄ (by omega)
     refine isHamiltonDecomposableInto_of_two_zigzags hC hd size S L (r := r)
       (hi := fun _ => m - 1) (fun _ => ⟨j, by omega⟩) (fun _ => by omega) (fun _ => by omega)
-      (fun i g => ?_) neW cW (fun i g p q hg h => inW i g p q (inW' i g p q (by omega) h))
+      (fun i g _ => ?_) (Or.inl fun i => ?_) neW cW
+      (fun i g p q hg h => inW i g p q (inW' i g p q (by omega) h))
       (u := u) (u' := u') (fun t ht => (on t ht).imp (mono _ _) (mono _ _)) (k := k - 7)
       (by omega) (Or.inr ⟨by omega, fun ε h3 h4 => last ε h3 (h4 r' (m - 1) p q pq')⟩)
-    rw [e', e₄', ← all]
-    omega
+    · rw [e', e₄', ← all]
+      omega
+    · by_contra h
+      rcases (e' i m).1 h with h | h
+      · have := ((e₄' i m).1 h).2
+        omega
+      · omega
 
 end short
 

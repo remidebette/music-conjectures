@@ -21,6 +21,9 @@ or two in the last gap. Here they are made in any gap.
   needs a step `s` that takes the path to another path of the same cycle (`Beside`). If the zigzag
   has an even number of edges, the cycle must pass the second one and its image by `s` in the same
   direction if the number of layers is odd, and in opposite directions if it is even.
+* `connected_around_wrap`: that is so too for a cycle with one exchange in each gap, the last one
+  included, if the number of layers is odd and the cycle passes the edge of the last gap and its
+  image by `s` in the same direction.
 
 The proof does not rest on any preprint.
 -/
@@ -152,7 +155,8 @@ theorem up_ne (hm : 1 ≤ m) (a : Fin (m + 1) × T) : up m s a ≠ a := by
     rw [up_last]
     exact fun k => by have := ((pt_inj (by omega) hg).1 k).1; omega
 
-theorem up_up_ne (hm : 1 ≤ m) (hs : s ≠ 0) (a : Fin (m + 1) × T) : up m s (up m s a) ≠ a := by
+theorem up_up_ne (hm : 1 ≤ m) (hs : s ≠ 0 ∨ 2 ≤ m) (a : Fin (m + 1) × T) :
+    up m s (up m s a) ≠ a := by
   obtain ⟨g, hg, t, rfl⟩ := exists_pt a
   rcases Nat.lt_or_ge g m with h | h
   · rw [up_pt h]
@@ -161,10 +165,14 @@ theorem up_up_ne (hm : 1 ≤ m) (hs : s ≠ 0) (a : Fin (m + 1) × T) : up m s (
       exact fun k => by have := ((pt_inj (by omega) hg).1 k).1; omega
     · obtain rfl : g + 1 = m := by omega
       rw [up_last]
-      exact fun k => hs (by simpa using ((pt_inj (by omega) hg).1 k).2)
+      refine fun k => hs.elim (fun hs => hs (by simpa using ((pt_inj (by omega) hg).1 k).2)) ?_
+      have := ((pt_inj (by omega) hg).1 k).1
+      omega
   · obtain rfl : g = m := by omega
     rw [up_last, up_pt (by omega)]
-    exact fun k => hs (by simpa using ((pt_inj (by omega) hg).1 k).2)
+    refine fun k => hs.elim (fun hs => hs (by simpa using ((pt_inj (by omega) hg).1 k).2)) ?_
+    have := ((pt_inj (by omega) hg).1 k).1
+    omega
 
 theorem steep_iff (hm : 1 ≤ m) (v w : Fin (m + 1) × T) :
     (steep (Equiv.addRight s) (m + 1)).Adj v w ↔ w = up m s v ∨ v = up m s w := by
@@ -198,7 +206,7 @@ the same cycle, which is not exchanged in the first gap. -/
 theorem State.isHamiltonDecomposableInto_around [Finite T] {G : SimpleGraph T}
     (S : State (fun i => C (π i)) m ∅ e σ)
     (hC : ∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G (C r))
-    (hd : ∀ r r', r ≠ r' → Disjoint (C r) (C r')) (hm : 1 ≤ m) (hs : s ≠ 0)
+    (hd : ∀ r r', r ≠ r' → Disjoint (C r) (C r')) (hm : 1 ≤ m) (hs : s ≠ 0 ∨ 2 ≤ m)
     (turn : ∀ i i' g p q p' q', π i = π i' → e i g = some (p, q) →
       e i' (g + 1) = some (p', q') → s(p, q) ≠ s(p', q'))
     (wadj : ∀ i p q, e i m = some (p, q) → (C (π i)).Adj (p + s) (q + s))
@@ -231,7 +239,7 @@ theorem State.isHamiltonDecomposableInto_around [Finite T] {G : SimpleGraph T}
     fun h => by rcases Sym2.eq_iff.1 h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> [rfl; exact Sym2.eq_swap]
   refine isHamiltonDecomposableInto_of_perm (u := up m s) (A := fun r => flat (C r) (m + 1))
     (X := rungsAt m π e) (steep_iff hm) (up_up_ne hm hs)
-    (encard_steep (τ := Equiv.addRight s) (Or.inl fun t => by simpa using hs) hx)
+    (encard_steep (τ := Equiv.addRight s) (hs.imp (fun hs t => by simpa using hs) (by omega)) hx)
     (fun r v => (encard_flat v).trans (deg r v.2)) (fun r r' h => ?_)
     (fun r => disjoint_flat_steep hx) (fun r v w h0 => ?_) (fun {r r' v x y} h0 h0' => ?_)
     (fun r v w h0 h0' => ?_) (fun v w => ?_) conn ?_
@@ -366,6 +374,97 @@ theorem connected_around_of {r : Fin κ} (no : ∀ i, π i = r → e i m = none)
     · rcases h2 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       exacts [Or.inl ⟨(up_pt hg _ _).symm, key hi hg h3⟩,
         Or.inr ⟨(up_pt hg _ _).symm, key hi hg h3⟩]
+
+/-- **One edge in each gap, the last one included**: the cycle stays in one piece if it passes the
+edge `u v` of the last gap and its image by `s` in the same direction, and the layers are an odd
+number. -/
+theorem connected_around_wrap {r : Fin κ} {f : ℕ → T} {N : ℕ} (R : IsRun (C r) f N) (hm : 1 ≤ m)
+    (even : m % 2 = 0) (one : ∀ g < m, ∃ p q, (C r).Adj p q ∧ (∃ j, π j = r ∧ e j g = some (p, q)) ∧
+      ∀ j p' q', π j = r → e j g = some (p', q') → p' = p ∧ q' = q) {u v : T}
+    (w : ∃ j, π j = r ∧ e j m = some (u, v))
+    (w' : ∀ j p q, π j = r → e j m = some (p, q) → p = u ∧ q = v) (d1 : Dir f N u v)
+    (d2 : Dir f N (u + s) (v + s)) :
+    (flat (C r) (m + 1) \ gaveAt (up m s) (rungsAt m π e r) ⊔
+      tookAt (up m s) (rungsAt m π e r)).Connected := by
+  have uv := R.adj_of_dir d1
+  have ex : ∀ g, ∃ p q, (C r).Adj p q ∧ (g < m → (∃ j, π j = r ∧ e j g = some (p, q)) ∧
+      ∀ j p' q', π j = r → e j g = some (p', q') → p' = p ∧ q' = q) := fun g => by
+    by_cases h : g < m
+    · obtain ⟨p, q, h1, h2⟩ := one g h
+      exact ⟨p, q, h1, fun _ => h2⟩
+    · exact ⟨u, v, uv, fun k => absurd k h⟩
+  choose p q adj h using ex
+  -- an edge of the cycle that is exchanged, at its layer
+  have rung : ∀ {a b}, (rungsAt m π e r).Adj a b →
+      (∃ g < m, s(a, b) = s(pt m g (p g), pt m g (q g))) ∨ s(a, b) = s(pt m m u, pt m m v) := by
+    rintro a b ⟨-, i, g, p', q', hi, hg, h1, h2⟩
+    rcases Nat.lt_or_ge g m with h3 | h3
+    · obtain ⟨rfl, rfl⟩ := (h g h3).2 i p' q' hi h1
+      exact Or.inl ⟨g, h3, h2⟩
+    · obtain rfl : g = m := by omega
+      obtain ⟨rfl, rfl⟩ := w' i p' q' hi h1
+      exact Or.inr h2
+  have mk : ∀ {g}, g < m → (rungsAt m π e r).Adj (pt m g (p g)) (pt m g (q g)) := fun {g} hg => by
+    obtain ⟨j, h1, h2⟩ := (h g hg).1
+    exact ⟨fun k => (adj g).ne ((pt_inj hg.le hg.le).1 k).2, j, g, _, _, h1, hg.le, h2, rfl⟩
+  have mk' : (rungsAt m π e r).Adj (pt m m u) (pt m m v) := by
+    obtain ⟨j, h1, h2⟩ := w
+    exact ⟨fun k => uv.ne ((pt_inj le_rfl le_rfl).1 k).2, j, m, _, _, h1, le_rfl, h2, rfl⟩
+  have giv : ∀ {g i a b}, g < m → i = g ∨ i = g + 1 → s(a, b) = s(pt m i (p g), pt m i (q g)) →
+      (given p q (fun g => (adj g).ne) (m + 1)).Adj a b := by
+    intro g i a b hg hi k
+    have : (given p q (fun g => (adj g).ne) (m + 1)).Adj (pt m i (p g)) (pt m i (q g)) := by
+      rw [pt_eq (by omega), pt_eq (by omega)]
+      exact ⟨rfl, g, by omega, hi, Or.inl ⟨rfl, rfl⟩⟩
+    rwa [← mem_edgeSet, k, mem_edgeSet]
+  refine (connected_joined_wrap (n := fun g => (adj g).ne) R adj hm d1
+    (Or.inl ⟨even, d2⟩)).mono fun a b k => ?_
+  have low : ∀ {t t' : T} {g}, g ≤ m → pt m m t = pt m g t' → g = m := fun hg k =>
+    ((pt_inj le_rfl hg).1 k).1.symm
+  have took' : ∀ {a x}, (rungsAt m π e r).Adj a x →
+      (tookAt (up m s) (rungsAt m π e r)).Adj a (up m s a) := fun h =>
+    ⟨(up_ne hm _).symm, Or.inl ⟨rfl, _, h⟩⟩
+  rcases k with ⟨⟨h1, h2⟩ | h1, h3⟩ | h1
+  · refine Or.inl ⟨h1, fun k => ?_⟩
+    have ab : a ≠ b := (flat (C r) (m + 1)).ne_of_adj h1
+    rcases k with k | k
+    · rcases rung k with ⟨g, hg, k⟩ | k
+      · exact h2 (giv hg (Or.inl rfl) k)
+      · exact h3 (sq_adj.2 ⟨Or.inl k, ab⟩)
+    · have back : ∀ {x y}, s((up m s).symm a, (up m s).symm b) = s(x, y) →
+          s(a, b) = s(up m s x, up m s y) := fun h => by
+        rcases Sym2.eq_iff.1 h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+        · simp
+        · simp
+      rcases rung k with ⟨g, hg, k⟩ | k
+      · have k := back k
+        rw [up_pt hg, up_pt hg] at k
+        exact h2 (giv hg (Or.inr rfl) k)
+      · have k := back k
+        rw [up_last, up_last] at k
+        exact h3 (sq_adj.2 ⟨Or.inr k, ab⟩)
+  · refine Or.inr ?_
+    obtain ⟨⟨a, ha⟩, t⟩ := a
+    obtain ⟨⟨b, hb⟩, t'⟩ := b
+    obtain ⟨h2, g, hg, h4, h5⟩ := h1
+    have hg : g < m := by omega
+    simp only at h2 h4 h5
+    subst h2
+    have side : ∃ x, (rungsAt m π e r).Adj (pt m g t) x := by
+      rcases h5 with rfl | rfl
+      exacts [⟨_, mk hg⟩, ⟨_, (mk hg).symm⟩]
+    obtain ⟨x, hx⟩ := side
+    have := took' hx
+    rw [up_pt hg] at this
+    rw [← pt_eq ha, ← pt_eq hb]
+    rcases h4 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    exacts [this, this.symm]
+  · refine Or.inr ?_
+    have k1 := took' mk'
+    have k2 := took' mk'.symm
+    rw [up_last] at k1 k2
+    rcases (sq_adj.1 h1).1 with k | k <;> rw [← mem_edgeSet, k, mem_edgeSet]
+    exacts [k1, k2]
 
 end around
 
