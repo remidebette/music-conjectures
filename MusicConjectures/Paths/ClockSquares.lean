@@ -568,6 +568,40 @@ theorem settled_of {L : List ℕ} (h : (List.range n).all (fun d => Nat.ble d 1 
   · exact absurd (Nat.mod_eq_zero_of_dvd h3) h
   · exact C d h
 
+/-- **A unit brings a step to its greatest common divisor with `n`.** -/
+theorem exists_unit_low [NeZero n] {T : Finset ℕ} (low : Low n T) {t : ℕ} (ht : t ∈ T) :
+    ∃ u, Nat.Coprime u n ∧ ClockSquares.low n (u * t) = Nat.gcd t n := by
+  obtain ⟨d, hd, v, hv⟩ : ∃ d, d ∣ n ∧ ∃ v : (ZMod n)ˣ, (t : ZMod n) = v * (d : ZMod n) := by
+    obtain ⟨d, hd, w, hw, e⟩ := ZMod.eq_unit_mul_divisor (t : ZMod n)
+    exact ⟨d, hd, hw.unit, e⟩
+  have e : ((v⁻¹ : (ZMod n)ˣ) : ZMod n) * t = d := by rw [hv, Units.inv_mul_cancel_left]
+  have hu := ZMod.val_coe_unit_coprime v⁻¹
+  refine ⟨_, hu, ?_⟩
+  obtain ⟨m0, m1⟩ := low_times hu low _ (Finset.mem_image_of_mem _ ht)
+  have g := gcd_low hu t
+  have c := low_cast (n := n) (((v⁻¹ : (ZMod n)ˣ) : ZMod n).val * t)
+  rw [Nat.cast_mul, ZMod.natCast_zmod_val, e] at c
+  set m := ClockSquares.low n (((v⁻¹ : (ZMod n)ˣ) : ZMod n).val * t)
+  have d1 := Nat.pos_of_dvd_of_pos hd (NeZero.pos n)
+  have dn' : d ≠ n := fun h => by
+    rw [h, ZMod.natCast_self, neg_zero, or_self] at c
+    have := Nat.le_of_dvd m0 ((ZMod.natCast_eq_zero_iff _ _).1 c)
+    omega
+  have d2 : 2 * d ≤ n := by
+    obtain ⟨j, hj⟩ := hd
+    have : j ≠ 0 := by rintro rfl; omega
+    have : j ≠ 1 := by rintro rfl; omega
+    rw [hj, mul_comm]
+    exact Nat.mul_le_mul_left d (by omega)
+  have md : m = d := by
+    rcases c with c | c
+    · rw [ZMod.natCast_eq_natCast_iff'] at c
+      rwa [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at c
+    · have c : ((m + d : ℕ) : ZMod n) = 0 := by push_cast; exact eq_neg_iff_add_eq_zero.1 c
+      have := Nat.le_of_dvd (by omega) ((ZMod.natCast_eq_zero_iff _ _).1 c)
+      omega
+  rw [← g, md, Nat.gcd_eq_left hd]
+
 theorem ok_of_settled [NeZero n] (small : 9 ≤ n) (big : n ≤ 128) (C : Settled n) {T : Finset ℕ}
     (low : Low n T) (four : T.card = 4) (reach : Reach n T) : Ok n T := by
   obtain ⟨t, ht, least⟩ := T.exists_min_image (fun t => Nat.gcd t n)
@@ -579,41 +613,9 @@ theorem ok_of_settled [NeZero n] (small : 9 ≤ n) (big : n ≤ 128) (C : Settle
         rw [AddSubgroup.zmultiples_eq_closure]
         exact closure_eq_top (a := t) (b := t) (by rwa [Nat.gcd_self]) rfl rfl)
   have dn := Nat.gcd_dvd_right t n
-  have dt := Nat.gcd_dvd_left t n
   have d0 := Nat.gcd_pos_of_pos_left n h.1
-  have dlt := Nat.le_of_dvd h.1 dt
-  -- a unit brings `t` to its greatest common divisor with `n`
-  obtain ⟨u, hu, e⟩ : ∃ u, Nat.Coprime u n ∧ ClockSquares.low n (u * t) = Nat.gcd t n := by
-    obtain ⟨d, hd, v, hv⟩ : ∃ d, d ∣ n ∧ ∃ v : (ZMod n)ˣ, (t : ZMod n) = v * (d : ZMod n) := by
-      obtain ⟨d, hd, w, hw, e⟩ := ZMod.eq_unit_mul_divisor (t : ZMod n)
-      exact ⟨d, hd, hw.unit, e⟩
-    have e : ((v⁻¹ : (ZMod n)ˣ) : ZMod n) * t = d := by rw [hv, Units.inv_mul_cancel_left]
-    have hu := ZMod.val_coe_unit_coprime v⁻¹
-    refine ⟨_, hu, ?_⟩
-    obtain ⟨m0, m1⟩ := low_times hu low _ (Finset.mem_image_of_mem _ ht)
-    have g := gcd_low hu t
-    have c := low_cast (n := n) (((v⁻¹ : (ZMod n)ˣ) : ZMod n).val * t)
-    rw [Nat.cast_mul, ZMod.natCast_zmod_val, e] at c
-    set m := ClockSquares.low n (((v⁻¹ : (ZMod n)ˣ) : ZMod n).val * t)
-    have d1 := Nat.pos_of_dvd_of_pos hd (NeZero.pos n)
-    have dn' : d ≠ n := fun h => by
-      rw [h, ZMod.natCast_self, neg_zero, or_self] at c
-      have := Nat.le_of_dvd m0 ((ZMod.natCast_eq_zero_iff _ _).1 c)
-      omega
-    have d2 : 2 * d ≤ n := by
-      obtain ⟨j, hj⟩ := hd
-      have : j ≠ 0 := by rintro rfl; omega
-      have : j ≠ 1 := by rintro rfl; omega
-      rw [hj, mul_comm]
-      exact Nat.mul_le_mul_left d (by omega)
-    have md : m = d := by
-      rcases c with c | c
-      · rw [ZMod.natCast_eq_natCast_iff'] at c
-        rwa [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at c
-      · have c : ((m + d : ℕ) : ZMod n) = 0 := by push_cast; exact eq_neg_iff_add_eq_zero.1 c
-        have := Nat.le_of_dvd (by omega) ((ZMod.natCast_eq_zero_iff _ _).1 c)
-        omega
-    rw [← g, md, Nat.gcd_eq_left hd]
+  have dlt := Nat.le_of_dvd h.1 (Nat.gcd_dvd_left t n)
+  obtain ⟨u, hu, e⟩ := exists_unit_low low ht
   refine Ok.of_unit hu (ok_of_checked small big (C _ (by omega) (by omega) dn) _ _ rfl
     (low_times hu low) ?_ (reach_times hu reach) (Finset.mem_image.2 ⟨t, ht, e⟩) ?_)
   · rw [times, Finset.card_image_of_injOn (injOn_times hu low), four]

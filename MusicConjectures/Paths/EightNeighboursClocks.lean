@@ -20,7 +20,8 @@ public import MusicConjectures.Paths.ClockLists.Notes99To100
   notes. Then the graph that joins each note with the eight others at these steps splits into four
   Hamilton cycles: four closed tours that each meet every note once, and that share out all edges.
 * `EightSteps.isHamiltonDecomposableInto_of_small_cyclic_group`: the same for every cyclic group
-  with at most 100 elements.
+  with at most 100 elements. `isHamiltonDecomposableInto_of_zmod` takes such a theorem from a note
+  clock to the cyclic groups of the same size.
 
 Nothing else is asked of the steps, but the number of notes is bounded: this is a finite check, not
 a proof for every size. On 20 notes, the steps 2, 4, 5 and 6 are such a set, which no theorem of
@@ -148,16 +149,19 @@ theorem isHamiltonDecomposableInto_of_note_clock {n : ℕ} [NeZero n] (big : n �
     · exact settled100
   exact C.isHamiltonDecomposableInto (by omega) eight zero neg gen
 
-/-- **Eight neighbours in a cyclic group with at most 100 elements.** -/
-theorem isHamiltonDecomposableInto_of_small_cyclic_group {A : Type*} [AddCommGroup A] [Finite A]
-    [cyclic : IsAddCyclic A] (big : Nat.card A ≤ 100) {S : Finset A} (eight : S.card = 8)
-    (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S) (gen : AddSubgroup.closure (S : Set A) = ⊤) :
+/-- A theorem on eight neighbours for the note clock of `Nat.card A` notes holds in each cyclic
+group `A` of this size. -/
+theorem isHamiltonDecomposableInto_of_zmod {A : Type*} [AddCommGroup A] [Finite A]
+    [cyclic : IsAddCyclic A] (H : ∀ S : Finset (ZMod (Nat.card A)), S.card = 8 → 0 ∉ S →
+      (∀ x ∈ S, -x ∈ S) → AddSubgroup.closure (S : Set (ZMod (Nat.card A))) = ⊤ →
+      IsHamiltonDecomposableInto (circulantGraph (S : Set (ZMod (Nat.card A)))) 4)
+    {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
+    (gen : AddSubgroup.closure (S : Set A) = ⊤) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
-  have : NeZero (Nat.card A) := ⟨Nat.card_pos.ne'⟩
   let e : A ≃+ ZMod (Nat.card A) := (zmodAddCyclicAddEquiv cyclic).symm
   have m : ∀ x, e x ∈ S.map e.toEquiv.toEmbedding ↔ x ∈ S := fun x =>
     Finset.mem_map' e.toEquiv.toEmbedding
-  have := isHamiltonDecomposableInto_of_note_clock big (S := S.map e.toEquiv.toEmbedding)
+  have := H (S.map e.toEquiv.toEmbedding)
     (by rw [Finset.card_map, eight]) (by rw [← map_zero e, m]; exact zero)
     (fun x hx => by
       obtain ⟨y, rfl⟩ := e.surjective x
@@ -176,5 +180,15 @@ theorem isHamiltonDecomposableInto_of_small_cyclic_group {A : Type*} [AddCommGro
       simp only [circulantGraph, fromRel_adj, ← map_sub, Finset.mem_coe, m, ne_eq,
         e.injective.eq_iff]⟩
   exact (PaperLib.SimpleGraph.Iso.isHamiltonDecomposableInto_iff ψ).2 this
+
+/-- **Eight neighbours in a cyclic group with at most 100 elements.** -/
+theorem isHamiltonDecomposableInto_of_small_cyclic_group {A : Type*} [AddCommGroup A] [Finite A]
+    [IsAddCyclic A] (big : Nat.card A ≤ 100) {S : Finset A} (eight : S.card = 8)
+    (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S) (gen : AddSubgroup.closure (S : Set A) = ⊤) :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 :=
+  have : NeZero (Nat.card A) := ⟨Nat.card_pos.ne'⟩
+  isHamiltonDecomposableInto_of_zmod
+    (fun _ h1 h2 h3 h4 => isHamiltonDecomposableInto_of_note_clock big h1 h2 h3 h4)
+    eight zero neg gen
 
 end EightSteps

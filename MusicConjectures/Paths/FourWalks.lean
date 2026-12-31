@@ -13,6 +13,7 @@ base 8 are the moves.
 * `run`: follows a walk, and keeps in two numbers, as binary digits, the elements met and the edges
   used.
 * `Good N nx W`: the four walks `W` meet all elements and come back, and use all edges.
+* `Walks`: four walks in the group that each meet all elements, and that share out all edges.
 * **`Chart.isHamiltonDecomposableInto`**: then the graph splits into four Hamilton cycles.
 
 The method is our own.
@@ -153,130 +154,87 @@ variable {A : Type v} [AddCommGroup A] {u : Fin 4 → A} {N : ℕ} {f : ℕ → 
 def move (u : Fin 4 → A) (d : ℕ) : A :=
   if d < 4 then u (Fin.ofNat 4 d) else -u (Fin.ofNat 4 d)
 
-/-- The numbers below `N` name the elements, and `nx` follows the moves. -/
-structure Chart (u : Fin 4 → A) (N : ℕ) (f : ℕ → A) (nx : ℕ → ℕ → ℕ) : Prop where
-  card : Nat.card A = N
-  zero : f 0 = 0
-  surj : ∀ x, ∃ v < N, f v = x
-  lt : ∀ d v, nx d v < N
-  next : ∀ d < 8, ∀ v, f (nx d v) = f v + move u d
+/-- The walks `P 0` to `P 3` in the group itself: the move number `i` of the walk `c` is `μ c i`.
+Each walk comes back and meets all elements, and each edge, from `x` by the step `u r`, is used. -/
+structure Walks (u : Fin 4 → A) (N : ℕ) (μ : Fin 4 → ℕ → ℕ) (P : Fin 4 → ℕ → A) : Prop where
+  lt : ∀ c i, μ c i < 8
+  zero : ∀ c, P c 0 = 0
+  next : ∀ c i, P c (i + 1) = P c i + move u (μ c i)
+  back : ∀ c, P c N = 0
+  meet : ∀ c x, ∃ i < N, P c i = x
+  cover : ∀ (r : Fin 4) (x : A), ∃ c, ∃ i < N, μ c i = r ∧ P c i = x ∨
+    μ c i = r + 4 ∧ P c (i + 1) = x
 
-/-- **Four walks that the kernel has checked** are four Hamilton cycles. -/
-theorem Chart.isHamiltonDecomposableInto [Finite A] (C : Chart u N f nx) (hN : 3 ≤ N)
-    (inj : Function.Injective u) (opp : ∀ i j, u i + u j ≠ 0) {W : Fin 4 → ℕ}
-    (good : Good N nx W = true) :
+/-- **Four such walks are four Hamilton cycles.** -/
+theorem Walks.isHamiltonDecomposableInto [Finite A] {μ : Fin 4 → ℕ → ℕ} {P : Fin 4 → ℕ → A}
+    (w : Walks u N μ P) (card : Nat.card A = N) (hN : 3 ≤ N) (inj : Function.Injective u)
+    (opp : ∀ i j, u i + u j ≠ 0) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (Set.range u)) 4 := by
   classical
   let _ : Fintype A := Fintype.ofFinite A
-  have card : Fintype.card A = N := by rw [← Nat.card_eq_fintype_card, C.card]
-  obtain ⟨back, meet, cover⟩ := Good.spec good
-  have lt : ∀ c i, spot nx (W c) 0 i < N := fun c i => by
-    cases i with
-    | zero => exact (by omega : 0 < N)
-    | succ i => exact C.lt _ _
-  -- different numbers name different elements
-  have finj : ∀ v < N, ∀ w < N, f v = f w → v = w := by
-    have : Function.Bijective fun v : Fin N => f v := by
-      refine (Fintype.bijective_iff_surjective_and_card _).2 ⟨fun x => ?_, by simp [card]⟩
-      obtain ⟨v, hv, h⟩ := C.surj x
-      exact ⟨⟨v, hv⟩, h⟩
-    exact fun v hv w hw h => congrArg Fin.val (@this.1 ⟨v, hv⟩ ⟨w, hw⟩ h)
-  let P : Fin 4 → ℕ → A := fun c i => f (spot nx (W c) 0 i)
+  have card : Fintype.card A = N := by rw [← Nat.card_eq_fintype_card, card]
   have hP : ∀ c, Function.Bijective fun i : Fin N => P c i := fun c => by
     refine (Fintype.bijective_iff_surjective_and_card _).2 ⟨fun x => ?_, by simp [card]⟩
-    obtain ⟨v, hv, h⟩ := C.surj x
-    obtain ⟨i, hi, h'⟩ := meet c v hv
-    exact ⟨⟨i, hi⟩, by simp only [P]; rw [h', h]⟩
-  have ex : ∀ c x, ∃ i < N, P c i = x := fun c x => by
-    obtain ⟨i, h⟩ := (hP c).2 x; exact ⟨i, i.2, h⟩
-  choose I hI hIx using ex
+    obtain ⟨i, hi, h⟩ := w.meet c x
+    exact ⟨⟨i, hi⟩, h⟩
+  choose I hI hIx using w.meet
   have hi : ∀ c, ∀ i < N, I c (P c i) = i := fun c i h =>
     congrArg Fin.val (@(hP c).1 ⟨_, hI c (P c i)⟩ ⟨i, h⟩ (hIx c _))
-  have dig : ∀ c i, digit (W c) i < 8 := fun c i => Nat.mod_lt _ (by omega)
   -- the tours, as tours modulo 0
   have cl : ∀ x y : A, cls (0 : A) x = cls 0 y ↔ x = y := fun x y => by
     rw [cls, cls, QuotientAddGroup.eq, AddSubgroup.zmultiples_zero_eq_bot, AddSubgroup.mem_bot,
       neg_add_eq_zero]
-  let σ : Fin 4 → A ⧸ AddSubgroup.zmultiples (0 : A) → A := fun c X =>
-    move u (digit (W c) (I c X.out))
-  have hσ : ∀ c x, σ c (cls 0 x) = move u (digit (W c) (I c x)) := fun c x => by
+  let σ : Fin 4 → A ⧸ AddSubgroup.zmultiples (0 : A) → A := fun c X => move u (μ c (I c X.out))
+  have hσ : ∀ c x, σ c (cls 0 x) = move u (μ c (I c x)) := fun c x => by
     simp only [σ]
     rw [(cl _ _).1 (QuotientAddGroup.out_eq' (cls (0 : A) x))]
   have tour : ∀ c, ∃ p, Tour (0 : A) (addOrderOf (0 : A)) N p 0 ∧
-      ∀ x w, (graph 0 p).Adj x w ↔ w = x + σ c (cls 0 x) ∨ x = w + σ c (cls 0 w) := fun c =>
-    exists_tour_of_steps (P := P c) hN C.zero
-      (fun i h => by rw [hσ, hi c i h]; exact C.next _ (dig c i) _)
-      (by simp only [P, back c, C.zero, smul_zero])
-      (fun x => by
-        obtain ⟨i, h1, h2⟩ : ∃ i < N, P c i = x := ⟨_, hI c x, hIx c x⟩
-        exact ⟨i, h1, by rw [h2]⟩)
+      ∀ x y, (graph 0 p).Adj x y ↔ y = x + σ c (cls 0 x) ∨ x = y + σ c (cls 0 y) := fun c =>
+    exists_tour_of_steps (P := P c) hN (w.zero c)
+      (fun i h => by rw [hσ, hi c i h, w.next])
+      (by rw [w.back, smul_zero])
+      (fun x => ⟨I c x, hI c x, by rw [hIx]⟩)
       fun i h j h' e => by
-        have := (cl _ _).1 e
-        rw [← hi c i h, ← hi c j h', this]
+        rw [← hi c i h, ← hi c j h', (cl _ _).1 e]
   choose p T G using tour
-  simp only [hσ] at G
-  -- each edge of a tour has its number
-  have num : ∀ d v w, d < 8 → v < N → w < N → f w = f v + move u d → ∃ (r : Fin 4) (e : ℕ),
-      e < N ∧ edge d v w = 4 * e + r ∧
-        (f v = f e ∧ f w = f e + u r ∨ f w = f e ∧ f v = f e + u r) := by
-    intro d v w hd hv hw h
-    have hr : (Fin.ofNat 4 d).1 = d % 4 := rfl
-    by_cases h4 : d < 4
-    · refine ⟨Fin.ofNat 4 d, v, hv, by rw [edge_eq, ite_eq_left h4, hr], Or.inl ⟨rfl, ?_⟩⟩
-      rw [h, move, ite_eq_left h4]
-    · refine ⟨Fin.ofNat 4 d, w, hw, by rw [edge_eq, ite_eq_right h4, hr], Or.inr ⟨rfl, ?_⟩⟩
-      rw [h, move, ite_eq_right h4, neg_add_cancel_right]
-  have adj : ∀ c x w, (graph 0 (p c)).Adj x w ↔ ∃ i < N, ∃ (r : Fin 4) (e : ℕ), e < N ∧
-      used nx (W c) 0 i = 4 * e + r ∧ (x = f e ∧ w = f e + u r ∨ w = f e ∧ x = f e + u r) := by
-    intro c x w
-    have key : ∀ i, ∃ (r : Fin 4) (e : ℕ), e < N ∧ used nx (W c) 0 i = 4 * e + r ∧
-        (P c i = f e ∧ P c (i + 1) = f e + u r ∨ P c (i + 1) = f e ∧ P c i = f e + u r) :=
-      fun i => num _ _ _ (dig c i) (lt c i) (lt c (i + 1)) (C.next _ (dig c i) _)
-    have st : ∀ x, ∃ i < N, P c i = x ∧ P c (i + 1) = x + move u (digit (W c) (I c x)) :=
-      fun x => ⟨_, hI c x, hIx c x, by
-        have := C.next (digit (W c) (I c x)) (dig _ _) (spot nx (W c) 0 (I c x))
-        rw [show f (spot nx (W c) 0 (I c x)) = x from hIx c x] at this
-        exact this⟩
-    rw [G]
+  have adj : ∀ c x y, (graph 0 (p c)).Adj x y ↔
+      ∃ i < N, x = P c i ∧ y = P c (i + 1) ∨ y = P c i ∧ x = P c (i + 1) := by
+    intro c x y
+    rw [G, hσ, hσ]
     constructor
     · rintro (h | h)
-      · obtain ⟨i, h1, h2, h3⟩ := st x
-        obtain ⟨r, e, e1, e2, e3⟩ := key i
-        rw [h2, h3, ← h] at e3
-        exact ⟨i, h1, r, e, e1, e2, e3⟩
-      · obtain ⟨i, h1, h2, h3⟩ := st w
-        obtain ⟨r, e, e1, e2, e3⟩ := key i
-        rw [h2, h3, ← h] at e3
-        exact ⟨i, h1, r, e, e1, e2, e3.symm⟩
-    · rintro ⟨i, h1, r, e, e1, e2, e3⟩
-      obtain ⟨r', e', e1', e2', e3'⟩ := key i
-      have hr := r.2
-      have hr' := r'.2
-      obtain rfl : e = e' := by omega
-      obtain rfl : r = r' := Fin.ext (by omega)
-      have h3 : P c (i + 1) = P c i + move u (digit (W c) (I c (P c i))) := by
-        rw [hi c i h1]; exact C.next _ (dig c i) _
-      rcases e3 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases e3' with ⟨a1, a2⟩ | ⟨a1, a2⟩ <;>
-        rw [← a2, ← a1]
-      exacts [Or.inl h3, Or.inr h3, Or.inr h3, Or.inl h3]
-  -- no edge is used twice
-  have once : ∀ c c' : Fin 4, ∀ i < N, ∀ j < N, used nx (W c) 0 i = used nx (W c') 0 j →
-      c = c' := by
-    have ub : ∀ c i, used nx (W c) 0 i < 4 * N := fun c i => by
-      have h1 := lt c i
-      have h2 := lt c (i + 1)
-      rw [used, edge_eq]; split_ifs <;> omega
-    have : Function.Bijective fun q : Fin 4 × Fin N =>
-        (⟨used nx (W q.1) 0 q.2, ub _ _⟩ : Fin (4 * N)) := by
-      refine (Fintype.bijective_iff_surjective_and_card _).2 ⟨fun j => ?_, by simp⟩
-      obtain ⟨c, i, h1, h2⟩ := cover j j.2
-      exact ⟨(c, ⟨i, h1⟩), Fin.ext h2⟩
-    exact fun c c' i h j h' e => congrArg Prod.fst (@this.1 (c, ⟨i, h⟩) (c', ⟨j, h'⟩) (Fin.ext e))
-  have o1 : addOrderOf (0 : A) = 1 := addOrderOf_zero
+      · exact ⟨I c x, hI c x, Or.inl ⟨(hIx c x).symm, by rw [w.next, hIx]; exact h⟩⟩
+      · exact ⟨I c y, hI c y, Or.inr ⟨(hIx c y).symm, by rw [w.next, hIx]; exact h⟩⟩
+    · rintro ⟨i, h, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
+      · left; rw [hi c i h, w.next]
+      · right; rw [hi c i h, w.next]
+  -- the edge of a move: a step and the element it leaves
+  let E : Fin 4 → ℕ → Fin 4 × A := fun c i =>
+    (Fin.ofNat 4 (μ c i), if μ c i < 4 then P c i else P c (i + 1))
+  have ends : ∀ c i, P c i = (E c i).2 ∧ P c (i + 1) = (E c i).2 + u (E c i).1 ∨
+      P c (i + 1) = (E c i).2 ∧ P c i = (E c i).2 + u (E c i).1 := by
+    intro c i
+    have h := w.next c i
+    by_cases h4 : μ c i < 4
+    · left
+      simp only [E, ite_eq_left h4, true_and]
+      rwa [move, ite_eq_left h4] at h
+    · right
+      simp only [E, ite_eq_right h4, true_and]
+      rw [h, move, ite_eq_right h4, neg_add_cancel_right]
+  have Einj : Function.Injective fun q : Fin 4 × Fin N => E q.1 q.2 := by
+    refine ((Fintype.bijective_iff_surjective_and_card _).2 ⟨fun ⟨r, x⟩ => ?_, by simp [card]⟩).1
+    have hr := r.2
+    obtain ⟨c, i, h, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩ := w.cover r x
+    · exact ⟨(c, ⟨i, h⟩), Prod.ext (Fin.ext (by simp only [E, h1, Fin.ofNat]; omega))
+        (by simp only [E, h1, ite_eq_left hr, h2])⟩
+    · exact ⟨(c, ⟨i, h⟩), Prod.ext (Fin.ext (by simp only [E, h1, Fin.ofNat]; omega))
+        (by simp only [E, h1, ite_eq_right (show ¬ (r : ℕ) + 4 < 4 by omega), h2])⟩
   have : Nonempty A := ⟨0⟩
-  have GA : ∀ {x w}, (circulantGraph (Set.range u)).Adj x w ↔
-      (∃ r, w = x + u r) ∨ ∃ r, x = w + u r := by
-    intro x w
+  have o1 : addOrderOf (0 : A) = 1 := addOrderOf_zero
+  have GA : ∀ {x y}, (circulantGraph (Set.range u)).Adj x y ↔
+      (∃ r, y = x + u r) ∨ ∃ r, x = y + u r := by
+    intro x y
     simp only [circulantGraph, fromRel_adj, Set.mem_range]
     constructor
     · rintro ⟨-, ⟨r, h⟩ | ⟨r, h⟩⟩
@@ -286,44 +244,92 @@ theorem Chart.isHamiltonDecomposableInto [Finite A] (C : Chart u N f nx) (hN : 3
       rintro (⟨r, rfl⟩ | ⟨r, rfl⟩)
       · exact ⟨fun h => nz r (left_eq_add.1 h), Or.inr ⟨r, by abel⟩⟩
       · exact ⟨fun h => nz r (add_eq_left.1 h), Or.inl ⟨r, by abel⟩⟩
+  -- the two ends give the edge back
+  have same : ∀ {e e' : A} {r r' : Fin 4}, (e = e' ∧ e + u r = e' + u r' ∨
+      e = e' + u r' ∧ e + u r = e') → (r, e) = (r', e') := by
+    rintro e e' r r' (⟨rfl, h⟩ | ⟨rfl, h⟩)
+    · rw [inj (add_left_cancel h)]
+    · rw [add_assoc, add_eq_left] at h
+      exact absurd h (opp r' r)
   refine PaperLib.SimpleGraph.isHamiltonDecomposableInto_iff.2 ⟨fun c => graph 0 (p c),
     PaperLib.SimpleGraph.isHamiltonDecomposition_iff.2 ⟨fun c =>
       PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.2
-        ⟨inferInstance, inferInstance, ⟨fun x w h => ?_, fun x => encard_graph (T c) hN x⟩,
+        ⟨inferInstance, inferInstance, ⟨fun x y h => ?_, fun x => encard_graph (T c) hN x⟩,
           connected_graph (T c) hN (by rw [o1]; simp)⟩, fun c c' hc => ?_, ?_⟩⟩
-  · obtain ⟨i, -, r, e, -, -, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := (adj c x w).1 h
-    exacts [GA.2 (Or.inl ⟨r, rfl⟩), GA.2 (Or.inr ⟨r, rfl⟩)]
+  · obtain ⟨i, -, h⟩ := (adj c x y).1 h
+    rw [GA]
+    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases ends c i with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
+      rw [h1, h2]
+    exacts [Or.inl ⟨_, rfl⟩, Or.inr ⟨_, rfl⟩, Or.inr ⟨_, rfl⟩, Or.inl ⟨_, rfl⟩]
   · change Disjoint (graph 0 (p c)) (graph 0 (p c'))
     rw [disjoint_left]
-    intro x w h h'
-    obtain ⟨i, h1, r, e, h2, h3, h4⟩ := (adj c x w).1 h
-    obtain ⟨j, h1', r', e', h2', h3', h4'⟩ := (adj c' x w).1 h'
-    have same : f e = f e' → f e + u r = f e' + u r' → False := fun a b => by
-      have a' := finj _ h2 _ h2' a
-      rw [a, add_right_inj] at b
-      obtain rfl := inj b
-      exact hc (once c c' i h1 j h1' (by rw [h3, h3', a']))
-    have cross : f e = f e' + u r' → f e + u r = f e' → False := fun a b => by
-      refine opp r' r ?_
-      rwa [a, add_assoc, add_eq_left] at b
-    rcases h4 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases h4' with ⟨a, b⟩ | ⟨a, b⟩
-    exacts [same a b, cross b a, cross b a, same a b]
-  · ext x w
+    intro x y h h'
+    obtain ⟨i, h1, h⟩ := (adj c x y).1 h
+    obtain ⟨j, h2, h'⟩ := (adj c' x y).1 h'
+    refine hc (congrArg Prod.fst (@Einj (c, ⟨i, h1⟩) (c', ⟨j, h2⟩) (same ?_)))
+    change (E c i).2 = (E c' j).2 ∧ (E c i).2 + u (E c i).1 = (E c' j).2 + u (E c' j).1 ∨
+      (E c i).2 = (E c' j).2 + u (E c' j).1 ∧ (E c i).2 + u (E c i).1 = (E c' j).2
+    rcases ends c i with ⟨a1, a2⟩ | ⟨a1, a2⟩ <;> rcases ends c' j with ⟨b1, b2⟩ | ⟨b1, b2⟩ <;>
+      rw [← a2, ← a1, ← b2, ← b1] <;> rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> tauto
+  · ext x y
     simp only [iSup_adj, adj]
     rw [GA]
+    have use : ∀ r x, ∃ c, ∃ i < N, x = P c i ∧ x + u r = P c (i + 1) ∨
+        x + u r = P c i ∧ x = P c (i + 1) := fun r x => by
+      have hr := r.2
+      obtain ⟨c, i, h, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩ := w.cover r x
+      · refine ⟨c, i, h, Or.inl ⟨h2.symm, ?_⟩⟩
+        rw [w.next, h1, h2, move, ite_eq_left hr, Fin.ofNat_val_eq_self]
+      · refine ⟨c, i, h, Or.inr ⟨?_, h2.symm⟩⟩
+        rw [← h2, w.next, h1, move, ite_eq_right (by omega),
+          show Fin.ofNat 4 ((r : ℕ) + 4) = r from Fin.ext (by simp only [Fin.ofNat]; omega),
+          neg_add_cancel_right]
     constructor
-    · rintro ⟨c, i, -, r, e, -, -, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
-      exacts [Or.inl ⟨r, rfl⟩, Or.inr ⟨r, rfl⟩]
-    · have go : ∀ x r, ∃ c, ∃ i < N, ∃ e < N, used nx (W c) 0 i = 4 * e + (r : Fin 4) ∧
-          x = f e := fun x r => by
-        obtain ⟨e, h1, rfl⟩ := C.surj x
-        have := r.2
-        obtain ⟨c, i, h2, h3⟩ := cover (4 * e + r) (by omega)
-        exact ⟨c, i, h2, e, h1, h3, rfl⟩
-      rintro (⟨r, rfl⟩ | ⟨r, rfl⟩)
-      · obtain ⟨c, i, h1, e, h2, h3, rfl⟩ := go x r
-        exact ⟨c, i, h1, r, e, h2, h3, Or.inl ⟨rfl, rfl⟩⟩
-      · obtain ⟨c, i, h1, e, h2, h3, rfl⟩ := go w r
-        exact ⟨c, i, h1, r, e, h2, h3, Or.inr ⟨rfl, rfl⟩⟩
+    · rintro ⟨c, i, -, h⟩
+      rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases ends c i with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
+        rw [h1, h2]
+      exacts [Or.inl ⟨_, rfl⟩, Or.inr ⟨_, rfl⟩, Or.inr ⟨_, rfl⟩, Or.inl ⟨_, rfl⟩]
+    · rintro (⟨r, rfl⟩ | ⟨r, rfl⟩)
+      · exact use r x
+      · obtain ⟨c, i, h, h'⟩ := use r y
+        exact ⟨c, i, h, h'.symm⟩
+
+/-- The numbers below `N` name the elements, and `nx` follows the moves. -/
+structure Chart (u : Fin 4 → A) (N : ℕ) (f : ℕ → A) (nx : ℕ → ℕ → ℕ) : Prop where
+  card : Nat.card A = N
+  zero : f 0 = 0
+  surj : ∀ x, ∃ v < N, f v = x
+  lt : ∀ d v, nx d v < N
+  next : ∀ d < 8, ∀ v, f (nx d v) = f v + move u d
+
+/-- Four walks that the kernel has checked, in the group itself. -/
+theorem Chart.walks (C : Chart u N f nx) {W : Fin 4 → ℕ} (good : Good N nx W = true) :
+    Walks u N (fun c => digit (W c)) fun c i => f (spot nx (W c) 0 i) := by
+  obtain ⟨back, meet, cover⟩ := Good.spec good
+  have dig : ∀ c i, digit (W c) i < 8 := fun c i => Nat.mod_lt _ (by omega)
+  refine ⟨dig, fun _ => C.zero, fun c i => C.next _ (dig c i) _, fun c => ?_, fun c x => ?_,
+    fun r x => ?_⟩
+  · simp only [back c, C.zero]
+  · obtain ⟨v, hv, rfl⟩ := C.surj x
+    obtain ⟨i, hi, h⟩ := meet c v hv
+    exact ⟨i, hi, congrArg f h⟩
+  · obtain ⟨v, hv, rfl⟩ := C.surj x
+    have hr := r.2
+    obtain ⟨c, i, hi, h⟩ := cover (4 * v + r) (by omega)
+    have hd := dig c i
+    rw [used, edge_eq] at h
+    refine ⟨c, i, hi, ?_⟩
+    by_cases h4 : digit (W c) i < 4
+    · rw [ite_eq_left h4] at h
+      exact Or.inl ⟨by omega, congrArg f (by omega)⟩
+    · rw [ite_eq_right h4] at h
+      exact Or.inr ⟨by omega, congrArg f (by omega)⟩
+
+/-- **Four walks that the kernel has checked** are four Hamilton cycles. -/
+theorem Chart.isHamiltonDecomposableInto [Finite A] (C : Chart u N f nx) (hN : 3 ≤ N)
+    (inj : Function.Injective u) (opp : ∀ i j, u i + u j ≠ 0) {W : Fin 4 → ℕ}
+    (good : Good N nx W = true) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (Set.range u)) 4 :=
+  (C.walks good).isHamiltonDecomposableInto C.card hN inj opp
 
 end FourWalks
