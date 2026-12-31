@@ -267,7 +267,15 @@ public import MusicConjectures.Paths.ThreeLayers3
 public import MusicConjectures.Paths.ThreeLayers4
 public import MusicConjectures.Paths.ThreeLayersGroup
 public import MusicConjectures.Paths.ThreeLayersPair
+public import MusicConjectures.Paths.ThreeLayersPair2x10
+public import MusicConjectures.Paths.ThreeLayersPair2x12
+public import MusicConjectures.Paths.ThreeLayersPair2x14
+public import MusicConjectures.Paths.ThreeLayersPair2x2x6
+public import MusicConjectures.Paths.ThreeLayersPair3x3x3
+public import MusicConjectures.Paths.ThreeLayersPair3x9
+public import MusicConjectures.Paths.ThreeLayersPair5x5
 public import MusicConjectures.Paths.ThreeLayersSmall
+public import MusicConjectures.Paths.ThreeLayersUpTo28
 public import MusicConjectures.Paths.ZigzagRows
 public import MusicConjectures.Paths.OddRingRows
 public import MusicConjectures.Paths.LiftedWhole
