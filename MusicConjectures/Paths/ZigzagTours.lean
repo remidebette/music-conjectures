@@ -1218,13 +1218,14 @@ theorem isHamiltonDecomposableInto_of_zigzag_off [Fintype T] [DecidableEq T] {G 
     S₁ o₁ u₁ Z
 
 /-- **The same with one exchange more at the end.** The tours are an odd number, and the cycle `r`
-makes an exchange in the gap `g₀` at an edge whose ends are then passed in the same direction. -/
+makes an exchange in the gap `g₀` at an edge whose ends are then passed in the same direction. The
+others may have made theirs in that gap, elsewhere. -/
 theorem isHamiltonDecomposableInto_of_zigzag_late [Fintype T] [DecidableEq T] {G : SimpleGraph T}
     (hC : ∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G (C r))
     (hd : ∀ r r', r ≠ r' → Disjoint (C r) (C r')) (S : State C m ∅ e σ)
     (L : Level m ∅ s e σ c δ) {r : Fin 3} {lo hi : Fin 3 → ℕ} (evenlo : ∀ ρ, Even (lo ρ))
     (even : ∀ ρ, Even (hi ρ)) (lohi : ∀ ρ, lo ρ ≤ hi ρ) (two : 2 ≤ lo r) (le : ∀ ρ, hi ρ ≤ m)
-    {g₀ : ℕ} (hg₀ : 2 ≤ g₀) (gm : g₀ < m) (h₀ : ∀ i, e i g₀ = none)
+    {g₀ : ℕ} (hg₀ : 2 ≤ g₀) (gm : g₀ < m) (h₀ : e r g₀ = none)
     (he : ∀ ρ g, e ρ g ≠ none ∨ ρ = r ∧ g = g₀ ↔
       (g < lo ρ ∨ hi ρ ≤ g) ∧ g < m ∧ (ρ = r → 2 ≤ g))
     {k : ℕ} (k1 : 1 ≤ k)
@@ -1235,7 +1236,8 @@ theorem isHamiltonDecomposableInto_of_zigzag_late [Fintype T] [DecidableEq T] {G
       f t ≠ p ∧ f t ≠ q ∧ f (t + 1) ≠ p ∧ f (t + 1) ≠ q)
     (one : count (tree ok c δ f N).1 ≤ 1) (card : count c = 2 * k + 1)
     (last : ∀ ε : T → Bool, (∀ t, ε (t + s) = ε t) →
-      (∀ i g p q, e i g = some (p, q) → ε p ≠ ε q) → ∃ a b, (C r).Adj a b ∧ ε a = ε b) :
+      (∀ i g p q, e i g = some (p, q) → ε p ≠ ε q) → ∃ a b, (C r).Adj a b ∧ ε a = ε b ∧
+        ∀ i p q, e i g₀ = some (p, q) → a ≠ p ∧ a ≠ q ∧ b ≠ p ∧ b ≠ q) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
       (flat (⨆ r, C r) (m + 1) ⊔ steep (Equiv.addRight s) (m + 1)) 4 := by
   have none₀ : ∀ g, g < 2 → e r g = none := fun g h => by
@@ -1254,10 +1256,10 @@ theorem isHamiltonDecomposableInto_of_zigzag_late [Fintype T] [DecidableEq T] {G
       simp only [main, none₀ g (by omega : g < 2), ite_self])
     (fun t ht h i g p q hg h' => away t ht h i.1 g p q (by omega) (main_eq h').2) R (k := k)
     (by have := one_le_count (c := (tree ok c δ f N).1); omega)
-  obtain ⟨a, b, ab, eq⟩ := last (tree ok c δ f N).2 (tree_dir L.label L.dir) fun i g p q h =>
+  obtain ⟨a, b, ab, eq, far⟩ := last (tree ok c δ f N).2 (tree_dir L.label L.dir) fun i g p q h =>
     (tree_keep (i := 0) (Nat.zero_le _) (L.entry h)).2
-  have empty : ∀ i, e₁ i g₀ = none := fun i => by
-    rw [Z.high i g₀ hg₀]
+  have empty : e₁ (r, 0) g₀ = none := by
+    rw [Z.high _ g₀ hg₀]
     simp only [main, h₀, ite_self]
   have new : ∀ i' g' p' q', e₁ i' g' = some (p', q') → s(a, b) ≠ s(p', q') :=
     fun i' g' p' q' h k => by
@@ -1265,11 +1267,13 @@ theorem isHamiltonDecomposableInto_of_zigzag_late [Fintype T] [DecidableEq T] {G
       rcases Sym2.eq_iff.1 k with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       exacts [this eq, this eq.symm]
   have h2 : ∀ i : Fin 3 × ℕ, i ≠ (r, 0) → ∀ p' q', e₁ i g₀ = some (p', q') →
-      a ≠ p' ∧ a ≠ q' ∧ b ≠ p' ∧ b ≠ q' := fun i _ p' q' h => by rw [empty] at h; cases h
-  obtain ⟨w1, w2⟩ := S₁.whole_pair_of (empty (r, 0)) h2 gm.le
+      a ≠ p' ∧ a ≠ q' ∧ b ≠ p' ∧ b ≠ q' := fun i _ p' q' h => by
+    rw [Z.high _ g₀ hg₀] at h
+    exact far _ _ _ (main_eq h).2
+  obtain ⟨w1, w2⟩ := S₁.whole_pair_of empty h2 gm.le
   refine isHamiltonDecomposableInto_of_zig (e := LayerStages.put e r g₀ a b) hC hd evenlo even lohi
     two le (fun ρ g _ => ?_) (Or.inl fun i => ?_) k1 size R mono (fun j hj => (lt j hj).1)
-    (S₁.put_of (empty (r, 0)) h2 gm.le ab (by simp) fun g' p' q' _ h => new _ _ _ _ h)
+    (S₁.put_of empty h2 gm.le ab (by simp) fun g' p' q' _ h => new _ _ _ _ h)
     (L₁.neutral S₁ gm.le w1 w2 ab.ne eq (count_le_one.1 one)) (u₁.put new)
     ⟨fun i g hg => ?_, fun i g p q hg => ?_, fun i g hi hg => ?_⟩
   · rw [← he, LayerStages.put]

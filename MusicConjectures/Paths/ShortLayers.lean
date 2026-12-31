@@ -341,19 +341,22 @@ theorem isHamiltonDecomposableInto_of_paths_made {G : SimpleGraph T}
       by_contra k
       rw [free i g (by omega) (by omega)] at h
       cases h), h]
-  refine isHamiltonDecomposableInto_of_zigzag_late hC hd S₅ L₅ (r := r)
-    (lo := fun i => if i = r then 10 else 2) (hi := hi) (fun i => ?_) even (fun i => ?_) (by simp)
-    le (g₀ := 9) (by omega) (by omega) (fun i => ?_) (fun i g => ?_) k1
-    (Or.inr ⟨size, by simp, fun i => ?_⟩) R (ok := ok) (fun t _ ht i g p q hg h => ?_)
-    (count_le_one.2 (u₅ _ (fun _ _ => tree_label) fun a b => ?_)) (by omega)
-    fun ε h1 h2 => last ε h1 fun i g p q h => h2 i g p q (old i g p q h)
-  · split_ifs <;> decide
-  · have := h10 i
-    split_ifs <;> omega
-  · by_contra h
+  have empty : ∀ i, e₅ i 9 = none := fun i => by
+    by_contra h
     rcases (f₅ i 9).1 h with h | h
     · exact h (free i 9 (by omega) (by omega))
     · omega
+  refine isHamiltonDecomposableInto_of_zigzag_late hC hd S₅ L₅ (r := r)
+    (lo := fun i => if i = r then 10 else 2) (hi := hi) (fun i => ?_) even (fun i => ?_) (by simp)
+    le (g₀ := 9) (by omega) (by omega) (empty r) (fun i g => ?_) k1
+    (Or.inr ⟨size, by simp, fun i => ?_⟩) R (ok := ok) (fun t _ ht i g p q hg h => ?_)
+    (count_le_one.2 (u₅ _ (fun _ _ => tree_label) fun a b => ?_)) (by omega)
+    fun ε h1 h2 => by
+      obtain ⟨a, b, ab, hab⟩ := last ε h1 fun i g p q h => h2 i g p q (old i g p q h)
+      exact ⟨a, b, ab, hab, fun i p q h => by rw [empty] at h; cases h⟩
+  · split_ifs <;> decide
+  · have := h10 i
+    split_ifs <;> omega
   · rw [f₅, he]
     have := h10 i
     by_cases h : i = r

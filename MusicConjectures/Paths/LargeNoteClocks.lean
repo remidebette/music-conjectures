@@ -6,7 +6,7 @@ public import MusicConjectures.Paths.TourTable
 # Eight neighbours on every large note clock
 
 **`EightSteps.isHamiltonDecomposableInto_of_many_notes`**: `S` is a set of eight elements that
-generates a finite cyclic group of more than 1 800 elements, without 0 and with the opposite of
+generates a finite cyclic group of more than 1 593 elements, without 0 and with the opposite of
 each element. The graph splits into four Hamilton cycles. Nothing else is asked of the steps.
 
 A step `y` cuts the note clock into *classes*: two notes are in one class if their difference is a
@@ -43,10 +43,11 @@ If `a` has 54 classes or more, look at the three other steps modulo `a`.
 Where `M` or the last number of classes is small, two more tables of `TourTable.lean` say which
 theorem applies (`Four.of_table` and `Four.of_order_three`).
 
-The bound comes from the table for 53 classes or fewer. On 1 800 notes none of the theorems used
-here applies to the steps 30, 20, 140 and 9. The steps 20 and 9 generate the note clock, but they
-carry the two others from 1 810 notes on only (`Four.of_pair`). The three others leave 10 classes,
-and the step 9 has 9: there it would need at most 7, or 11 or more. On at most 100 notes
+The bound comes from the steps of order 3. On 1 593 notes none of the theorems used here applies to
+the steps 531, 59, 9 and 522. The step 531 has order 3, and 9 + 522 is a multiple of it. The step 59
+makes 59 tours over the 9 classes of the three others, which have 177 elements each: more tours than
+the theorems on layers take there (`Four.of_wide_true`, `Four.of_short`), and too few for
+`Four.of_up`. On at most 100 notes
 there is a finite check in `EightNeighboursClocks.lean`. Between the two, most choices of steps are
 in one of the theorems used here, but not all are known to be.
 
@@ -96,7 +97,7 @@ theorem of_far (h : Four S a b c d) (index : 54 ≤ ix a) (four : 4 * ix a ≤ N
     · exact h.of_many index b2 c2 d2 l l' k
 
 /-- From 14 to 26 layers, and at most 53 tours (`TourTable.lean`). -/
-theorem of_table (h : Four S a b c d) (large : 1800 < Nat.card A) {M : ℕ}
+theorem of_table (h : Four S a b c d) (large : 1593 < Nat.card A) {M : ℕ}
     (hM : (ix b).gcd ((ix c).gcd (ix d)) = M) (one : ix a ≠ 1) (h14 : 14 ≤ M) (h26 : M ≤ 26)
     (few : ix a ≤ 53) (parity : Odd (ix a) ∨ Even (ix b)) (kb : ix b ∣ 12 * M)
     (kc : ix c ∣ 12 * M) (kd : ix d ∣ 12 * M) : Goal S := by
@@ -118,7 +119,7 @@ theorem of_table (h : Four S a b c d) (large : 1800 < Nat.card A) {M : ℕ}
     exact h.of_short_true (size_le dvd large) hM (parity.imp_right Or.inl) (no kb) (no kc) (no kd) t
 
 /-- One step has `4 M` classes, two others `M`, `2 M` or `3 M`. -/
-theorem of_quarters (h : Four S a b c d) (large : 1800 < Nat.card A) {M : ℕ}
+theorem of_quarters (h : Four S a b c d) (large : 1593 < Nat.card A) {M : ℕ}
     (hb : ix b = 4 * M) (hc : ix c = M ∨ ix c = 2 * M ∨ ix c = 3 * M)
     (hd : ix d = M ∨ ix d = 3 * M) (ne : ix c ≠ 3 * M ∨ ix d ≠ 3 * M) (h14 : 14 ≤ M)
     (one : ix a ≠ 1) (le : ix a ≤ 4 * M) (order : 16 * M ≤ Nat.card A ∨ ix a ≤ 12) : Goal S := by
@@ -167,7 +168,7 @@ theorem of_quarters (h : Four S a b c d) (large : 1800 < Nat.card A) {M : ℕ}
 
 /-- The three other steps have `M` or `2 M` classes and leave `M ≥ 18`, and `a` has at most
 `2 M`. -/
-theorem of_twice (h : Four S a b c d) (large : 1800 < Nat.card A) {M : ℕ}
+theorem of_twice (h : Four S a b c d) (large : 1593 < Nat.card A) {M : ℕ}
     (hM : (ix b).gcd ((ix c).gcd (ix d)) = M) (one : ix a ≠ 1) (h18 : 18 ≤ M) (le : ix a ≤ 2 * M)
     (parity : Odd (ix a) ∨ Even (ix b)) (kb : ix b ∣ 2 * M) (kc : ix c ∣ 2 * M)
     (kd : ix d ∣ 2 * M) : Goal S := by
@@ -179,7 +180,7 @@ theorem of_twice (h : Four S a b c d) (large : 1800 < Nat.card A) {M : ℕ}
 
 /-- A second step has the same multiples as `a`, and a third step is a multiple of `a` or half of
 one. -/
-theorem of_three_in (h : Four S a b c d) (large : 1800 < Nat.card A) (index : 54 ≤ ix a)
+theorem of_three_in (h : Four S a b c d) (large : 1593 < Nat.card A) (index : 54 ≤ ix a)
     (hb : ix b = ix a) (lc : ix c ≤ ix a) (ld : ix d ≤ ix a) (one : ix d ≠ 1)
     (c2 : ix a ∣ 2 * ix c) : Goal S := by
   obtain ⟨k, hk⟩ := c2
@@ -212,7 +213,7 @@ theorem of_three_in (h : Four S a b c d) (large : 1800 < Nat.card A) (index : 54
     · exact h.last.of_side gM one (by omega) (by omega) (Or.inl odd)
 
 /-- `b` is half of a multiple of `a`, and no multiple of `a`. -/
-theorem of_half_in (h : Four S a b c d) (large : 1800 < Nat.card A) (index : 54 ≤ ix a)
+theorem of_half_in (h : Four S a b c d) (large : 1593 < Nat.card A) (index : 54 ≤ ix a)
     (lc : ix c ≤ ix a) (ld : ix d ≤ ix a) (one : ix d ≠ 1) (one' : ix c ≠ 1)
     (hb : ix a = 2 * ix b) (nc : ¬ ix a ∣ ix c) (nd : ¬ ix a ∣ ix d) : Goal S := by
   -- one of the two others is half of a multiple of `b`
@@ -280,7 +281,7 @@ theorem of_half_in (h : Four S a b c d) (large : 1800 < Nat.card A) (index : 54 
   · exact h.swap.of_half hb (by omega) size c2 d2
 
 /-- `c` and `d` are in one class modulo `a`, of order 4. -/
-theorem of_pair_four (h : Four S a b c d) (large : 1800 < Nat.card A) (index : 54 ≤ ix a)
+theorem of_pair_four (h : Four S a b c d) (large : 1593 < Nat.card A) (index : 54 ≤ ix a)
     (four : 4 * ix a ≤ Nat.card A) (lb : ix b ≤ ix a) (lc : ix c ≤ ix a) (ld : ix d ≤ ix a)
     (one : ix b ≠ 1) (cd : SameClass a c d) (e : ix a = 4 * (ix c).gcd (ix a)) : Goal S := by
   have f := e
@@ -341,7 +342,7 @@ theorem eq_or_eq_three_mul {x a : ℕ} (a0 : 0 < a) (h : x ∣ 3 * a) :
 
 set_option maxHeartbeats 400000 in
 /-- `a` has order 3, and `c` and `d` are in one class modulo `a`, or in opposite ones. -/
-theorem of_order_three (h : Four S a b c d) (large : 1800 < Nat.card A)
+theorem of_order_three (h : Four S a b c d) (large : 1593 < Nat.card A)
     (order : Nat.card A = 3 * ix a) (b1 : ix b ≠ 1) (c1 : ix c ≠ 1) (d1 : ix d ≠ 1)
     (cd : SameClass a c d) : Goal S := by
   obtain ⟨g, hg⟩ : ∃ g, (ix c).gcd (ix a) = g := ⟨_, rfl⟩
@@ -433,6 +434,11 @@ theorem of_order_three (h : Four S a b c d) (large : 1800 < Nat.card A)
   rcases Nat.lt_or_ge (Nat.card A) (29 * k) with small | size
   · rcases tb with e | e
     · obtain ⟨j, hj⟩ := ka
+      have ne : ¬ (j = 9 ∧ k = 60) := by
+        rintro ⟨rfl, rfl⟩
+        have g9 : g ∣ 9 := kg.symm.dvd_of_dvd_mul_left (hj ▸ ga)
+        have := Nat.le_of_dvd (by norm_num) g9
+        interval_cases g <;> revert g9 kg <;> decide
       refine h.swap.of_multiple (u := j) (by rw [hj, e, mul_comm]) ?_ (fun h' => ?_) (fun h' => ?_)
       · have hN : Nat.card A = k * (3 * j) := by rw [order, hj]; ring
         rw [hN, mul_comm 29] at small
@@ -499,7 +505,7 @@ theorem of_order_three (h : Four S a b c d) (large : 1800 < Nat.card A)
         (by rw [e]; exact t4.trans le) (by rw [e]; exact t5.imp_right (·.trans le))
 
 /-- Another step is a multiple of `a`. -/
-theorem of_dvd (h : Four S a b c d) (large : 1800 < Nat.card A) (index : 54 ≤ ix a)
+theorem of_dvd (h : Four S a b c d) (large : 1593 < Nat.card A) (index : 54 ≤ ix a)
     (lb : ix b ≤ ix a) (lc : ix c ≤ ix a) (ld : ix d ≤ ix a) (c1 : ix c ≠ 1) (d1 : ix d ≠ 1)
     (hb : ix a ∣ ix b) : Goal S := by
   have e : ix b = ix a := le_antisymm lb (Nat.le_of_dvd (ix_pos b) hb)
@@ -510,7 +516,7 @@ theorem of_dvd (h : Four S a b c d) (large : 1800 < Nat.card A) (index : 54 ≤ 
   exact h.of_twins e.symm (by omega) c2 d2
 
 /-- `a` has the most classes. -/
-theorem of_max (h : Four S a b c d) (large : 1800 < Nat.card A) (lb : ix b ≤ ix a)
+theorem of_max (h : Four S a b c d) (large : 1593 < Nat.card A) (lb : ix b ≤ ix a)
     (lc : ix c ≤ ix a) (ld : ix d ≤ ix a) : Goal S := by
   by_cases b1 : ix b = 1
   · exact h.swap.of_one b1
@@ -585,9 +591,9 @@ theorem of_max (h : Four S a b c d) (large : 1800 < Nat.card A) (lb : ix b ≤ i
 end Four
 
 /-- **Eight neighbours on a large note clock.** Eight steps that generate a cyclic group of more
-than 1 800 elements split its graph into four Hamilton cycles. -/
+than 1 593 elements split its graph into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_many_notes [Finite A] [IsAddCyclic A] {S : Finset A}
-    (large : 1800 < Nat.card A) (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
+    (large : 1593 < Nat.card A) (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
     (gen : AddSubgroup.closure (S : Set A) = ⊤) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
   obtain ⟨v, hv, st⟩ := exists_four_of_eight eight neg

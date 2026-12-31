@@ -17,8 +17,9 @@ elements only.
 * **`LayerStages.isHamiltonDecomposableInto_of_rounds_zigzag_group`**: a step `a` with `n` tours;
   six steps that generate a subgroup of `h` elements with `M` classes and split it into three
   Hamilton cycles. Let `G` be a number of gaps, 1 or more and at most `M - 3`, even if `M` is odd
-  and odd if `M` is even, with `3 G + 8 ≤ n` and `6 (n - 3 G) + 17 ≤ h`. Then the graph of all
-  eight splits into four, if `n` is odd, or if `M` is odd and one of the six is twice an element.
+  and odd if `M` is even, with `3 G + 8 ≤ n` and `6 (n - 3 G) + 17 ≤ h`; 11 is enough in place of
+  17 if `n - 3 G` is odd. Then the graph of all eight splits into four, if `n` is odd, or if `M` is
+  odd and one of the six is twice an element.
 
 Example: the steps 37, 74, 111 and 85 on 15 725 notes. The multiples of 85 have 85 classes, and the
 three other steps generate the multiples of 37, which are 425 notes with 37 classes. Neither
@@ -46,7 +47,9 @@ theorem isHamiltonDecomposableInto_of_rounds_zigzag {G : SimpleGraph T}
     (hC : ∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G (C r))
     (hd : ∀ r r', r ≠ r' → Disjoint (C r) (C r')) {n g : ℕ}
     (index : (AddSubgroup.zmultiples s).index = n) (g1 : 1 ≤ g) (room : g + 2 ≤ m)
-    (even : Even (m - g)) (many : 3 * g + 8 ≤ n) (size : 6 * n + 17 ≤ Fintype.card T + 18 * g)
+    (even : Even (m - g)) (many : 3 * g + 8 ≤ n)
+    (size : 6 * n + 17 ≤ Fintype.card T + 18 * g ∨
+      Odd (n - 3 * g) ∧ 6 * n + 11 ≤ Fintype.card T + 18 * g)
     (free : Odd (n - 3 * g) ∨
       ∀ ε : T → Bool, (∀ t, ε (t + s) = ε t) → ∃ r a b, (C r).Adj a b ∧ ε a = ε b) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
@@ -62,7 +65,8 @@ theorem isHamiltonDecomposableInto_of_rounds_zigzag {G : SimpleGraph T}
   have L₀ := Level.start (ι := Fin 3) (m := m) hs fun t t' => (cls t t').1
   rcases Nat.even_or_odd (n - 3 * g) with ev | ⟨k, hk⟩
   swap
-  · obtain ⟨e₁, σ₁, c₁, δ₁, S₁, L₁, k₁, f₁, -⟩ := L₀.rounds deg conn g (g := m - g) S₀ (by omega)
+  · have size : 6 * n + 11 ≤ Fintype.card T + 18 * g := size.elim (by omega) And.right
+    obtain ⟨e₁, σ₁, c₁, δ₁, S₁, L₁, k₁, f₁, -⟩ := L₀.rounds deg conn g (g := m - g) S₀ (by omega)
       (fun _ _ _ => rfl) (by rw [Fintype.card_fin]; omega)
     rw [Fintype.card_fin] at k₁
     refine isHamiltonDecomposableInto_of_zigzag hC hd S₁ L₁ (hi := fun _ => m - g)
@@ -71,6 +75,7 @@ theorem isHamiltonDecomposableInto_of_rounds_zigzag {G : SimpleGraph T}
     rw [f₁]
     simp only [ne_eq, not_true_eq_false, false_or]
     omega
+  have size := size.resolve_right fun h => Nat.not_even_iff_odd.2 h.1 ev
   obtain ⟨k, hk⟩ := ev
   have free := free.resolve_left (Nat.not_odd_iff_even.2 ⟨k, hk⟩)
   have same : ∀ ε : T → Bool, (∀ t, ε (t + s) = ε t) → ∀ t t', l t = l t' → ε t = ε t' := by
@@ -130,7 +135,9 @@ theorem isHamiltonDecomposableInto_of_rounds_zigzag_group {A : Type u} [AddCommG
     {a : A} {L : Set A} {H : AddSubgroup A} (h0 : 0 ∉ L) (hH : AddSubgroup.closure L = H)
     (hg : AddSubgroup.closure (insert a L) = ⊤) {g : ℕ} (g1 : 1 ≤ g) (room : g + 3 ≤ H.index)
     (odd : Odd (H.index - g)) (many : 3 * g + 8 ≤ (AddSubgroup.zmultiples a).index)
-    (size : 6 * (AddSubgroup.zmultiples a).index + 17 ≤ Nat.card H + 18 * g)
+    (size : 6 * (AddSubgroup.zmultiples a).index + 17 ≤ Nat.card H + 18 * g ∨
+      Odd ((AddSubgroup.zmultiples a).index - 3 * g) ∧
+        6 * (AddSubgroup.zmultiples a).index + 11 ≤ Nat.card H + 18 * g)
     (par : Odd (AddSubgroup.zmultiples a).index ∨ Odd H.index ∧ ∃ x, x + x ∈ L)
     (three : PaperLib.SimpleGraph.IsHamiltonDecomposableInto
       (circulantGraph {t : H | (t : A) ∈ L}) 3) :
