@@ -155,17 +155,17 @@ theorem linked_rotate {D : SimpleGraph V} {l : List V} (hl : IsHamPath D l) (hj 
 stretches `X`, `Y`. The first edge joins the head of `X` and the last note of `Y`, the second one the
 last note of `X` and the head of `Y`. -/
 theorem IsRow.exists_cut (hB : IsBoard C) {l : List V} (hl : IsRow C l) (t : T) :
-    ∃ X Y m m', IsHamPath (edges C) (X ++ Y) ∧ Linked (edges C) l (X ++ Y) ∧
+    ∃ X Y m m', IsHamPath (edges C) (X ++ Y) ∧ l ~r X ++ Y ∧
       X.head? = some (C t m false) ∧ Y.getLast? = some (C t (!m) false) ∧
       X.getLast? = some (C t m' true) ∧ Y.head? = some (C t (!m') true) := by
   have hD := hl.isLoop hB
   have h3 := hD.three_le hl.1
   -- open the row at the first edge
-  obtain ⟨l', m, h1, h2, h4, h5⟩ : ∃ l' m, IsHamPath (edges C) l' ∧ Linked (edges C) l l' ∧
+  obtain ⟨l', m, h1, h2, h4, h5⟩ : ∃ l' m, IsHamPath (edges C) l' ∧ l ~r l' ∧
       l'.head? = some (C t m false) ∧ l'.getLast? = some (C t (!m) false) := by
     obtain ⟨k, hk⟩ := exists_rotate_getLast (hl.1.2.1 (C t true false))
     obtain ⟨r1, r2⟩ := hl.1.rotate hl.2 (by omega) k
-    have r3 := linked_rotate hl.1 hl.2 k
+    have r3 : l ~r l.rotate k := ⟨k, rfl⟩
     have r4 : 3 ≤ (l.rotate k).length := by rw [length_rotate]; exact h3
     generalize l.rotate k = l₁ at *
     obtain ⟨x, y, hx, hy, hxy⟩ := id r2
@@ -185,7 +185,7 @@ theorem IsRow.exists_cut (hB : IsBoard C) {l : List V} (hl : IsRow C l) (t : T) 
     · exact ⟨_, false, r1, r3, by rw [hx, ← h]; rfl, by simp⟩
     · refine ⟨[C t true false] ++ (Z ++ [p]), true, ?_⟩
       have := linked_rot (U := Z ++ [p]) (W := [C t true false]) r1 hx hy hxy
-      exact ⟨this.isHamPath r1, r3.trans this, by simp, by
+      exact ⟨this.isHamPath r1, r3.trans isRotated_append, by simp, by
         rw [getLast?_append]; simp [← h]⟩
   -- the second edge is inside
   have h6 := h1.2.1 (C t false true)
@@ -293,9 +293,58 @@ theorem IsRow.exists_sides [DecidableEq T] (hB : IsBoard C) {l : List V} (hl : I
       have e : C u false k ∈ X t ↔ C u true k ∈ X t := ⟨this false k, this true k⟩
       by_cases h : C u true k ∈ X t <;> simp [e, h, hu, add_self]
 
-theorem apart {q : Bool → Bool → Prop} {m m' : Bool} (h1 : q m false) (h2 : ¬q (!m) false)
+private theorem apart {q : Bool → Bool → Prop} {m m' : Bool} (h1 : q m false) (h2 : ¬q (!m) false)
     (h3 : q m' true) (h4 : ¬q (!m') true) (i k : Bool) (h : q i k) (h' : q (!i) k) : False := by
   cases i <;> cases k <;> cases m <;> cases m' <;> simp_all
+
+/-- A tile is free exactly when its two edges are passed the same way. -/
+theorem alt_cut [DecidableEq T] (hB : IsBoard C) (hD : IsLoop (edges C)) {S : T → V → ZMod 2}
+    (hS : Sides C S) {X Y : List V} {t : T} {m m' : Bool} (h1 : IsHamPath (edges C) (X ++ Y))
+    (h3 : X.head? = some (C t m false)) (h4 : Y.getLast? = some (C t (!m) false))
+    (h5 : X.getLast? = some (C t m' true)) (h6 : Y.head? = some (C t (!m') true)) :
+    alt C S t t = 1 ↔ m' = !m := by
+  classical
+  have hdis : ∀ v, v ∈ X → v ∈ Y → False := fun v h h' => (nodup_append.mp h1.1).2.2 v h v h' rfl
+  have b1 := mem_of_head? h3
+  have b2 := mem_of_getLast? h5
+  have b3 : C t (!m) false ∉ X := fun h => hdis _ h (mem_of_getLast? h4)
+  have b4 : C t (!m') true ∉ X := fun h => hdis _ h (mem_of_head? h6)
+  have tX := apart (q := fun i k => C t i k ∈ X) b1 b3 b2 b4
+  have key := hS.one (fun v => S t v + if v ∈ X then 1 else 0) fun u k => by
+    refine eq_of_add ?_
+    have h7 := hS.side t u k
+    by_cases hu : u = t
+    · subst hu
+      rw [ite_eq_left rfl] at h7
+      have a1 := tX false k
+      have a2 : C u false k ∈ X ∨ C u true k ∈ X := by
+        cases k <;> cases m <;> cases m' <;> simp [b1, b2]
+      by_cases e1 : C u false k ∈ X <;> by_cases e2 : C u true k ∈ X
+      · exact (a1 e1 e2).elim
+      · simp only [e1, e2, ite_true, ite_false]; grind
+      · simp only [e1, e2, ite_true, ite_false]; grind
+      · exact (a2.elim e1 e2).elim
+    · rw [ite_eq_right hu] at h7
+      have e := mem_cut hB hD h1 h3 h4 h5 h6 hu
+      have e : C u false k ∈ X ↔ C u true k ∈ X := ⟨e false k, e true k⟩
+      simp only [e]
+      by_cases h : C u true k ∈ X <;> simp only [h, ite_true, ite_false] <;> grind
+  have h8 : S t (C t m false) + S t (C t m true) = alt C S t t := by
+    cases m
+    · rfl
+    · exact hS.alt_true t t
+  have h9 := key (C t m false) (C t m true)
+  simp only [b1, ite_true] at h9
+  by_cases hmm : m' = m
+  · subst hmm
+    simp only [b2, ite_true] at h9
+    have : alt C S t t = 0 := by grind
+    simp [this]
+  · obtain rfl : m' = !m := by cases m <;> cases m' <;> simp_all
+    rw [Bool.not_not] at b4
+    simp only [b4, ite_false] at h9
+    simp only [iff_true]
+    grind
 
 /-- **A turn of a free tile is a link**: one backbite, between two openings of the closed rows. -/
 theorem IsRow.linked_turn [DecidableEq T] (hB : IsBoard C) {S : T → V → ZMod 2} (hS : Sides C S)
@@ -323,40 +372,7 @@ theorem IsRow.linked_turn [DecidableEq T] (hB : IsBoard C) {S : T → V → ZMod
   have tY := apart (q := fun i k => C t i k ∈ Y) (m := !m) (m' := !m') (mem_of_getLast? h4)
     (fun h => hdis _ (mem_of_head? h3) (by simpa using h)) (mem_of_head? h6)
     fun h => hdis _ (mem_of_getLast? h5) (by simpa using h)
-  -- the tile is free: its edges are read the same way
-  obtain rfl : m' = !m := by
-    by_contra hmm
-    obtain rfl : m' = m := by cases m <;> cases m' <;> simp_all
-    classical
-    have key := hS.one (fun v => S t v + if v ∈ X then 1 else 0) fun u k => by
-      refine eq_of_add ?_
-      have h7 := hS.side t u k
-      by_cases hu : u = t
-      · subst hu
-        rw [ite_eq_left rfl] at h7
-        have a1 := tX false k
-        have a2 : C u false k ∈ X ∨ C u true k ∈ X := by
-          have b1 := mem_of_head? h3
-          have b2 := mem_of_getLast? h5
-          cases k <;> cases m' <;> simp [b1, b2]
-        by_cases e1 : C u false k ∈ X <;> by_cases e2 : C u true k ∈ X
-        · exact (a1 e1 e2).elim
-        · simp only [e1, e2, ite_true, ite_false]; grind
-        · simp only [e1, e2, ite_true, ite_false]; grind
-        · exact (a2.elim e1 e2).elim
-      · rw [ite_eq_right hu] at h7
-        have e := mem_cut hB hD h1 h3 h4 h5 h6 hu
-        have e : C u false k ∈ X ↔ C u true k ∈ X := ⟨e false k, e true k⟩
-        simp only [e]
-        by_cases h : C u true k ∈ X <;> simp only [h, ite_true, ite_false] <;> grind
-    have := key (C t m' false) (C t m' true)
-    simp only [mem_of_head? h3, mem_of_getLast? h5, ite_true] at this
-    have h8 : S t (C t m' false) + S t (C t m' true) = alt C S t t := by
-      cases m'
-      · rfl
-      · exact hS.alt_true t t
-    rw [ht, add_right_cancel this, add_self] at h8
-    exact zero_ne_one h8
+  obtain rfl := (alt_cut hB hD hS h1 h3 h4 h5 h6).mp ht
   rw [Bool.not_not] at h6
   have hadj : (edges (act (single t) C)).Adj (C t m false) (C t m true) := by
     simpa only [act_single_self, Bool.not_false] using hB'.adj t false m
@@ -375,7 +391,10 @@ theorem IsRow.linked_turn [DecidableEq T] (hB : IsBoard C) {S : T → V → ZMod
   · rw [head?_append, head?_reverse, h5]; rfl
   · rw [getLast?_append, h4]; rfl
   · have h9 : Linked G l (X ++ Y) := by
-      simpa using h2.map (f := id) fun _ _ h => hG h
+      obtain ⟨k, hk⟩ := h2
+      have := (linked_rotate hl.1 hl.2 k).map (f := id) fun _ _ h => hG h
+      rw [List.map_id, List.map_id, hk] at this
+      exact this
     exact h9.trans (linked_front h3 h6 (hG' hadj))
 
 /-- Two settled closed rows along the same edges are linked. -/
