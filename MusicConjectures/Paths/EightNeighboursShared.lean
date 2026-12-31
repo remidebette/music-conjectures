@@ -578,47 +578,44 @@ theorem isHamiltonDecomposableInto_of_shortLayers [Finite A] [IsAddCyclic A] [De
     · exact h ⟨x, h1, h2, h3, Or.inr (Or.inl (by rwa [e', sub_neg_eq_add] at h'))⟩
     · exact h ⟨x, h1, h2, h3, Or.inr (Or.inr ⟨x', g1, g2, g3, Ne.symm e, e', h'⟩)⟩
 
-/-- `y` **has short layers that** `b` **fills alone**: `y` has an even number of classes, 16 or
-more, `b` is another step, and the multiples of `b` are the subgroup that the four steps other than
-`y`, `b` and their opposites generate. This subgroup has 65 elements or more and 5 classes or more,
+/-- `y` **has short layers that** `b` **fills alone**: `b` is another step, and its multiples are the
+subgroup that the four steps other than `y`, `b` and their opposites generate. The step `y` has 21
+classes or more, or 15 or more if that subgroup has an odd number of them. The subgroup has 65 elements or more and 5 classes or more,
 or 29 elements or more and 11 classes or more. -/
-def ShortLayersWrap [DecidableEq A] (S : Finset A) (y b : A) : Prop :=
-  b ≠ y ∧ b ≠ -y ∧ Even (AddSubgroup.zmultiples y).index ∧
-    16 ≤ (AddSubgroup.zmultiples y).index ∧
+def FilledShortLayers [DecidableEq A] (S : Finset A) (y b : A) : Prop :=
+  b ≠ y ∧ b ≠ -y ∧ (21 ≤ (AddSubgroup.zmultiples y).index ∨
+    15 ≤ (AddSubgroup.zmultiples y).index ∧ Odd (AddSubgroup.zmultiples b).index) ∧
       AddSubgroup.zmultiples b =
         AddSubgroup.closure (((S \ {y, -y}) \ {b, -b} : Finset A) : Set A) ∧
           (65 ≤ Nat.card (AddSubgroup.zmultiples b) ∧ 5 ≤ (AddSubgroup.zmultiples b).index ∨
             29 ≤ Nat.card (AddSubgroup.zmultiples b) ∧ 11 ≤ (AddSubgroup.zmultiples b).index)
 
-/-- **Eight neighbours on a note clock, a step with short layers that another one fills alone**, and
-the only one with an even number of classes. This gives the four cycles if twice each other step is
+/-- **Eight neighbours on a note clock, a step with short layers that another one fills alone.** This gives the four cycles if twice each other step is
 no multiple of `y`, and the two last steps are neither in one class nor in opposite ones. The step
 `b` may be in the class of one of them. -/
-theorem isHamiltonDecomposableInto_of_shortLayersWrap [Finite A] [IsAddCyclic A] [DecidableEq A]
+theorem isHamiltonDecomposableInto_of_filledShortLayers [Finite A] [IsAddCyclic A] [DecidableEq A]
     {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
     (gen : AddSubgroup.closure (S : Set A) = ⊤) {y b : A} (hy : y ∈ S) (hb : b ∈ S)
-    (short : ShortLayersWrap S y b)
+    (short : FilledShortLayers S y b)
     (twice : ∀ x ∈ S, x ≠ y → x ≠ -y → x + x ∉ AddSubgroup.zmultiples y)
     (apart : ∀ x ∈ (S \ {y, -y}) \ {b, -b}, ∀ x' ∈ (S \ {y, -y}) \ {b, -b}, x' ≠ x → x' ≠ -x →
       x - x' ∉ AddSubgroup.zmultiples y) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
-  obtain ⟨ne, ne', even, n16, eq, size⟩ := short
+  obtain ⟨ne, ne', many, eq, size⟩ := short
   have own := add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg
   obtain ⟨card, zeroL, negL, graph⟩ := rest_two eight zero neg own hy hb ne ne'
   rw [graph]
   set L := (S \ {y, -y}) \ {b, -b} with hL
   have genL : AddSubgroup.closure (insert y (insert b (L : Set A))) = ⊤ :=
     closure_insert_two gen y b
-  have odd : Odd (AddSubgroup.zmultiples b).index :=
-    (odd_or_odd_index genL eq).resolve_left (Nat.not_odd_iff_even.2 even)
   have twice' : ∀ x ∈ L, x + x ∉ AddSubgroup.zmultiples y := fun x hx => by
     simp only [hL, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or] at hx
     exact twice x hx.1.1 hx.1.2.1 hx.1.2.2
   obtain ⟨C, hC⟩ := isHamiltonDecomposableInto_iff.1
     (isHamiltonDecomposableInto_closure two_ne_zero (by omega) card zeroL negL)
-  refine LayerStages.isHamiltonDecomposableInto_of_short_layers_wrap_group
-    (fun h => zeroL (Finset.mem_coe.1 h)) rfl eq ⟨by simp [hL], by simp [hL]⟩ genL even n16
-    (eq ▸ odd) (eq ▸ size) (twice b hb ne ne') hC fun r v x x' hx hx' e => ?_
+  refine LayerStages.isHamiltonDecomposableInto_of_filled_short_layers_group
+    (fun h => zeroL (Finset.mem_coe.1 h)) rfl eq ⟨by simp [hL], by simp [hL]⟩ genL
+    (eq ▸ odd_or_odd_index genL eq) (eq ▸ many) (eq ▸ size) (twice b hb ne ne') hC fun r v x x' hx hx' e => ?_
   have adj : ∀ {t}, (C r).Adj v t → ((v - t : AddSubgroup.closure (L : Set A)) : A) ∈ L :=
     fun {t} h => by
       have := ((isHamiltonDecomposition_iff.1 hC).1 r).le h
@@ -640,8 +637,8 @@ theorem isHamiltonDecomposableInto_of_shortLayersWrap [Finite A] [IsAddCyclic A]
     exact twice' _ h2 h
   · exact apart _ h2 _ h1 (fun k' => e (sub_right_injective (Subtype.ext k'))) k h
 
-/-- **Eight neighbours on a note clock, three steps with the same multiples.** The step `a` has an
-even number of classes, 16 or more; each of the three others generates alone the same subgroup, with
+/-- **Eight neighbours on a note clock, three steps with the same multiples.** The step `a` has 21
+classes or more, or 15 or more if the others have an odd number of them; each of the three others generates alone the same subgroup, with
 65 elements or more and 5 classes or more, or 29 elements or more and 11 classes or more; and twice
 each of them is no multiple of `a`. Two of them, or all, may be in one class modulo `a`. -/
 theorem isHamiltonDecomposableInto_of_three_fill [Finite A] [IsAddCyclic A] [DecidableEq A]
@@ -651,7 +648,8 @@ theorem isHamiltonDecomposableInto_of_three_fill [Finite A] [IsAddCyclic A] [Dec
     (gen : AddSubgroup.closure {a, b, c, d} = ⊤)
     (hbc : AddSubgroup.zmultiples c = AddSubgroup.zmultiples b)
     (hbd : AddSubgroup.zmultiples d = AddSubgroup.zmultiples b)
-    (even : Even (AddSubgroup.zmultiples a).index) (n16 : 16 ≤ (AddSubgroup.zmultiples a).index)
+    (many : 21 ≤ (AddSubgroup.zmultiples a).index ∨
+      15 ≤ (AddSubgroup.zmultiples a).index ∧ Odd (AddSubgroup.zmultiples b).index)
     (size : 65 ≤ Nat.card (AddSubgroup.zmultiples b) ∧ 5 ≤ (AddSubgroup.zmultiples b).index ∨
       29 ≤ Nat.card (AddSubgroup.zmultiples b) ∧ 11 ≤ (AddSubgroup.zmultiples b).index)
     (b2 : b + b ∉ AddSubgroup.zmultiples a) (c2 : c + c ∉ AddSubgroup.zmultiples a)
@@ -667,7 +665,7 @@ theorem isHamiltonDecomposableInto_of_three_fill [Finite A] [IsAddCyclic A] [Dec
     · rw [AddSubgroup.closure_le, Set.insert_subset_iff, Set.singleton_subset_iff]
       exact ⟨hbc ▸ AddSubgroup.mem_zmultiples c, hbd ▸ AddSubgroup.mem_zmultiples d⟩
   exact LayerStages.isHamiltonDecomposableInto_of_three_fill rfl hbc hbd (n bc) (n bd) (n cd) gen
-    even n16 ((odd_or_odd_index gen eq).resolve_left (Nat.not_odd_iff_even.2 even)) size b2 c2 d2
+    (odd_or_odd_index gen eq) many size b2 c2 d2
 
 /-- **Eight neighbours on a note clock, an even number of tours and an odd number of layers**, 3 or
 more. The six steps other than `y` and `-y` are no multiples of `y`, one of them is twice an

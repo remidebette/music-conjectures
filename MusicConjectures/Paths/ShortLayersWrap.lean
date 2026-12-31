@@ -125,15 +125,16 @@ theorem isHamiltonDecomposableInto_of_short_layers_wrap {G : SimpleGraph T}
 
 end short
 
-/-- **Short layers and only one step with an even number of tours**, from the layers to the group.
-The steps `L` split `H` into the cycles `C 0` and `C 1`. On each of them, the two neighbours of a
-place are on two other tours of `a`. See the head of the file. -/
-theorem isHamiltonDecomposableInto_of_short_layers_wrap_group {A : Type u} [AddCommGroup A]
+/-- **Short layers that one step fills alone**, from the layers to the group. The steps `L` split `H`
+into the cycles `C 0` and `C 1`. On each of them, the two neighbours of a place are on two other
+tours of `a`. See the head of the file. -/
+theorem isHamiltonDecomposableInto_of_filled_short_layers_group {A : Type u} [AddCommGroup A]
     [Finite A] {a b : A} {L : Set A} {H : AddSubgroup A} (h0 : 0 ∉ L)
     (hH : AddSubgroup.closure L = H) (hb : AddSubgroup.zmultiples b = H) (hbL : b ∉ L ∧ -b ∉ L)
     (hg : AddSubgroup.closure (insert a (insert b L)) = ⊤)
-    (evenn : Even (AddSubgroup.zmultiples a).index) (n16 : 16 ≤ (AddSubgroup.zmultiples a).index)
-    (odd : Odd H.index)
+    (odd : Odd (AddSubgroup.zmultiples a).index ∨ Odd H.index)
+    (many : 21 ≤ (AddSubgroup.zmultiples a).index ∨
+      15 ≤ (AddSubgroup.zmultiples a).index ∧ Odd H.index)
     (size : 65 ≤ Nat.card H ∧ 5 ≤ H.index ∨ 29 ≤ Nat.card H ∧ 11 ≤ H.index)
     (twice : b + b ∉ AddSubgroup.zmultiples a) {C : Fin 2 → SimpleGraph H}
     (hC : PaperLib.SimpleGraph.IsHamiltonDecomposition (circulantGraph {t : H | (t : A) ∈ L}) C)
@@ -144,18 +145,11 @@ theorem isHamiltonDecomposableInto_of_short_layers_wrap_group {A : Type u} [AddC
   classical
   have := Fintype.ofFinite H
   refine isHamiltonDecomposableInto_of_filled_group h0 hH hb hbL hg (by omega) (by omega) hC
-    fun m s b' D hm index hs top D0 D1 hD hd => ?_
+    fun m s b' D hm index hs hb' top D0 D1 hD hd => ?_
   have low : ∀ {x : H}, x ∈ AddSubgroup.zmultiples s → (x : A) ∈ AddSubgroup.zmultiples a := by
     rintro _ ⟨k, rfl⟩
     exact zsmul_mem hs k
-  -- twice `b'` is no multiple of `s`, since `b` is a multiple of `b'`
-  have b2 : b' + b' ∉ AddSubgroup.zmultiples s := fun h => twice (by
-    have bH : b ∈ H := hb ▸ AddSubgroup.mem_zmultiples b
-    obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.1 (top.ge (AddSubgroup.mem_top ⟨b, bH⟩))
-    have e : b + b = k • ((b' + b' : H) : A) := by
-      rw [← AddSubgroup.coe_zsmul, smul_add, hk]
-      rfl
-    exact e ▸ zsmul_mem (low h) k)
+  have b2 : b' + b' ∉ AddSubgroup.zmultiples s := fun h => twice (by simpa [hb'] using low h)
   have b1 : b' ∉ AddSubgroup.zmultiples s := fun h => b2 (add_mem h h)
   have far' : ∀ r v x y, (D r).Adj v x → (D r).Adj v y → x ≠ y →
       v - x ∉ AddSubgroup.zmultiples s ∧ v - y ∉ AddSubgroup.zmultiples s ∧
@@ -186,12 +180,48 @@ theorem isHamiltonDecomposableInto_of_short_layers_wrap_group {A : Type u} [AddC
       obtain ⟨h1, h2⟩ := far r v x y hx hy ne
       exact ⟨fun h => h1 (low h), fun h => (far r v y x hy hx ne.symm).1 (low h),
         fun h => h2 (low h)⟩
+  rw [hm, odd_even_succ.1] at odd many
+  rcases Nat.even_or_odd (AddSubgroup.zmultiples a).index with evenn | oddn
+  · -- one exchange more, in the last gap
+    have evenm := odd.resolve_left (Nat.not_odd_iff_even.2 evenn)
+    rw [Nat.card_eq_fintype_card, hm] at size
+    have n16 : 16 ≤ (AddSubgroup.zmultiples a).index := by
+      obtain ⟨k, hk⟩ := evenn
+      omega
+    have key := isHamiltonDecomposableInto_of_short_layers_wrap (C := fun r => D (Equiv.swap 0 1 r))
+      (fun r => hD _) (fun r r' h => hd _ _ fun k => h ((Equiv.swap 0 1).injective k)) index evenn
+      n16 evenm (by omega) (fun r => far' _) top (by simpa using D0)
+    rwa [(Equiv.swap (0 : Fin 3) 1).iSup_comp (g := D)] at key
+  -- the tour of `b` has no colouring of the tours of `a` with two colours, since they are odd
+  have free : ∀ ε : H → Bool, (∀ t, ε (t + s) = ε t) → ∃ r x y, (D r).Adj x y ∧ ε x = ε y := by
+    intro ε hε
+    by_contra no
+    push Not at no
+    have b0 : b' ≠ 0 := fun h => b1 (h ▸ zero_mem _)
+    refine not_forall_flip (L := {b}) (H := H) (by rw [← AddSubgroup.zmultiples_eq_closure, hb])
+      (fun h => ?_) (Or.inl (index ▸ oddn)) hε fun d hd t => ?_
+    · rw [h, AddSubgroup.card_bot] at size
+      omega
+    · obtain rfl : d = b' := Subtype.ext (by rw [hb']; exact hd)
+      refine Bool.eq_not.2 (no 0 _ _ ?_).symm
+      rw [D0, circulantGraph_adj]
+      exact ⟨by simpa using b0, by simp⟩
   rw [Nat.card_eq_fintype_card, hm] at size
-  rw [hm, odd_even_succ.1] at odd
-  have key := isHamiltonDecomposableInto_of_short_layers_wrap (C := fun r => D (Equiv.swap 0 1 r))
-    (fun r => hD _) (fun r r' h => hd _ _ fun k => h ((Equiv.swap 0 1).injective k)) index evenn
-    n16 odd (by omega) (fun r => far' _) top (by simpa using D0)
-  rwa [(Equiv.swap (0 : Fin 3) 1).iSup_comp (g := D)] at key
+  rcases Nat.even_or_odd m with evenm | oddm
+  · rcases size with ⟨long, m5⟩ | ⟨long, m11⟩
+    · exact isHamiltonDecomposableInto_of_five_layers hD hd index long
+        (Or.inl ⟨oddn, evenm, by omega, by omega⟩) far' (Or.inl ⟨oddn, evenm⟩)
+    · exact isHamiltonDecomposableInto_of_short_layers hD hd index oddn (by omega) evenm (by omega)
+        long far'
+  · have n21 : 21 ≤ (AddSubgroup.zmultiples a).index :=
+      many.resolve_right fun h => Nat.not_even_iff_odd.2 oddm h.2
+    have m0 := oddm
+    obtain ⟨k, hk⟩ := m0
+    rcases size with ⟨long, m5⟩ | ⟨long, m11⟩
+    · exact isHamiltonDecomposableInto_of_five_layers hD hd index long
+        (Or.inr (Or.inr ⟨oddn, oddm, n21, by omega⟩)) far' (Or.inr free)
+    · exact isHamiltonDecomposableInto_of_short_layers_even hD hd index long
+        (Or.inl ⟨oddn, oddm, n21, by omega⟩) far' free
 
 /-- Two steps that each generate the group, neither equal nor opposite: their tours are two
 Hamilton cycles that split the graph. -/
@@ -235,15 +265,15 @@ theorem isHamiltonDecomposition_pair {H : Type*} [AddCommGroup H] [Finite H] {c 
     rw [iSup_adj, Fin.exists_fin_two, adj]
     rfl
 
-/-- **Short layers, three steps that each fill them alone**, and only `a` with an even number of
-tours: 16 or more. The three steps may be in one class modulo `a`. -/
+/-- **Short layers, three steps that each fill them alone**. The three steps may be in one class modulo `a`. -/
 theorem isHamiltonDecomposableInto_of_three_fill {A : Type u} [AddCommGroup A] [Finite A]
     {a b c d : A} {H : AddSubgroup A} (hb : AddSubgroup.zmultiples b = H)
     (hc : AddSubgroup.zmultiples c = H) (hd : AddSubgroup.zmultiples d = H)
     (bc : b ≠ c ∧ b ≠ -c) (bd : b ≠ d ∧ b ≠ -d) (cd : c ≠ d ∧ c ≠ -d)
     (hg : AddSubgroup.closure {a, b, c, d} = ⊤)
-    (evenn : Even (AddSubgroup.zmultiples a).index) (n16 : 16 ≤ (AddSubgroup.zmultiples a).index)
-    (odd : Odd H.index)
+    (odd : Odd (AddSubgroup.zmultiples a).index ∨ Odd H.index)
+    (many : 21 ≤ (AddSubgroup.zmultiples a).index ∨
+      15 ≤ (AddSubgroup.zmultiples a).index ∧ Odd H.index)
     (size : 65 ≤ Nat.card H ∧ 5 ≤ H.index ∨ 29 ≤ Nat.card H ∧ 11 ≤ H.index)
     (b2 : b + b ∉ AddSubgroup.zmultiples a) (c2 : c + c ∉ AddSubgroup.zmultiples a)
     (d2 : d + d ∉ AddSubgroup.zmultiples a) :
@@ -283,8 +313,8 @@ theorem isHamiltonDecomposableInto_of_three_fill {A : Type u} [AddCommGroup A] [
       rw [show v - x - (v + x) = -(x + x) by abel, AddSubgroup.coe_neg, neg_mem_iff]
       exact x2
     · exact absurd rfl ne
-  refine isHamiltonDecomposableInto_of_short_layers_wrap_group (by simp [z c2, z d2]) ?_ hb ?_ hg
-    evenn n16 odd size b2 dec (Fin.forall_fin_two.2 ⟨far c2, far d2⟩)
+  refine isHamiltonDecomposableInto_of_filled_short_layers_group (by simp [z c2, z d2]) ?_ hb ?_ hg
+    odd many size b2 dec (Fin.forall_fin_two.2 ⟨far c2, far d2⟩)
   · refine le_antisymm ?_ (hc ▸ ?_)
     · rw [AddSubgroup.closure_le, Set.insert_subset_iff, Set.singleton_subset_iff]
       exact ⟨mc, md⟩

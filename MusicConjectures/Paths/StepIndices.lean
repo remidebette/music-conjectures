@@ -665,9 +665,9 @@ theorem of_fillsLong (h : Four S a b c d) (h3 : 3 ≤ ix a) (hb : (ix c).gcd (ix
   rw [h.closure_rest_two]
   refine le_antisymm (le_iff_index_dvd.2 ?_) (le_iff_index_dvd.2 ?_) <;> rw [index_pair, hb]
 
-/-- `a` has an even number of classes, and `b` fills its short layers alone (`ShortLayersWrap`). The
+/-- The step `b` fills the short layers of `a` alone (`FilledShortLayers`). The
 steps `c` and `d` are in different classes modulo `a`, or fill the layers alone too. -/
-theorem of_wrap (h : Four S a b c d) (even : Even (ix a)) (n16 : 16 ≤ ix a)
+theorem of_filled (h : Four S a b c d) (many : 21 ≤ ix a ∨ 15 ≤ ix a ∧ Odd (ix b))
     (hb : (ix c).gcd (ix d) = ix b)
     (size : 65 * ix b ≤ Nat.card A ∧ 5 ≤ ix b ∨ 29 * ix b ≤ Nat.card A ∧ 11 ≤ ix b)
     (b2 : ¬ ix a ∣ 2 * ix b) (c2 : ¬ ix a ∣ 2 * ix c) (d2 : ¬ ix a ∣ 2 * ix d)
@@ -683,7 +683,7 @@ theorem of_wrap (h : Four S a b c d) (even : Even (ix a)) (n16 : 16 ≤ ix a)
   · have eq : ∀ {x : A}, ix x = ix b → AddSubgroup.zmultiples x = AddSubgroup.zmultiples b :=
       fun e => le_antisymm (le_iff_index_dvd.2 e.symm.dvd) (le_iff_index_dvd.2 e.dvd)
     exact isHamiltonDecomposableInto_of_three_fill h.eight h.neg h.ha h.hb h.hc h.hd h.ab h.cd
-      h.ac h.ad h.bc h.bd h.closure_all (eq hc) (eq hd) even n16 size b2 c2 d2
+      h.ac h.ad h.bc h.bd h.closure_all (eq hc) (eq hd) many size b2 c2 d2
   have no : ¬ SameClass a c d := fun h => apart h.gcd
   rw [SameClass, not_or] at no
   -- a step is one of the four, up to its sign
@@ -698,8 +698,8 @@ theorem of_wrap (h : Four S a b c d) (even : Even (ix a)) (n16 : 16 ≤ ix a)
     · exact ⟨⟨b, by simp⟩, by simp [← e]⟩
     · exact ⟨⟨c, by simp⟩, by simp [← e]⟩
     · exact ⟨⟨d, by simp⟩, by simp [← e]⟩
-  refine isHamiltonDecomposableInto_of_shortLayersWrap h.eight h.zero h.neg h.gen h.ha h.hb
-    ⟨h.ab.ne.symm, fun e => h.ab.ne_neg (by rw [e, add_neg_cancel]), even, n16, ?_, size⟩
+  refine isHamiltonDecomposableInto_of_filledShortLayers h.eight h.zero h.neg h.gen h.ha h.hb
+    ⟨h.ab.ne.symm, fun e => h.ab.ne_neg (by rw [e, add_neg_cancel]), many, ?_, size⟩
     (fun x hx n1 n2 => ?_) fun x hx x' hx' n1 n2 => ?_
   · rw [h.closure_rest_two]
     refine le_antisymm (le_iff_index_dvd.2 ?_) (le_iff_index_dvd.2 ?_) <;> rw [index_pair, hb]

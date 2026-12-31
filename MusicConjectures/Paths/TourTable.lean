@@ -59,7 +59,7 @@ def fillsLong (N a b c d : ℕ) : Bool :=
   Nat.beq (c.gcd d) b && Nat.ble 3 a && Nat.ble 2 b && Nat.ble (5 * a * b) N &&
     (Nat.beq b 2 || Nat.ble ((3 * a + 26) * b) N)
 
-/-- The other cases, for `a ≥ b ≥ c ≥ d`: `of_wrap`, `of_fills`, `of_fillsLong`, `of_twins` and
+/-- The other cases, for `a ≥ b ≥ c ≥ d`: `of_filled`, `of_fills`, `of_fillsLong`, `of_twins` and
 `of_half`. -/
 def rest (N a b c d : ℕ) : Bool :=
   (Nat.beq (a % 2) 0 && Nat.ble 16 a && Nat.beq c b && Nat.beq d b && Nat.ble (65 * b) N &&
@@ -253,7 +253,13 @@ theorem of_rest_true (h : Four S a b c d) {N : ℕ} (le : N ≤ Nat.card A)
   simp only [TourTable.rest, Bool.and_eq_true, Bool.or_eq_true, Nat.beq_eq, Nat.ble_eq] at t
   obtain (((((((t | t) | t) | t) | t) | t) | t) | t) | t := t
   · obtain ⟨⟨⟨⟨⟨⟨t1, t2⟩, t3⟩, t4⟩, t5⟩, t6⟩, t7⟩ := t
-    exact h.of_wrap (Nat.even_iff.2 t1) t2 (by rw [t3, t4, Nat.gcd_self])
+    -- an even number of tours, so an odd number of layers
+    have odd : Odd (ix b) := Nat.not_even_iff_odd.1 fun even => by
+      have h2 := Nat.dvd_gcd (Nat.even_iff.2 t1).two_dvd (Nat.dvd_gcd even.two_dvd
+        (Nat.dvd_gcd (t3.symm ▸ even.two_dvd) (t4.symm ▸ even.two_dvd)))
+      rw [h.gcd_eq] at h2
+      omega
+    exact h.of_filled (Or.inr ⟨by omega, odd⟩) (by rw [t3, t4, Nat.gcd_self])
       (Or.inl ⟨t5.trans le, t6⟩) (dv t7) (dv (t3 ▸ t7)) (dv (t4 ▸ t7)) (Or.inl ⟨t3, t4⟩)
   · obtain ⟨⟨⟨⟨t1, t2⟩, t3⟩, t4⟩, t5⟩ := t
     exact h.last.of_fills (Nat.even_iff.2 t1) t2 (by rw [t3]) t4 (t5.trans le)
