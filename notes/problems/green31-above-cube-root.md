@@ -1247,8 +1247,13 @@ bound beyond counting).
   set of 22 elements, if there is one, is kept only by a group of maps whose order is a
   power of 2. The same search for two maps of order 2 (`x ↦ 5 x`, `x ↦ 3 x`) did not finish in
   9 minutes (19 and 15 elements reached); `x ↦ -x` keeps at most 2 elements.
-- **Class sizes exclude 23 for `k = 3`.** (Our argument, on paper and by enumeration; not in
-  Lean.) Let `m_x` be the number of elements of `S` in the class `x` of `G / 2 G = (ℤ / 2) ^ k`.
+- **Class sizes exclude 23 for `k = 3`.** (Our argument. In Lean:
+  `MusicConjectures/Chords/SidonClassProfile.lean`,
+  `Finset.IsBabaiSosSidon.card_le_twenty_two`, which counts by the seven halves of the group
+  that contain `2 G` instead of by the eight classes: each half holds 9 or 14 of the 23
+  elements, and no eight class sizes fit all seven. The argument by classes follows; it is on
+  paper, and the enumeration agrees.) Let `m_x` be the number of elements of `S` in the class
+  `x` of `G / 2 G = (ℤ / 2) ^ k`.
   The ordered pairs of `S` whose difference is in the class `c` number `Σ_x m_x m_(x + c)`. For
   `c ≠ 0` the `4 ^ k` elements of the class have order 8 and each is a difference once at most:
   `Σ_x m_x m_(x + c) ≤ 4 ^ k`; for `c = 0`, `Σ_x m_x (m_x - 1) ≤ 4 ^ k + 2 ^ k - 2`
@@ -1279,7 +1284,13 @@ bound beyond counting).
   powers of a cyclic group reach that count is asked there as an open problem (Problem C.22,
   p. 155). The bounds found with a constant below that count sort the elements by the classes
   of a subgroup, as above, in groups that are not abelian (Byrne and Tait, Propositions 5 and 6,
-  pp. 16 and 18). The exclusion of 23 by the class sizes was not found in the sources checked.
+  pp. 16 and 18). The nearest count found in print is that of Haanpää and Östergård
+  (Theorem 2, pp. 146–147): ordered pairs by their difference, the elements of order 2 apart,
+  one difference at a time and not class by class, for sets in which only the sums of two
+  different elements must be distinct (with that notion every abelian group of order 64 has a
+  set of 9 elements and none of 10, Tables 1 and 2, pp. 151–152, against 8 here and 7 for the strict notion
+  in `(ℤ / 8) ^ 2`). The exclusion of 23 by the class sizes was not found in the sources
+  checked.
 - **What a proof of an upper bound below `c √n` would have to use** (our reading). (1) The three
   digits: the cyclic group of order `8 ^ k`, `(ℤ / 4) ^ (3 k / 2)` and `(ℤ / 2) ^ (3 k)` (`k`
   even) have the same order and Sidon sets of about `√n` elements, so an argument that does not
@@ -1374,6 +1385,10 @@ Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
 - B. Bajnok, *Additive combinatorics: a menu of research problems*, arXiv:1705.07444,
   Conjecture C.29, p. 157 (`c √n` for abelian groups of odd order); Proposition C.7, p. 152
   (the count of differences); Problem C.22, p. 155 (the powers of a cyclic group that reach it).
+- H. Haanpää, P. R. J. Östergård, *Sets in abelian groups with distinct sums of pairs*, J. Number
+  Theory 123 (2007), 144–153: Theorem 2, pp. 146–147 (the count of ordered pairs by their
+  difference); Tables 1 and 2, pp. 151–152 (the largest sets in the groups of order at most 183,
+  for their notion).
 - J. Verstraëte, C. Wilson, *Independent sets in hypergraphs*, arXiv:2409.19908: Theorem 1,
   p. 2 (the theorem on hypergraphs with no cycle of length 3, whose proof the Lean follows).
 - I. Z. Ruzsa, *An infinite Sidon sequence*, J. Number Theory 68 (1998), 63–71: pp. 64–66 and
