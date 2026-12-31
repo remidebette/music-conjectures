@@ -1306,8 +1306,8 @@ bound beyond counting).
     sizes `7, 2, 2, 2, 2, 2, 2, 2` in some order, and its 1,152 images that contain 0, `e₁`,
     `e₂`, `e₃`, listed from its frames by `scripts/sidon_cube_normal_forms.py`, are over 8 lists;
     the search finds these 1,152 sets and no other. So the sets of 21 elements with these class
-    sizes are all images of the three-orbit set under affine maps of `G`. (The lists for 21
-    elements number 86,032; the other class sizes were not searched.)
+    sizes are all images of the three-orbit set under affine maps of `G`. (The other class
+    sizes for 21 elements are searched below.)
 
   A second complete search, by a program written apart from the first, from the mathematical
   description only (`scripts/sidon_cube_class_search2.cpp`), finds no set of 22 either: the 46
@@ -1320,6 +1320,38 @@ bound beyond counting).
   `7, 2, 2, 2, 2, 2, 2, 2`, as the first program finds. The two programs rest on the same
   reductions (the lists of class sizes, their orbits, the normal form), which are proved above.
   What is missing for more than "computed" is a proof: the Lean proof stops at `#S ≤ 22`.
+- **The set of 21 elements is the only one, up to affine maps.** (Computed with the second
+  program, once.) The same search for 21 elements, over the 86,032 lists of class sizes in 142
+  orbits, takes `2.1 · 10 ^ 11` nodes (`scripts/sidon_cube_class_search2_21.tsv`, the cases as
+  arranged in `scripts/sidon_cube_class_search2_plan_21.txt`). It finds sets for one orbit only,
+  that of `7, 2, 2, 2, 2, 2, 2, 2`: 64 sets for its list, each of them Sidon by the definition
+  and all of them images of one another under affine maps of the group. By the control above
+  these are images of the three-orbit set. So every Sidon set of 21 elements of `(ℤ / 8) ^ 3` is
+  the image of `T* ∪ 5 T* ∪ 6 T*` under an affine map of the group.
+- **Small groups: a gap to the counting bound is the rule, and says nothing here.** The largest
+  Sidon sets of the abelian 2-groups of order 64, 128 and 256, against the counting bound
+  `N (N - 1) ≤ |G| - 1 + t`, with `t` the number of elements of order 2
+  (`scripts/sidon_two_group_max.cpp`, table and sets in `scripts/sidon_two_group_max_results.txt`;
+  computed once, by complete searches over the lists of class sizes of a quotient; the program
+  agrees with a plain enumeration on the 12 groups of order 16 and 32, and each set listed is
+  Sidon by the definition). Types are written by their cyclic factors.
+  - Order 64 (all 11 types): the seven of rank at most 3 reach the bound 8; `8·2·2·2` and
+    `4·4·2·2` have 8 of 9, `4·2⁴` 8 of 10, `2⁶` 9 of 11.
+  - Order 128 (all 15 types): `64·2` and `16·8` reach 11; the cyclic group and `32·4` have 10
+    of 11; `32·2·2`, `16·4·2`, `8·8·2`, `8·4·4`, `16·2³`, `8·4·2·2`, `4·4·4·2` have 11 of 12;
+    `8·2⁴` and `4·4·2³` 11 of 13; `4·2⁵` 12 of 14; `2⁷` 12 of 16.
+  - Order 256 (14 of 22 types settled, among them all those of exponent at most 8):
+    `(ℤ / 4) ^ 4` reaches 16, with one element in each class modulo `2 G`, so that every element
+    of order 4 is a difference exactly once; `16·4·4`, `8·8·4`, `32·2³`, `16·4·2·2`, `8·8·2·2`,
+    `8·4·4·2` have 14 of 16; `16·2⁴` 15 of 17; `8·4·2³` and `4·4·4·2·2` 14 of 17; `8·2⁵` and
+    `4·4·2⁴` 16 of 18; `4·2⁶` 16 of 20; `2⁸` 18 of 23. Not settled: 14 or 15 for `32·8`,
+    `16·16`, `32·4·2`, `16·8·2`; 14 to 16 for the cyclic group, `128·2`, `64·4`, `64·2·2`.
+
+  In every settled case the maximum is between `0.87 √n` and `1.13 √n`. The gap is largest
+  where the elements of order 2 are most numerous, and it is there in cyclic groups too (10 of
+  11 for 128 elements), which have Sidon sets of about `√n` elements (point (1) of "What a proof
+  of an upper bound" below). So the two elements missing in `(ℤ / 8) ^ 3` are no sign of an
+  upper bound below `c √n`.
 - **The same count does not decide 22, and gives nothing for larger `k`.** One digit finer, with
   the classes modulo `4 G` (at most `2 ^ k` ordered pairs for each class but 0, at most
   `2 (2 ^ k - 1)` inside the classes), lists of class sizes exist for 22 elements (`finer 3 22`).
@@ -1375,7 +1407,8 @@ bound beyond counting).
   whether such an image has at most `2 ^ (k + 1)` elements stays open, and would be a proof of
   the obstacle for sets given by formulas.
 - **Reading.** In the three cases where the maximum is known, it is at or near the counting
-  bound (3 of 3, 8 of 8, 21 of 23, the last by the search above), so the small cases give no sign
+  bound (3 of 3, 8 of 8, 21 of 23, the last by the search above), and a gap of that size is
+  common among the 2-groups of order up to 256 (the table above), so the small cases give no sign
   of an upper bound below `c √n`; and no argument beyond counting was found. Since the question allows
   `c = 0.01`, such an argument would have to hold far from the sets of full size, where the
   known obstructions (the relative difference sets of `green31-sidon-open-region.md`) say
@@ -1393,6 +1426,7 @@ Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
 `scripts/sidon_teichmuller_table.py`, `scripts/sidon_cube_orbits_shape.cpp`,
 `scripts/sidon_difference_family_blocks.py`, `scripts/sidon_translated_orbits.cpp`, `scripts/sidon_sum_slices.py`, `scripts/sidon_formula_families.py`,
 `scripts/sidon_class_profiles.py`, `scripts/sidon_cube_degree3.cpp`, `scripts/sidon_two_blocks.py`,
+`scripts/sidon_two_group_max.cpp` (the table of the 2-groups of order up to 256),
 `scripts/sidon_three_orbits_twist.py` (the twists `γ` of the second family) and
 `scripts/sidon_three_orbits_zero.py` (the pairs `(α, b)` of the family with 0).
 
