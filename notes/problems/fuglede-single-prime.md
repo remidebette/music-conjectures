@@ -89,47 +89,33 @@ does not reach them.
   For two parts it gives nothing. So equal classes modulo `r` are not enough.
 * **Step 8 for `r = 2`, sizes that are odd** (open). The determinant argument works for `r = 2`. What is missing is the
   first step, that the pair stays a spectral pair when the power of 2 is dropped from `M`. For an odd prime this uses the
-  other roots of unity of order `r`; for 2 there is only -1, and two sums that should be 0 are only known to be equal. No
-  counterexample was found on 12 to 90 pulses with odd sizes (all the rhythms for 12, 18 and 24, and for sizes 3 and 5
-  on 30; random rhythms for the others; the search for a spectrum was cut after a number of steps). A proof would settle the statement for 45 onsets on 1620 pulses, 75 on 2160 and 63 on 2268.
+  other roots of unity of order `r`; for 2 there is only -1, and two sums that should be 0 are only known to be equal.
+  A proof would settle the statement for 45 onsets on 1620 pulses, 75 on 2160 and 63 on 2268. See the next section.
 
-## The smallest counterexample
+## Dropping the power of 2, sizes that are odd
 
-On `p M` pulses, `p` an odd prime, a counterexample of smallest length has these properties.
+The step: `N = 2^a m`, `m` odd, `(A, L)` a spectral pair of odd size `k` on `N` pulses. Then `A` and `L`, read modulo `m`,
+are a spectral pair. Two frequencies of `L` differ by an element of order `2^j d`, `d` odd; `d = 1` is excluded, since a sum
+of `k` signs or roots of unity of order `2^j` is 0 only if `k` is even. The step says that `A` has the sum 0 at the order `d`.
 
-1. Neither `A` nor `L` repeats after `p M / q` pulses, `q` a prime that divides `M` (step 7).
-2. Every odd prime that divides `M` divides the size (step 8).
-3. Neither `A` nor `L` lies in one class modulo a prime `q` that divides `M` (on paper only). Suppose that `L` does. Move it so
-   that `L = q L'`. Then `A`, read modulo `p M / q`, keeps its size and has the spectrum `L'`. The sums over `A_i` at two
-   frequencies of `L_j` are those of the shorter pair, so they are 0. The same holds with `A` and `L` exchanged.
-4. The size can be larger than `M` as far as we know. Then the classes have equal sizes and, when `M` has at most two prime
-   factors, `c > p` (steps 4 and 5).
+* **It is false for other groups, so a proof must use the cycle.** In the product of a cycle of 2 and five cycles of 3 there
+  is a spectral pair of size 9 for which it fails. It comes from a 9 by 9 matrix of third roots of unity, found by a solver
+  and checked in whole numbers. Its rows are orthogonal with the signs of the cycle of 2, and 18 pairs of rows are not
+  orthogonal without them.
+* **First attempt: projections** (dead). For an odd prime `r`, the parts `P_i` of the Gram matrix have `P_i - P_j` diagonal by
+  blocks, so `P_i + P_j = (P_i - P_j)²` is too, and for `r ≥ 3` so is each `P_i`. This is where 2 fails: all that is known is
+  that `P_0 + P_1` is the identity, which holds for every projection `P_0`. That the size is odd gives only
+  that the sums at the orders `d` are divisible by 2. All of this holds in the example above.
+* **Second attempt: one level at a time** (a proof on paper when `m = q^b`, `q` one prime; stuck for two). On `2^a q^b` pulses
+  spectral rhythms tile, so `k = q^s` and exactly `s` of the orders `q^i` have the sum 0 on `A`; call `S` these `i`. At a level
+  `i` in `S`, each class of `A` modulo `q^(i-1)` splits into `q` equal parts modulo `q^i`. As there are `s` such levels and
+  `q^s` onsets, a class never splits at a level outside `S`. Suppose that two frequencies differ by the order `2^j q^t`, `t` not
+  in `S`. Then in each class modulo `q^(t-1)` the `q` parts have the same sum of roots of unity of order `2^j`. All parts but
+  one are empty, so the sum of the last one is 0, and its size is even. But its size is a power of `q`. With two primes in
+  `m`, a class modulo `q^(t-1)` can split at a level outside `S`, and the argument stops there.
+* **Complete check by a solver** (`A` and `L` both unknown, no rhythm left out). The step holds for every odd size up to `N/2` on
+  12, 20, 24, 28, 36, 40, 44, 48 and 60 pulses. It also holds for the sizes 15 and 45 on 90 and on 180, 15 on 120 and 210, 21
+  and 63 on 126, 15 and 75 on 150.@@
 
-The lengths up to 5,000 with three primes were listed with the steps known for Fuglede's conjecture
-(`scripts/fuglede_next_lengths.py`), keeping the sizes that have property 2. The list starts at 1440, with both sizes, 60
-and 120. Then come 1512 (126), 1584 (132), 1620 (45), 2016 (84, 168), 2160 (60, 75, 90, 180), 2268 (63), 2376 (198). No size of
-the list is larger than `M`. The lengths where no odd
-prime occurs once, such as 1800, are outside this note.
+The step stays open for `m` with two primes, which is what 1620, 2160 and 2268 need.
 
-The size patterns that the equations leave with some `r_ij ≥ 1`, for the classes modulo `p` of `A` and `L`, not counting the
-exchange of `A` and `L`. No class of `A` or `L` is larger than the bound, from `card_class_le`:
-
-| Length, size, `p` | bound | patterns | both sides equal | one side equal | none |
-|---|---:|---:|---:|---:|---:|
-| 1440, 60, 5 | 36 | 127 | 1 | 99 | 27 |
-| 1440, 120, 5 | 72 | 1,351 | 1 | 948 | 402 |
-| 1620, 45, 5 | 36 | 57 | 1 | 50 | 6 |
-| 2016, 84, 7 | 36 | 111 | 1 | 104 | 6 |
-| 2160, 75, 5 | 27 | 73 | 1 | 72 | 0 |
-
-With both sides equal, `c = m + p r` for one number `r`: on 1440 pulses, `(m, r)` is (7, 1) or (2, 2) for 60 onsets, and
-(19, 1), (14, 2), (9, 3) or (4, 4) for 120.
-
-## Checked by computer
-
-All the pairs of these kinds, for `A` and `L` containing 0 (at most 60 spectra for each `A`), have spectral classes: 12, 20,
-24, 30 and 42 pulses with sizes from 3 to 10. For 12 on 24, 10 on 30, and 5 and 6 on 60, a part of the rhythms was taken.
-
-On 21 kinds of spectral pairs (lengths 30 to 180, `p` = 3, 5, 7, about 52,000 random pairs made from tiles) the
-eigenvalues of the blocks are 0, `1/p` or 1 to 15 decimals, `m = c`, and no eigenvalue 1 occurs. These are lengths where
-Fuglede's conjecture is known: the check is on the equations, not on the open statement.
