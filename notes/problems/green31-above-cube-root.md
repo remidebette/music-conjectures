@@ -1101,6 +1101,107 @@ bound beyond counting).
   Theorem 4, p. 10). On the other side, no bound below `√n` is known for these groups: the count
   of differences, the count by classes above and the programs with two and three points all allow
   `√n`, and the arguments that exclude exact sizes need exact values of character sums.
+- **Sets written with formulas: curves, maps from a cube, tori.** Forey, Fresán and Kowalski show
+  that a curve, less the support of a modulus, is a Sidon set (or a symmetric one) in its
+  generalized Jacobian as soon as that group has dimension at least 2 (Theorem 1, p. 1), of size
+  about the order of the group to the power 1 over the dimension (p. 4); the classical sets of
+  size `√n` are the cases of dimension 2 (p. 5 for the line with a modulus of degree 3, where
+  characteristic 2 gives the Witt vectors of length 2, that is `(ℤ / 4) ^ k`). With `F` the field
+  of `q = 2 ^ k` elements, `(ℤ / 8) ^ k` is the group `W₃(F)` of Witt vectors of length 3, of
+  dimension 3, with coordinates `(x, y, z)` standing for `[x] + 2 [√y] + 4 [z ^ (1 / 4)]` (`[·]`
+  the Teichmüller lift) and the sum
+  `(x₁ + x₂, y₁ + y₂ + x₁ x₂, z₁ + z₂ + y₁ y₂ + x₁ x₂ (y₁ + y₂) + x₁ x₂ (x₁² + x₂²))`. In this
+  reading the Teichmüller set `(x, 0, 0)` is the curve, and `n ^ (1 / 3)` is what a curve gives
+  in dimension 3; a set of `√n` elements needs "dimension one and a half": for `k = 2 f`, three
+  parameters in the field `F₀` of `2 ^ f` elements. Tests (`scripts/sidon_formula_families.py`):
+  - *Maps of degree 3 from a cube.* A map from `(ℤ / 2) ^ a` to a group of exponent 8 that is a
+    polynomial in the sense of Tao and Ziegler takes, up to a translation, values of order 8 only
+    from degree 3 on (Lemma 1.7 (vi), p. 3). Such a map of degree at most 3 into `(ℤ / 8) ^ k` is,
+    up to a constant, `∑ aᵢ xᵢ + 2 ∑ bᵢⱼ xᵢ xⱼ + 4 ∑ cᵢⱼₗ xᵢ xⱼ xₗ` on the points with coordinates
+    0 and 1 (our own computation of the general form); the
+    Teichmüller set is one, with `a = k`. Modulo 2 it is linear, so its image, when it has
+    `2 ^ a` elements and meets every class, has `2 ^ (a - k)` elements in each class modulo 2: it
+    is a union of `2 ^ (a - k)` blocks with one element per class, and `√n` asks for
+    `2 ^ (k / 2)` blocks. For a map of degree 2 the second difference is a map `B(u, v)`, additive
+    in each variable, and a Sidon image needs `B(u, v) ≠ 0` for `u ≠ v` nonzero. As
+    `2 B(u, v) = B(2 u, v) = 0`, the values of `B` are elements of order 2, a group
+    `(ℤ / 2) ^ k`, and `v ↦ B(u, v)` has its kernel inside `{0, u}`: so `a ≤ k + 1` and the image
+    has at most `2 ^ (k + 1)` elements. For the blocks
+    `(x, λ x ^ (2 ^ e), μ x ^ (2 ^ m + 2 ^ n))` (mode `blocks`; the orbits of the Teichmüller
+    units with 0 are `e = 1`, `m = n = 1`): 52 of them are Sidon sets together with the
+    Teichmüller set for `k = 3`, 108 for `k = 4`, 586 for `k = 5`; no union of the Teichmüller set
+    with two of them is a Sidon set for `k = 3, 4`; for `k = 5` there are 15, all made of orbits
+    (the sets of 94 elements above), and none with three.
+  - *Four blocks given by formulas.* A coincidence between four different blocks, each a curve
+    `x ↦ (x, α(x), β(x))`, is a system of three equations in four unknowns of `F`: a curve, with
+    about `q` solutions expected unless it has none for a reason of its own. For orbits the
+    equations are homogeneous and the system has finitely many solutions up to scaling, which is
+    why three orbits can live together and each further one adds conditions that fail with a
+    probability bounded below.
+  - *Classes on a set with distinct sums.* Let `A` be a set of elements of `F` whose sums of two
+    are distinct, and take the elements `(x, y, f_x(y))` with `x` in `A` and `y` in a set `Y`.
+    The first coordinate of a sum then gives the two classes, and for `f_x(y) = h(y) + L(g(x), y)`
+    with `h` quadratic and `L` additive in each variable, a coincidence between two pairs with two
+    different classes on each side is a zero `M(σ, δ) = L(γ, δ)` with `δ ≠ 0`, where
+    `M(σ, δ) = σ δ + B(σ, δ)`, `B` the polar form of `h`, and `γ = g(x₁) + g(x₂)`; inside one
+    class it is a zero `M(σ, δ) = 0` with `σ ≠ 0`. When `Y` is a subspace `V` and the values of
+    `g` are a subspace `C`, the set has none of these coincidences exactly when the map
+    `(V ⊕ C) × V → F`, `((σ, γ), δ) ↦ M(σ, δ) + L(γ, δ)`, has no zero divisor, which forces
+    `dim V + dim C ≤ k`: at most `2 ^ k` elements again. (Our own argument. Mode `reduction`
+    builds the case `h = 0`, `L(γ, δ) = γ δ²`, `V = F₀`, `C = θ F₀` for `k = 4, 6, 8` and finds no
+    coincidence with two classes on both sides; the 1, 6 and 44 that it finds are between a pair
+    in one class and a pair in another, which the argument does not treat.) Without subspaces, a count of the differences
+    inside the classes allows at most `2 ^ (5 k / 4)` elements on `2 ^ (k / 2)` classes, and sets
+    in general position give `2 ^ k`.
+  - *Three parameters.* For `k = 2 f` the sets `{(x, y(x, w), z(x, w)) : x ∈ F, w ∈ F₀}` have
+    `2 ^ (3 k / 2)` elements. With `y` and `z` sums of three and four monomials `c xⁱ wʲ` and a
+    search on the coefficients and exponents that lowers the number of coincidences (mode
+    `families`), the fewest found are 413 for `k = 4` and 32 117 for `k = 6`, where a random set
+    of the same size has about 512 and 32 768: no family of this shape leaves the level of a
+    random set.
+  - *Groups of points over a fixed field.* `(ℤ / 8) ^ k` is also the group of the points of the
+    torus of dimension `k` over the field of 9 elements, and `(ℤ / 8) ^ (2 g)` that of the points
+    over the field of 49 elements of the `g`-th power of a supersingular elliptic curve with 64
+    points. The classical set `{(x, 1 - x)}` (7 elements for `k = 2`) is a line in the first.
+    There the field cannot grow, only the dimension: for `m` parameters the products
+    `ℓᵢ(t) ℓᵢ(u)` of `k` linear forms determine the pair `{t, u}` by linear algebra only when the
+    squares of the forms span the quadratic forms, `k ≥ (m + 1)(m + 2) / 2 - 1`, which gives
+    `9 ^ m` elements in a group of about `8 ^ (m² / 2)`; with about `2 m` forms the equations are
+    as many as the unknowns and nothing makes their solutions fewer than for a random set.
+    Eberhard and Manners list the genus 2 case (their Construction G, p. 14), of size about
+    `√n / 2`, and conjecture that a Sidon set of size `(1 - o(1)) √n` comes from a projective
+    plane on which the group acts (Conjecture 5.1, p. 10); an abelian relative difference set
+    with parameters `(q, q, q, 1)`, `q` even, exists only in a power of `ℤ / 4` (Zhou,
+    Theorem 1.1, p. 2).
+  - *Sum and product in a ring.* The sets `{(u, u)}` in `K* × K`, for a field `K` (the fourth of
+    the classical constructions listed by Eberhard and Manners, pp. 2–3), are Sidon sets because
+    a sum gives `u + v` and `u v`. For a ring `K` whose additive group is a power of
+    `ℤ / 8` a second way to write a sum is a zero `(t - u)(t - v) = 0`, and every such ring has
+    at least as many pairs `(a, b)` with `a b = 0` as it has elements (each `a` in the radical is
+    killed by at least as many elements as the residue ring has), so for a set that fills a
+    constant part of the units one expects at least the number of coincidences of a random set.
+
+  - *Codes over* `ℤ / 8`*.* A Sidon set of `(ℤ / 8) ^ k` is the set of columns of a check matrix
+    of a linear code over `ℤ / 8` with no word `(+1, +1, -1, -1)`; a code of minimum Lee distance
+    at least 5 is a special case, and a lattice packing of Lee spheres of radius 2 (Leung and
+    Zhou, p. 4), with `N ≤ 8 ^ (k / 2) / √2`. The longest linear code of this kind in the sources
+    checked is the one of the Teichmüller set (Ilyas and Yamada, Theorem 4, p. 9); Calderbank
+    and Sloane call the growth of the minimum Lee distance of the lifted BCH codes one of the
+    main unsolved questions (§4, p. 9). Codes that are not linear reach about `8 ^ (k / 2) / 3`
+    (the construction of Orlitsky, binary BCH codes read through the Gray code, as described by
+    Roth and Siegel, pp. 2 and 9 of the authors' version), so the count is of the right order for
+    codes without a check matrix; and no lattice tiles by these spheres in dimension 3 or more
+    (Leung and Zhou, Theorem 1.1, p. 3). Nothing found on linear codes of length a constant
+    times `8 ^ (k / 2)`, in either direction.
+
+  The common point: each construction that reaches `√n` elsewhere uses, at the last step, that a
+  product is zero only when a factor is (a field, or a map additive in each variable without
+  zero divisors). On `(ℤ / 8) ^ k` every ring has `2 · 4 = 0`, and a map without zero divisors
+  into `(ℤ / 2) ^ k` has a first variable of dimension at most `k`, which is `n ^ (1 / 3)`. The
+  one way out named by these tests is a family whose systems of coincidences have solutions
+  over a larger field only, as for the power functions `x ^ (2 ^ i + 1)` in `(ℤ / 2) ^ (2 k)`,
+  where the extra solutions exist only when `i` and `k` have a common factor; no such family
+  was found for `W₃`.
 - **The same search in `(ℤ / 2) ^ 4 × (ℤ / 3) ^ 4`.** In this group of 1296 elements, written
   `(ℤ / 6) ^ 4`, a Sidon set has at most 36 elements and 28 are known
   (`green31-mixing-testbed.md`). The search among unions of orbits
@@ -1152,7 +1253,7 @@ Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
 `scripts/sidon_partial_symmetry.cpp`, `scripts/sidon_slice_pattern.cpp`, `scripts/sidon_orbit_unions.cpp`,
 `scripts/sidon_check_words.py`,
 `scripts/sidon_teichmuller_table.py`, `scripts/sidon_cube_orbits_shape.cpp`,
-`scripts/sidon_difference_family_blocks.py`, `scripts/sidon_translated_orbits.cpp`, `scripts/sidon_sum_slices.py`,
+`scripts/sidon_difference_family_blocks.py`, `scripts/sidon_translated_orbits.cpp`, `scripts/sidon_sum_slices.py`, `scripts/sidon_formula_families.py`,
 `scripts/sidon_three_orbits_twist.py` (the twists `γ` of the second family) and
 `scripts/sidon_three_orbits_zero.py` (the pairs `(α, b)` of the family with 0).
 
@@ -1164,6 +1265,23 @@ Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
   (1987), 39–43: Theorem 3.1, p. 42 (the constants, and the one for abelian groups of odd order).
 - A. Forey, J. Fresán, E. Kowalski, *Sidon sets in algebraic geometry*, arXiv:2301.12878, p. 8
   (the cube root as the best general lower bound) and §8, question (3), p. 16.
+- A. Forey, J. Fresán, E. Kowalski, *Sidon sets in algebraic geometry* (the same paper): Theorem 1,
+  p. 1, the sizes, p. 4, the case of genus 0, p. 5.
+- S. Eberhard, F. Manners, *The apparent structure of dense Sidon sets*, Electron. J. Combin. 30
+  (2023), no. 1, arXiv:2107.05744: the classical constructions, pp. 2–3, Conjecture 5.1,
+  p. 10, Construction G, p. 14 (pages of the arXiv version).
+- T. Tao, T. Ziegler, *The inverse conjecture for the Gowers norm over finite fields in low
+  characteristic*, Ann. Comb. 16 (2012), 121–188, arXiv:1101.1469: Lemma 1.7 (vi), p. 3 (pages of
+  the arXiv version).
+- Y. Zhou, `(2ⁿ, 2ⁿ, 2ⁿ, 1)`*-relative difference sets and their representations*, J. Combin.
+  Des. 21 (2013), 563–584: Theorem 1.1, p. 2 (after Ganley, and Blokhuis, Jungnickel and Schmidt).
+- A. R. Calderbank, N. J. A. Sloane, *Modular and p-adic cyclic codes*, Des. Codes Cryptogr. 6
+  (1995), 21–35, arXiv:math/0311319: §4, p. 9 (pages of the arXiv version).
+- R. M. Roth, P. H. Siegel, *Lee-metric BCH codes and their application to constrained and
+  partial-response channels*, IEEE Trans. Inform. Theory 40 (1994), 1083–1096: pp. 2 and 9 of the
+  authors' version (Orlitsky's construction and its redundancy).
+- K. H. Leung, Y. Zhou, *No lattice tiling of* `ℤⁿ` *by Lee sphere of radius 2*, J. Combin. Theory
+  Ser. A 171 (2020), arXiv:1808.08520: Theorem 1.1, p. 3, and p. 4 (pages of the arXiv version).
 - N. Ilyas, M. Yamada, *Generalized extended Hamming codes over Galois ring of characteristic*
   `2 ^ n`, arXiv:1310.5225 (Gakuto Int. Ser. Math. Sci. Appl. 34 (2011), 139–150): Definition 6, p. 4
   (the check matrix), Theorem 4, p. 9 (minimum Lee weight 6).
