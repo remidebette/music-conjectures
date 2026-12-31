@@ -16,7 +16,7 @@ that `b` and `c` are in one class modulo `s`. Suppose that this class generates 
   these. The three lift to three bundles of tours, without a common edge.
 * **`LiftedTours.isHamiltonDecomposableInto_of_doubled_class`**, and
   `EightSteps.isHamiltonDecomposableInto_of_doubled_class` for a set of eight steps: four Hamilton
-  cycles, if `s` has order 3 or more and 70 classes or more, and `2 a`, `a - b` and `a + b` are no
+  cycles, if `s` has order 3 or more and 54 classes or more, and `2 a`, `a - b` and `a + b` are no
   multiples of `s`.
   On 400 notes, the steps 100, 3, 1 and 101 are such a set, with 100 as `s` and 3 as `a`.
 
@@ -296,11 +296,11 @@ theorem exists_doubled_bundles [Finite A] (gb : AddSubgroup.zmultiples (cls s b)
     exact hG v w
 
 /-- **Two steps in one class modulo a third.** Four steps `s`, `a`, `b`, `c`: `s` has order 3 or
-more and 70 classes or more, `b - c` is a multiple of `s`, the class of `b` generates the quotient,
+more and 54 classes or more, `b - c` is a multiple of `s`, the class of `b` generates the quotient,
 and `2 a`, `a - b` and `a + b` are no multiples of `s`. The graph splits into four Hamilton
 cycles. -/
 theorem isHamiltonDecomposableInto_of_doubled_class [Finite A] (three : 3 ≤ addOrderOf s)
-    (index : 70 ≤ (AddSubgroup.zmultiples s).index) (gb : AddSubgroup.closure {s, b} = ⊤)
+    (index : 54 ≤ (AddSubgroup.zmultiples s).index) (gb : AddSubgroup.closure {s, b} = ⊤)
     (ha : a + a ∉ AddSubgroup.zmultiples s) (n1 : a - b ∉ AddSubgroup.zmultiples s)
     (n2 : a + b ∉ AddSubgroup.zmultiples s) (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, a, b, c}) 4 := by
@@ -349,12 +349,12 @@ theorem circulantGraph_eq_of_doubled_class [DecidableEq A] {S : Finset A}
     fun e => n2 (e ▸ zero_mem _)⟩
   exact EdgeColours.circulantGraph_eq eight neg hs ha hb hc (st a2) bc' (st b2) (st c2) ab ac
 
-/-- **Eight neighbours, two steps in one class modulo a third.** `s` has 70 classes or more, `b - c`
+/-- **Eight neighbours, two steps in one class modulo a third.** `s` has 54 classes or more, `b - c`
 is a multiple of `s`, `s` and `b` generate the group, and `2 a`, `a - b` and `a + b` are no
 multiples of `s`. The graph splits into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_doubled_class [Finite A] [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (hs : s ∈ S) (ha : a ∈ S) (hb : b ∈ S)
-    (hc : c ∈ S) (s2 : s + s ≠ 0) (index : 70 ≤ (AddSubgroup.zmultiples s).index)
+    (hc : c ∈ S) (s2 : s + s ≠ 0) (index : 54 ≤ (AddSubgroup.zmultiples s).index)
     (gb : AddSubgroup.closure {s, b} = ⊤) (a2 : a + a ∉ AddSubgroup.zmultiples s)
     (n1 : a - b ∉ AddSubgroup.zmultiples s) (n2 : a + b ∉ AddSubgroup.zmultiples s)
     (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c) :

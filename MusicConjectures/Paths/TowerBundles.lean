@@ -13,8 +13,11 @@ stack of squares with gaps between three classes in a row (`TowerSquares.lean`).
   odd, `g`, leave one tour, with a stack among them.
 * **`exists_first_tower`**: the bundle with a square in most columns. There are enough of them for
   all tours, or else a stack takes the tours that are left.
-* **`exists_tower_off`**: another bundle. At most six tours meet a given set of places in the three
-  classes of the stack. The stack leaves out these and a few more, `labelsKept g` in all.
+* `exists_start`: three pairs of neighbouring tours are in few pairs of a row of pairs, if this row
+  begins at the right tour.
+* **`exists_tower_off`**: another bundle. In each of the three classes of the stack, a given set of
+  places meets at most two tours, and these are neighbours. The stack leaves out these and a few
+  more, `labelsKept g` in all.
 * `exists_pick_in`: squares on given tours.
 * **`StepOne.exists_three_towers`**: a stack for each of three bundles, in different classes.
 -/
@@ -288,50 +291,110 @@ theorem exists_first_tower (H : Bundle s ν g L) (hm : 3 ≤ addOrderOf s) (gm :
 end first
 
 /-- How many tours of a bundle with `g` tours are kept for squares in separate columns. -/
-def labelsKept (g : ℕ) : ℕ := min g (12 - g % 2)
+def labelsKept (g : ℕ) : ℕ := min g (8 + g % 2)
+
+/-- **Where a row of pairs begins.** On a cycle of `g` tours, one or two tours are left out from
+`l₀` on, and the others go in pairs. Three given pairs of neighbours meet at most three of these
+pairs, or four if `g` is odd. -/
+theorem exists_start {g : ℕ} [NeZero g] (l₁ l₂ l₃ : ZMod g) :
+    ∃ (l₀ : ZMod g) (E : Finset ℕ), E.card ≤ 3 + g % 2 ∧ ∀ i < g, 2 - g % 2 ≤ i →
+      (∃ l ∈ ({l₁, l₂, l₃} : Finset (ZMod g)), l₀ + i = l ∨ l₀ + i = l + 1) →
+        (i - (2 - g % 2)) / 2 ∈ E := by
+  have g0 := NeZero.pos g
+  have key : ∀ {a b : ℕ}, a < 2 * g → b < 2 * g → (a : ZMod g) = b →
+      a = b ∨ a = b + g ∨ a + g = b := fun {a b} ha hb h => by
+    have h := (ZMod.natCast_eq_natCast_iff' _ _ _).1 h
+    have h1 := Nat.div_add_mod a g
+    have h2 := Nat.div_add_mod b g
+    have h3 := Nat.mod_lt a g0
+    have h4 := (Nat.div_lt_iff_lt_mul g0).2 ha
+    have h5 := (Nat.div_lt_iff_lt_mul g0).2 hb
+    generalize a / g = x at h1 h4
+    generalize b / g = y at h2 h5
+    rcases (by omega : x = 0 ∨ x = 1) with rfl | rfl <;>
+      rcases (by omega : y = 0 ∨ y = 1) with rfl | rfl <;> omega
+  obtain ⟨u, ug, rfl⟩ : ∃ u < g, l₂ = l₁ + (u : ℕ) :=
+    ⟨(l₂ - l₁).val, ZMod.val_lt _, by rw [ZMod.natCast_zmod_val]; ring⟩
+  obtain ⟨w, wg, rfl⟩ : ∃ w < g, l₃ = l₁ + (w : ℕ) :=
+    ⟨(l₃ - l₁).val, ZMod.val_lt _, by rw [ZMod.natCast_zmod_val]; ring⟩
+  -- in numbers
+  suffices h : ∃ c < g, ∃ E : Finset ℕ, E.card ≤ 3 + g % 2 ∧ ∀ i < g, 2 - g % 2 ≤ i →
+      (∃ v, (v = 0 ∨ v = u ∨ v = w) ∧ ∃ ε < 2, c + i = v + ε ∨ c + i = v + ε + g ∨
+        c + i + g = v + ε) → (i - (2 - g % 2)) / 2 ∈ E by
+    obtain ⟨c, hc, E, cE, h⟩ := h
+    refine ⟨l₁ + c, E, cE, fun i hi hi' ⟨l, hl, e⟩ => h i hi hi' ?_⟩
+    obtain ⟨v, hv, rfl⟩ : ∃ v : ℕ, (v = 0 ∨ v = u ∨ v = w) ∧ l = l₁ + v := by
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hl
+      rcases hl with rfl | rfl | rfl
+      exacts [⟨0, by simp, by simp⟩, ⟨u, by simp, rfl⟩, ⟨w, by simp, rfl⟩]
+    refine ⟨v, hv, ?_⟩
+    rcases e with e | e
+    · exact ⟨0, by omega, key (by omega) (by omega) (add_left_cancel (a := l₁) (by
+        push_cast; rw [← add_assoc, e, add_zero]))⟩
+    · exact ⟨1, by omega, key (by omega) (by omega) (add_left_cancel (a := l₁) (by
+        push_cast; rw [← add_assoc, e, ← add_assoc]))⟩
+  have three : ∀ a b c : ℕ, ({a, b, c} : Finset ℕ).card ≤ 3 := fun a b c => Finset.card_le_three
+  have four : ∀ a b c d : ℕ, ({a, b, c, d} : Finset ℕ).card ≤ 4 := fun a b c d =>
+    Finset.card_le_four
+  rcases Nat.mod_two_eq_zero_or_one g with par | par <;> rw [par]
+  · by_cases hu : u % 2 = 0
+    · refine ⟨0, g0, {(u - 2) / 2, (w - 2) / 2, (w - 1) / 2}, three _ _ _, ?_⟩
+      rintro i hi hi' ⟨v, hv, ε, hε, h⟩
+      simp only [Finset.mem_insert, Finset.mem_singleton]; omega
+    by_cases hw : w % 2 = 0
+    · refine ⟨0, g0, {(w - 2) / 2, (u - 2) / 2, (u - 1) / 2}, three _ _ _, ?_⟩
+      rintro i hi hi' ⟨v, hv, ε, hε, h⟩
+      simp only [Finset.mem_insert, Finset.mem_singleton]; omega
+    rcases Nat.lt_or_ge w u with lt | le
+    · refine ⟨u, ug, {(w + g - u - 2) / 2, (g - u - 2) / 2, (g - u - 1) / 2}, three _ _ _, ?_⟩
+      rintro i hi hi' ⟨v, hv, ε, hε, h⟩
+      simp only [Finset.mem_insert, Finset.mem_singleton]; omega
+    · refine ⟨u, ug, {(w - u - 2) / 2, (g - u - 2) / 2, (g - u - 1) / 2}, three _ _ _, ?_⟩
+      rintro i hi hi' ⟨v, hv, ε, hε, h⟩
+      simp only [Finset.mem_insert, Finset.mem_singleton]; omega
+  · by_cases hu : u % 2 = 1 ∨ u = 0
+    · refine ⟨0, g0, {0, (u - 1) / 2, (w - 1) / 2, w / 2}, four _ _ _ _, ?_⟩
+      rintro i hi hi' ⟨v, hv, ε, hε, h⟩
+      simp only [Finset.mem_insert, Finset.mem_singleton]; omega
+    · refine ⟨1, by omega, {(g - 2) / 2, (u - 2) / 2, (w - 2) / 2, (w - 1) / 2}, four _ _ _ _, ?_⟩
+      rintro i hi hi' ⟨v, hv, ε, hε, h⟩
+      simp only [Finset.mem_insert, Finset.mem_singleton]; omega
 
 section off
 
 variable {ν : Equiv.Perm A} {μ : Equiv.Perm (A ⧸ AddSubgroup.zmultiples s)} {g : ℕ} [NeZero g]
   {L : A → ZMod g}
 
-/-- **The heights of a stack off given places.** The set `W` has at most two places in each of three
-classes in a row. The stack is on all tours but those of `T`. -/
+/-- **The heights of a stack off given places.** In each of three classes in a row, the places of
+the set `W` are on at most two tours, and these are neighbours. The stack is on all tours but those
+of `T`. -/
 theorem exists_tower_off [DecidableEq A] (H : Bundle s ν g L) (gm : g ≤ addOrderOf s) {W : Finset A}
     {p : A ⧸ AddSubgroup.zmultiples s} (hμ : ∀ a, cls s (ν a) = μ (cls s a))
-    (two : ∀ q, ∃ F : Finset A, F.card ≤ 2 ∧ ∀ a ∈ W, cls s a = q → a ∈ F) :
+    (two : ∀ q ∈ ({p, μ p, μ (μ p)} : Set _), ∃ l, ∀ a ∈ W, cls s a = q → L a = l ∨ L a = l + 1) :
     ∃ (a : A) (δ n : ℕ) (φ : ℕ → Bool) (T : Finset (ZMod g)), cls s a = p ∧
       2 * n < addOrderOf s ∧ T.card = labelsKept g ∧ (twoByTwo δ φ n).card + T.card = g ∧
       0 < δ ∧ ∀ i ∈ twoByTwo δ φ n, i < g ∧ L a + i ∉ T ∧
         a + i • s ∉ W ∧ ν a + i • s ∉ W ∧ ν (ν a) + i • s ∉ W := by
   have g0 := NeZero.pos g
-  choose F cF hF using two
-  -- the labels to leave out
-  let D : Finset (ZMod g) := (F p ∪ (F (μ p) ∪ F (μ (μ p)))).image L
-  have cD : D.card ≤ 6 := by
-    have h1 := Finset.card_image_le (s := F p ∪ (F (μ p) ∪ F (μ (μ p)))) (f := L)
-    have h2 := Finset.card_union_le (F p) (F (μ p) ∪ F (μ (μ p)))
-    have h3 := Finset.card_union_le (F (μ p)) (F (μ (μ p)))
-    have := cF p; have := cF (μ p); have := cF (μ (μ p))
-    simp only [D]; omega
-  obtain ⟨l₀, hl⟩ : ∃ l₀, (D.erase l₀).card ≤ 5 := by
-    rcases D.eq_empty_or_nonempty with h | ⟨l, h⟩
-    · exact ⟨0, by simp [h]⟩
-    · exact ⟨l, by have := Finset.card_erase_add_one h; omega⟩
+  obtain ⟨l₁, hl₁⟩ := two p (by simp)
+  obtain ⟨l₂, hl₂⟩ := two (μ p) (by simp)
+  obtain ⟨l₃, hl₃⟩ := two (μ (μ p)) (by simp)
+  obtain ⟨l₀, E', cE', hE'⟩ := exists_start l₁ l₂ l₃
   obtain ⟨a, ha, la⟩ := exists_lift H p l₀
   obtain ⟨δ, hδ⟩ : ∃ δ, δ = 2 - g % 2 := ⟨_, rfl⟩
+  rw [← hδ] at hE'
   obtain ⟨n, hn⟩ : ∃ n, δ + 2 * n = g := ⟨(g - δ) / 2, by omega⟩
-  let E₀ := ((D.erase l₀).image fun l => ((l - l₀).val - δ) / 2).filter fun j => j < n
-  have cE₀ : E₀.card ≤ min n 5 := by
+  let E₀ := E'.filter fun j => j < n
+  have cE₀ : E₀.card ≤ min n (3 + g % 2) := by
     refine le_min ((Finset.card_le_card (t := Finset.range n) fun j hj => ?_).trans (by simp))
-      ((Finset.card_filter_le _ _).trans (Finset.card_image_le.trans hl))
+      ((Finset.card_filter_le _ _).trans cE')
     exact Finset.mem_range.2 (Finset.mem_filter.1 hj).2
   obtain ⟨E, h1, h2, cE⟩ := Finset.exists_subsuperset_card_eq (s := E₀) (t := Finset.range n)
     (fun j hj => Finset.mem_range.2 (Finset.mem_filter.1 hj).2) cE₀ (by simp)
   let φ : ℕ → Bool := fun j => decide (j ∉ E)
   have mI : ∀ i, i ∈ twoByTwo δ φ n ↔ i < δ + 2 * n ∧ δ ≤ i ∧ (i - δ) / 2 ∉ E := fun i => by
     rw [mem_twoByTwo]; simp [φ]
-  have cI : (twoByTwo δ φ n).card + 2 * min n 5 = 2 * n := by
+  have cI : (twoByTwo δ φ n).card + 2 * min n (3 + g % 2) = 2 * n := by
     have : twoByTwo δ φ n =
         ((Finset.range n \ E) ×ˢ Finset.range 2).image fun u => δ + 2 * u.1 + u.2 := by
       ext i
@@ -363,22 +426,18 @@ theorem exists_tower_off [DecidableEq A] (H : Bundle s ν g L) (gm : g ≤ addOr
   refine ⟨a, δ, n, φ, T, ha, by omega, by simp only [labelsKept]; omega, cT, by omega,
     fun i hi => ?_⟩
   obtain ⟨i1, i2, i3⟩ := (mI i).1 hi
-  have off : ∀ b, L b = l₀ + i → b ∉ F p ∪ (F (μ p) ∪ F (μ (μ p))) := fun b hb h => by
-    refine i3 (h1 (Finset.mem_filter.2 ⟨Finset.mem_image.2 ⟨L b, Finset.mem_erase.2 ⟨fun e => ?_,
-      Finset.mem_image_of_mem _ h⟩, ?_⟩, by omega⟩))
-    · rw [hb, add_eq_left, ZMod.natCast_eq_zero_iff] at e
-      have := Nat.le_of_dvd (by omega) e
-      omega
-    · rw [hb, add_sub_cancel_left, ZMod.val_natCast_of_lt (by omega)]
-  simp only [Finset.mem_union, not_or] at off
+  have off : ∀ l ∈ ({l₁, l₂, l₃} : Finset (ZMod g)), ∀ b, L b = l₀ + i →
+      ¬ (L b = l ∨ L b = l + 1) := fun l hl b hb h => by
+    rw [hb] at h
+    exact i3 (h1 (Finset.mem_filter.2 ⟨hE' i (by omega) i2 ⟨l, hl, h⟩, by omega⟩))
   refine ⟨by omega, ?_, fun h => ?_, fun h => ?_, fun h => ?_⟩
   · simp only [T, Finset.mem_sdiff, Finset.mem_univ, true_and, not_not]
     rw [la]; exact Finset.mem_image_of_mem _ hi
-  · exact (off _ (by rw [H.add_nsmul, la])).1 (hF p _ h (by rw [cls_height, ha]))
-  · exact (off _ (by rw [H.add_nsmul, H.next, la])).2.1
-      (hF (μ p) _ h (by rw [cls_height, hμ, ha]))
-  · exact (off _ (by rw [H.add_nsmul, H.next, H.next, la])).2.2
-      (hF (μ (μ p)) _ h (by rw [cls_height, hμ, hμ, ha]))
+  · exact off l₁ (by simp) _ (by rw [H.add_nsmul, la]) (hl₁ _ h (by rw [cls_height, ha]))
+  · exact off l₂ (by simp) _ (by rw [H.add_nsmul, H.next, la])
+      (hl₂ _ h (by rw [cls_height, hμ, ha]))
+  · exact off l₃ (by simp) _ (by rw [H.add_nsmul, H.next, H.next, la])
+      (hl₃ _ h (by rw [cls_height, hμ, hμ, ha]))
 
 variable [DecidableEq (A ⧸ AddSubgroup.zmultiples s)]
 

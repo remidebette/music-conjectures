@@ -17,10 +17,10 @@ public import MusicConjectures.Paths.TwoInOneClass
 # Eight neighbours on a note clock: steps that share a class
 
 A step `y` cuts the note clock into *classes*: two notes are in one class if their difference is a
-multiple of `y`. If `y` has 70 classes or more, and the six other steps are in six different
+multiple of `y`. If `y` has 54 classes or more, and the six other steps are in six different
 classes, none of them the class of 0, the graph splits into four Hamilton cycles
 (`EightSteps.isHamiltonDecomposableInto_of_many_classes` in `EightNeighbours.lean`). If every step
-has 69 classes or fewer, a large note clock is settled (`EightNeighboursLargeClocks.lean`). Here are
+has 53 classes or fewer, a large note clock is settled (`EightNeighboursLargeClocks.lean`). Here are
 the other kinds.
 
 **`EightSteps.isHamiltonDecomposableInto_of_hasRoom`** adds one more kind, on any note clock. `y`
@@ -57,14 +57,14 @@ two steps `r` and `t`, neither equal nor opposite, must be such that `2 r` and `
 multiples of `s` (`EightSteps.HasMultiple`). This is `StepInside.lean`. Example: the steps 100, 300,
 3 and 8 on 1200 notes.
 
-**`EightSteps.isHamiltonDecomposableInto_of_hasDoubledClass`** is for a step `s` with 70 classes or
+**`EightSteps.isHamiltonDecomposableInto_of_hasDoubledClass`** is for a step `s` with 54 classes or
 more and two other steps `b` and `c` whose difference is a multiple of `s`. The steps `s` and `b`
 must generate the note clock, and the fourth step `a` must be such that `2 a`, `a - b` and `a + b`
 are no multiples of `s` (`EightSteps.HasDoubledClass`). This is `DoubledClass.lean`. Example: the
 steps 100, 3, 1 and 101 on 400 notes, with 100 as `s`.
 
 **`EightSteps.isHamiltonDecomposableInto_of_hasTwoInClass`** is for the same steps when `s` and `b`
-need not generate the note clock. The step `s` must have order 4 or more and 70 classes or more, and
+need not generate the note clock. The step `s` must have order 4 or more and 54 classes or more, and
 `2 a`, `2 b`, `a - b` and `a + b` must be no multiples of `s`. One case is left out: `4 b` is a
 multiple of `s`, unless the subgroup of `s` and `b` and that of `s` and `a` both have an odd number
 of classes (`EightSteps.HasTwoInClass`). This is `TwoInOneClass.lean`, which puts together
@@ -93,7 +93,7 @@ more, and `6 n + 17` or more, none of the others being a multiple of the step. T
 `LeafTour.lean`. Example: the steps 10, 6, 9 and 15 on 1 800 notes, with 10 as the step.
 
 Several of these conditions, with the theorems on few classes, on twin steps and on half steps, are
-enough on every note clock of more than 30 600 notes: this is `LargeNoteClocks.lean`.
+enough on every note clock of more than 18 400 notes: this is `LargeNoteClocks.lean`.
 `EightSteps.SharesClass` is the word for a step that the first theorem does not reach.
 
 This is part of the case of eight neighbours of a question of B. Alspach (Research problem 59,
@@ -114,11 +114,11 @@ def SharesClass (S : Finset A) (y : A) : Prop :=
   ∃ x ∈ S, x ≠ y ∧ x ≠ -y ∧ (x ∈ AddSubgroup.zmultiples y ∨ x + x ∈ AddSubgroup.zmultiples y ∨
     ∃ x' ∈ S, x' ≠ y ∧ x' ≠ -y ∧ x' ≠ x ∧ x' ≠ -x ∧ x - x' ∈ AddSubgroup.zmultiples y)
 
-/-- A step with 70 classes or more that shares none gives the four cycles. -/
+/-- A step with 54 classes or more that shares none gives the four cycles. -/
 theorem isHamiltonDecomposableInto_or_sharesClass [Finite A] {S : Finset A} (eight : S.card = 8)
     (neg : ∀ x ∈ S, -x ∈ S) (gen : AddSubgroup.closure (S : Set A) = ⊤)
     (own : ∀ x ∈ S, x + x ≠ 0) {y : A} (hy : y ∈ S)
-    (index : 70 ≤ (AddSubgroup.zmultiples y).index) :
+    (index : 54 ≤ (AddSubgroup.zmultiples y).index) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 ∨ SharesClass S y := by
   classical
   refine or_iff_not_imp_right.2 fun h => ?_
@@ -557,11 +557,11 @@ theorem isHamiltonDecomposableInto_of_hasMultiple [Finite A] [DecidableEq A] {S 
   · rw [AddMonoid.addOrderOf_eq_one_iff.1 h, add_zero]
   · rw [← two_nsmul, ← h, addOrderOf_nsmul_eq_zero]
 
-/-- `s` **has a doubled class**, that of `b`: `s` has 70 classes or more, `s` and `b` generate the
+/-- `s` **has a doubled class**, that of `b`: `s` has 54 classes or more, `s` and `b` generate the
 group, another step `c` differs from `b` by a multiple of `s`, and a step `a` is such that `2 a`,
 `a - b` and `a + b` are no multiples of `s`. -/
 def HasDoubledClass (S : Finset A) (s b : A) : Prop :=
-  70 ≤ (AddSubgroup.zmultiples s).index ∧ AddSubgroup.closure {s, b} = ⊤ ∧
+  54 ≤ (AddSubgroup.zmultiples s).index ∧ AddSubgroup.closure {s, b} = ⊤ ∧
     (∃ c ∈ S, b ≠ c ∧ b - c ∈ AddSubgroup.zmultiples s) ∧
     ∃ a ∈ S, a + a ∉ AddSubgroup.zmultiples s ∧ a - b ∉ AddSubgroup.zmultiples s ∧
       a + b ∉ AddSubgroup.zmultiples s
@@ -575,12 +575,12 @@ theorem isHamiltonDecomposableInto_of_hasDoubledClass [Finite A] [DecidableEq A]
   exact isHamiltonDecomposableInto_of_doubled_class eight neg hs ha hb hc (own s hs) index gb a2 n1
     n2 bc ne
 
-/-- `s` **has two in a class**: `s` has order 4 or more and 70 classes or more, and three other
+/-- `s` **has two in a class**: `s` has order 4 or more and 54 classes or more, and three other
 steps `a`, `b` and `c` are such that `b - c` is a multiple of `s`, and `2 a`, `2 b`, `a - b` and
 `a + b` are not, and that `s`, `a` and `b` generate the group. If `b` has order 4 modulo `s`, the
 subgroup of `s` and `b` and that of `s` and `a` have an odd number of classes. -/
 def HasTwoInClass (S : Finset A) (s : A) : Prop :=
-  4 ≤ addOrderOf s ∧ 70 ≤ (AddSubgroup.zmultiples s).index ∧ ∃ a ∈ S, ∃ b ∈ S, ∃ c ∈ S,
+  4 ≤ addOrderOf s ∧ 54 ≤ (AddSubgroup.zmultiples s).index ∧ ∃ a ∈ S, ∃ b ∈ S, ∃ c ∈ S,
     AddSubgroup.closure {s, a, b} = ⊤ ∧ b ≠ c ∧ b - c ∈ AddSubgroup.zmultiples s ∧
     a + a ∉ AddSubgroup.zmultiples s ∧ b + b ∉ AddSubgroup.zmultiples s ∧
     a - b ∉ AddSubgroup.zmultiples s ∧ a + b ∉ AddSubgroup.zmultiples s ∧

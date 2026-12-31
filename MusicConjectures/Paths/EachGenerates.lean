@@ -11,7 +11,7 @@ same.
 
 * **`LiftedTours.isHamiltonDecomposableInto_of_each_generates`**, and
   `EightSteps.isHamiltonDecomposableInto_of_each_generates` for a set of eight steps: four Hamilton
-  cycles, if `s` has order 4 or more and 70 classes or more.
+  cycles, if `s` has order 4 or more and 54 classes or more.
   On 1408 notes, the steps 88, 1, 89 and 177 are such a set, with 88 as `s`.
 
 The multiples of `a` go once around the classes before they come back to the first one, and so do
@@ -37,11 +37,11 @@ theorem disjoint_steps (h : a ≠ b) (h' : a ≠ -b) :
   refine (disjoint_pair_step (a := a) (b := a) h.symm h2 h.symm h2).mono_left ?_
   rw [Set.pair_eq_singleton]
 
-/-- **Three steps that each generate the quotient by a fourth.** `s` has order 4 or more and 70
+/-- **Three steps that each generate the quotient by a fourth.** `s` has order 4 or more and 54
 classes or more, and `s` generates the group with `a`, with `b` and with `c`. The graph of the four
 steps splits into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_each_generates [Finite A] (four : 4 ≤ addOrderOf s)
-    (index : 70 ≤ (AddSubgroup.zmultiples s).index) (ga : AddSubgroup.closure {s, a} = ⊤)
+    (index : 54 ≤ (AddSubgroup.zmultiples s).index) (ga : AddSubgroup.closure {s, a} = ⊤)
     (gb : AddSubgroup.closure {s, b} = ⊤) (gc : AddSubgroup.closure {s, c} = ⊤)
     (ab : a ≠ b) (ab' : a ≠ -b) (ac : a ≠ c) (ac' : a ≠ -c) (bc : b ≠ c) (bc' : b ≠ -c) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, a, b, c}) 4 := by
@@ -100,11 +100,11 @@ open SimpleGraph ColourSwitch
 variable {A : Type*} [AddCommGroup A] {s a b c : A}
 
 /-- **Eight neighbours, three steps that each generate the quotient by a fourth.** `s` has order 4
-or more and 70 classes or more, `a`, `b` and `c` are three steps, no two of them equal or opposite,
+or more and 54 classes or more, `a`, `b` and `c` are three steps, no two of them equal or opposite,
 and `s` generates the group with each of them. The graph splits into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_each_generates [Finite A] [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (hs : s ∈ S) (ha : a ∈ S) (hb : b ∈ S)
-    (hc : c ∈ S) (four : 4 ≤ addOrderOf s) (index : 70 ≤ (AddSubgroup.zmultiples s).index)
+    (hc : c ∈ S) (four : 4 ≤ addOrderOf s) (index : 54 ≤ (AddSubgroup.zmultiples s).index)
     (ga : AddSubgroup.closure {s, a} = ⊤) (gb : AddSubgroup.closure {s, b} = ⊤)
     (gc : AddSubgroup.closure {s, c} = ⊤) (ab : a ≠ b) (ab' : a ≠ -b) (ac : a ≠ c) (ac' : a ≠ -c)
     (bc : b ≠ c) (bc' : b ≠ -c) :

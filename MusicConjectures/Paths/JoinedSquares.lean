@@ -77,7 +77,7 @@ theorem colourGraph_adj {ka kb kc : A → Fin 3} (a0 : a ≠ 0) (b0 : b ≠ 0) (
 edges at each element, to two classes, and joins all classes, the graph splits into four Hamilton
 cycles. -/
 theorem isHamiltonDecomposableInto_of_edge_colours [Finite A] (four : 4 ≤ addOrderOf s)
-    (index : 70 ≤ (AddSubgroup.zmultiples s).index) (a2 : a + a ∉ AddSubgroup.zmultiples s)
+    (index : 54 ≤ (AddSubgroup.zmultiples s).index) (a2 : a + a ∉ AddSubgroup.zmultiples s)
     (b2 : b + b ∉ AddSubgroup.zmultiples s) (ab : a - b ∉ AddSubgroup.zmultiples s)
     (ab' : a + b ∉ AddSubgroup.zmultiples s) (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c)
     {ka kb kc : A → Fin 3} (as : ∀ x, ka (x + s) = ka x) (bs : ∀ x, kb (x + s) = kb x)
@@ -193,7 +193,7 @@ squares `x`, `x + b`, `x + a`, `x + a + b`, where the circles of `b` exchange ed
 circles of `b`, those of `c` and those of `a` are each joined after the exchanges, there are four
 Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_joined_squares [Finite A] (four : 4 ≤ addOrderOf s)
-    (index : 70 ≤ (AddSubgroup.zmultiples s).index) (a2 : a + a ∉ AddSubgroup.zmultiples s)
+    (index : 54 ≤ (AddSubgroup.zmultiples s).index) (a2 : a + a ∉ AddSubgroup.zmultiples s)
     (b2 : b + b ∉ AddSubgroup.zmultiples s) (ab : a - b ∉ AddSubgroup.zmultiples s)
     (ab' : a + b ∉ AddSubgroup.zmultiples s) (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c)
     {P Q : A → Prop} (Pcls : ∀ x y, cls s x = cls s y → (P x ↔ P y))

@@ -14,7 +14,7 @@ and that of `s` and `a` has `h`.
 
 **`LiftedTours.isHamiltonDecomposableInto_of_two_in_class`**, and
 `EightSteps.isHamiltonDecomposableInto_of_two_in_class` for a set of eight steps of a note clock:
-the graph splits into four Hamilton cycles if `s` has order 4 or more and 70 classes or more, and if
+the graph splits into four Hamilton cycles if `s` has order 4 or more and 54 classes or more, and if
 `2 a`, `2 b`, `a - b` and `a + b` are no multiples of `s`. Two cases are left out: `g` and `h` are
 both even, which does not occur on a note clock, and `q = 4` unless `g` and `h` are both odd.
 Example: the steps 99, 2, 9 and 108 on 396 notes, with 99 as `s`: 9 rows of 11 places, one circle of
@@ -141,7 +141,7 @@ theorem exists_inverse {t q : ℕ} (co : Nat.gcd t q = 1) (t3 : 3 ≤ t) (half :
 
 /-- The theorem when the shift is at most half of a row. -/
 theorem isHamiltonDecomposableInto_of_shift [Finite A] (four : 4 ≤ addOrderOf s)
-    (index : 70 ≤ (AddSubgroup.zmultiples s).index) (gen : AddSubgroup.closure {s, a, b} = ⊤)
+    (index : 54 ≤ (AddSubgroup.zmultiples s).index) (gen : AddSubgroup.closure {s, a, b} = ⊤)
     (a2 : a + a ∉ AddSubgroup.zmultiples s) (b2 : b + b ∉ AddSubgroup.zmultiples s)
     (ab : a - b ∉ AddSubgroup.zmultiples s) (ab' : a + b ∉ AddSubgroup.zmultiples s)
     (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c)
@@ -297,12 +297,12 @@ theorem isHamiltonDecomposableInto_of_shift [Finite A] (four : 4 ≤ addOrderOf 
     · exact long rfl t3 q8
 
 /-- **Two steps in one class modulo a third.** Four steps `s`, `a`, `b`, `c`: `s` has order 4 or
-more and 70 classes or more, `s`, `a` and `b` generate the group, `b - c` is a multiple of `s`, and
+more and 54 classes or more, `s`, `a` and `b` generate the group, `b - c` is a multiple of `s`, and
 `2 a`, `2 b`, `a - b` and `a + b` are not. The numbers of classes of the subgroup of `s` and `b` and
 of that of `s` and `a` are not both even, and both are odd if `b` has order 4 modulo `s`. The graph
 splits into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_two_in_class [Finite A] (four : 4 ≤ addOrderOf s)
-    (index : 70 ≤ (AddSubgroup.zmultiples s).index) (gen : AddSubgroup.closure {s, a, b} = ⊤)
+    (index : 54 ≤ (AddSubgroup.zmultiples s).index) (gen : AddSubgroup.closure {s, a, b} = ⊤)
     (a2 : a + a ∉ AddSubgroup.zmultiples s) (b2 : b + b ∉ AddSubgroup.zmultiples s)
     (ab : a - b ∉ AddSubgroup.zmultiples s) (ab' : a + b ∉ AddSubgroup.zmultiples s)
     (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c)
@@ -353,7 +353,7 @@ of classes are never both even. -/
 theorem isHamiltonDecomposableInto_of_two_in_class [Finite A] [IsAddCyclic A] [DecidableEq A]
     {S : Finset A} (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (hs : s ∈ S) (ha : a ∈ S)
     (hb : b ∈ S) (hc : c ∈ S) (four : 4 ≤ addOrderOf s)
-    (index : 70 ≤ (AddSubgroup.zmultiples s).index) (gen : AddSubgroup.closure {s, a, b} = ⊤)
+    (index : 54 ≤ (AddSubgroup.zmultiples s).index) (gen : AddSubgroup.closure {s, a, b} = ⊤)
     (a2 : a + a ∉ AddSubgroup.zmultiples s) (b2 : b + b ∉ AddSubgroup.zmultiples s)
     (ab : a - b ∉ AddSubgroup.zmultiples s) (ab' : a + b ∉ AddSubgroup.zmultiples s)
     (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c)

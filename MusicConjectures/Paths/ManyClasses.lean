@@ -2,25 +2,26 @@ module
 
 public import MusicConjectures.Paths.ColumnRooms
 public import MusicConjectures.Paths.FewTours
+public import MusicConjectures.Paths.NearbyHeights
 public import MusicConjectures.Paths.OddOrderStep
 public import MusicConjectures.Paths.OrderSixColumns
-public import MusicConjectures.Paths.TowerBundles
 
 /-!
-# A step of order 6, 8 or more, with at least 70 classes
+# A step of order 6, 8 or more, with at least 54 classes
 
 * **`LiftedTours.isHamiltonDecomposableInto_of_many_classes`**: `s` is an element of a finite
-  commutative group, of order `m = 6` or `m ≥ 8`, and there are at least 70 classes modulo its
+  commutative group, of order `m = 6` or `m ≥ 8`, and there are at least 54 classes modulo its
   multiples. Six elements, with the opposite of each, are in six different classes, none in the
   class of 0; with `s` they generate the group. The graph splits into four Hamilton cycles.
 
 In `OddOrderStep.lean` and `EvenOrderAnyIndex.lean` the number of classes grows with `m`: each tour
 of a bundle but one has its own square, between its own two classes. Here two of the bundles have at
-most 11 such squares each, whatever `m` is. They are between classes of a set `S` with at most 23
+most 8 such squares each, whatever `m` is. They are between classes of a set `S` with at most 17
 elements, and with squares of the first bundle they make a tree on the classes. The other tours of
 each bundle are joined by a stack of squares between three classes only (`TowerSquares.lean`), which
-are not in `S`, nor in the stack of another bundle. The tree makes one tour of `s`, and the stacks
-keep it.
+are not in `S`, nor in the stack of another bundle. In these classes the squares of the first bundle
+touch only neighbouring places (`NearbyHeights.lean`), so that the stacks leave out few tours. The
+tree makes one tour of `s`, and the stacks keep it.
 
 For `m = 6` no bundle but the first one needs a stack, and the tree is the one of
 `OrderSixColumns.lean`.
@@ -191,9 +192,9 @@ theorem exists_three_stacks {Q : Type*} [Fintype Q] [DecidableEq Q] {μ : Fin 3 
 variable {A : Type*} [AddCommGroup A] {s : A} {m d : ℕ}
 
 set_option maxHeartbeats 1600000 in
-/-- **Three bundles modulo a step of order 6, 8 or more**, with at least 70 classes. -/
+/-- **Three bundles modulo a step of order 6, 8 or more**, with at least 54 classes. -/
 theorem isHamiltonDecomposableInto_of_bundles_many_classes [Finite A] {G : SimpleGraph A}
-    (h8 : m = 6 ∨ 8 ≤ m) (hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d) (hd : 70 ≤ d)
+    (h8 : m = 6 ∨ 8 ≤ m) (hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = d) (hd : 54 ≤ d)
     {p : Fin 3 → ℤ → A} {c : Fin 3 → ℤ} (T : ∀ r, Tour s m d (p r) (c r))
     (dis : ∀ r r', r ≠ r' → Disjoint (graph s (p r)) (graph s (p r')))
     (hG : ∀ v w, G.Adj v w ↔ (∃ r, (graph s (p r)).Adj v w) ∨ (circulantGraph {s}).Adj v w) :
@@ -223,7 +224,7 @@ theorem isHamiltonDecomposableInto_of_bundles_many_classes [Finite A] {G : Simpl
         _ ≤ g r * t := Nat.mul_le_mul_left _ h
         _ = m := ht.symm
   let t : Fin 3 → ℕ := fun r => labelsKept (g r)
-  have ht : ∀ r, 0 < t r ∧ t r ≤ g r ∧ t r ≤ 12 ∧ (t r < 8 → t r = g r) := fun r => by
+  have ht : ∀ r, 0 < t r ∧ t r ≤ g r ∧ t r ≤ 9 ∧ (t r < 8 → t r = g r) := fun r => by
     have := pos r
     simp only [t, labelsKept]; omega
   have cN : Fintype.card (A ⧸ AddSubgroup.zmultiples s) = d := by
@@ -233,7 +234,8 @@ theorem isHamiltonDecomposableInto_of_bundles_many_classes [Finite A] {G : Simpl
   -- the columns of the tree
   obtain ⟨K, q₀, S, n0, tree, sum, ring, c1, c2, ⟨cS, S1, S2⟩, ⟨j₁, j1, l1, r1⟩, j₂, j2, l2, r2⟩ :=
     exists_columns_of_many (m := m) (g₁ := t 1) (g₂ := t 2) round move h8 t1 u1
-      (by omega) g12 t3 (fun h => by have := part 1; omega) (fun h => by have := part 2; omega)
+      (by omega) g12 (by omega) (fun h => by have := part 1; omega)
+      (fun h => by have := part 2; omega)
       (fun h => by have := le 1; omega)
   have l1 : j₁ * g 1 ≤ m := by
     rcases l1 with rfl | ⟨h1, h⟩
@@ -265,19 +267,27 @@ theorem isHamiltonDecomposableInto_of_bundles_many_classes [Finite A] {G : Simpl
   have sX : S ⊆ X₂ := Finset.subset_union_left.trans Finset.subset_union_left
   -- the first bundle
   have gm : ∀ r, g r ≤ addOrderOf s := fun r => order ▸ le r
-  obtain ⟨x₀, b0, k, hb0, lt0, cl0, new0, one0⟩ := exists_first_tower (H 0) (by omega) (gm 0)
-    (hμ 0) (round 0) (move 0) (K := K₀) (by omega) (par _ (by
-      simp only [t, g] at c1 c2 ⊢; omega)) p0
+  obtain ⟨x₀, b0, k, hb0, lt0, cl0, new0, near, one0⟩ := exists_first_tower_near (H 0) (by omega)
+    (gm 0) (hμ 0) (round 0) (move 0) (K := K₀)
+    (R := {p1, μ 1 p1, μ 1 (μ 1 p1)} ∪ {p2, μ 2 p2, μ 2 (μ 2 p2)}) (by
+      have h1 := Finset.card_union_le {p1, μ 1 p1, μ 1 (μ 1 p1)} {p2, μ 2 p2, μ 2 (μ 2 p2)}
+      have h2 : ({p1, μ 1 p1, μ 1 (μ 1 p1)} : Finset _).card ≤ 3 := Finset.card_le_three
+      have h3 : ({p2, μ 2 p2, μ 2 (μ 2 p2)} : Finset _).card ≤ 3 := Finset.card_le_three
+      omega) (par _ (by simp only [t, g] at c1 c2 ⊢; omega)) p0
   let W₀ := places (ν 0) K₀ x₀
   have w0 := card_places_le (hμ 0) (K := K₀) fun q _ => cl0 q
-  have two : ∀ q, ∃ F : Finset A, F.card ≤ 2 ∧ ∀ a ∈ W₀, cls s a = q → a ∈ F := fun q =>
-    ⟨W₀.filter fun a => cls s a = q, (w0 q).trans (by unfold endsAt; split_ifs <;> omega),
-      fun a h1 h2 => Finset.mem_filter.2 ⟨h1, h2⟩⟩
+  have two : ∀ r, ∀ q ∈ {p1, μ 1 p1, μ 1 (μ 1 p1)} ∪ ({p2, μ 2 p2, μ 2 (μ 2 p2)} : Finset _),
+      ∃ l, ∀ a ∈ W₀, cls s a = q → L r a = l ∨ L r a = l + 1 := fun r q hq => by
+    obtain ⟨y, hy⟩ := near q hq
+    refine ⟨L r y, fun a h1 h2 => (hy a h1 h2).imp (fun e => by rw [e]) fun e => ?_⟩
+    rw [e, (H r).add]
   -- the stacks of the two others
   obtain ⟨b1, δ₁, n₁, φ₁, T₁, hb1, lt1, cT1, cI1, d1, I1⟩ :=
-    exists_tower_off (H 1) (gm 1) (p := p1) (hμ 1) two
+    exists_tower_off (H 1) (gm 1) (p := p1) (hμ 1) fun q hq =>
+      two 1 q (Finset.mem_union_left _ (by simpa using hq))
   obtain ⟨b2, δ₂, n₂, φ₂, T₂, hb2, lt2, cT2, cI2, d2, I2⟩ :=
-    exists_tower_off (H 2) (gm 2) (p := p2) (hμ 2) two
+    exists_tower_off (H 2) (gm 2) (p := p2) (hμ 2) fun q hq =>
+      two 2 q (Finset.mem_union_right _ (by simpa using hq))
   -- their other squares
   have bd : ∀ r {q} (F : Finset A) {j w : ℕ}, 0 < j → j * g r ≤ m → F.card ≤ w →
       (blocked (L r) q F).card ≤ w / j := fun r q F j w j0 hj h =>
@@ -444,11 +454,11 @@ theorem isHamiltonDecomposableInto_of_bundles_many_classes [Finite A] {G : Simpl
 
 /-- **A step of order 6, 8 or more, with many classes.** The six steps `L` are in six different
 classes modulo `s`, none of them the class of 0. With `s`, of order 6, 8 or more, they generate the
-group, and the multiples of `s` have index 70 or more. The graph splits into four Hamilton
+group, and the multiples of `s` have index 54 or more. The graph splits into four Hamilton
 cycles. -/
 theorem isHamiltonDecomposableInto_of_many_classes [Finite A] {L : Finset A} (six : L.card = 6)
     (neg : ∀ x ∈ L, -x ∈ L) (h8 : addOrderOf s = 6 ∨ 8 ≤ addOrderOf s)
-    (index : 70 ≤ (AddSubgroup.zmultiples s).index)
+    (index : 54 ≤ (AddSubgroup.zmultiples s).index)
     (zero : ∀ x ∈ L, x ∉ AddSubgroup.zmultiples s)
     (sep : ∀ x ∈ L, ∀ y ∈ L, x - y ∈ AddSubgroup.zmultiples s → x = y)
     (gen : AddSubgroup.closure (insert s (L : Set A)) = ⊤) :
