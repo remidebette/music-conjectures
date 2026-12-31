@@ -76,7 +76,7 @@ theorem colourGraph_adj {ka kb kc : A → Fin 3} (a0 : a ≠ 0) (b0 : b ≠ 0) (
 /-- **Three colours for three steps**, `b` and `c` in one class modulo `s`. If each colour has two
 edges at each element, to two classes, and joins all classes, the graph splits into four Hamilton
 cycles. -/
-theorem isHamiltonDecomposableInto_of_edge_colours [Finite A] (four : 4 ≤ addOrderOf s)
+theorem isHamiltonDecomposableInto_of_edge_colours [Finite A] (order : 3 ≤ addOrderOf s)
     (index : EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
     (a2 : a + a ∉ AddSubgroup.zmultiples s)
     (b2 : b + b ∉ AddSubgroup.zmultiples s) (ab : a - b ∉ AddSubgroup.zmultiples s)
@@ -89,7 +89,7 @@ theorem isHamiltonDecomposableInto_of_edge_colours [Finite A] (four : 4 ≤ addO
       (∀ x, ka x = r → R x (x + a)) → (∀ x, kb x = r → R x (x + b)) →
       (∀ x, kc x = r → R x (x + c)) → ∀ x y, R x y) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, a, b, c}) 4 := by
-  have h13 := index.thirteen_le four
+  have h7 := index.le
   have z0 := zero_mem (AddSubgroup.zmultiples s)
   have ac : a - c ∉ AddSubgroup.zmultiples s := fun h => ab (by
     have := sub_mem h bc
@@ -125,7 +125,8 @@ theorem isHamiltonDecomposableInto_of_edge_colours [Finite A] (four : 4 ≤ addO
         (fun x hx => h' _ _ ((adj r _ _).2 (Or.inl (Or.inl ⟨rfl, hx⟩))))
         (fun x hx => h' _ _ ((adj r _ _).2 (Or.inl (Or.inr (Or.inl ⟨rfl, hx⟩)))))
         (fun x hx => h' _ _ ((adj r _ _).2 (Or.inl (Or.inr (Or.inr ⟨rfl, hx⟩)))))
-  refine isHamiltonDecomposableInto_of_any_order four index T (fun r r' h => ?_) fun v w => ?_
+  refine isHamiltonDecomposableInto_of_shared_bundles order index a2 b2 ab ab' bc ne T
+    (fun r r' h => ?_) fun v w => ?_
   · rw [disjoint_left]
     intro v w h1 h2
     rw [G, adj] at h1 h2
@@ -138,7 +139,7 @@ theorem isHamiltonDecomposableInto_of_edge_colours [Finite A] (four : 4 ≤ addO
   · simp only [G, adj]
     rw [circulantGraph_adj, circulantGraph_adj]
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, sub_eq_iff_eq_add']
-    have s0 : s ≠ 0 := fun h => by rw [h, addOrderOf_zero] at four; omega
+    have s0 : s ≠ 0 := fun h => by rw [h, addOrderOf_zero] at order; omega
     have : ∀ {v t : A}, t ≠ 0 → v ≠ v + t := fun h e => h (left_eq_add.1 e)
     have na := nz a1; have nb := nz b1; have nc := nz c1
     constructor
@@ -194,7 +195,7 @@ squares `x`, `x + b`, `x + a`, `x + a + b`, where the circles of `b` exchange ed
 `a`, and `Q` those where the circles of `c` do. No two squares have an edge in common. If the
 circles of `b`, those of `c` and those of `a` are each joined after the exchanges, there are four
 Hamilton cycles. -/
-theorem isHamiltonDecomposableInto_of_joined_squares [Finite A] (four : 4 ≤ addOrderOf s)
+theorem isHamiltonDecomposableInto_of_joined_squares [Finite A] (order : 3 ≤ addOrderOf s)
     (index : EnoughClasses (addOrderOf s) (AddSubgroup.zmultiples s).index)
     (a2 : a + a ∉ AddSubgroup.zmultiples s)
     (b2 : b + b ∉ AddSubgroup.zmultiples s) (ab : a - b ∉ AddSubgroup.zmultiples s)
@@ -271,7 +272,7 @@ theorem isHamiltonDecomposableInto_of_joined_squares [Finite A] (four : 4 ≤ ad
       fun {t k} => ⟨fun ⟨h, h'⟩ => ⟨by rw [h, add_sub_cancel_right], by
         rwa [h, add_sub_cancel_right]⟩, fun ⟨h, h'⟩ => ⟨by rw [h, sub_add_cancel], by rwa [h]⟩⟩
     rw [e, e, e]
-  refine isHamiltonDecomposableInto_of_edge_colours four index a2 b2 ab ab' bc ne (ka := ka)
+  refine isHamiltonDecomposableInto_of_edge_colours order index a2 b2 ab ab' bc ne (ka := ka)
     (kb := kb) (kc := kc) (fun x => ?_) (fun x => ?_) (fun x => ?_) (fun r x => ?_) fun r => ?_
   · simp only [ka, add_sub_right_comm, Ps, Qs]
   · simp only [kb, add_sub_right_comm, Ps]

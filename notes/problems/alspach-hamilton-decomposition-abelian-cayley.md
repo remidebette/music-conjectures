@@ -297,6 +297,15 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Reach of the two last items*, by a program: of the 5 002 choices of four numbers of classes left on the note clocks of 101 to
     1 593 notes, they settle 2 021, and 2 981 are left (2 154 up to 500 notes, 753 from 501 to 1 000, 74 above). Its answers on these
     2 021 were compared with the hypotheses of the theorems on 5 191 276 sets of steps, without a mistake.
+  - *A step of order 3 with two others in one class* (`OrderThreeShared.lean`,
+    `LiftedTours.isHamiltonDecomposableInto_of_shared_bundles`): the theorems on steps that share a class modulo `s`, but
+    `EachGenerates.lean`, now ask for order 3 or more, not 4. With order 3 there may be no tour to spare, and the first exchanges
+    need two classes in a row on one bundle, such that the neighbours of the first in a second bundle are not those of the other in
+    the third. Two steps in one class can make these the same, but not along an edge of the step `a` that is alone in its class,
+    unless `a` is `2 b` or `-2 b` up to a multiple of `s`; and then `b` reaches all classes, which `DoubledClass.lean` settles.
+    Example: the steps 531, 59, 9 and 522 on 1 593 notes, with `s = 531`.
+  - *Reach*, by the same program: of the 2 981 choices, 377 more are settled, and 2 604 are left (1 960 up to 500 notes, 617 from 501
+    to 1 000, 27 above). Its answers on these 377 were compared with the hypotheses on 696 542 sets of steps, without a mistake.
   - *What this way does not give*: orders of 8 or more with fewer classes than that and fewer than `3 k - 2`; the order 6 with 13
     to 32 classes; the order 7 with fewer than 19 classes; steps that share a class modulo `y`.
   - *The order 6* (`OrderSixColumns.lean`): no tour is left for a stack, but for the first bundle, and the tree has less room.
@@ -447,14 +456,14 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     circles of `a` or fewer, the squares stay in the first 5 or 6 columns, and a circle may pass this strip several times
     (`FirstReturn.lean`, `JoinedSheetStrip.lean`). Five patterns are enough (`JoinedSheetFew.lean`): for 2 or 4 circles, for 3 circles or
     a shift by one place, and for a shift by two places. With the theorems above, this settles the whole kind on a note clock, if `s`
-    has order 4 or more and 54 classes or more and `2 a`, `2 b`, `a - b` and `a + b` are no multiples of `s`, but for one case: rows of
+    has order 3 or more and 54 classes or more and `2 a`, `2 b`, `a - b` and `a + b` are no multiples of `s`, but for one case: rows of
     `q = 4` places, unless `g` and `h` are both odd. In that case a program finds no three Hamilton cycles on the classes for `g` from 3
     to 7, so another method is needed. Example: steps 99, 2, 9 and 108 on 396 notes, `g = 9`, `q = 11` and `h = 1`.
   - *Three steps that each generate the quotient* (`EachGenerates.lean`, `EightSteps.isHamiltonDecomposableInto_of_each_generates`):
     `s` has order 4 or more and 54 classes or more, and it generates the group with `a`, with `b` and with `c`. The three may be in one
     class. The bundles of tours have no common edge in the group, and this is all that the theorems on bundles ask. Example: steps
     88, 1, 89 and 177 on 1408 notes.
-- **Eight neighbours on every note clock of more than 1 593 notes** (`LargeNoteClocks.lean`,
+- **Eight neighbours on every note clock of more than 1 440 notes** (`LargeNoteClocks.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_many_notes`; for any finite cyclic group). Nothing is asked of the steps, only that they
   reach all notes.
   - *How*: take the step `a` with the most classes. If it has 54 or more, look at the three others modulo `a`. A step that is a
@@ -462,14 +471,16 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     possible, and each is in one of the theorems above. The proof is a table of cases with divisors only (`StepIndices.lean` puts the
     conditions of the theorems in these words).
   - *The two cases that took a new look*: three steps with `4 M`, and `M`, `2 M` or `3 M` classes, where the last step takes the place
-    of `a` if it has too many tours for these; and a step of order 3 with two others in one class, where two theorems on layers cover
-    all sizes together, but for small ones.
+    of `a` if it has too many tours for these; and a step of order 3 with two others in one class, for which see
+    `OrderThreeShared.lean` above.
   - *Checked first by program*: the table was run on 14 million choices, many made to meet its rare cases, before it was written in
     Lean.
   - *All steps with 53 classes or fewer* (`TourTable.lean`, `Four.of_few_tours`): the conditions of the theorems still hold when
-    there are more notes. So for each choice of four numbers of classes it is enough to check the least number of notes above 1 593
+    there are more notes. So for each choice of four numbers of classes it is enough to check the least number of notes above 1 440
     that they allow: 311 882 choices, checked by the kernel. Two steps without a common divisor carry the two others in nearly every
     case. If no two do, three steps leave long layers for the last one.
+    For that least number itself, but not for more notes, a step with 45 classes or more, and at least 17 more than its order, is
+    also used, and layers of 28 notes or fewer.
   - *Three layers and an even number of tours* (`LeafTour.lean`, `EightSteps.isHamiltonDecomposableInto_of_leafTour`): the last step
     has `n` classes, `n` even, the three others generate `11 n` notes or more, one of them has an even number of classes, and none is a
     multiple of the last step. For `n ≤ 10`, `n²` notes and `6 n + 17` are enough. Three layers have three gaps, one for each cycle, and an even number of tours needs one exchange more. A
@@ -484,9 +495,9 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     earlier proof found these places by counting tours, and needs 11 of them; here the edges between two tours are counted. If one
     of the three steps is a multiple of the last one, one of the exchanges waits until a single tour is left, and then changes
     nothing. Example: the steps 9, 30, 20 and 140 on 1800 notes.
-  - *Where the bound comes from*: the steps of order 3. On 1 593 notes no theorem used here applies to the steps 531, 59, 9 and 522.
-    The step 531 has order 3, and 9 + 522 is a multiple of it. The step 59 makes 59 tours over 9 layers of 177 notes, more than the
-    theorems on layers take there.
+  - *Where the bound comes from*: on 1 440 notes no theorem used here applies to the steps 45, 40, 24 and 2. The step 45 has 45
+    classes and order 32, so 4 classes too few. The step 2 makes 2 tours
+    only, but the three others reach all notes, so there are no layers to join them in.
   - *More tours than three cycles can join* (`RoundsThenZigzag.lean`, `EightSteps.isHamiltonDecomposableInto_of_rounds`): three
     cycles join a part of the tours in the last gaps, and one cycle joins the others in a zigzag in the two first gaps. Example:
     the steps 37, 74, 111 and 85 on 15 725 notes.
@@ -511,7 +522,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Three steps that each fill the layers* (same file, `EightSteps.isHamiltonDecomposableInto_of_three_fill`): then the three may all
     be in one class modulo the last step. Example: the steps 52, 51, 2703 and 5355 on 10 608 notes, where 2703 and 5355 are 51
     modulo 52.
-  - *Not covered*: note clocks of 101 to 1 593 notes, when no theorem above applies, and groups that are not cyclic.
+  - *Not covered*: note clocks of 101 to 1 440 notes, when no theorem above applies, and groups that are not cyclic.
 - **Eight neighbours, one step of order 4** (`EightNeighbours.lean`, `EightSteps.isHamiltonDecomposableInto_of_order_four`): the
   six others are in six different classes modulo `y`, none of them the class of 0, and there are 13 classes or more. With four
   heights only in each class, the exchanges are chosen in another order.
@@ -749,7 +760,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *How the lists were found*: by a random search (`scripts/alspach_note_clocks.py`, `.c`). With squares that never share an edge
     the search always succeeded, on 9 821 choices; 11 873 others are multiples of these by a unit.
   - *Reach*: the 15 993 choices on 9 to 100 notes that the theorems above left. None is left there.
-  - *Not covered*: note clocks of 101 to 1 593 notes, when no theorem above applies.
+  - *Not covered*: note clocks of 101 to 1 440 notes, when no theorem above applies.
 - **The small groups**, by computer: the theorems above except the last nine leave 19 choices in 5 groups up to 16 elements, 7 up to
   symmetry of the group; 450 in 14 groups up to 24 elements, 97 up to symmetry; 3 356 in 26 groups up to 32 elements, 223 up to
   symmetry. Steps equal to their own opposite are not counted. A list of small groups alone would not finish the

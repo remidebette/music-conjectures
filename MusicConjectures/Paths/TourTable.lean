@@ -5,13 +5,14 @@ public import MusicConjectures.Paths.StepIndices
 /-!
 # Eight neighbours on a note clock: four steps with few tours
 
-`Four.of_few_tours`: a note clock of more than 1 593 notes, and four steps with 53 tours or fewer
+`Four.of_few_tours`: a note clock of more than 1 440 notes, and four steps with 53 tours or fewer
 each. The graph splits into four Hamilton cycles. This is a part of `LargeNoteClocks.lean`.
 
 The conditions of the theorems in `StepIndices.lean` are written with the numbers of tours `a`, `b`,
 `c`, `d` and the number of notes, and they still hold if there are more notes. So it is enough to
-check them for the least multiple of the four numbers above 1 593. That is a finite table, which the
-kernel checks.
+check them for the least multiple of the four numbers above 1 440. That is a finite table, which the
+kernel checks. Two more conditions, `far` and `small`, are used for that least multiple only; then
+the others are checked for the next multiple.
 
 * Two steps without a common divisor carry the two others (`pair`), in nearly every case.
 * If no two do, the three last steps leave layers that are long enough (`lone`).
@@ -99,9 +100,10 @@ def filled (N x p q e : ℕ) : Bool :=
       Nat.ble 1 (2 * p % x) && Nat.ble 1 (2 * q % x) &&
         (Nat.ble 20 x || Nat.ble 17 x && !Nat.beq (p.gcd x) (q.gcd x)))
 
-/-- The other cases, for `a ≥ b ≥ c ≥ d`: `of_filled`, `of_fills`, `of_twins` and `of_half`. -/
+/-- The other cases, for `a ≥ b ≥ c ≥ d`: `of_fillsLong`, `of_filled`, `of_fills`, `of_twins` and
+`of_half`. -/
 def rest (N a b c d : ℕ) : Bool :=
-  filled N a b c d || filled N b a c d ||
+  fillsLong N a b c d || filled N a b c d || filled N b a c d ||
     (Nat.beq (d % 2) 0 && Nat.beq b c && Nat.beq (a % b) 0 && Nat.ble (d + 1) b &&
       Nat.ble (29 * b) N) ||
     (Nat.beq a b && Nat.ble 3 a && Nat.ble 1 (2 * c % a) && Nat.ble 1 (2 * d % a)) ||
@@ -118,16 +120,34 @@ def settled (N a b c d : ℕ) : Bool :=
     pair N c d a b || lone N a b c d (b.gcd (c.gcd d)) || lone N b a c d (a.gcd (c.gcd d)) ||
     lone N c a b d (a.gcd (b.gcd d)) || lone N d a b c (a.gcd (b.gcd c)) || rest N a b c d
 
-/-- The least multiple of `l` above 1 593. -/
-def size (l : ℕ) : ℕ := l * (1593 / l + 1)
+/-- The step with `a` tours, 45 or more and at least 17 more than its order `N / a`: `of_far`. This
+is for `N` notes only, and not for more. -/
+def far (N a b c d : ℕ) : Bool :=
+  Nat.ble 45 a && Nat.ble (N / a + 17) a && Nat.ble 1 (2 * b % a) && Nat.ble 1 (2 * c % a) &&
+    Nat.ble 1 (2 * d % a) &&
+    (!Nat.beq a (4 * b.gcd a) || !Nat.beq (b.gcd a) (c.gcd a) && !Nat.beq (b.gcd a) (d.gcd a)) &&
+    (!Nat.beq a (4 * c.gcd a) || !Nat.beq (c.gcd a) (d.gcd a))
+
+/-- The step with `d` tours, over the `M` layers of the three others, of 28 notes or fewer:
+`of_small`. This is for at most `N` notes, and not for more. -/
+def small (N d M : ℕ) : Bool := Nat.ble 2 M && Nat.ble N (28 * M) && Nat.ble (d + 2) (3 * M)
+
+/-- The least multiple of `l` above 1 440. -/
+def size (l : ℕ) : ℕ := l * (1440 / l + 1)
 
 /-- `f` holds from 2 to `n + 1`. -/
 def below (f : ℕ → Bool) (n : ℕ) : Bool := Nat.rec true (fun k ih => f (k + 2) && ih) n
 
+/-- One of the theorems applies for `N` notes, the least multiple of `l` above 1 440, and for all
+the other multiples of `l` above it. -/
+def multiples (l a b c d : ℕ) : Bool :=
+  settled (size l) a b c d || (far (size l) a b c d || small (size l) d (a.gcd (b.gcd c))) &&
+    settled (size l + l) a b c d
+
 /-- The table for the first number of tours `a`. -/
 def row (a : ℕ) : Bool :=
   below (fun b => below (fun c => below (fun d =>
-    !Nat.beq ((a.gcd b).gcd (c.gcd d)) 1 || settled (size ((a.lcm b).lcm (c.lcm d))) a b c d)
+    !Nat.beq ((a.gcd b).gcd (c.gcd d)) 1 || multiples ((a.lcm b).lcm (c.lcm d)) a b c d)
       (c - 1)) (b - 1)) (a - 1)
 
 theorem below_iff {f : ℕ → Bool} {n : ℕ} :
@@ -142,29 +162,24 @@ theorem below_iff {f : ℕ → Bool} {n : ℕ} :
     · exact h.2 k h1 (by omega)
     · rw [show k = n + 2 by omega]; exact h.1
 
-theorem size_le {l n : ℕ} (h : l ∣ n) (large : 1593 < n) : size l ≤ n := by
+theorem size_le {l n : ℕ} (h : l ∣ n) (large : 1440 < n) : size l ≤ n := by
   obtain ⟨k, rfl⟩ := h
   have l0 : 0 < l := Nat.pos_of_ne_zero (by rintro rfl; omega)
   exact Nat.mul_le_mul_left l ((Nat.div_lt_iff_lt_mul l0).2 (by linarith))
+
+/-- The next multiple. -/
+theorem size_add_le {l n : ℕ} (h : l ∣ n) (large : 1440 < n) (ne : n ≠ size l) :
+    size l + l ≤ n := by
+  have le := size_le h large
+  have hs : l ∣ size l := dvd_mul_right _ _
+  have := Nat.le_of_dvd (by omega) (Nat.dvd_sub h hs)
+  omega
 
 theorem half_iff {y z w : ℕ} : half y z w = true ↔ Even y ∨ Even z ∨ Even w := by
   simp only [half, Bool.or_eq_true, Nat.beq_eq, Nat.even_iff, or_assoc]
 
 /-- For any three others that suit the parity of `x`: the step with `x` tours, over `M` layers. -/
 def wide (N x M : ℕ) : Bool := lone N x 0 0 0 M
-
-/-- A step of order 3, two others that leave `g` classes with it, and a last one that has `b` tours
-and leaves `k` classes with it. The last step has few tours for the `g` layers (`wide`), or one of
-the two others fills them alone (`fillsLong`). -/
-def three (g k b : ℕ) : Bool :=
-  !Nat.beq (b.gcd g) 1 || wide (size (3 * (g * k))) b g || fillsLong (size (3 * (g * k))) b g g g
-
-set_option maxRecDepth 4000 in
-/-- The table for a step of order 3. -/
-theorem table_three : below (fun g => below (fun k =>
-    three g k k && (Nat.ble 30 k || short (size (3 * (g * k))) (3 * k) g || three g k (3 * k)))
-      (2 * g + 12)) 38 = true := by
-  decide +kernel
 
 set_option maxRecDepth 4000 in
 /-- The table for at most 53 tours, over 14 to 26 layers. -/
@@ -368,7 +383,8 @@ theorem of_rest_true (h : Four S a b c d) {N : ℕ} (le : N ≤ Nat.card A)
   have dv : ∀ {k n}, 1 ≤ k % n → ¬ n ∣ k := fun h1 h2 => by
     rw [Nat.dvd_iff_mod_eq_zero.1 h2] at h1; omega
   simp only [TourTable.rest, Bool.and_eq_true, Bool.or_eq_true, Nat.beq_eq, Nat.ble_eq] at t
-  obtain ((((((t | t) | t) | t) | t) | t) | t) | t := t
+  obtain (((((((t | t) | t) | t) | t) | t) | t) | t) | t := t
+  · exact h.of_fillsLong_true le t
   · exact h.of_filled_true le t
   · exact h.swap.of_filled_true le t
   · obtain ⟨⟨⟨⟨t1, t2⟩, t3⟩, t4⟩, t5⟩ := t
@@ -385,8 +401,23 @@ theorem of_rest_true (h : Four S a b c d) {N : ℕ} (le : N ≤ Nat.card A)
   · obtain ⟨⟨⟨⟨t1, t2⟩, t3⟩, t4⟩, t5⟩ := t
     exact h.swap'.swap.of_half t1 t2 (t3.trans le) (dv t4) (dv t5)
 
-/-- **No step has more than 53 tours**, and the note clock has more than 1 593 notes. -/
-theorem of_few_tours (h : Four S a b c d) (large : 1593 < Nat.card A)
+theorem of_far_true (h : Four S a b c d) (b1 : ix b ≠ 1) (c1 : ix c ≠ 1)
+    (t : far (Nat.card A) (ix a) (ix b) (ix c) (ix d) = true) : Goal S := by
+  have dv : ∀ {k n}, 1 ≤ k % n → ¬ n ∣ k := fun h1 h2 => by
+    rw [Nat.dvd_iff_mod_eq_zero.1 h2] at h1; omega
+  have hm : Nat.card A / ix a = addOrderOf a := by
+    rw [← ix_mul_order a, Nat.mul_div_cancel_left _ (ix_pos a)]
+  simp only [far, hm, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', Nat.ble_eq] at t
+  obtain ⟨⟨⟨⟨⟨⟨t1, t2⟩, t3⟩, t4⟩, t5⟩, t6⟩, t7⟩ := t
+  have ne : ∀ {x y : ℕ}, Nat.beq x y = false → x ≠ y := fun h e =>
+    Bool.eq_false_iff.1 h (by rw [Nat.beq_eq]; exact e)
+  exact h.of_far (.of_add ((order_le_iff a 3).2 h.three_le) t1 t2) (by omega) b1 c1 (dv t3)
+    (dv t4) (dv t5) (fun s => t6.elim ne fun e => absurd s.gcd (ne e.1))
+    (fun s => t6.elim ne fun e => absurd s.gcd (ne e.2))
+    fun s => t7.elim ne fun e => absurd s.gcd (ne e)
+
+/-- **No step has more than 53 tours**, and the note clock has more than 1 440 notes. -/
+theorem of_few_tours (h : Four S a b c d) (large : 1440 < Nat.card A)
     (d1 : ix d ≠ 1) (ta : ix a ≤ 53) (ab : ix b ≤ ix a)
     (bc : ix c ≤ ix b) (cd : ix d ≤ ix c) : Goal S := by
   have pa := ix_pos a
@@ -398,11 +429,24 @@ theorem of_few_tours (h : Four S a b c d) (large : 1593 < Nat.card A)
   have g : ((ix a).gcd (ix b)).gcd ((ix c).gcd (ix d)) = 1 := by
     rw [Nat.gcd_assoc]; exact h.gcd_eq
   rw [g] at t
-  have le := size_le (Nat.lcm_dvd (Nat.lcm_dvd (ix_dvd a) (ix_dvd b))
-    (Nat.lcm_dvd (ix_dvd c) (ix_dvd d))) large
-  generalize size _ = N at t le
-  simp only [show Nat.beq 1 1 = true from rfl, Bool.not_true, Bool.false_or, settled,
-    Bool.or_eq_true] at t
+  have dvd := Nat.lcm_dvd (Nat.lcm_dvd (ix_dvd a) (ix_dvd b)) (Nat.lcm_dvd (ix_dvd c) (ix_dvd d))
+  simp only [show Nat.beq 1 1 = true from rfl, Bool.not_true, Bool.false_or, multiples,
+    Bool.or_eq_true, Bool.and_eq_true] at t
+  -- a number of notes for which the theorems of `settled` apply
+  obtain ⟨N, le, t⟩ | t : (∃ N ≤ Nat.card A, settled N (ix a) (ix b) (ix c) (ix d) = true) ∨
+      (far (Nat.card A) (ix a) (ix b) (ix c) (ix d) = true ∨
+        small (Nat.card A) (ix d) ((ix a).gcd ((ix b).gcd (ix c))) = true) := by
+    rcases t with t | ⟨t, t'⟩
+    · exact Or.inl ⟨_, size_le dvd large, t⟩
+    · by_cases e : Nat.card A = size (((ix a).lcm (ix b)).lcm ((ix c).lcm (ix d)))
+      · exact Or.inr (e ▸ t)
+      · exact Or.inl ⟨_, size_add_le dvd large e, t'⟩
+  swap
+  · rcases t with t | t
+    · exact h.of_far_true (by omega) (by omega) t
+    · simp only [small, Bool.and_eq_true, Nat.ble_eq] at t
+      exact h.last.of_small rfl t.1.1 t.1.2 t.2
+  simp only [settled, Bool.or_eq_true] at t
   obtain ((((((((((t | t) | t) | t) | t) | t) | t) | t) | t) | t) | t) := t
   · exact h.of_pair_true le ab cd t
   · exact h.swap'.of_pair_true le (by omega) (by omega) t

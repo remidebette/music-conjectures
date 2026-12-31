@@ -533,6 +533,14 @@ def EnoughClasses (m d : ℕ) : Prop :=
 theorem EnoughClasses.of_le (h : 54 ≤ d) : EnoughClasses m d :=
   Or.inr (Or.inr (Or.inr (Or.inr h)))
 
+/-- 45 classes, if there are 17 more than the order. -/
+theorem EnoughClasses.of_add (three : 3 ≤ m) (h : 45 ≤ d) (h' : m + 17 ≤ d) :
+    EnoughClasses m d := by
+  rcases (by omega : m = 3 ∨ m = 4 ∨ 5 ≤ m) with e | e | e
+  · exact Or.inl ⟨e, by omega⟩
+  · exact Or.inr (Or.inl ⟨e, by omega⟩)
+  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨TwoStacks.of_le h h', e⟩)))
+
 theorem EnoughClasses.le (h : EnoughClasses m d) : 7 ≤ d := by
   rcases h with h | h | h | ⟨h, -⟩ | h
   · omega
