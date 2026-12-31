@@ -152,11 +152,33 @@ exchange of `A` and `L`. No class of `A` or `L` is larger than the bound, from `
 With both sides equal, `c = m + p r` for one number `r`: on 1440 pulses, `(m, r)` is (7, 1) or (2, 2) for 60 onsets, and
 (19, 1), (14, 2), (9, 3) or (4, 4) for 120.
 
-**The 27 patterns of 1440 with 60 onsets and no equal side, by pair counts** (not closed). The search of
-`scripts/fuglede_pair_clauses.py`, which closed 1008, was run with the class sizes modulo 5 added. No pattern was closed. For
-(21, 21, 6, 6, 6) with (28, 8, 8, 8, 8), and (18, 18, 18, 3, 3) with (24, 24, 4, 4, 4), it found a choice of orders that the
-counts do not refute. Fourteen others reached the limit of 30 minutes, and eleven had only a run of 45 seconds. Each pattern
-was tried with its two sides in one order only. So the light method, as it is, is not enough for these two in that order.
+### 1440 pulses, 60 onsets: the patterns closed by computer
+
+The pair counts of `scripts/fuglede_pair_clauses.py`, which closed 1008, were run with the class sizes modulo 5 added, for each
+pattern of the table and for the two orders of its sides (only `A` is supposed not to tile). A solver chooses the orders that
+occur, a linear program in floating point refutes the choice, and so on. Nothing here is an exact proof yet.
+
+**The conditions as they were are not enough.** For five patterns, choices of orders were found that they do not refute. One is `A`
+with classes (18, 18, 18, 3, 3) and `B` with (24, 24, 4, 4, 4), where the orders 80 and 160 occur on `B`. It is a weakness of the
+conditions, not a shape to look for: by the rule below, the class sizes of `A` would then be equal modulo 4, and 18 and 3 are not.
+Every one of these choices breaks the rule.
+
+**The condition that was missing.** Let `s` divide `N`, `q` be a prime that does not divide `s`, and `T` a set of exponents. Suppose
+that for each divisor `d > 1` of `s` and each `i` in `T`, the order `d q^i` occurs on one side. Then on the other side the sizes of the
+classes modulo `s` are all equal modulo `q^t`, `t` the number of elements of `T`. If the orders `q^i`, `i` in `T`, occur too, each of these
+sizes is a multiple of `q^t`. Proof: write each class modulo `s` as a polynomial in the part of `q`. At a root of unity of order
+`q^i`, the values of these polynomials are a function on the classes modulo `s` whose non-constant Fourier coefficients are 0, so
+they are equal. The difference of two of the polynomials is then a multiple of the cyclotomic polynomials of order `q^i`, `i` in `T`,
+whose values at 1 are `q`. For one exponent, this is `card_class_modEq`, which is in Lean. The rule was tested on random
+true pairs from 60 to 1440 pulses, 10,860 sides for `s = p` and 35,061 cases for general `s`, with no exception.
+
+**With the rule for `s = 5`:**
+
+* The 27 patterns with no equal side are all closed, in the two orders (53 runs).
+* Of the 198 runs for the 99 patterns with one equal side, 192 are closed. The six left are the patterns (24, 24, 4, 4, 4), (28, 8, 8, 8, 8)
+  and (36, 6, 6, 6, 6) with (12, 12, 12, 12, 12). For the first, in the two orders, and for the second with `A` unequal, a choice of orders is not
+  refuted; the others are not finished. The rule for all `s` is being tried on them.
+* The pattern with the two sides equal is not done. The rule for `s = 5` says little there.
 
 ## Checked by computer
 
