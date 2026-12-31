@@ -123,7 +123,8 @@ two classes, are in `PairedGenerators.lean`. The same with four tours or more, a
 the two steps, is in `EqualTours.lean`. Two even numbers of tours, which may differ, are in
 `EvenTours.lean`. Two steps with the same multiples, or one with half the multiples of the other,
 are in `TwinSteps.lean` and `HalfSteps.lean`. Every note clock of at most 100 notes is settled in
-`EightNeighboursClocks.lean`, by a finite check.
+`EightNeighboursClocks.lean`, by a finite check. Every note clock of more than 36 785 340 notes is
+settled in `LargeNoteClocks.lean`.
 
 These are parts of the case of eight neighbours of a question of B. Alspach (Research problem 59,
 *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4). Many sets of steps are in no

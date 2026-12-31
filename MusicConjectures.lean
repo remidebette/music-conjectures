@@ -431,6 +431,9 @@ public import MusicConjectures.Paths.FirstReturn
 public import MusicConjectures.Paths.JoinedSheetStrip
 public import MusicConjectures.Paths.JoinedSheetFew
 public import MusicConjectures.Paths.TwoInOneClass
+public import MusicConjectures.Paths.EachGenerates
+public import MusicConjectures.Paths.StepIndices
+public import MusicConjectures.Paths.LargeNoteClocks
 public import MusicConjectures.Paths.DoubledRows
 public import MusicConjectures.Paths.LayersAnyShift
 public import MusicConjectures.Paths.LayersAnyShift19

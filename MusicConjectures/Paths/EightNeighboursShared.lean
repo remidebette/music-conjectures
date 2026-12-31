@@ -11,13 +11,14 @@ public import MusicConjectures.Paths.StepInside
 public import MusicConjectures.Paths.TwoInOneClass
 
 /-!
-# Eight neighbours on a large note clock: what is left
+# Eight neighbours on a note clock: steps that share a class
 
 A step `y` cuts the note clock into *classes*: two notes are in one class if their difference is a
 multiple of `y`. If `y` has 88 classes or more, and the six other steps are in six different
 classes, none of them the class of 0, the graph splits into four Hamilton cycles
 (`EightSteps.isHamiltonDecomposableInto_of_many_classes` in `EightNeighbours.lean`). If every step
-has 87 classes or fewer, a large note clock is settled (`EightNeighboursLargeClocks.lean`).
+has 87 classes or fewer, a large note clock is settled (`EightNeighboursLargeClocks.lean`). Here are
+the other kinds.
 
 **`EightSteps.isHamiltonDecomposableInto_of_hasRoom`** adds one more kind, on any note clock. `y`
 has `n` classes, and the six other steps generate a subgroup with `M` classes and 29 elements or
@@ -73,20 +74,9 @@ classes or fewer, the graph splits (`EightSteps.SmallLayers`). This is
 `EightNeighboursSmallLayers.lean`. Example: the steps 21, 40, 80 and 120 on 840 notes, with 21 as
 `y`: the others generate 21 notes.
 
-So one kind of case is left:
-
-**`EightSteps.isHamiltonDecomposableInto_or_forall_sharesClass`**: on a note clock of more than 36
-785 340 notes, eight steps that generate it give four Hamilton cycles, or no step has room, no two
-steps go up together, no step fills the layers of an even one alone, no step has long layers, no
-step has another as such a multiple, no step has two others in one class in these two senses, no
-step has small layers, some step has 88 classes or more, and each such step *shares a class*
-(`EightSteps.SharesClass`): another step is a multiple of it, or twice another step is, or the
-difference of two others.
-
-`EightSteps.SharedClassStatement` is that case as a statement, for a given number of notes, and
-`EightSteps.isHamiltonDecomposableInto_of_sharedClassStatement` gives all eight-neighbour graphs of
-a large note clock from it. The statement is a hypothesis there, not a theorem. Parts of it are
-proved: `TwinSteps.lean`, `HalfSteps.lean` and the files on few tours.
+Several of these conditions, with the theorems on few classes, on twin steps and on half steps, are
+enough on every note clock of more than 36 785 340 notes: this is `LargeNoteClocks.lean`.
+`EightSteps.SharesClass` is the word for a step that the first theorem does not reach.
 
 This is part of the case of eight neighbours of a question of B. Alspach (Research problem 59,
 *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4); `EightNeighbours.lean` says
@@ -525,64 +515,5 @@ theorem isHamiltonDecomposableInto_of_smallLayers [Finite A] [IsAddCyclic A] [De
   exact isHamiltonDecomposableInto_of_few_notes eight zero neg gen hy
     (fun h => add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg y hy
       (eq_neg_iff_add_eq_zero.1 h)) inferInstance size top few
-
-/-- **What is left on large note clocks.** The group is cyclic, with more than 36 785 340 elements,
-and the eight steps generate it. Then the graph splits into four Hamilton cycles, or no step has
-room, no two steps go up together, no step fills alone the layers of an even one, no step has long
-layers, no step has another as a multiple in the sense of `HasMultiple`, no step has a doubled class
-in the sense of `HasDoubledClass`, or two in a class in that of `HasTwoInClass`, no step has small
-layers, one of the steps has 88 classes or more, and each such step shares a class. -/
-theorem isHamiltonDecomposableInto_or_forall_sharesClass [Finite A] [IsAddCyclic A]
-    [DecidableEq A] {S : Finset A}
-    (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
-    (gen : AddSubgroup.closure (S : Set A) = ⊤) (large : 36785340 < Nat.card A) :
-    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 ∨
-      (∀ y ∈ S, ¬ HasRoom S y) ∧ (∀ x ∈ S, ∀ x' ∈ S, ¬ GoUpTogether S x x') ∧
-        (∀ y ∈ S, ∀ b ∈ S, ¬ OneFills S y b) ∧ (∀ y ∈ S, ¬ LongLayers S y) ∧
-        (∀ s ∈ S, ∀ y ∈ S, ¬ HasMultiple S s y) ∧ (∀ s ∈ S, ∀ b ∈ S, ¬ HasDoubledClass S s b) ∧
-        (∀ s ∈ S, ¬ HasTwoInClass S s) ∧ (∀ y ∈ S, ¬ SmallLayers S y) ∧
-        (∃ y ∈ S, 88 ≤ (AddSubgroup.zmultiples y).index) ∧
-        ∀ y ∈ S, 88 ≤ (AddSubgroup.zmultiples y).index → SharesClass S y := by
-  have own := add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg
-  refine or_iff_not_imp_left.2 fun h => ⟨fun y hy room => h
-    (isHamiltonDecomposableInto_of_hasRoom eight zero neg gen hy room), fun x hx x' hx' up => h
-    (isHamiltonDecomposableInto_of_goUpTogether eight zero neg gen hx hx' up), fun y hy b hb f => h
-    (isHamiltonDecomposableInto_of_oneFills eight zero neg gen hy hb f), fun y hy long => h
-    (isHamiltonDecomposableInto_of_longLayers eight zero neg gen hy long), fun s hs y hy mult => h
-    (isHamiltonDecomposableInto_of_hasMultiple eight neg gen own hs hy mult), fun s hs b hb two => h
-    (isHamiltonDecomposableInto_of_hasDoubledClass eight neg own hs hb two), fun s hs two => h
-    (isHamiltonDecomposableInto_of_hasTwoInClass eight neg hs two), fun y hy small => h
-    (isHamiltonDecomposableInto_of_smallLayers eight zero neg gen hy small), ?_, fun y hy index =>
-    (isHamiltonDecomposableInto_or_sharesClass eight neg gen own hy index).resolve_left h⟩
-  by_contra hh
-  push Not at hh
-  exact h (isHamiltonDecomposableInto_of_large_cyclic eight neg gen (t := 87)
-    (fun u hu => Nat.le_of_lt_succ (hh u hu)) (by omega))
-
-/-- **The statement that is left**, on a note clock of `n` notes: no step has room, no two steps go
-up together, no step fills alone the layers of an even one, no step has long layers, no step has
-another as a multiple (`HasMultiple`), a doubled class (`HasDoubledClass`) or two in a class
-(`HasTwoInClass`), no step has small layers, some step has 88 classes or more, and each such step
-shares a class. -/
-def SharedClassStatement (n : ℕ) : Prop :=
-  ∀ S : Finset (ZMod n), S.card = 8 → 0 ∉ S → (∀ x ∈ S, -x ∈ S) →
-    AddSubgroup.closure (S : Set (ZMod n)) = ⊤ →
-    (∀ y ∈ S, ¬ HasRoom S y) → (∀ x ∈ S, ∀ x' ∈ S, ¬ GoUpTogether S x x') →
-    (∀ y ∈ S, ∀ b ∈ S, ¬ OneFills S y b) → (∀ y ∈ S, ¬ LongLayers S y) →
-    (∀ s ∈ S, ∀ y ∈ S, ¬ HasMultiple S s y) → (∀ s ∈ S, ∀ b ∈ S, ¬ HasDoubledClass S s b) →
-    (∀ s ∈ S, ¬ HasTwoInClass S s) → (∀ y ∈ S, ¬ SmallLayers S y) →
-    (∃ y ∈ S, 88 ≤ (AddSubgroup.zmultiples y).index) →
-    (∀ y ∈ S, 88 ≤ (AddSubgroup.zmultiples y).index → SharesClass S y) →
-    IsHamiltonDecomposableInto (circulantGraph (S : Set (ZMod n))) 4
-
-/-- **Eight neighbours on large note clocks, reduced** to steps that share a class. -/
-theorem isHamiltonDecomposableInto_of_sharedClassStatement {n : ℕ} (large : 36785340 < n)
-    (H : SharedClassStatement n) {S : Finset (ZMod n)} (eight : S.card = 8) (zero : 0 ∉ S)
-    (neg : ∀ x ∈ S, -x ∈ S) (gen : AddSubgroup.closure (S : Set (ZMod n)) = ⊤) :
-    IsHamiltonDecomposableInto (circulantGraph (S : Set (ZMod n))) 4 := by
-  have : NeZero n := ⟨by omega⟩
-  rcases isHamiltonDecomposableInto_or_forall_sharesClass eight zero neg gen
-    (by rwa [Nat.card_zmod]) with h | ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
-  exacts [h, H S eight zero neg gen h0 h1 h2 h3 h4 h5 h6 h7 h8 h9]
 
 end EightSteps
