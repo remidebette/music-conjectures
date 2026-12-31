@@ -707,6 +707,29 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     step `y` has only 0 in common with the subgroup of the three others, of 16 to 28 elements and odd index (computed, not
     proved): it tests the hypotheses of the Lean statement one by one and also follows the exchanges to count the cycles. The same
     on 400 random triples of Hamilton cycles on 13 to 28 places: a plan is found for 394, and none found fails.
+- **Eight neighbours, layers of 19 to 28 places that are not cyclic** (`ThreeLayersUpTo28.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_small_not_cyclic`): six of the eight neighbours generate a subgroup `H` that is not
+  cyclic, with 28 elements or fewer, of index `m ≥ 2`, and none of the six is its own opposite. The multiples of the last step
+  `y` have an index of at most `3 m - 2`. Then there are four Hamilton cycles, unless `m` is odd and a subgroup of index 2 holds
+  `y` and none of the six. This is the statement for 18 elements or fewer (`EightSteps.isHamiltonDecomposableInto_of_small`), with
+  the same two limits; a cyclic `H` of 28 elements or fewer is `EightSteps.isHamiltonDecomposableInto_of_few_notes`. Example: the
+  product of a note clock of 190 notes and one of 2, with the steps `(19, 1)`, `(152, 0)`, `(171, 0)` and `y = (110, 0)`: the
+  three first ones generate 20 places, a product of note clocks of 2 and 10 notes, in 19 layers.
+  - *The lists* (`ThreeLayersPair2x10.lean`, `2x12`, `2x14`, `2x2x6`, `3x3x3`, `3x9`, `5x5`, by
+    `scripts/alspach_three_layers_group.py --more`): 1 285 certificates of the kind above (the three tours of a layer, the
+    exchanges of the first gaps, a block of two gaps that repeats), for the seven groups of 19 to 28 elements that are not
+    cyclic. The search is the one used up to 18 places; it answers in seconds. For the groups `5 × 5` and `3 × 3 × 3`, which have
+    many automorphisms, there is a certificate for every shift, so that one automorphism for each choice of steps is enough.
+  - *Every group* (`LayerStages.settlesLayer_or_isAddCyclic`): a finite commutative group with 28 elements or fewer is a product
+    of at most four note clocks; it is cyclic, or one of the groups of the lists, up to the order of the factors and to joining
+    two factors without a common divisor.
+  - *Reach*, in the same four random samples, computed by a program from the conditions of the theorems (not proved): 33 of 3 000
+    are left from 9 to 200 elements, 12 of 3 000 from 201 to 500, 9 of 2 500 from 501 to 1 200, and 1 of 1 500 from 1 000 to 4 000.
+    That is 55, where 80 were left before. The condition was compared with a second program written from the Lean statement, on
+    separate random choices, without a difference.
+  - *Not covered*: the case left out for parity, in layers that are not cyclic. On the samples these are layers of 16 and of 24
+    places with 7 to 25 layers; the theorem on exchanges named beforehand above (`PlannedLayers.lean`) allows the exchange more
+    that parity asks for, and a program finds plans for them.
 - **Eight neighbours, a step with two tours when the others generate everything** (`EightNeighboursTwoTours.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_two_tours`): the multiples of `y` are a subgroup `E` of index 2; `z` is outside `E`,
   has odd index `g` and order 6 or more; the two other steps are in `E` and generate it. On 30 notes: steps 2, 4, 5 and 6, with
