@@ -324,24 +324,15 @@ open SimpleGraph ColourSwitch
 
 variable {A : Type*} [AddCommGroup A] {s a b c : A}
 
-/-- **Eight neighbours, two steps in one class modulo a third.** `s` has 88 classes or more, `b - c`
-is a multiple of `s`, `s` and `b` generate the group, and `2 a`, `a - b` and `a + b` are no
-multiples of `s`. The graph splits into four Hamilton cycles. -/
-theorem isHamiltonDecomposableInto_of_doubled_class [Finite A] [DecidableEq A] {S : Finset A}
+/-- Eight steps are `s`, `a`, `b`, `c` and their opposites, if `b - c` is a multiple of `s` and
+`2 a`, `2 b`, `a - b` and `a + b` are not. -/
+theorem circulantGraph_eq_of_doubled_class [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (hs : s ∈ S) (ha : a ∈ S) (hb : b ∈ S)
-    (hc : c ∈ S) (s2 : s + s ≠ 0) (index : 88 ≤ (AddSubgroup.zmultiples s).index)
-    (gb : AddSubgroup.closure {s, b} = ⊤) (a2 : a + a ∉ AddSubgroup.zmultiples s)
-    (n1 : a - b ∉ AddSubgroup.zmultiples s) (n2 : a + b ∉ AddSubgroup.zmultiples s)
-    (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c) :
-    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+    (hc : c ∈ S) (s2 : s + s ≠ 0) (a2 : a + a ∉ AddSubgroup.zmultiples s)
+    (b2 : b + b ∉ AddSubgroup.zmultiples s) (n1 : a - b ∉ AddSubgroup.zmultiples s)
+    (n2 : a + b ∉ AddSubgroup.zmultiples s) (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c) :
+    circulantGraph (S : Set A) = circulantGraph {s, a, b, c} := by
   have s1 := AddSubgroup.mem_zmultiples s
-  -- twice `b` is no multiple of `s`
-  have b2 : b + b ∉ AddSubgroup.zmultiples s := by
-    intro h
-    have ord := LiftedTours.addOrderOf_cls (LiftedTours.zmultiples_cls_eq_top gb)
-    have := addOrderOf_le_of_nsmul_eq_zero (x := LiftedTours.cls s b) two_pos (by
-      rw [two_nsmul]; exact (QuotientAddGroup.eq_zero_iff (b + b)).2 h)
-    omega
   have c2 : c + c ∉ AddSubgroup.zmultiples s := fun h => b2 (by
     have := add_mem (add_mem bc bc) h
     rwa [show b - c + (b - c) + (c + c) = b + b by abel] at this)
@@ -356,7 +347,26 @@ theorem isHamiltonDecomposableInto_of_doubled_class [Finite A] [DecidableEq A] {
     rwa [← neg_eq_iff_add_eq_zero.2 e, sub_neg_eq_add] at bc)⟩
   have ab : Steps a b := ⟨z a2, z b2, fun e => n1 (by rw [e, sub_self]; exact zero_mem _),
     fun e => n2 (e ▸ zero_mem _)⟩
-  rw [EdgeColours.circulantGraph_eq eight neg hs ha hb hc (st a2) bc' (st b2) (st c2) ab ac]
+  exact EdgeColours.circulantGraph_eq eight neg hs ha hb hc (st a2) bc' (st b2) (st c2) ab ac
+
+/-- **Eight neighbours, two steps in one class modulo a third.** `s` has 88 classes or more, `b - c`
+is a multiple of `s`, `s` and `b` generate the group, and `2 a`, `a - b` and `a + b` are no
+multiples of `s`. The graph splits into four Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_doubled_class [Finite A] [DecidableEq A] {S : Finset A}
+    (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (hs : s ∈ S) (ha : a ∈ S) (hb : b ∈ S)
+    (hc : c ∈ S) (s2 : s + s ≠ 0) (index : 88 ≤ (AddSubgroup.zmultiples s).index)
+    (gb : AddSubgroup.closure {s, b} = ⊤) (a2 : a + a ∉ AddSubgroup.zmultiples s)
+    (n1 : a - b ∉ AddSubgroup.zmultiples s) (n2 : a + b ∉ AddSubgroup.zmultiples s)
+    (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  -- twice `b` is no multiple of `s`
+  have b2 : b + b ∉ AddSubgroup.zmultiples s := by
+    intro h
+    have ord := LiftedTours.addOrderOf_cls (LiftedTours.zmultiples_cls_eq_top gb)
+    have := addOrderOf_le_of_nsmul_eq_zero (x := LiftedTours.cls s b) two_pos (by
+      rw [two_nsmul]; exact (QuotientAddGroup.eq_zero_iff (b + b)).2 h)
+    omega
+  rw [circulantGraph_eq_of_doubled_class eight neg hs ha hb hc s2 a2 b2 n1 n2 bc ne]
   refine LiftedTours.isHamiltonDecomposableInto_of_doubled_class ?_ index gb a2 n1 n2 bc ne
   have := addOrderOf_pos s
   by_contra h

@@ -856,6 +856,25 @@ theorem exists_sum_signs {g u : ℕ} [NeZero g] (hu : u ≤ g) : ∃ δ : ZMod g
   simp only [Finset.sum_const, Finset.card_range, Nat.card_Ico, nsmul_eq_mul]
   push_cast [hu]; ring
 
+/-- **Three bundles without a common edge**, for a step `s` of order 4 or more with 88 classes or
+more: together with `s` they give four Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_any_order {A : Type*} [AddCommGroup A] [Finite A]
+    {s a b c : A} (four : 4 ≤ addOrderOf s) (index : 88 ≤ (AddSubgroup.zmultiples s).index)
+    {p : Fin 3 → ℤ → A} {k : Fin 3 → ℤ}
+    (T : ∀ r, Tour s (addOrderOf s) (AddSubgroup.zmultiples s).index (p r) (k r))
+    (dis : ∀ r r', r ≠ r' → Disjoint (graph s (p r)) (graph s (p r')))
+    (hG : ∀ v w, (circulantGraph {s, a, b, c}).Adj v w ↔
+      (∃ r, (graph s (p r)).Adj v w) ∨ (circulantGraph {s}).Adj v w) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, a, b, c}) 4 := by
+  have hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = (AddSubgroup.zmultiples s).index := rfl
+  generalize (AddSubgroup.zmultiples s).index = d at *
+  generalize addOrderOf s = m at *
+  rcases (by omega : m = 4 ∨ m = 5 ∨ m = 7 ∨ (m = 6 ∨ 8 ≤ m)) with rfl | rfl | rfl | h
+  · exact isHamiltonDecomposableInto_of_four_bundles hN (by omega) T dis (Or.inl (by omega)) hG
+  · exact isHamiltonDecomposableInto_of_odd_bundles (by decide) (by omega) hN (by omega) T dis hG
+  · exact isHamiltonDecomposableInto_of_odd_bundles (by decide) (by omega) hN (by omega) T dis hG
+  · exact isHamiltonDecomposableInto_of_bundles_many_classes h hN index T dis hG
+
 /-- **Three ways that share the edges** of `a`, `b` and `c`. Each way `W r` commutes with `s`, and
 its classes modulo `s` make one cycle. If `s` has order 4 or more and 88 classes or more, the graph
 splits into four Hamilton cycles. -/
@@ -911,14 +930,7 @@ theorem isHamiltonDecomposableInto_of_ways {A : Type*} [AddCommGroup A] [Finite 
           · rcases step r w with k | k <;> rw [← h] at k
             exacts [Or.inl (Or.inr k), Or.inr (Or.inr k)]
       · exact ⟨h, h'.imp Or.inl Or.inl⟩
-  have hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = (AddSubgroup.zmultiples s).index := rfl
-  generalize (AddSubgroup.zmultiples s).index = d at *
-  generalize addOrderOf s = m at *
-  rcases (by omega : m = 4 ∨ m = 5 ∨ m = 7 ∨ (m = 6 ∨ 8 ≤ m)) with rfl | rfl | rfl | h
-  · exact isHamiltonDecomposableInto_of_four_bundles hN (by omega) T dis (Or.inl (by omega)) hG
-  · exact isHamiltonDecomposableInto_of_odd_bundles (by decide) (by omega) hN (by omega) T dis hG
-  · exact isHamiltonDecomposableInto_of_odd_bundles (by decide) (by omega) hN (by omega) T dis hG
-  · exact isHamiltonDecomposableInto_of_bundles_many_classes h hN index T dis hG
+  exact isHamiltonDecomposableInto_of_any_order four index T dis hG
 
 /-- **Two steps in one class whose rows do not make one circle.** Four steps `s`, `a`, `b`, `c`:
 `s` has order 4 or more and 88 classes or more, and `b - c` is a multiple of `s`. The classes modulo
