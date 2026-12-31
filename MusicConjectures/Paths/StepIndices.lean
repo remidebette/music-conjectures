@@ -21,7 +21,7 @@ and they generate the group.
   `Four.of_side`: if `b`, `c` and `d` leave `M ≥ 25` classes and `a` has at most `3 M - 39`, the
   graph splits into four Hamilton cycles, up to a condition of parity.
 
-`LargeNoteClocks.lean` uses them for every note clock of more than 1 000 000 notes.
+`LargeNoteClocks.lean` uses them for every note clock of more than 30 600 notes.
 -/
 
 @[expose] public section
@@ -368,6 +368,137 @@ theorem of_layers (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (i
     · rw [h.closure_rest, index_three, hM]; exact near
     · rw [h.closure_rest]; omega
 
+/-- Three layers or more, their number `M` odd, and long. If `a` has an even number of classes,
+either `M` is 5 or more, or none of the others is a multiple of `a`. -/
+theorem of_odd_layers (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix d)) = M)
+    (h3 : 3 ≤ ix a) (odd : Odd M) (m3 : 3 ≤ M) (size : (6 * ix a + 29) * M ≤ Nat.card A)
+    (parity : Odd (ix a) ∨ Even (ix b) ∧ (5 ≤ M ∨ ix a * ix a * M ≤ Nat.card A ∧
+      ¬ ix a ∣ ix b ∧ ¬ ix a ∣ ix c ∧ ¬ ix a ∣ ix d)) : Goal S := by
+  classical
+  have card := le_card_rest (x := b) (y := c) (z := d) (hM.symm ▸ size)
+  have iM : (AddSubgroup.closure ((S \ {a, -a} : Finset A) : Set A)).index = M := by
+    rw [h.closure_rest, index_three, hM]
+  have half : Even (ix b) → ∃ x, x + x ∈ S \ {a, -a} := fun even => by
+    obtain ⟨z, hz⟩ := exists_add_self even
+    refine ⟨z, ?_⟩
+    rw [hz, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or]
+    exact ⟨h.hb, h.ab.ne.symm, fun e => h.ab.ne_neg (by rw [e, add_neg_cancel])⟩
+  have ia : (AddSubgroup.zmultiples a).index = ix a := rfl
+  rcases Nat.even_or_odd (ix a) with even | odda
+  · obtain ⟨evenb, par⟩ := parity.resolve_left (Nat.not_odd_iff_even.2 even)
+    have a4 : 4 ≤ ix a := by
+      obtain ⟨j, hj⟩ := even
+      omega
+    rcases par with m5 | ⟨size', nb, nc, nd⟩
+    · refine isHamiltonDecomposableInto_of_longLayers h.eight h.zero h.neg h.gen h.ha ?_
+      rw [LongLayers, iM, h.closure_rest]
+      exact Or.inr (Or.inr ⟨even, odd, m5, a4, half evenb, by omega, by omega⟩)
+    · have card' := le_card_rest (x := b) (y := c) (z := d) (hM.symm ▸ size')
+      refine isHamiltonDecomposableInto_of_leafTour h.eight h.zero h.neg h.gen h.ha even a4
+        (iM ▸ odd) (iM ▸ m3) (half evenb) (by rwa [h.closure_rest])
+        (by rw [h.closure_rest]; omega) fun x hx m => ?_
+      have hx := Finset.mem_sdiff.1 hx
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
+      have key : ∀ {y : A}, x = y ∨ -x = y → ¬ ix a ∣ ix y → False := by
+        rintro y (rfl | rfl) n
+        exacts [n (mem_iff_ix.1 m), n (mem_iff_ix.1 (neg_mem m))]
+      rcases (h.mem_iff x).1 hx.1 with (e | e | e | e) | (e | e | e | e)
+      exacts [hx.2.1 e, key (Or.inl e) nb, key (Or.inl e) nc, key (Or.inl e) nd,
+        hx.2.2 (neg_eq_iff_eq_neg.1 e), key (Or.inr e) nb, key (Or.inr e) nc, key (Or.inr e) nd]
+  · refine isHamiltonDecomposableInto_of_longLayers h.eight h.zero h.neg h.gen h.ha ?_
+    rw [LongLayers, iM, h.closure_rest]
+    exact Or.inl ⟨odda, odd, m3, h3, by omega, by omega⟩
+
+/-- More tours than three cycles can join, in `M` layers of 125 elements or more, and of
+`6 n - 18 M + 71` or more, if `a` has `n` classes. -/
+theorem of_rounds (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix d)) = M)
+    (m4 : 4 ≤ M) (n21 : 21 ≤ ix a) (size : (6 * ix a + 71) * M ≤ Nat.card A + 18 * M * M)
+    (size' : 125 * M ≤ Nat.card A) (parity : Odd (ix a) ∨ Even (ix b)) : Goal S := by
+  classical
+  have card := card_rest b c d
+  rw [hM] at card
+  have iM : (AddSubgroup.closure ((S \ {a, -a} : Finset A) : Set A)).index = M := by
+    rw [h.closure_rest, index_three, hM]
+  have ia : (AddSubgroup.zmultiples a).index = ix a := rfl
+  rw [← card] at size size'
+  have large := Nat.le_of_mul_le_mul_right size' (show 0 < M by omega)
+  have long : 6 * ix a + 71 ≤ Nat.card (AddSubgroup.closure {b, c, d}) + 18 * M :=
+    Nat.le_of_mul_le_mul_right (by linarith) (show 0 < M by omega)
+  -- the number of gaps for three cycles
+  obtain ⟨g, g1, g3, odd, gn, far⟩ : ∃ g, 1 ≤ g ∧ g + 3 ≤ M ∧ Odd (M - g) ∧ 3 * g + 13 ≤ ix a ∧
+      (g + 3 = M ∨ ix a ≤ 3 * g + 18) := by
+    rcases Nat.lt_or_ge (ix a) (3 * M + 4) with lt | ge
+    · rcases Nat.even_or_odd (M - (ix a - 13) / 3) with e | o
+      · refine ⟨(ix a - 13) / 3 - 1, by omega, by omega, ?_, by omega, by omega⟩
+        rw [show M - ((ix a - 13) / 3 - 1) = M - (ix a - 13) / 3 + 1 by omega]
+        exact e.add_one
+      · have : (ix a - 13) / 3 ≠ M - 2 ∧ (ix a - 13) / 3 ≠ M - 3 + 1 := by omega
+        refine ⟨(ix a - 13) / 3, by omega, by omega, o, by omega, by omega⟩
+    · exact ⟨M - 3, by omega, by omega, by rw [Nat.sub_sub_self (by omega)]; decide, by omega,
+        Or.inl (by omega)⟩
+  refine isHamiltonDecomposableInto_of_rounds h.eight h.zero h.neg h.gen h.ha g1 (by omega)
+    (by rwa [iM]) (by omega) (by rw [h.closure_rest]; omega) ?_
+  rcases Nat.even_or_odd (ix a) with even | odda
+  · obtain evenb := parity.resolve_left (Nat.not_odd_iff_even.2 even)
+    refine Or.inr ⟨?_, ?_⟩
+    · rw [iM]
+      by_contra e
+      have all := h.gcd_eq
+      rw [hM] at all
+      have := Nat.dvd_gcd even.two_dvd (Nat.not_odd_iff_even.1 e).two_dvd
+      omega
+    · obtain ⟨z, hz⟩ := exists_add_self evenb
+      refine ⟨z, ?_⟩
+      rw [hz, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or]
+      exact ⟨h.hb, h.ab.ne.symm, fun e => h.ab.ne_neg (by rw [e, add_neg_cancel])⟩
+  · exact Or.inl odda
+
+/-- `a` and `b` generate the group and have at most `s` classes, `c` and `d` have at most `t`, and
+together `M`. -/
+theorem of_pair (h : Four S a b c d) (gen : (ix a).gcd (ix b) = 1) {M s t : ℕ}
+    (hM : (ix c).gcd (ix d) = M) (sa : ix a ≤ s) (sb : ix b ≤ s) (tc : ix c ≤ t) (td : ix d ≤ t)
+    (size : (8 * s + 53) * M + 4 * t ≤ Nat.card A) : Goal S := by
+  classical
+  refine isHamiltonDecomposableInto_of_room h.eight h.neg h.ha h.hb h.hc h.hd h.ab h.cd h.ac h.ad
+    h.bc h.bd (by rw [← AddSubgroup.index_eq_one, index_pair, gen]) ?_
+  have iK : (AddSubgroup.closure {c, d}).index = M := by rw [index_pair, hM]
+  have card := (AddSubgroup.closure {c, d}).card_mul_index
+  have M0 : 0 < M := hM ▸ Nat.gcd_pos_of_pos_left _ (ix_pos c)
+  have rel : ∀ u ∈ ({c, d} : Set A), ix u ≤ t →
+      (AddSubgroup.zmultiples u).relIndex (AddSubgroup.closure {c, d}) * M ≤ t := fun u hu l => by
+    rw [← iK, AddSubgroup.relIndex_mul_index
+      ((AddSubgroup.zmultiples_le).2 (AddSubgroup.subset_closure hu))]
+    exact l
+  have rc := rel c (by simp) tc
+  have rd := rel d (by simp) td
+  rw [iK] at card
+  rw [HostLayers.Room]
+  have le : max (AddSubgroup.zmultiples a).index (AddSubgroup.zmultiples b).index ≤ s :=
+    max_le sa sb
+  refine HostLayers.Room.mono (s' := s) (t' := t / M) ?_ le
+    (max_le ((Nat.le_div_iff_mul_le M0).2 rc) ((Nat.le_div_iff_mul_le M0).2 rd))
+  have m1 : 0 < addOrderOf (a : A ⧸ AddSubgroup.closure {c, d}) := addOrderOf_pos _
+  rw [HostLayers.Room, HostLayers.RoomOf]
+  generalize addOrderOf (a : A ⧸ AddSubgroup.closure {c, d}) = m₁ at m1
+  generalize addOrderOf (b : A ⧸ (AddSubgroup.closure {c, d} ⊔ AddSubgroup.zmultiples a)) = m₂
+  generalize Nat.card (AddSubgroup.closure {c, d}) = N at card
+  have large : 8 * s + 53 + 4 * (t / M) ≤ N := by
+    refine Nat.le_of_mul_le_mul_right ?_ M0
+    have := Nat.div_mul_le_self t M
+    rw [card]
+    linarith
+  generalize t / M = r at large
+  have h1 := Nat.mul_le_mul_right m₁ large
+  have h2 := Nat.le_mul_of_pos_right s m1
+  have e : (8 * s + 53 + 4 * r) * m₁ = 8 * (s * m₁) + 53 * m₁ + 4 * (r * m₁) := by ring
+  have e' : 2 * r * m₁ = 2 * (r * m₁) := by ring
+  rw [e] at h1
+  refine ⟨⟨Or.inr ?_, Or.inr (Or.inr ?_)⟩, Or.inr ?_, Or.inr (Or.inr ?_)⟩
+  · split_ifs <;> omega
+  · split_ifs <;> omega
+  · omega
+  · rw [e']; omega
+
 /-- `a` and `b` generate the group. No step has more than `t` classes, and the subgroup of `c` and
 `d` has more than `12 t + 52` elements. -/
 theorem of_coprime (h : Four S a b c d) (gen : (ix a).gcd (ix b) = 1) {t : ℕ} (ta : ix a ≤ t)
@@ -589,9 +720,9 @@ theorem of_two (h : Four S a b c d) (index : 70 ≤ ix a) (four : 4 * ix a ≤ N
 /-- `a` and `b` generate the group, and are long for the classes of the subgroup of `c` and `d`. -/
 theorem of_host (h : Four S a b c d) (gen : (ix a).gcd (ix b) = 1) {M t : ℕ}
     (hM : (ix c).gcd (ix d) = M) (aM : (ix a).gcd M = 1) (ta : ix a ≤ t) (tb : ix b ≤ t)
-    (t2 : 2 ≤ t) (size : (20 * t + 1) * M ≤ Nat.card A)
-    (parity : Odd M ∨ ∀ u ∈ ({0, c, -c, d, -d} : Set A), ∀ v ∈ ({0, c, -c, d, -d} : Set A),
-      M • a + u ≠ v) : Goal S := by
+    (size : (6 * t + 29) * M ≤ Nat.card A)
+    (parity : Odd M ∨ (20 * t + 1) * M ≤ Nat.card A ∧ ∀ u ∈ ({0, c, -c, d, -d} : Set A),
+      ∀ v ∈ ({0, c, -c, d, -d} : Set A), M • a + u ≠ v) : Goal S := by
   classical
   refine isHamiltonDecomposableInto_of_room h.eight h.neg h.ha h.hb h.hc h.hd h.ab h.cd h.ac h.ad
     h.bc h.bd (by rw [← AddSubgroup.index_eq_one, index_pair, gen]) ?_
@@ -599,7 +730,10 @@ theorem of_host (h : Four S a b c d) (gen : (ix a).gcd (ix b) = 1) {M t : ℕ}
   have card := (AddSubgroup.closure {c, d}).card_mul_index
   rw [iK] at card
   have M0 : 0 < M := hM ▸ Nat.gcd_pos_of_pos_left _ (ix_pos c)
-  have large : 20 * t + 1 ≤ Nat.card (AddSubgroup.closure {c, d}) :=
+  have large : 6 * t + 29 ≤ Nat.card (AddSubgroup.closure {c, d}) :=
+    Nat.le_of_mul_le_mul_right (card ▸ size) M0
+  have large' : (20 * t + 1) * M ≤ Nat.card A →
+      20 * t + 1 ≤ Nat.card (AddSubgroup.closure {c, d}) := fun size =>
     Nat.le_of_mul_le_mul_right (card ▸ size) M0
   have top : AddSubgroup.closure {c, d} ⊔ AddSubgroup.zmultiples a = ⊤ := by
     rw [← AddSubgroup.index_eq_one, index_sup_eq_gcd, iK, Nat.gcd_comm]; exact aM
@@ -621,9 +755,10 @@ theorem of_host (h : Four S a b c d) (gen : (ix a).gcd (ix b) = 1) {M t : ℕ}
   have le : max (AddSubgroup.zmultiples a).index (AddSubgroup.zmultiples b).index ≤ t :=
     max_le ta tb
   refine ⟨⟨Or.inr (by omega), ?_⟩, Or.inl (by omega), Or.inl rfl⟩
-  rcases parity with odd | off
+  rcases parity with odd | ⟨size, off⟩
   · exact Or.inl (Nat.odd_iff.1 odd)
-  · exact Or.inr (Or.inl ⟨by omega, off⟩)
+  · have := large' size
+    exact Or.inr (Or.inl ⟨by omega, off⟩)
 
 end Four
 end EightSteps
