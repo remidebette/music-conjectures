@@ -467,18 +467,24 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *More tours than three cycles can join* (`RoundsThenZigzag.lean`, `EightSteps.isHamiltonDecomposableInto_of_rounds`): three
     cycles join a part of the tours in the last gaps, and one cycle joins the others in a zigzag in the two first gaps. Example:
     the steps 37, 111, 148 and 76 on 16 872 notes.
-  - *Short layers, 5 or more* (`ShortLayers.lean`, `TwoZigzags.lean`, `EightSteps.isHamiltonDecomposableInto_of_shortLayers`): the six
-    other steps are in six different classes modulo the last step `y`, none of them that of 0, and the layers have 65 notes or more.
-    With `n` tours and `M` layers it is enough that both are odd, `n ≥ 15` and `M ≥ 5`; or that only `M` is even, `n ≥ 21` and
-    `M ≥ 6`; or that only `n` is even, `n ≥ 14`, `M ≥ 5` and one of the six is twice a note. The number of tours has no upper limit,
-    unlike with long layers. One cycle joins the tours in a zigzag in the two first gaps, but for 8 or 9 of them, which it joins in a
-    second zigzag in the two gaps that follow. Layers of 29 to 64 notes are enough if there are 11 of them or a few more. Example:
-    the steps 33, 5, 10 and 15 on 495 notes.
-  - *Short layers, and only one step with an even number of tours* (`ShortLayersWrap.lean`,
-    `EightSteps.isHamiltonDecomposableInto_of_shortLayersWrap`): the same when none of the six is twice a note. The last step has
-    `n ≥ 16` tours, `n` even; another step generates alone the subgroup of the six, and so do the four that are left. One exchange
-    more is made from the last layer back to the first, as for *One even step* above; it joins two tours, and an odd number is
-    left. The step that generates alone may be in the class of another one. Example: the steps 46, 27, 81 and 135 on 4 968 notes.
+  - *Short layers, 5 or more* (`FreshPath.lean`, `ShortLayers.lean`, `TwoZigzags.lean`,
+    `EightSteps.isHamiltonDecomposableInto_of_shortLayers`): no other step is a multiple of the last step `y`, and the layers have
+    65 notes or more. With `n` tours and `M` layers it is enough that both are odd, `n ≥ 15` and `M ≥ 5`; or that only `M` is even,
+    `n ≥ 21` and `M ≥ 6`; or that only `n` is even, `n ≥ 14`, `M ≥ 5` and one of the six is twice a note. The number of tours has no
+    upper limit, unlike with long layers. One cycle joins the tours in a zigzag in the two first gaps, but for 8 or 9 of them, which
+    it joins in a second zigzag in the two gaps that follow. Layers of 29 to 64 notes are enough if there are 11 of them or a few
+    more. Example: the steps 33, 5, 10 and 15 on 495 notes.
+  - *Steps in one class* (`FreshPath.lean`): in this theorem the other steps may share classes modulo `y`, if `y` has a few classes
+    more (25 are always enough). The two cycles that begin need a path over three tours each, away from the tours already joined.
+    There are few of these, each next to few others, so with enough tours one is next to none of them. The cycle passes there, and
+    the path is where it reaches a third tour. Example: the steps 22, 20, 90 and 5 on 330 notes, where 20 + 90 is a multiple of 22.
+  - *Short layers that one step fills alone* (`ShortLayersWrap.lean`,
+    `EightSteps.isHamiltonDecomposableInto_of_filledShortLayers`): the same when none of the six is twice a note. The last step has
+    21 tours or more, or 15 or more if the layers are an odd number; another step generates alone the subgroup of the six, and so do
+    the four that are left. For an even number of tours, one exchange more is made from the last layer back to the first, as for
+    *One even step* above; it joins two tours, and an odd number is left. The step that generates alone may be in the class of
+    another one; so may the two last if the last step has classes enough. Examples: the steps 46, 27, 81 and 135 on 4 968 notes, and
+    40, 51, 629 and 731 on 2 040 notes, where 51 + 629 and 731 - 51 are multiples of 40.
   - *Three steps that each fill the layers* (same file, `EightSteps.isHamiltonDecomposableInto_of_three_fill`): then the three may all
     be in one class modulo the last step. Example: the steps 52, 51, 2703 and 5355 on 10 608 notes, where 2703 and 5355 are 51
     modulo 52.

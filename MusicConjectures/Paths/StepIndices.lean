@@ -512,6 +512,37 @@ theorem of_up (h : Four S a b c d) (same : SameClass c a b)
     exact ⟨⟨h.hc, h.ac.ne.symm, fun e => h.ac.ne_neg (by rw [e, add_neg_cancel])⟩, h.bc.ne.symm,
       fun e => h.bc.ne_neg (by rw [e, add_neg_cancel])⟩
 
+omit [Finite A] [IsAddCyclic A] in
+/-- The steps other than `a` and `-a` are `b`, `c`, `d` and their opposites. -/
+theorem exists_step (h : Four S a b c d) {x : A} (hx : x ∈ S) (n1 : x ≠ a) (n2 : x ≠ -a) :
+    ∃ y, (y = b ∨ y = c ∨ y = d) ∧ (x = y ∨ x = -y) := by
+  classical
+  rcases (h.mem_iff x).1 hx with e | e
+  · exact ⟨x, by tauto, Or.inl rfl⟩
+  · exact ⟨-x, by rcases e with e | e; exacts [absurd (neg_eq_iff_eq_neg.1 e) n2, e],
+      Or.inr (neg_neg x).symm⟩
+
+/-- No other step is a multiple of `a`. -/
+theorem notMem (h : Four S a b c d) (nb : ¬ ix a ∣ ix b) (nc : ¬ ix a ∣ ix c)
+    (nd : ¬ ix a ∣ ix d) : ∀ x ∈ S, x ≠ a → x ≠ -a → x ∉ AddSubgroup.zmultiples a :=
+  fun x hx n1 n2 m => by
+    obtain ⟨y, hy, e⟩ := h.exists_step hx n1 n2
+    have m : ix a ∣ ix y := by
+      rcases e with rfl | rfl
+      exacts [mem_iff_ix.1 m, mem_iff_ix.1 (neg_mem_iff.1 m)]
+    rcases hy with rfl | rfl | rfl <;> contradiction
+
+/-- Twice another step is no multiple of `a`. -/
+theorem add_self_notMem (h : Four S a b c d) (b2 : ¬ ix a ∣ 2 * ix b) (c2 : ¬ ix a ∣ 2 * ix c)
+    (d2 : ¬ ix a ∣ 2 * ix d) :
+    ∀ x ∈ S, x ≠ a → x ≠ -a → x + x ∉ AddSubgroup.zmultiples a := fun x hx n1 n2 => by
+  obtain ⟨y, hy, e⟩ := h.exists_step hx n1 n2
+  have m : y + y ∉ AddSubgroup.zmultiples a := by
+    rcases hy with rfl | rfl | rfl <;> rwa [add_self_mem_iff_ix]
+  rcases e with rfl | rfl
+  · exact m
+  · rwa [← neg_add, neg_mem_iff]
+
 /-- No other step shares a class with `a`. -/
 theorem of_many (h : Four S a b c d) (index : 54 ≤ ix a) (b2 : ¬ ix a ∣ 2 * ix b)
     (c2 : ¬ ix a ∣ 2 * ix c) (d2 : ¬ ix a ∣ 2 * ix d) (bc : ¬ SameClass a b c)
@@ -519,24 +550,13 @@ theorem of_many (h : Four S a b c d) (index : 54 ≤ ix a) (b2 : ¬ ix a ∣ 2 *
   classical
   refine (isHamiltonDecomposableInto_or_sharesClass h.eight h.neg h.gen h.own h.ha
     index).resolve_right ?_
-  have key : ∀ x ∈ S, x ≠ a → x ≠ -a → ∃ y, (y = b ∨ y = c ∨ y = d) ∧ (x = y ∨ x = -y) := by
-    intro x hx n1 n2
-    rcases (h.mem_iff x).1 hx with e | e
-    · exact ⟨x, by tauto, Or.inl rfl⟩
-    · exact ⟨-x, by rcases e with e | e; exacts [absurd (neg_eq_iff_eq_neg.1 e) n2, e],
-        Or.inr (neg_neg x).symm⟩
-  have two : ∀ y, (y = b ∨ y = c ∨ y = d) → y + y ∉ AddSubgroup.zmultiples a := by
-    rintro y (rfl | rfl | rfl) <;> rwa [add_self_mem_iff_ix]
   rintro ⟨x, hx, n1, n2, m⟩
-  obtain ⟨y, hy, e⟩ := key x hx n1 n2
-  have twice : x + x ∉ AddSubgroup.zmultiples a := by
-    rcases e with rfl | rfl
-    · exact two _ hy
-    · rw [← neg_add, neg_mem_iff]; exact two _ hy
+  obtain ⟨y, hy, e⟩ := h.exists_step hx n1 n2
+  have twice := h.add_self_notMem b2 c2 d2 x hx n1 n2
   rcases m with m | m | ⟨x', hx', n1', n2', n3, n4, m⟩
   · exact twice (add_mem m m)
   · exact twice m
-  obtain ⟨z, hz, f⟩ := key x' hx' n1' n2'
+  obtain ⟨z, hz, f⟩ := h.exists_step hx' n1' n2'
   have same : SameClass a y z := by
     rcases e with rfl | rfl <;> rcases f with rfl | rfl
     · exact Or.inl m
@@ -642,15 +662,51 @@ theorem of_leaf (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix 
   refine isHamiltonDecomposableInto_of_leafTour h.eight h.zero h.neg h.gen h.ha even n4
     (iM ▸ odd) (iM ▸ m3) (h.exists_half half)
     (by rw [h.closure_rest]; exact le_card_rest (hM.symm ▸ size))
-    (by rw [h.closure_rest]; exact le_card_rest (hM.symm ▸ size')) fun x hx m => ?_
+    (by rw [h.closure_rest]; exact le_card_rest (hM.symm ▸ size')) fun x hx => ?_
   have hx := Finset.mem_sdiff.1 hx
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
-  have key : ∀ {y : A}, x = y ∨ -x = y → ¬ ix a ∣ ix y → False := by
-    rintro y (rfl | rfl) n
-    exacts [n (mem_iff_ix.1 m), n (mem_iff_ix.1 (neg_mem m))]
-  rcases (h.mem_iff x).1 hx.1 with (e | e | e | e) | (e | e | e | e)
-  exacts [hx.2.1 e, key (Or.inl e) nb, key (Or.inl e) nc, key (Or.inl e) nd,
-    hx.2.2 (neg_eq_iff_eq_neg.1 e), key (Or.inr e) nb, key (Or.inr e) nc, key (Or.inr e) nd]
+  exact h.notMem nb nc nd x hx.1 hx.2.1 hx.2.2
+
+omit [Finite A] [IsAddCyclic A] in
+theorem manyForShared {easy : Prop} (k : ℕ) (hk : k = 5 ∨ k = 4 ∧
+    ∀ x ∈ S, x ≠ a → x ≠ -a → x + x ∉ AddSubgroup.zmultiples a) (h3 : 3 * k ≤ ix a)
+    (h5 : easy ∨ 5 * k ≤ ix a) : ManyForShared S a easy := ⟨k, hk, h3, h5⟩
+
+/-- `a` has short layers (`ShortLayers`), and none of the others is a multiple of `a`. They may
+share classes modulo `a` in any way. -/
+theorem of_short (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix d)) = M)
+    (size : 29 * M ≤ Nat.card A)
+    (gaps : Odd (ix a) ∧ Odd M ∧ 15 ≤ ix a ∧ 5 ≤ M ∧ (11 ≤ M ∨ 65 * M ≤ Nat.card A) ∨
+      Odd (ix a) ∧ Even M ∧ 21 ≤ ix a ∧ 6 ≤ M ∧ (12 ≤ M ∨ 65 * M ≤ Nat.card A) ∨
+      Even (ix a) ∧ Odd M ∧ 14 ≤ ix a ∧ 5 ≤ M ∧ (20 ≤ ix a ∧ 13 ≤ M ∨ 65 * M ≤ Nat.card A) ∧
+        (Even (ix b) ∨ Even (ix c) ∨ Even (ix d)))
+    (many : 25 ≤ ix a ∨ Odd (ix a) ∧ Odd M ∨ 15 ≤ ix a ∧ Even (ix a) ∧ 65 * M ≤ Nat.card A ∨
+      ¬ ix a ∣ 2 * ix b ∧ ¬ ix a ∣ 2 * ix c ∧ ¬ ix a ∣ 2 * ix d)
+    (nb : ¬ ix a ∣ ix b) (nc : ¬ ix a ∣ ix c) (nd : ¬ ix a ∣ ix d) : Goal S := by
+  classical
+  have le : ∀ {k}, k * M ≤ Nat.card A → k ≤ Nat.card (AddSubgroup.closure {b, c, d}) :=
+    fun h => le_card_rest (hM.symm ▸ h)
+  refine isHamiltonDecomposableInto_of_shortLayers h.eight h.zero h.neg h.gen h.ha ?_
+    (h.notMem nb nc nd) fun _ => ?_
+  · rw [ShortLayers, h.closure_rest, index_three, hM]
+    refine ⟨le size, ?_⟩
+    rcases gaps with ⟨h1, h2, h3, h4, h5⟩ | ⟨h1, h2, h3, h4, h5⟩ | ⟨h1, h2, h3, h4, h5, h6⟩
+    · exact Or.inl ⟨h1, h2, h3, h4, h5.imp_right le⟩
+    · exact Or.inr (Or.inl ⟨h1, h2, h3, h4, h5.imp_right le⟩)
+    · exact Or.inr (Or.inr ⟨h1, h2, h3, h4, h5.imp (fun h => ⟨le_trans (by decide) h.1, h.2⟩) le,
+        h.exists_half h6⟩)
+  · rw [h.closure_rest, index_three, hM]
+    rcases many with n25 | odd | ⟨n15, even, long⟩ | ⟨b2, c2, d2⟩
+    · exact manyForShared 5 (Or.inl rfl) (by omega) (Or.inr n25)
+    · refine manyForShared 5 (Or.inl rfl) ?_ (Or.inl (Or.inl odd))
+      rcases gaps with ⟨-, -, h3, -⟩ | ⟨-, h2, -⟩ | ⟨h1, -⟩
+      exacts [h3, absurd odd.2 (Nat.not_odd_iff_even.2 h2),
+        absurd odd.1 (Nat.not_odd_iff_even.2 h1)]
+    · exact manyForShared 5 (Or.inl rfl) n15 (Or.inl (Or.inr ⟨even, le long⟩))
+    · refine manyForShared 4 (Or.inr ⟨rfl, h.add_self_notMem b2 c2 d2⟩) (by omega) ?_
+      rcases gaps with ⟨h1, h2, -⟩ | ⟨-, -, h3, -⟩ | ⟨h1, -, -, -, h5 | h5, -⟩
+      exacts [Or.inl (Or.inl ⟨h1, h2⟩), Or.inr (by omega), Or.inr (by omega),
+        Or.inl (Or.inr ⟨h1, le h5⟩)]
 
 /-- `b` fills alone the long layers of `a` (`FillsLongLayers`). -/
 theorem of_fillsLong (h : Four S a b c d) (h3 : 3 ≤ ix a) (hb : (ix c).gcd (ix d) = ix b)
@@ -665,75 +721,68 @@ theorem of_fillsLong (h : Four S a b c d) (h3 : 3 ≤ ix a) (hb : (ix c).gcd (ix
   rw [h.closure_rest_two]
   refine le_antisymm (le_iff_index_dvd.2 ?_) (le_iff_index_dvd.2 ?_) <;> rw [index_pair, hb]
 
-/-- The step `b` fills the short layers of `a` alone (`FilledShortLayers`). The
-steps `c` and `d` are in different classes modulo `a`, or fill the layers alone too. -/
+/-- The step `b` fills the short layers of `a` alone (`FilledShortLayers`). Either twice `c` and
+twice `d` are no multiples of `a`, and `c` and `d` are in different classes modulo `a` or fill the
+layers alone too; or no step is a multiple of `a`, and `a` has classes enough. -/
 theorem of_filled (h : Four S a b c d) (many : 21 ≤ ix a ∨ 15 ≤ ix a ∧ Odd (ix b))
     (hb : (ix c).gcd (ix d) = ix b)
     (size : 65 * ix b ≤ Nat.card A ∧ 5 ≤ ix b ∨ 29 * ix b ≤ Nat.card A ∧ 11 ≤ ix b)
-    (b2 : ¬ ix a ∣ 2 * ix b) (c2 : ¬ ix a ∣ 2 * ix c) (d2 : ¬ ix a ∣ 2 * ix d)
-    (apart : ix c = ix b ∧ ix d = ix b ∨ (ix c).gcd (ix a) ≠ (ix d).gcd (ix a)) : Goal S := by
+    (b2 : ¬ ix a ∣ 2 * ix b)
+    (kind : (¬ ix a ∣ 2 * ix c ∧ ¬ ix a ∣ 2 * ix d) ∧
+        (ix c = ix b ∧ ix d = ix b ∨ (ix c).gcd (ix a) ≠ (ix d).gcd (ix a)) ∨
+      (¬ ix a ∣ ix c ∧ ¬ ix a ∣ ix d) ∧ (25 ≤ ix a ∨ Odd (ix a) ∧ Odd (ix b) ∨
+        20 ≤ ix a ∧ ¬ ix a ∣ 2 * ix c ∧ ¬ ix a ∣ 2 * ix d)) : Goal S := by
   classical
   have le : ∀ {k}, k * ix b ≤ Nat.card A → k ≤ Nat.card (AddSubgroup.zmultiples b) := fun h => by
     rw [Nat.card_zmultiples]; exact (order_le_iff _ _).2 h
   have size : 65 ≤ Nat.card (AddSubgroup.zmultiples b) ∧ 5 ≤ ix b ∨
       29 ≤ Nat.card (AddSubgroup.zmultiples b) ∧ 11 ≤ ix b :=
     size.imp (And.imp_left le) (And.imp_left le)
-  rw [← add_self_mem_iff_ix] at b2 c2 d2
-  rcases apart with ⟨hc, hd⟩ | apart
+  have short : FilledShortLayers S a b := by
+    refine ⟨h.ab.ne.symm, fun e => h.ab.ne_neg (by rw [e, add_neg_cancel]), many, ?_, size⟩
+    rw [h.closure_rest_two]
+    refine le_antisymm (le_iff_index_dvd.2 ?_) (le_iff_index_dvd.2 ?_) <;> rw [index_pair, hb]
+  have twice_b : b + b ∉ AddSubgroup.zmultiples a := by rwa [add_self_mem_iff_ix]
+  rcases kind with ⟨⟨c2, d2⟩, ⟨hc, hd⟩ | apart⟩ | ⟨⟨nc, nd⟩, enough⟩
   · have eq : ∀ {x : A}, ix x = ix b → AddSubgroup.zmultiples x = AddSubgroup.zmultiples b :=
       fun e => le_antisymm (le_iff_index_dvd.2 e.symm.dvd) (le_iff_index_dvd.2 e.dvd)
     exact isHamiltonDecomposableInto_of_three_fill h.eight h.neg h.ha h.hb h.hc h.hd h.ab h.cd
-      h.ac h.ad h.bc h.bd h.closure_all (eq hc) (eq hd) many size b2 c2 d2
+      h.ac h.ad h.bc h.bd h.closure_all (eq hc) (eq hd) many size twice_b
+      (by rwa [add_self_mem_iff_ix]) (by rwa [add_self_mem_iff_ix])
+  swap
+  · refine isHamiltonDecomposableInto_of_filledShortLayers h.eight h.zero h.neg h.gen h.ha h.hb
+      short twice_b (Or.inr ⟨h.notMem (fun k => b2 (k.mul_left 2)) nc nd, ?_⟩)
+    rcases enough with n25 | odd | ⟨n20, c2, d2⟩
+    · exact manyForShared 5 (Or.inl rfl) (by omega) (Or.inr n25)
+    · exact manyForShared 5 (Or.inl rfl) (by omega) (Or.inl odd)
+    · exact manyForShared 4 (Or.inr ⟨rfl, h.add_self_notMem b2 c2 d2⟩) (by omega) (Or.inr n20)
   have no : ¬ SameClass a c d := fun h => apart h.gcd
   rw [SameClass, not_or] at no
-  -- a step is one of the four, up to its sign
-  have key : ∀ x ∈ S, ∃ e : ({b, c, d} : Set A), x = a ∨ x = -a ∨ x = e ∨ x = -e := by
-    intro x hx
-    rcases (h.mem_iff x).1 hx with (e | e | e | e) | (e | e | e | e)
-    · exact ⟨⟨b, by simp⟩, Or.inl e⟩
-    · exact ⟨⟨b, by simp⟩, by simp [e]⟩
-    · exact ⟨⟨c, by simp⟩, by simp [e]⟩
-    · exact ⟨⟨d, by simp⟩, by simp [e]⟩
-    · exact ⟨⟨b, by simp⟩, Or.inr (Or.inl (neg_eq_iff_eq_neg.1 e))⟩
-    · exact ⟨⟨b, by simp⟩, by simp [← e]⟩
-    · exact ⟨⟨c, by simp⟩, by simp [← e]⟩
-    · exact ⟨⟨d, by simp⟩, by simp [← e]⟩
   refine isHamiltonDecomposableInto_of_filledShortLayers h.eight h.zero h.neg h.gen h.ha h.hb
-    ⟨h.ab.ne.symm, fun e => h.ab.ne_neg (by rw [e, add_neg_cancel]), many, ?_, size⟩
-    (fun x hx n1 n2 => ?_) fun x hx x' hx' n1 n2 => ?_
-  · rw [h.closure_rest_two]
-    refine le_antisymm (le_iff_index_dvd.2 ?_) (le_iff_index_dvd.2 ?_) <;> rw [index_pair, hb]
-  · obtain ⟨⟨e, he⟩, h'⟩ := key x hx
-    have e2 : e + e ∉ AddSubgroup.zmultiples a := by
-      rcases he with rfl | rfl | rfl <;> assumption
-    rcases h' with h' | h' | rfl | rfl
-    · exact absurd h' n1
-    · exact absurd h' n2
-    · exact e2
-    · rwa [← neg_add, neg_mem_iff]
-  · have two : ∀ x ∈ (S \ {a, -a}) \ {b, -b}, x = c ∨ x = d ∨ x = -c ∨ x = -d := by
-      intro x hx
-      simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or] at hx
-      obtain ⟨⟨hS, m1, m2⟩, m3, m4⟩ := hx
-      rcases (h.mem_iff x).1 hS with (e | e | e | e) | (e | e | e | e)
-      exacts [absurd e m1, absurd e m3, Or.inl e, Or.inr (Or.inl e),
-        absurd (neg_eq_iff_eq_neg.1 e) m2, absurd (neg_eq_iff_eq_neg.1 e) m4,
-        Or.inr (Or.inr (Or.inl (neg_eq_iff_eq_neg.1 e))),
-        Or.inr (Or.inr (Or.inr (neg_eq_iff_eq_neg.1 e)))]
-    have m1 : c - d ∉ AddSubgroup.zmultiples a := no.1
-    have m2 : c + d ∉ AddSubgroup.zmultiples a := no.2
-    have m3 : -(c - d) ∉ AddSubgroup.zmultiples a := by rwa [neg_mem_iff]
-    have m4 : -(c + d) ∉ AddSubgroup.zmultiples a := by rwa [neg_mem_iff]
-    rcases two x hx with e | e | e | e <;> rcases two x' hx' with e' | e' | e' | e' <;>
-      rw [e, e'] at n1 n2 <;> rw [e, e'] <;> first
-        | exact absurd rfl n1
-        | exact absurd rfl n2
-        | exact absurd (neg_neg _).symm n2
-        | exact m1
-        | exact fun h => m1 (by convert h using 1; abel1)
-        | exact fun h => m2 (by convert h using 1; abel1)
-        | exact fun h => m3 (by convert h using 1; abel1)
-        | exact fun h => m4 (by convert h using 1; abel1)
+    short twice_b (Or.inl ⟨h.add_self_notMem b2 c2 d2, fun x hx x' hx' n1 n2 => ?_⟩)
+  have two : ∀ x ∈ (S \ {a, -a}) \ {b, -b}, x = c ∨ x = d ∨ x = -c ∨ x = -d := by
+    intro x hx
+    simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or] at hx
+    obtain ⟨⟨hS, m1, m2⟩, m3, m4⟩ := hx
+    rcases (h.mem_iff x).1 hS with (e | e | e | e) | (e | e | e | e)
+    exacts [absurd e m1, absurd e m3, Or.inl e, Or.inr (Or.inl e),
+      absurd (neg_eq_iff_eq_neg.1 e) m2, absurd (neg_eq_iff_eq_neg.1 e) m4,
+      Or.inr (Or.inr (Or.inl (neg_eq_iff_eq_neg.1 e))),
+      Or.inr (Or.inr (Or.inr (neg_eq_iff_eq_neg.1 e)))]
+  have m1 : c - d ∉ AddSubgroup.zmultiples a := no.1
+  have m2 : c + d ∉ AddSubgroup.zmultiples a := no.2
+  have m3 : -(c - d) ∉ AddSubgroup.zmultiples a := by rwa [neg_mem_iff]
+  have m4 : -(c + d) ∉ AddSubgroup.zmultiples a := by rwa [neg_mem_iff]
+  rcases two x hx with e | e | e | e <;> rcases two x' hx' with e' | e' | e' | e' <;>
+    rw [e, e'] at n1 n2 <;> rw [e, e'] <;> first
+      | exact absurd rfl n1
+      | exact absurd rfl n2
+      | exact absurd (neg_neg _).symm n2
+      | exact m1
+      | exact fun h => m1 (by convert h using 1; abel1)
+      | exact fun h => m2 (by convert h using 1; abel1)
+      | exact fun h => m3 (by convert h using 1; abel1)
+      | exact fun h => m4 (by convert h using 1; abel1)
 
 end Four
 end EightSteps

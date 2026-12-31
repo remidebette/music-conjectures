@@ -260,7 +260,8 @@ theorem of_rest_true (h : Four S a b c d) {N : ℕ} (le : N ≤ Nat.card A)
       rw [h.gcd_eq] at h2
       omega
     exact h.of_filled (Or.inr ⟨by omega, odd⟩) (by rw [t3, t4, Nat.gcd_self])
-      (Or.inl ⟨t5.trans le, t6⟩) (dv t7) (dv (t3 ▸ t7)) (dv (t4 ▸ t7)) (Or.inl ⟨t3, t4⟩)
+      (Or.inl ⟨t5.trans le, t6⟩) (dv t7)
+      (Or.inl ⟨⟨dv (t3 ▸ t7), dv (t4 ▸ t7)⟩, Or.inl ⟨t3, t4⟩⟩)
   · obtain ⟨⟨⟨⟨t1, t2⟩, t3⟩, t4⟩, t5⟩ := t
     exact h.last.of_fills (Nat.even_iff.2 t1) t2 (by rw [t3]) t4 (t5.trans le)
   · exact h.of_fillsLong_true le t
