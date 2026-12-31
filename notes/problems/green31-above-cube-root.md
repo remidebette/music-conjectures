@@ -1273,7 +1273,7 @@ bound beyond counting).
   to `3, 3, 3, 3, 3, 3, 2, 2`), and for `k = 2` none for 9 (`scripts/sidon_class_profiles.py
   classes`).
 - **A complete search by class sizes finds no set of 22 for `k = 3`: the maximum is 21.**
-  (Computed with one program, run once; not in Lean.) A set of 22 elements has one of the 18,188
+  (Computed, by two programs written apart; not in Lean.) A set of 22 elements has one of the 18,188
   lists of class sizes above. An affine map of `G / 2 G = (ℤ / 2) ^ 3` lifts to an affine map of
   `G`, which carries Sidon sets to Sidon sets and moves the classes accordingly, so one list in
   each orbit of lists is enough: 46 orbits (`scripts/sidon_cube_class_cases.py orbits`). Four
@@ -1309,8 +1309,17 @@ bound beyond counting).
     sizes are all images of the three-orbit set under affine maps of `G`. (The lists for 21
     elements number 86,032; the other class sizes were not searched.)
 
-  What is missing for more than "computed": a second complete search by a program written
-  apart, or a proof. The Lean proof stops at `#S ≤ 22`.
+  A second complete search, by a program written apart from the first, from the mathematical
+  description only (`scripts/sidon_cube_class_search2.cpp`), finds no set of 22 either: the 46
+  orbits in `9.9 · 10 ^ 10` nodes (`scripts/sidon_cube_class_search2_22.tsv`, which
+  `sidon_cube_class_cases.py check` accepts too). It keeps a set as one 64-bit word per class and
+  the forbidden elements as `P + P - P`, updated by translations of whole sets, and it chose its
+  own list in each orbit and its own rule among five. It passes the same two kinds of control
+  against a count of its own from the definition: six small lists, four of them among those
+  above, and the sets of 21 elements, 64 for `2, 2, 2, 2, 2, 7, 2, 2` and 224 for
+  `7, 2, 2, 2, 2, 2, 2, 2`, as the first program finds. The two programs rest on the same
+  reductions (the lists of class sizes, their orbits, the normal form), which are proved above.
+  What is missing for more than "computed" is a proof: the Lean proof stops at `#S ≤ 22`.
 - **The same count does not decide 22, and gives nothing for larger `k`.** One digit finer, with
   the classes modulo `4 G` (at most `2 ^ k` ordered pairs for each class but 0, at most
   `2 (2 ^ k - 1)` inside the classes), lists of class sizes exist for 22 elements (`finer 3 22`).

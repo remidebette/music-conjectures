@@ -2,7 +2,7 @@ module
 
 public import MusicConjectures.Paths.QuietSquares
 public import MusicConjectures.Paths.TwinSteps
-public import MusicConjectures.Paths.TwoHalves
+public import MusicConjectures.Paths.WalkHalves
 
 /-!
 # Eight neighbours: a step with half the multiples of another
@@ -33,10 +33,6 @@ variable {A : Type*} [AddCommGroup A] {s : A} {m d : ℕ} {c c' : ℤ} {p q : �
 
 /-! ### A bundle with an even shift, seen from every second multiple of `s` -/
 
-/-- The places `(i, k)` that are the place `(0, 0)`, when `k` counts the steps `w • s`. -/
-def periodStep (T : Tour s m d p c) (w : ℤ) : AddSubgroup (ℤ × ℤ) :=
-  (period T).comap ((AddMonoidHom.id ℤ).prodMap (AddMonoidHom.mulRight w))
-
 /-- **The parts of a bundle**: `n + 1` divides `w`, `m` and the shift, and is a combination of them.
 The bundle falls into `n + 1` parts, each a copy of a group with two steps, one along the bundle and
 one that is `w • s`. Each part is the one before moved by `s`. -/
@@ -48,141 +44,32 @@ theorem Tour.exists_parts [Finite A] (T : Tour s m d p c) (hd : 3 ≤ d) {w : �
       (∀ b (i : Fin n), φ (b, i.succ) = φ (b, i.castSucc) + s) ∧
       (∀ b i, φ (b + v, i) = φ (b, i) + w • s) ∧
       TwoHalves.double φ (circulantGraph {u, v}) = graph s p ⊔ circulantGraph {w • s} := by
-  -- the remainder of a height
-  have par : ∀ {i y i' y'}, pt s p i y = pt s p i' y' → ((n + 1 : ℕ) : ℤ) ∣ y - y' := by
-    intro i y i' y' h
-    obtain ⟨k, hk⟩ := T.inj h
-    obtain rfl : i = i' + k * d := by linarith
-    rw [T.pt_shift, T.pt_eq] at h
-    have := dvd_sub (gm.trans h) (gc.mul_left k)
-    rwa [show y + k * c - y' - k * c = y - y' by ring] at this
-  let B := (ℤ × ℤ) ⧸ periodStep T w
-  have mem : ∀ y y' : ℤ × ℤ, -y + y' ∈ periodStep T w ↔
-      pt s p y.1 (y.2 * w) = pt s p y'.1 (y'.2 * w) := fun y y' => by
-    rw [periodStep, AddSubgroup.mem_comap, map_add, map_neg]
-    exact (pt_eq_iff T _ _).symm
-  let f : B → A := Quotient.lift (fun y : ℤ × ℤ => pt s p y.1 (y.2 * w)) fun y y' h =>
-    (mem y y').1 (QuotientAddGroup.leftRel_apply.1 h)
-  have hf : Function.Injective f := by
-    rintro ⟨y⟩ ⟨y'⟩ h
-    exact Quotient.sound (QuotientAddGroup.leftRel_apply.2 ((mem y y').2 h))
-  have fmk : ∀ i k : ℤ, f (QuotientAddGroup.mk (i, k)) = pt s p i (k * w) := fun _ _ => rfl
-  let g : B × Fin (n + 1) → A := fun y => f y.1 + ((y.2 : ℕ) : ℤ) • s
-  have hg : Function.Bijective g := by
-    constructor
-    · rintro ⟨⟨i, k⟩, β⟩ ⟨⟨i', k'⟩, β'⟩ h
-      change f (QuotientAddGroup.mk (i, k)) + _ = f (QuotientAddGroup.mk (i', k')) + _ at h
-      have h0 := h
-      simp only [fmk, pt, add_assoc, ← add_smul] at h
-      have h1 := dvd_sub (par h) (gw.mul_left (k - k'))
-      rw [show k * w + ((β : ℕ) : ℤ) - (k' * w + ((β' : ℕ) : ℤ)) - (k - k') * w =
-        ((β : ℕ) : ℤ) - ((β' : ℕ) : ℤ) by ring] at h1
-      have h2 : β = β' := by
-        have b1 := β.2
-        have b2 := β'.2
-        have := Int.eq_zero_of_abs_lt_dvd h1 (by rw [abs_lt]; omega)
-        exact Fin.ext (by omega)
-      subst h2
-      exact Prod.ext (hf (add_right_cancel h0)) rfl
-    · intro y
-      obtain ⟨i, y, rfl⟩ := T.surj y
+  have ms : (m : ℤ) • s = 0 := (T.order _).2 (dvd_refl _)
+  have mem : ((n + 1 : ℕ) : ℤ) • s ∈ AddSubgroup.closure {w • s, c • s} := by
+    rw [b, add_smul, add_smul, mul_smul, mul_smul, mul_smul, ms, smul_zero, add_zero]
+    exact AddSubgroup.mem_closure_pair.2 ⟨x, e, rfl⟩
+  obtain ⟨B, i, u, v, φ, st, gen, hu, -, up, next, h⟩ := T.walk.exists_parts hd (y := w • s)
+    (h := s) (n := n) (AddSubgroup.zsmul_mem_zmultiples _ _) (AddSubgroup.mem_zmultiples _) (by
+      rintro _ ⟨y, rfl⟩
       have n0 : (0 : ℤ) < ((n + 1 : ℕ) : ℤ) := by positivity
       have e1 := Int.emod_nonneg y n0.ne'
       have e2 := Int.emod_lt_of_pos y n0
-      have e3 := Int.mul_ediv_add_emod y ((n + 1 : ℕ) : ℤ)
-      set l := y / ((n + 1 : ℕ) : ℤ)
-      refine ⟨(QuotientAddGroup.mk (i + l * e * d, l * x), ⟨(y % ((n + 1 : ℕ) : ℤ)).toNat,
-        by omega⟩), ?_⟩
-      simp only [g]
-      rw [fmk, T.pt_shift, Int.toNat_of_nonneg e1]
-      have : ∀ a b' : ℤ, pt s p i a + b' • s = pt s p i (a + b') := fun a b' => by
-        simp only [pt, add_smul, add_assoc]
-      rw [this, T.pt_eq]
-      exact ⟨-(l * z), by linear_combination e3 - l * b⟩
-  let φ : B × Fin (n + 1) ≃ A := Equiv.ofBijective g hg
-  let u : B := QuotientAddGroup.mk (1, 0)
-  let v : B := QuotientAddGroup.mk (0, 1)
-  have hφ : ∀ y, φ y = g y := fun _ => rfl
-  have f0 : f 0 = pt s p 0 0 := (fmk 0 0).trans (by simp)
-  have ne : ∀ {i k : ℤ}, pt s p i (k * w) ≠ pt s p 0 0 → (QuotientAddGroup.mk (i, k) : B) ≠ 0 :=
-    fun h h' => h (by rw [← fmk, h', f0])
-  have c1 : ∀ {i y : ℤ}, i ≠ 0 → -2 ≤ i → i ≤ 2 → pt s p i y ≠ pt s p 0 0 := fun h1 h2 h3 => by
-    simpa using T.pt_ne hd 0 _ 0 h1 h2 h3
-  have st : ColourSwitch.Steps u v := by
-    refine ⟨ne (i := 2) (k := 0) (c1 (by omega) (by omega) (by omega)),
-      ne (i := 0) (k := 2) fun h => ?_,
-      fun h => ne (i := 1) (k := -1) (c1 (by omega) (by omega) (by omega))
-        ((show (QuotientAddGroup.mk (1, -1) : B) = u - v from rfl).trans (sub_eq_zero.2 h)),
-      ne (i := 1) (k := 1) (c1 (by omega) (by omega) (by omega))⟩
-    simp only [pt, zero_smul, add_zero] at h
-    have h' : (2 : ℕ) • (w • s) = 0 := by
-      rw [← natCast_zsmul, smul_smul]; exact add_eq_left.1 h
-    have := Nat.le_of_dvd two_pos (addOrderOf_dvd_of_nsmul_eq_zero h')
-    omega
-  have gen : AddSubgroup.closure {u, v} = ⊤ := by
-    refine (AddSubgroup.eq_top_iff' _).2 ?_
-    rintro ⟨i, y⟩
-    have e : (QuotientAddGroup.mk (i, y) : B) = i • u + y • v := by
-      change _ = QuotientAddGroup.mk (i • ((1, 0) : ℤ × ℤ) + y • ((0, 1) : ℤ × ℤ))
-      congr 1; simp
-    change (QuotientAddGroup.mk (i, y) : B) ∈ _
-    rw [e]
-    exact add_mem (AddSubgroup.zsmul_mem _ (AddSubgroup.subset_closure (by simp)) _)
-      (AddSubgroup.zsmul_mem _ (AddSubgroup.subset_closure (by simp)) _)
-  have mv : ∀ (i k j l : ℤ) β, φ (QuotientAddGroup.mk (i, k) + QuotientAddGroup.mk (j, l), β) =
-      pt s p (i + j) (k * w + l * w + ((β : ℕ) : ℤ)) := fun i k j l β => by
-    change pt s p (i + j) ((k + l) * w) + _ = _
-    simp only [pt, add_smul, add_mul, add_assoc]
-  have m0 : ∀ (i k : ℤ) β, φ (QuotientAddGroup.mk (i, k), β) =
-      pt s p i (k * w + ((β : ℕ) : ℤ)) := fun i k β => by
-    have := mv i k 0 0 β
-    rw [show (QuotientAddGroup.mk (0, 0) : B) = 0 from rfl, add_zero] at this
-    simpa using this
-  refine ⟨B, inferInstance, u, v, φ, st, gen, fun k h => ?_, ?_, ?_, ?_⟩
-  · have h1 : (QuotientAddGroup.mk (1, -(k : ℤ)) : B) = u - k • v := by
-      change _ = QuotientAddGroup.mk ((1, 0) - k • ((0, 1) : ℤ × ℤ))
-      congr 1; simp
-    exact ne (i := 1) (k := -k) (c1 (by omega) (by omega) (by omega)) (by rw [h1, h, sub_self])
-  · intro y i; simp [hφ, g, add_smul, add_assoc]
-  · rintro ⟨i, k⟩ β
-    change φ (QuotientAddGroup.mk (i, k) + QuotientAddGroup.mk (0, 1), β) =
-      φ (QuotientAddGroup.mk (i, k), β) + _
-    rw [mv, m0]; simp only [pt, add_zero]; module
-  · have ws : w • s ≠ 0 := fun h => by rw [h] at y3; simp at y3
-    ext y y'
-    obtain ⟨⟨⟨i, k⟩, β⟩, rfl⟩ := φ.surjective y
-    obtain ⟨⟨b', β'⟩, rfl⟩ := φ.surjective y'
-    change (TwoHalves.double φ _).Adj (φ (QuotientAddGroup.mk (i, k), β)) _ ↔
-      (_ ⊔ _ : SimpleGraph A).Adj (φ (QuotientAddGroup.mk (i, k), β)) _
-    have k1 : pt s p (i + 1) (k * w + ((β : ℕ) : ℤ)) =
-        φ (QuotientAddGroup.mk (i, k) + u, β) := by rw [mv]; simp
-    have k2 : pt s p (i - 1) (k * w + ((β : ℕ) : ℤ)) =
-        φ (QuotientAddGroup.mk (i, k) + -u, β) := by
-      change _ = φ (_ + QuotientAddGroup.mk (-1, -0), β); rw [mv]; simp [sub_eq_add_neg]
-    have k3 : pt s p i (k * w + ((β : ℕ) : ℤ)) + w • s =
-        φ (QuotientAddGroup.mk (i, k) + v, β) := by rw [mv]; simp only [pt, add_zero]; module
-    have k4 : pt s p i (k * w + ((β : ℕ) : ℤ)) - w • s =
-        φ (QuotientAddGroup.mk (i, k) + -v, β) := by
-      change _ = φ (_ + QuotientAddGroup.mk (-0, -1), β); rw [mv]; simp only [pt]; simp; module
-    rw [TwoHalves.double_adj, sup_adj, m0, graph_adj T hd, step_adj ws, k1, k2, k3, k4]
-    simp only [φ.injective.eq_iff, Prod.mk.injEq, circulantGraph_adj, Set.mem_insert_iff,
-      Set.mem_singleton_iff]
-    have u0 : u ≠ 0 := st.left_ne
-    have v0 : v ≠ 0 := st.symm.left_ne
-    generalize (QuotientAddGroup.mk (i, k) : B) = b₀
-    have r1 : ∀ t : B, b₀ - b' = t ↔ b' = b₀ + -t := fun t =>
-      ⟨fun h => by rw [← h]; abel, fun h => by rw [h]; abel⟩
-    have r2 : ∀ t : B, b' - b₀ = t ↔ b' = b₀ + t := fun t =>
-      ⟨fun h => by rw [← h]; abel, fun h => by rw [h]; abel⟩
-    rw [r1, r1, r2, r2]
-    constructor
-    · rintro ⟨rfl, -, h⟩; tauto
-    · intro h
-      refine ⟨by tauto, ?_, by tauto⟩
-      rintro rfl
-      rcases h with (⟨h, -⟩ | ⟨h, -⟩) | ⟨h, -⟩ | ⟨h, -⟩
-      exacts [u0 (left_eq_add.1 h), u0 (neg_eq_zero.1 (left_eq_add.1 h)), v0 (left_eq_add.1 h),
-        v0 (neg_eq_zero.1 (left_eq_add.1 h))]
+      refine ⟨⟨(y % ((n + 1 : ℕ) : ℤ)).toNat, by omega⟩, ?_⟩
+      have := AddSubgroup.zsmul_mem _ mem (y / ((n + 1 : ℕ) : ℤ))
+      rw [smul_smul, mul_comm] at this
+      simp only
+      rwa [← natCast_zsmul, Int.toNat_of_nonneg e1, ← sub_smul, sub_eq_iff_eq_add.2
+        (Int.mul_ediv_add_emod y ((n + 1 : ℕ) : ℤ)).symm]) (by
+      intro i j h
+      obtain ⟨a, a', h⟩ := AddSubgroup.mem_closure_pair.1 h
+      have h1 : (a * w + a' * c - ((i : ℕ) - (j : ℕ) : ℤ)) • s = 0 := by
+        rw [sub_smul, add_smul, mul_smul, mul_smul, h, sub_smul, natCast_zsmul, natCast_zsmul,
+          sub_self]
+      have h2 := dvd_sub (dvd_add (gw.mul_left a) (gc.mul_left a')) (gm.trans ((T.order _).1 h1))
+      rw [sub_sub_cancel] at h2
+      have := Int.eq_zero_of_abs_lt_dvd h2 (by rw [abs_lt]; omega)
+      exact Fin.ext (by omega)) y3
+  exact ⟨B, i, u, v, φ, st, gen, hu, up, next, by rw [h, T.lift_eq hd]⟩
 
 /-- **The two halves**: a bundle whose shift is even falls into two halves, each a copy of a group
 with two steps, one along the bundle and one that is `w • s`. -/
@@ -223,15 +110,15 @@ theorem Tour.exists_halves [Finite A] (T : Tour s m d p c) (hd : 3 ≤ d) (hm : 
 /-! ### One tour of a bundle and one of the step -/
 
 /-- **One bundle and the step `s`** after an exchange along squares that starts at the places of
-`B`: a Hamilton cycle `Z` and a cycle `K` through all places, which keeps the edges of `s` that are
-in no square. -/
-theorem exists_cycles [Finite A] [DecidableEq A] (T : Tour s m d p c) (hd : 3 ≤ d) (hm : 3 ≤ m)
+`B` and makes one tour of the bundle: a Hamilton cycle `Z` and a graph `K` with two neighbours at
+each place, which has the edges of the bundle on the squares and keeps the edges of `s` that are in
+no square. -/
+theorem exists_exchange [Finite A] [DecidableEq A] (T : Tour s m d p c) (hd : 3 ≤ d) (hm : 3 ≤ m)
     {ν : Equiv.Perm A} (hν : Along s p ν) {B : Finset A} (free : Free s B)
-    (ns : NoShared (fun _ => ν) ![B, ∅, ∅]) (one : One ν (sw s B))
-    (all : StepOne s (fun _ => ν) ![B, ∅, ∅]) :
+    (touch : ∀ b ∈ B, ν b ∉ B) (one : One ν (sw s B)) :
     ∃ Z K : SimpleGraph A, Z ⊔ K = graph s p ⊔ circulantGraph {s} ∧ Disjoint Z K ∧
       PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph Z Z ∧
-      (∀ x, (K.neighborSet x).encard = 2) ∧ K.Connected ∧
+      (∀ x, (K.neighborSet x).encard = 2) ∧ (∀ x ∈ B, K.Adj x (ν x) ∧ K.Adj (x + s) (ν x + s)) ∧
       ∀ x, x ∉ B → ν.symm x ∉ B → K.Adj x (x + s) := by
   have s0 := T.step_ne hm
   let S : ℤ → ℤ → Prop := fun i y => pt s p i y ∈ B
@@ -244,7 +131,7 @@ theorem exists_cycles [Finite A] [DecidableEq A] (T : Tour s m d p c) (hd : 3 �
       side := fun i y h1 h2 => by
         simp only [S] at h1 h2
         rw [← hν] at h2
-        exact (ns 0 0 _ h2 _ h1).2.1 rfl }
+        exact touch _ h1 h2 }
   have dis := disjoint_step T hd hm
   have cZ := hν.connected_of_one T hd hm H one
   have eZ : ∀ x, ((graph s p \ rungs s p S ⊔ posts s p S).neighborSet x).encard = 2 := fun x =>
@@ -275,21 +162,34 @@ theorem exists_cycles [Finite A] [DecidableEq A] (T : Tour s m d p c) (hd : 3 �
     rw [hν, pt_add, pt_add]
     exact ⟨(rungs_adj T hd H).2 (Or.inl ⟨Or.inl hx, rfl⟩),
       (rungs_adj T hd H).2 (Or.inl ⟨Or.inr (by simpa using hx), rfl⟩)⟩
-  refine ⟨_, _, ?_, disjoint_exchange dis rungs_le (posts_le T hm),
+  exact ⟨_, _, sup_exchange rungs_le (posts_le T hm),
+    disjoint_exchange dis rungs_le (posts_le T hm),
     PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.2
-      ⟨inferInstance, cZ.nonempty, ⟨le_rfl, eZ⟩, cZ⟩, eK, ?_, keep⟩
-  · exact sup_exchange rungs_le (posts_le T hm)
-  · classical
-    refine (connected_iff _).2 ⟨fun v w => ?_, ⟨0⟩⟩
-    set K := circulantGraph {s} \ posts s p S ⊔ rungs s p S
-    have eq : ∀ {a b : A}, K.Adj a b → decide (K.Reachable v a) = decide (K.Reachable v b) :=
-      fun h => decide_eq_decide.2 ⟨fun h' => h'.trans h.reachable,
-        fun h' => h'.trans h.symm.reachable⟩
-    have := all (fun a => decide (K.Reachable v a)) (forall_fin_three.2
-      ⟨fun a ha => ⟨eq (Or.inr (rung a ha).1), eq (Or.inr (rung a ha).2)⟩,
-        fun a ha => by simp at ha, fun a ha => by simp at ha⟩)
-      (fun a ha => (eq (keep a (ha 0).1 (ha 0).2)).symm) v w
-    exact (decide_eq_decide.1 this).1 (Reachable.refl v)
+      ⟨inferInstance, cZ.nonempty, ⟨le_rfl, eZ⟩, cZ⟩, eK,
+    fun x hx => ⟨Or.inr (rung x hx).1, Or.inr (rung x hx).2⟩, keep⟩
+
+/-- **One bundle and the step `s`** after an exchange that also makes one tour of `s`: a Hamilton
+cycle `Z` and a cycle `K` through all places, which keeps the edges of `s` that are in no square. -/
+theorem exists_cycles [Finite A] [DecidableEq A] (T : Tour s m d p c) (hd : 3 ≤ d) (hm : 3 ≤ m)
+    {ν : Equiv.Perm A} (hν : Along s p ν) {B : Finset A} (free : Free s B)
+    (ns : NoShared (fun _ => ν) ![B, ∅, ∅]) (one : One ν (sw s B))
+    (all : StepOne s (fun _ => ν) ![B, ∅, ∅]) :
+    ∃ Z K : SimpleGraph A, Z ⊔ K = graph s p ⊔ circulantGraph {s} ∧ Disjoint Z K ∧
+      PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph Z Z ∧
+      (∀ x, (K.neighborSet x).encard = 2) ∧ K.Connected ∧
+      ∀ x, x ∉ B → ν.symm x ∉ B → K.Adj x (x + s) := by
+  classical
+  obtain ⟨Z, K, h, dis, hZ, eK, rung, keep⟩ :=
+    exists_exchange T hd hm hν free (fun b hb hb' => (ns 0 0 _ hb' _ hb).2.1 rfl) one
+  refine ⟨Z, K, h, dis, hZ, eK, (connected_iff _).2 ⟨fun v w => ?_, ⟨0⟩⟩, keep⟩
+  have eq : ∀ {a b : A}, K.Adj a b → decide (K.Reachable v a) = decide (K.Reachable v b) :=
+    fun h => decide_eq_decide.2 ⟨fun h' => h'.trans h.reachable,
+      fun h' => h'.trans h.symm.reachable⟩
+  have := all (fun a => decide (K.Reachable v a)) (forall_fin_three.2
+    ⟨fun a ha => ⟨eq (rung a ha).1, eq (rung a ha).2⟩,
+      fun a ha => by simp at ha, fun a ha => by simp at ha⟩)
+    (fun a ha => (eq (keep a (ha 0).1 (ha 0).2)).symm) v w
+  exact (decide_eq_decide.1 this).1 (Reachable.refl v)
 
 /-- **Two bundles with even shifts, the step `s` and a step `w • s` with half its multiples.** The
 number of classes is 9 or more, the order of `w • s` is 5 or more. The first bundle and `s` make a

@@ -284,7 +284,14 @@ public import MusicConjectures.Paths.ShiftParity
 public import MusicConjectures.Paths.TwinSteps
 public import MusicConjectures.Paths.QuietSquares
 public import MusicConjectures.Paths.TwoHalves
+public import MusicConjectures.Paths.ClassWalks
+public import MusicConjectures.Paths.WalkHalves
 public import MusicConjectures.Paths.HalfSteps
+public import MusicConjectures.Paths.HalvesPaired
+public import MusicConjectures.Paths.ThreeGaps
+public import MusicConjectures.Paths.MixedLayers
+public import MusicConjectures.Paths.CrossedHalves
+public import MusicConjectures.Paths.ZigzagWalks
 public import MusicConjectures.Paths.OddSplit
 public import MusicConjectures.Paths.LiftedEvenIndex
 public import MusicConjectures.Paths.LiftedPattern
@@ -912,7 +919,11 @@ public import MusicConjectures.Microtonal.NeutralThird
 public import MusicConjectures.Harmony.LerdahlRegions
 public import MusicConjectures.Metre.MetreByOrder
 public import MusicConjectures.Metre.MetreGrid
+public import MusicConjectures.Metre.BlockProjections
 public import MusicConjectures.Metre.SpectralSinglePrime
+public import MusicConjectures.Metre.SpectralSinglePrimeBlocks
+public import MusicConjectures.Metre.SpectralRepeating
+public import MusicConjectures.Metre.SpectralDropPrime
 public import MusicConjectures.Metre.SpectralMirror
 public import MusicConjectures.Metre.SpectralMoreLengths
 public import MusicConjectures.Metre.SpectralOneSizeLeft
