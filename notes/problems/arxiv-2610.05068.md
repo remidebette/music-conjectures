@@ -776,9 +776,10 @@ does not follow the way. For one given number of notes in a layer, the folding o
 finite list of cases, as it did for three: steps 2 and 5 for every number of notes would be such a list.
 
 **A different descent: drop one shifted matching (Shift Elimination). The rule as first stated stops on some rows,
-from 44 notes on; a looser form is OPEN.** Nothing here is proved. Instead of lowering the total number of rungs under
-a level bound, let `E` be the single shifted wrap matching between the last line and the first, `E = {((d − 1, x), (0,
-x + s)) : x mod N}`. Removing `E` leaves the unshifted cylinder `H = G \ E` (`C_N □ P_d`):
+from 44 notes on, and with one more edge allowed it stops on a row of 240 notes; with two more it is OPEN.** Nothing
+here is proved. Instead of lowering the total number of rungs under a level bound, let `E` be the single shifted wrap
+matching between the last line and the first, `E = {((d − 1, x), (0, x + s)) : x mod N}`. Removing `E` leaves the
+unshifted cylinder `H = G \ E` (`C_N □ P_d`):
 
 - For `d = 2`, `H` is the closed ladder `C_N □ K_2`, whose rows are already linked (`BackbiteLadder.lean`). A descent
   of this kind would settle all two-step note clocks with steps `2` and `b` (`b` odd) on every even number of notes,
@@ -814,12 +815,44 @@ appear once the ring has room for two traps. By a search that traps one end and 
 or fewer, nor for the shift 3 on 20, 40, 52, 72 and 120 notes. The search takes rows at random, so it does not prove
 that there are none there.
 
-**The looser form. OPEN.** Let the number of edges of `E` rise to `m + 1` on the way, never more. From about 15 000
-rows where the first rule is stuck, on 12 rings of 44 to 120 notes, this always led to a row with `m − 1`, in 7 moves
-or fewer; and a search for the slowest rows, with over 70 million rows tried on rings of 16 to 80 notes, found no
-failure. There the most moves needed were 4, 5, 7, 7, 7, 7 and 11 on 16, 24, 32, 40, 48, 60 and 80 notes: long zigzags
-make the way longer, so we do not expect a fixed list of cases to be enough. With one end kept fixed the looser form
-fails too.
+**One more edge allowed.** Let the number of edges of `E` rise to `m + 1` on the way, never more. This stops too: on
+240 notes with steps 2 and 53 there is a row with `m = 28` from which 107 520 rows can be reached, none of them with
+fewer edges of `E`, nor with as many and fewer other rungs, and none closes (`backbite_shift_elim.py long`). With `m +
+2` allowed, 8 moves lead to a row with fewer. On smaller rings the form with `m + 1` had no exception: not on about 15
+000 rows where the first rule stops, on 12 rings of 44 to 120 notes (7 moves or fewer), nor in a search for the
+slowest rows, with over 70 million rows tried on rings of 16 to 80 notes. With one end kept fixed it already stops on
+rings of 28 notes, on 40 to 760 rows. **OPEN:** is there a number `b` such that `m + b` is always enough? For `b = 2`
+we found no exception, not even with one end kept fixed.
+
+**Counting the plain rungs too.** Let `m₁` be the number of edges of `E` in a row and `m₀` its number of other rungs.
+Call a row **better** if it has fewer edges of `E`, or as many and fewer other rungs; also a closed row with at most
+`m₁` edges of `E` and at least one, which can be opened there. If every row with `m₁ > 0` led to a better one, every
+row would come to a row of `H`, since `(m₁, m₀)` goes down in the order that compares `m₁` first. This asks for less
+at each round, and the row of 240 notes shows that one more edge of `E` on the way is not enough for it either.
+
+**What one move can do** (paper proof). Let `x` be the end that moves, `w` the note it joins and `w⁻` the note before
+`w` in the row read from `x`; the move adds `x w`, removes `w⁻ w`, and `w⁻` is the new end.
+
+- `x w` is a rail: `w⁻ w` is the other rail at `w`, and no count changes; or a rung, and the row is better.
+- `x w` is a rung of `H`: `w⁻ w` is a rail, and `m₀` goes up by 1; or an edge of `E`, and the row is better. It cannot be
+  a rung of `H`, since `w` has only one.
+- `x w` is an edge of `E`: `m₁` goes up by 1, and `m₀` stays or goes down by 1.
+
+**Runs.** So let one end take the next rail in one direction again and again, with no more edges of `E` than at the
+start. As long as the row is not better, each move takes the end two notes further along its line and changes no
+count. The run stops only if the row closes, if it comes back to a row already met, or at a note whose next note in
+the row is the next one of the line. In other words, from the end to that place the line is cut into pairs of notes.
+Proof: at each move the note `w` has two edges in the row and not the rail to `x`; if one that is removed is not the
+far rail, it is a rung. ∎ After an extra edge of `E` the same run may undo a zigzag, and `m₀` goes down by 1 at each
+move. When an end takes the rung of `H` again and again, it makes a zigzag, and `m₀` goes up by 1 at each move.
+
+**The ways are long, even when a run counts as one step.** Move by move, the slowest rows found with one more edge of
+`E` need 5 moves on 32 notes, 6 on 48, 7 on 60, 8 on 80 and 11 on 120 (that row is in `backbite_shift_elim.py
+examples`). With each run as one step, the most found is 6 on 80 notes, 7 on 120 and on 160, and 12 on 240, where a
+row without any way was found next. Five counts that add the two kinds of rungs with weights (1 and 1, 2 and 1, 3 and
+1, 3 and 2, 4 and 1) also need more moves on larger rings, 9 to 12 on 120 notes. These are searches for the slowest
+rows, so the true numbers can be larger. A list of the situations around the two ends, for a fixed number of moves, is
+therefore not expected to be complete: traps get larger as more is allowed.
 
 Earlier checks of the first rule, on random rows and small rings, which did not meet such rows (no script is kept):
 
