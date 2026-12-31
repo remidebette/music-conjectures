@@ -27,7 +27,7 @@ ends. Each flat cycle does so once in each gap between two layers. The gaps are 
   Hamilton cycles, if the gaps can be shared so that both steps fit.
 
 Two steps with `n` and `n'` tours fit if `H` has `n + n' + 7` classes or more (`exists_fits`).
-If the two flat cycles make joins in the same gaps (`SharedGaps.lean`), half of `n + n' + 38` is
+If the two flat cycles make joins in the same gaps (`SharedGaps.lean`), half of `n + n' + 27` is
 enough.
 Example: the steps 3, 87, 14 and 28 on 630 notes. The steps 14 and 28 generate the multiples of 14,
 with 14 classes; 87 - 3 is one of them; and the steps 3 and 87 have 3 classes each.
@@ -360,11 +360,11 @@ theorem State.fill_rest [Fintype T] [DecidableEq T] (size : 29 ≤ Fintype.card 
 /-- `n` tours can be joined in `m` gaps that are all filled. -/
 def Fits (n m : ℕ) : Prop :=
   Odd n ∧ 3 ≤ n ∧ Odd m ∧ n + 2 ≤ m ∨ Even n ∧ 2 ≤ n ∧ Odd m ∧ n + 3 ≤ m ∨
-    Odd n ∧ 3 ≤ n ∧ Even m ∧ n + 1 ≤ m ∨ 13 ≤ n ∧ n + 14 ≤ 2 * m
+    Odd n ∧ 3 ≤ n ∧ Even m ∧ n + 1 ≤ m ∨ 8 ≤ n ∧ n + 10 ≤ 2 * m
 
 /-- Two steps share `M - 1` gaps, if there is room for both. -/
 theorem exists_fits {n n' M : ℕ} (h : 2 ≤ n) (h' : 2 ≤ n')
-    (room : n + n' + 7 ≤ M ∨ n + n' + 38 ≤ 2 * M) (par : Even M → Odd n ∧ Odd n') :
+    (room : n + n' + 7 ≤ M ∨ n + n' + 27 ≤ 2 * M) (par : Even M → Odd n ∧ Odd n') :
     ∃ k k', Fits n k ∧ Fits n' k' ∧ k + k' + 1 = M := by
   have least : ∀ {n}, 2 ≤ n → ∃ k, Fits n k ∧ k ≤ n + 3 := fun {n} h => by
     rcases Nat.even_or_odd n with e | ⟨a, ha⟩
@@ -393,15 +393,15 @@ theorem exists_fits {n n' M : ℕ} (h : 2 ≤ n) (h' : 2 ≤ n')
             by omega⟩
   · -- few classes: two joins in a gap for the steps with many tours
     have room := room.resolve_left (by omega)
-    have two : ∀ {n k}, 13 ≤ n → n + 14 ≤ 2 * k → Fits n k := fun h h' =>
+    have two : ∀ {n k}, 8 ≤ n → n + 10 ≤ 2 * k → Fits n k := fun h h' =>
       Or.inr (Or.inr (Or.inr ⟨h, h'⟩))
-    rcases Nat.lt_or_ge n 13 with h1 | h1
+    rcases Nat.lt_or_ge n 8 with h1 | h1
     · obtain ⟨k, hk, le⟩ := least h
       exact ⟨k, M - 1 - k, hk, two (by omega) (by omega), by omega⟩
-    · rcases Nat.lt_or_ge n' 13 with h2 | h2
+    · rcases Nat.lt_or_ge n' 8 with h2 | h2
       · obtain ⟨k, hk, le⟩ := least h'
         exact ⟨M - 1 - k, k, two h1 (by omega), hk, by omega⟩
-      · exact ⟨(n + 15) / 2, M - 1 - (n + 15) / 2, two h1 (by omega), two h2 (by omega), by omega⟩
+      · exact ⟨(n + 11) / 2, M - 1 - (n + 11) / 2, two h1 (by omega), two h2 (by omega), by omega⟩
 
 /-- **All the gaps filled**, with two cycles, and the first edge of each with an end outside the
 places `E` given for it. -/
@@ -415,23 +415,23 @@ theorem exists_state_of_fits [Finite T] [DecidableEq T] {n : ℕ}
   classical
   have := Fintype.ofFinite T
   rw [Nat.card_eq_fintype_card] at size
-  obtain fits | ⟨n13, room⟩ : (Odd n ∧ 3 ≤ n ∧ Odd m ∧ n + 2 ≤ m ∨
+  obtain fits | ⟨n8, room⟩ : (Odd n ∧ 3 ≤ n ∧ Odd m ∧ n + 2 ≤ m ∨
       Even n ∧ 2 ≤ n ∧ Odd m ∧ n + 3 ≤ m ∨ Odd n ∧ 3 ≤ n ∧ Even m ∧ n + 1 ≤ m) ∨
-        13 ≤ n ∧ n + 14 ≤ 2 * m := by
+        8 ≤ n ∧ n + 10 ≤ 2 * m := by
     unfold Fits at fits
     tauto
   swap
   · -- the two cycles join in the same gaps
     obtain ⟨G, R, still, h1, h2, h3, h4, h5, h6, h7⟩ : ∃ G R still, still ≤ 1 ∧ 1 ≤ G ∧
-        n + still = 2 * G + R + 1 ∧ 2 * G + 6 * 2 ≤ n + 4 ∧ 2 + G + R ≤ m ∧
+        n + still = 2 * G + R + 1 ∧ 2 * G + 4 * 2 ≤ n + 4 ∧ 2 + G + R ≤ m ∧
           (m - (2 + G)) % 2 = 0 ∧ (m - (2 + G + R)) % 2 = 0 := by
       obtain ⟨still, h1, h2⟩ : ∃ still, still ≤ 1 ∧ (n + still) % 2 = 1 := by
         rcases Nat.mod_two_eq_zero_or_one n with h | h
         exacts [⟨1, le_rfl, by omega⟩, ⟨0, by omega, by omega⟩]
-      rcases Nat.mod_two_eq_zero_or_one ((n + still - 9) / 2 + m) with h | h
-      · exact ⟨(n + still - 9) / 2, 8, still, h1, by omega, by omega, by omega, by omega,
+      rcases Nat.mod_two_eq_zero_or_one ((n + still - 5) / 2 + m) with h | h
+      · exact ⟨(n + still - 5) / 2, 4, still, h1, by omega, by omega, by omega, by omega,
           by omega, by omega⟩
-      · exact ⟨(n + still - 11) / 2, 10, still, h1, by omega, by omega, by omega, by omega,
+      · exact ⟨(n + still - 7) / 2, 6, still, h1, by omega, by omega, by omega, by omega,
           by omega, by omega⟩
     obtain ⟨e, σ, S, o, r, f⟩ := exists_state_of_rounds deg conn (m := m) (g := 2) (G := G)
       (R := R) index free h1 h2 (by simpa using h3) (by simpa using h4) h5

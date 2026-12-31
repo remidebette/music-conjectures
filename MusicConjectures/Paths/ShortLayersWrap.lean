@@ -20,7 +20,7 @@ If `n` is odd, no such exchange is needed. The tour of `b` rules out the two hal
 other files are enough.
 
 * `isHamiltonDecomposableInto_of_short_layers_wrap`: the statement on the layers, for an even `n`.
-* **`isHamiltonDecomposableInto_of_filled_short_layers_group`**: a step `a` with `n` tours, 21 or
+* **`isHamiltonDecomposableInto_of_filled_short_layers_group`**: a step `a` with `n` tours, 17 or
   more, or 15 or more if `M` is odd; a step `b` that generates a subgroup `H` alone, with `M`
   classes; and four other steps that split `H` into two Hamilton cycles. Twice `b` is no multiple of
   `a`. On each of the two cycles a place and its two neighbours are in three classes modulo `a`; or
@@ -128,7 +128,7 @@ theorem isHamiltonDecomposableInto_of_filled_short_layers_group {A : Type u} [Ad
     (hH : AddSubgroup.closure L = H) (hb : AddSubgroup.zmultiples b = H) (hbL : b ∉ L ∧ -b ∉ L)
     (hg : AddSubgroup.closure (insert a (insert b L)) = ⊤)
     (odd : Odd (AddSubgroup.zmultiples a).index ∨ Odd H.index)
-    (many : 21 ≤ (AddSubgroup.zmultiples a).index ∨
+    (many : 17 ≤ (AddSubgroup.zmultiples a).index ∨
       15 ≤ (AddSubgroup.zmultiples a).index ∧ Odd H.index)
     (size : 65 ≤ Nat.card H ∧ 5 ≤ H.index ∨ 29 ≤ Nat.card H ∧ 11 ≤ H.index)
     (twice : b + b ∉ AddSubgroup.zmultiples a) {C : Fin 2 → SimpleGraph H}
@@ -244,16 +244,16 @@ theorem isHamiltonDecomposableInto_of_filled_short_layers_group {A : Type u} [Ad
         (fun h => absurd evenm (Nat.not_even_iff_odd.2 h)) (Or.inl ⟨oddn, evenm⟩)
     · exact isHamiltonDecomposableInto_of_short_layers hD hd index oddn (by omega) evenm (by omega)
         long paths
-  · have n21 : 21 ≤ (AddSubgroup.zmultiples a).index :=
+  · have n17 : 17 ≤ (AddSubgroup.zmultiples a).index :=
       many.resolve_right fun h => Nat.not_even_iff_odd.2 oddm h.2
     have near' := near (fun h => Nat.not_even_iff_odd.2 oddm h.2) (by omega)
     have m0 := oddm
     obtain ⟨k, hk⟩ := m0
     rcases size with ⟨long, m5⟩ | ⟨long, m11⟩
     · exact isHamiltonDecomposableInto_of_five_layers hD hd index long
-        (Or.inr (Or.inr ⟨oddn, oddm, n21, by omega⟩)) paths (fun _ => near') (Or.inr free)
+        (Or.inr (Or.inr ⟨oddn, oddm, n17, by omega⟩)) paths (fun _ => near') (Or.inr free)
     · exact isHamiltonDecomposableInto_of_short_layers_even hD hd index long
-        (Or.inl ⟨oddn, oddm, n21, by omega⟩) near' free
+        (Or.inl ⟨oddn, oddm, n17, by omega⟩) near' free
 
 /-- Two steps that each generate the group, neither equal nor opposite: their tours are two
 Hamilton cycles that split the graph. -/
@@ -305,7 +305,7 @@ theorem isHamiltonDecomposableInto_of_three_fill {A : Type u} [AddCommGroup A] [
     (bc : b ≠ c ∧ b ≠ -c) (bd : b ≠ d ∧ b ≠ -d) (cd : c ≠ d ∧ c ≠ -d)
     (hg : AddSubgroup.closure {a, b, c, d} = ⊤)
     (odd : Odd (AddSubgroup.zmultiples a).index ∨ Odd H.index)
-    (many : 21 ≤ (AddSubgroup.zmultiples a).index ∨
+    (many : 17 ≤ (AddSubgroup.zmultiples a).index ∨
       15 ≤ (AddSubgroup.zmultiples a).index ∧ Odd H.index)
     (size : 65 ≤ Nat.card H ∧ 5 ≤ H.index ∨ 29 ≤ Nat.card H ∧ 11 ≤ H.index)
     (b2 : b + b ∉ AddSubgroup.zmultiples a) (c2 : c + c ∉ AddSubgroup.zmultiples a)

@@ -7,8 +7,8 @@ public import MusicConjectures.Paths.ZigzagTours
 
 A step `a` makes `n` tours of `M` layers, and each layer has three Hamilton cycles. The exchanges
 between layers have to join the `n` tours. In `SharedGaps.lean` the three cycles make one join each
-in every gap, and one cycle makes the last 14 or so, one in each gap: this asks for
-`n + 39 ≤ 3 M`. In `ZigzagTours.lean` one cycle makes all the joins in two gaps, which asks for
+in every gap, and one cycle makes the last 12 or so, one in each gap: this asks for
+`n + 27 ≤ 3 M`. In `ZigzagTours.lean` one cycle makes all the joins in two gaps, which asks for
 layers of about `6 n` elements. Here the three cycles share the last `G` gaps, and one cycle makes
 the `n - 3 G - 1` joins that are left in the two first gaps. So the layers need about `6 (n - 3 G)`
 elements only.
@@ -17,12 +17,12 @@ elements only.
 * **`LayerStages.isHamiltonDecomposableInto_of_rounds_zigzag_group`**: a step `a` with `n` tours;
   six steps that generate a subgroup of `h` elements with `M` classes and split it into three
   Hamilton cycles. Let `G` be a number of gaps, 1 or more and at most `M - 3`, even if `M` is odd
-  and odd if `M` is even, with `3 G + 13 ≤ n` and `6 (n - 3 G) + 17 ≤ h`. Then the graph of all
+  and odd if `M` is even, with `3 G + 8 ≤ n` and `6 (n - 3 G) + 17 ≤ h`. Then the graph of all
   eight splits into four, if `n` is odd, or if `M` is odd and one of the six is twice an element.
 
-Example: the steps 37, 111, 148 and 76 on 16 872 notes. The multiples of 76 have 76 classes, and
-the three other steps generate the multiples of 37, which are 456 notes with 37 classes. Neither
-`76 + 39 ≤ 3 · 37` nor `6 · 76 + 5 ≤ 456` holds, but `G = 20` gives `6 · 16 + 17 ≤ 456`.
+Example: the steps 37, 74, 111 and 85 on 15 725 notes. The multiples of 85 have 85 classes, and the
+three other steps generate the multiples of 37, which are 425 notes with 37 classes. Neither
+`85 + 27 ≤ 3 · 37` nor `6 · 85 + 11 ≤ 425` holds, but `G = 24` gives `6 · 13 + 17 ≤ 425`.
 
 The proof does not rest on any preprint.
 -/
@@ -46,7 +46,7 @@ theorem isHamiltonDecomposableInto_of_rounds_zigzag {G : SimpleGraph T}
     (hC : ∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G (C r))
     (hd : ∀ r r', r ≠ r' → Disjoint (C r) (C r')) {n g : ℕ}
     (index : (AddSubgroup.zmultiples s).index = n) (g1 : 1 ≤ g) (room : g + 2 ≤ m)
-    (even : Even (m - g)) (many : 3 * g + 13 ≤ n) (size : 6 * n + 17 ≤ Fintype.card T + 18 * g)
+    (even : Even (m - g)) (many : 3 * g + 8 ≤ n) (size : 6 * n + 17 ≤ Fintype.card T + 18 * g)
     (free : Odd (n - 3 * g) ∨
       ∀ ε : T → Bool, (∀ t, ε (t + s) = ε t) → ∃ r a b, (C r).Adj a b ∧ ε a = ε b) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
@@ -93,7 +93,11 @@ theorem isHamiltonDecomposableInto_of_rounds_zigzag {G : SimpleGraph T}
   have f₁ : ∀ i j, LayerStages.put (fun _ _ => none) r' (m - g) p q i j ≠ none ↔
       i = r' ∧ j = m - g := fun i j => by simp [LayerStages.put]
   obtain ⟨e₂, σ₂, c₂, δ₂, S₂, L₂, k₂, f₂, z₂⟩ := L₁.fill_gap deg conn S₁ (g := m - g) (by omega)
-    (by rw [Fintype.card_fin]; omega) (Finset.univ.erase r') fun i hi => by
+    (Finset.univ.erase r')
+    (by rw [Finset.card_erase_of_mem (Finset.mem_univ r'), Finset.card_univ, Fintype.card_fin]
+        omega)
+    (by rw [Finset.card_erase_of_mem (Finset.mem_univ r'), Finset.card_univ, Fintype.card_fin]
+        omega) fun i hi => by
       by_contra h
       exact Finset.ne_of_mem_erase hi ((f₁ _ _).1 h).1
   rw [Finset.card_erase_of_mem (Finset.mem_univ r'), Finset.card_univ, Fintype.card_fin] at k₂
@@ -125,7 +129,7 @@ the file. -/
 theorem isHamiltonDecomposableInto_of_rounds_zigzag_group {A : Type u} [AddCommGroup A] [Finite A]
     {a : A} {L : Set A} {H : AddSubgroup A} (h0 : 0 ∉ L) (hH : AddSubgroup.closure L = H)
     (hg : AddSubgroup.closure (insert a L) = ⊤) {g : ℕ} (g1 : 1 ≤ g) (room : g + 3 ≤ H.index)
-    (odd : Odd (H.index - g)) (many : 3 * g + 13 ≤ (AddSubgroup.zmultiples a).index)
+    (odd : Odd (H.index - g)) (many : 3 * g + 8 ≤ (AddSubgroup.zmultiples a).index)
     (size : 6 * (AddSubgroup.zmultiples a).index + 17 ≤ Nat.card H + 18 * g)
     (par : Odd (AddSubgroup.zmultiples a).index ∨ Odd H.index ∧ ∃ x, x + x ∈ L)
     (three : PaperLib.SimpleGraph.IsHamiltonDecomposableInto
