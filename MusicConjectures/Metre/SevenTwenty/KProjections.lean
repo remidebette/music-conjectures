@@ -313,6 +313,113 @@ theorem trace_eq_div_add_nat (hk : 3 ≤ Fintype.card τ)
     change (mOf t : ℝ) * (1 / (k : ℝ)) + (rOf t : ℝ) * 1 = (mOf t₀ : ℝ) / (k : ℝ) + (rOf t : ℝ)
     rw [hm_eq]; ring
 
+/-- **Equal block traces for a projection with scaled block-diagonal blocks.**
+If `R : Matrix n n ℂ` is a Hermitian projection (`R * R = R`), `grp : n → τ` partitions `n` into
+`k = Fintype.card τ` blocks, and each diagonal block of `R` is `(1 / k) • P_u` where `P_u` is a
+Hermitian projection supported on block `u`, then every `P_u` has the exact same trace, equal to
+`R.trace.re`. -/
+theorem equal_trace_of_block_projection (hk : 0 < Fintype.card τ)
+    (grp : n → τ) (R : Matrix n n ℂ) (P : τ → Matrix n n ℂ)
+    (hRH : R.IsHermitian) (hR2 : R * R = R)
+    (hPH : ∀ u, (P u).IsHermitian) (hP2 : ∀ u, P u * P u = P u)
+    (hPsupp : ∀ u i i', (grp i ≠ u ∨ grp i' ≠ u) → P u i i' = 0)
+    (hRdiag : ∀ u i i', grp i = u → grp i' = u → R i i' = ((Fintype.card τ : ℂ)⁻¹) * P u i i') :
+    ∀ u : τ, (P u).trace.re = R.trace.re := by
+  set k : ℕ := Fintype.card τ
+  have hkC : (k : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hk.ne'
+  have hkR : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hk.ne'
+  -- Key block identity: `P u * R * P u = (k : ℂ)⁻¹ • P u`.
+  have hPRP : ∀ u : τ, P u * R * P u = ((k : ℂ)⁻¹) • P u := fun u => by
+    have h1 : P u * R * P u = ((k : ℂ)⁻¹) • (P u * P u * P u) := by
+      ext i i'
+      simp only [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+      by_cases hb : grp b = u
+      · by_cases ha : grp a = u
+        · rw [hRdiag u b a hb ha]; ring
+        · rw [hPsupp u a i' (Or.inl ha)]; simp
+      · rw [hPsupp u i b (Or.inr hb)]; simp
+    rw [h1, hP2 u, hP2 u]
+  -- Each `W u := k • (R * P u * R)` is a Hermitian subprojection of `R` with trace `(P u).trace.re`.
+  have hle : ∀ u : τ, (P u).trace.re ≤ R.trace.re := fun u => by
+    let W : Matrix n n ℂ := (k : ℂ) • (R * P u * R)
+    have hWH : W.IsHermitian := by
+      dsimp [W]
+      rw [Matrix.IsHermitian, conjTranspose_smul, conjTranspose_mul, conjTranspose_mul,
+        hRH.eq, (hPH u).eq, Matrix.mul_assoc]
+      congr 1; simp
+    have hW2 : W * W = W := by
+      dsimp [W]
+      calc (k : ℂ) • (R * P u * R) * ((k : ℂ) • (R * P u * R))
+          = ((k : ℂ) * (k : ℂ)) • (R * (P u * R * R * P u) * R) := by
+              simp only [smul_mul_smul_comm, Matrix.mul_assoc]
+        _ = ((k : ℂ) * (k : ℂ)) • (R * (P u * R * P u) * R) := by
+              rw [show P u * R * R * P u = P u * (R * R) * P u by simp [Matrix.mul_assoc], hR2]
+        _ = ((k : ℂ) * (k : ℂ)) • (R * (((k : ℂ)⁻¹) • P u) * R) := by rw [hPRP u]
+        _ = ((k : ℂ) * (k : ℂ) * (k : ℂ)⁻¹) • (R * P u * R) := by
+              simp only [Matrix.mul_smul, Matrix.smul_mul, smul_smul]
+        _ = (k : ℂ) • (R * P u * R) := by field_simp [hkC]
+    have hWR : W * R = W := by
+      dsimp [W]; simp only [Matrix.smul_mul, Matrix.mul_assoc, hR2]
+    have hRW : R * W = W := by
+      dsimp [W]; simp only [Matrix.mul_smul, ← Matrix.mul_assoc, hR2]
+    -- `D := R - W` is a Hermitian projection, hence `D = Dᴴ * D` has nonnegative real trace.
+    let D : Matrix n n ℂ := R - W
+    have hDH : D.IsHermitian := by
+      dsimp [D]; rw [Matrix.IsHermitian, conjTranspose_sub, hRH.eq, hWH.eq]
+    have hD2 : D * D = D := by
+      dsimp [D]; rw [sub_mul, mul_sub, mul_sub, hR2, hWR, hRW, hW2]; abel
+    have hDnn : 0 ≤ D.trace.re := by
+      have : D.trace = (Dᴴ * D).trace := by rw [hDH.eq, hD2]
+      rw [this, Matrix.trace]
+      simp only [Matrix.diag_apply, Matrix.mul_apply, conjTranspose_apply, Complex.re_sum]
+      refine Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => ?_
+      have h := Complex.mul_conj (D j i)
+      rw [mul_comm] at h
+      rw [Complex.star_def, h]; exact Complex.normSq_nonneg _
+    have hWtr : W.trace.re = (P u).trace.re := by
+      have h1 : W.trace = (P u).trace := by
+        dsimp [W]
+        calc ((k : ℂ) • (R * P u * R)).trace
+            = (k : ℂ) * (R * P u * R).trace := by rw [Matrix.trace_smul, smul_eq_mul]
+          _ = (k : ℂ) * (R * (R * P u)).trace := by rw [Matrix.trace_mul_cycle, Matrix.mul_assoc]
+          _ = (k : ℂ) * (R * P u).trace := by rw [← Matrix.mul_assoc, hR2]
+          _ = (k : ℂ) * (P u * R).trace := by rw [Matrix.trace_mul_comm]
+          _ = (k : ℂ) * (P u * P u * R).trace := by rw [hP2 u]
+          _ = (k : ℂ) * (P u * R * P u).trace := by rw [Matrix.mul_assoc, Matrix.trace_mul_comm]
+          _ = (k : ℂ) * (((k : ℂ)⁻¹) • P u).trace := by rw [hPRP u]
+          _ = (P u).trace := by rw [Matrix.trace_smul, smul_eq_mul]; field_simp [hkC]
+      rw [h1]
+    have : D.trace.re = R.trace.re - W.trace.re := by dsimp [D]; rw [Matrix.trace_sub, Complex.sub_re]
+    linarith
+  -- Sum of block traces equals `k * R.trace.re`.
+  have hsum : ∑ u : τ, (P u).trace.re = (k : ℝ) * R.trace.re := by
+    have htr : R.trace = ((k : ℂ)⁻¹) * ∑ u : τ, (P u).trace := by
+      simp only [Matrix.trace, Matrix.diag_apply]
+      have hpart : ∀ u : τ, ∑ i : n, P u i i = ∑ i : n with grp i = u, P (grp i) i i := fun u => by
+        rw [Finset.sum_filter]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        split_ifs with hi
+        · rw [hi]
+        · exact hPsupp u i i (Or.inl hi)
+      have h1 : ∑ u : τ, ∑ i : n, P u i i = ∑ i : n, P (grp i) i i := by
+        rw [Finset.sum_congr rfl fun u _ => hpart u]
+        exact Finset.sum_fiberwise_of_maps_to (fun _ _ => Finset.mem_univ _) (fun i => P (grp i) i i)
+      rw [h1, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ => hRdiag (grp i) i i rfl rfl
+    have hre : R.trace.re = (k : ℝ)⁻¹ * ∑ u : τ, (P u).trace.re := by
+      have h1 : ((k : ℂ)⁻¹) = (((k : ℝ)⁻¹ : ℝ) : ℂ) := by push_cast; rfl
+      rw [htr, h1, Complex.re_ofReal_mul, Complex.re_sum]
+    field_simp [hkR] at hre ⊢; linarith
+  -- Equality for every `u` follows from `∑ u, tr(P u) = k * tr(R)` and `∀ u, tr(P u) ≤ tr(R)`.
+  intro u
+  by_contra hne
+  have hlt : (P u).trace.re < R.trace.re := lt_of_le_of_ne (hle u) hne
+  have htot : ∑ v : τ, (P v).trace.re < ∑ _v : τ, R.trace.re :=
+    Finset.sum_lt_sum (fun v _ => hle v) ⟨u, Finset.mem_univ u, hlt⟩
+  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hsum] at htot
+  exact lt_irrefl _ htot
+
 end KProjections
 
 end Matrix
