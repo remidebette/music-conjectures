@@ -24,7 +24,7 @@ edge that is passed twice in the same direction, which leaves the tours as they 
 * **`isHamiltonDecomposableInto_of_zigzag_group`**: a step `a` with `n` tours; six steps that
   generate a subgroup of `h` elements with `M` classes and split it into three Hamilton cycles. The
   graph of all eight splits into four if `n` and `M` are odd, 3 or more, and `h ≥ 6 n + 11` and
-  `h ≥ 2 n + 27`; or if `n` is odd, 17 or more, `M` is even, 4 or more, and `h ≥ 6 n - 1`; or if `n`
+  `h ≥ 2 n + 27`; or if `n` is odd, 11 or more, `M` is even, 4 or more, and `h ≥ 6 n - 1`; or if `n`
   is even, 4 or more, `M` is odd, 5 or more, one of the six is twice an element, and `h ≥ 6 n + 5`
   and `h ≥ 2 n + 25`.
 
@@ -257,16 +257,6 @@ end tree
 section zig
 
 variable {f : ℕ → T} {N : ℕ} {D : SimpleGraph T}
-
-theorem _root_.TourDirection.IsRun.inj_lt (R : IsRun D f N) {i j : ℕ} (hi : i < N) (hj : j < N)
-    (h : f i = f j) : i = j := by
-  rcases Nat.eq_zero_or_pos i with rfl | h1 <;> rcases Nat.eq_zero_or_pos j with rfl | h2
-  · rfl
-  · have := R.inj (by omega) le_rfl h2 hj.le (R.closed.trans h)
-    omega
-  · have := R.inj h1 hi.le (by omega) le_rfl (h.trans R.closed.symm)
-    omega
-  · exact R.inj h1 hi.le h2 hj.le h
 
 /-- Two edges of a run with an edge between them on each side have no common end. -/
 theorem _root_.TourDirection.IsRun.apart (R : IsRun D f N) {a b : ℕ} (h : a + 1 < b) (hb : b < N)
@@ -1368,7 +1358,7 @@ theorem isHamiltonDecomposableInto_of_zigzag_tours {G : SimpleGraph T}
     (index : (AddSubgroup.zmultiples s).index = n)
     (gaps : Odd n ∧ Even m ∧ 2 ≤ m ∧ 3 ≤ n ∧ 6 * n + 11 ≤ Fintype.card T ∧
         2 * n + 27 ≤ Fintype.card T ∨
-      Odd n ∧ Odd m ∧ 3 ≤ m ∧ 17 ≤ n ∧ 6 * n ≤ Fintype.card T + 1 ∨
+      Odd n ∧ Odd m ∧ 3 ≤ m ∧ 11 ≤ n ∧ 6 * n ≤ Fintype.card T + 1 ∨
       Even n ∧ Even m ∧ 4 ≤ m ∧ 4 ≤ n ∧ 6 * n + 5 ≤ Fintype.card T ∧
         2 * n + 25 ≤ Fintype.card T)
     (free : Odd n ∧ Even m ∨
@@ -1405,10 +1395,14 @@ theorem isHamiltonDecomposableInto_of_zigzag_tours {G : SimpleGraph T}
     fun g i j => by simp [LayerStages.put]
   have p₁ : ∀ g, LayerStages.put (fun _ _ => none) r' g p q r' g = some (p, q) := fun g => by
     simp [LayerStages.put]
-  rcases gaps with ⟨⟨k, hk⟩, ⟨j, hj⟩, m3, n17, h1⟩ | ⟨⟨k, hk⟩, ⟨j, hj⟩, m4, n4, h1, h2⟩
+  rcases gaps with ⟨⟨k, hk⟩, ⟨j, hj⟩, m3, n11, h1⟩ | ⟨⟨k, hk⟩, ⟨j, hj⟩, m4, n4, h1, h2⟩
   · obtain ⟨σ₁, δ₁, S₁, L₁⟩ := L₀.join S₀ (g := m - 1) (by omega) (fun _ => rfl) pq ne
     obtain ⟨e₂, σ₂, c₂, δ₂, S₂, L₂, k₂, f₂, z₂⟩ := L₁.fill_gap deg conn S₁ (g := m - 1) (by omega)
-      (by rw [Fintype.card_fin]; omega) (Finset.univ.erase r') fun i hi => by
+      (Finset.univ.erase r')
+      (by rw [Finset.card_erase_of_mem (Finset.mem_univ r'), Finset.card_univ, Fintype.card_fin]
+          omega)
+      (by rw [Finset.card_erase_of_mem (Finset.mem_univ r'), Finset.card_univ, Fintype.card_fin]
+          omega) fun i hi => by
         by_contra h
         exact Finset.ne_of_mem_erase hi ((f₁ _ _ _).1 h).1
     rw [Finset.card_erase_of_mem (Finset.mem_univ r'), Finset.card_univ, Fintype.card_fin] at k₂
@@ -1510,7 +1504,7 @@ theorem isHamiltonDecomposableInto_of_zigzag_group {A : Type u} [AddCommGroup A]
         6 * (AddSubgroup.zmultiples a).index + 11 ≤ Nat.card H ∧
         2 * (AddSubgroup.zmultiples a).index + 27 ≤ Nat.card H ∨
       Odd (AddSubgroup.zmultiples a).index ∧ Even H.index ∧ 4 ≤ H.index ∧
-        17 ≤ (AddSubgroup.zmultiples a).index ∧
+        11 ≤ (AddSubgroup.zmultiples a).index ∧
         6 * (AddSubgroup.zmultiples a).index ≤ Nat.card H + 1 ∨
       Even (AddSubgroup.zmultiples a).index ∧ Odd H.index ∧ 5 ≤ H.index ∧
         4 ≤ (AddSubgroup.zmultiples a).index ∧ (∃ x, x + x ∈ L) ∧

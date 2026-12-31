@@ -53,35 +53,7 @@ theorem count_groups [Fintype T] {ok : ℕ → Bool} {c : T → T} {δ : T → B
     {D : SimpleGraph T} (R : IsRun D f N) {W : Finset T} (ne : W.Nonempty)
     (hok : ∀ t, ok t = true ↔ f t ∉ W ∧ f (t + 1) ∉ W) :
     count (tree ok c δ f N).1 ≤ W.card + (W.image (tree ok c δ f N).1).card := by
-  classical
-  set L := (tree ok c δ f N).1 with hL
-  let P := (((Finset.range N).filter fun t => f t ∈ W).image fun t => L (f (t + 1))) ∪ W.image L
-  have cP : P.card ≤ W.card + (W.image L).card := by
-    refine (Finset.card_union_le _ _).trans (Nat.add_le_add_right (Finset.card_image_le.trans ?_) _)
-    refine Finset.card_le_card_of_injOn f (fun t ht => (Finset.mem_filter.1 ht).2) ?_
-    intro i hi j hj h
-    exact R.inj_lt (Finset.mem_range.1 (Finset.mem_filter.1 hi).1)
-      (Finset.mem_range.1 (Finset.mem_filter.1 hj).1) h
-  have inW : ∀ {t}, t ∈ W → L t ∈ P := fun h =>
-    Finset.mem_union_right _ (Finset.mem_image_of_mem _ h)
-  have next : ∀ {i}, i < N → L (f i) ∈ P → L (f (i + 1)) ∈ P := fun {i} hi h => by
-    by_cases h1 : f i ∈ W
-    · exact Finset.mem_union_left _ (Finset.mem_image.2
-        ⟨i, Finset.mem_filter.2 ⟨Finset.mem_range.2 hi, h1⟩, rfl⟩)
-    by_cases h2 : f (i + 1) ∈ W
-    · exact inW h2
-    rwa [hL, ← tree_ok hi ((hok i).2 ⟨h1, h2⟩)]
-  have from' : ∀ {i j}, i ≤ j → j ≤ N → L (f i) ∈ P → L (f j) ∈ P := fun {i j} hij => by
-    induction j, hij using Nat.le_induction with
-    | base => exact fun _ h => h
-    | succ j _ ih => exact fun hj h => next (by omega) (ih (by omega) h)
-  obtain ⟨w, hw⟩ := ne
-  obtain ⟨i, -, hi, rfl⟩ := R.surj w
-  have zero : L (f 0) ∈ P := R.closed ▸ from' hi le_rfl (inW hw)
-  refine (Finset.card_le_card fun y hy => ?_).trans cP
-  obtain ⟨t, -, rfl⟩ := Finset.mem_image.1 hy
-  obtain ⟨j, -, hj, rfl⟩ := R.surj t
-  exact from' (Nat.zero_le _) hj zero
+  refine count_le_of_run R ne fun i hi h1 h2 => tree_ok hi ((hok i).2 ⟨h1, h2⟩)
 
 end groups
 
@@ -315,10 +287,10 @@ theorem Level.one_more {e : Fin 3 → ℕ → Option (T × T)}
     (L : Level m ∅ s e σ c δ) (S : State C m ∅ e σ) {r : Fin 3} (conn : (C r).Connected)
     (deg : ∀ v, ((C r).neighborSet v).encard = 2) {g : ℕ} (hg : g ≤ m) (h0 : e r g = none)
     {F : Finset T} (hF : ∀ i p q, e i g = some (p, q) → p ∈ F ∧ q ∈ F)
-    (many : 3 * F.card + 1 < count c) :
+    (many : 2 * F.card < count c) (one : 1 < count c) :
     ∃ p q σ' δ', c p ≠ c q ∧ State C m ∅ (put e r g p q) σ' ∧
       Level m ∅ s (put e r g p q) σ' (glue c p q) δ' := by
-  obtain ⟨p, q, pq, ne, hp, hq⟩ := exists_edge_away conn deg F many
+  obtain ⟨p, q, pq, ne, hp, hq⟩ := exists_edge_away conn deg F many one
   obtain ⟨σ', δ', S', L'⟩ := L.join_of S hg h0 (fun i _ p' q' h => by
     obtain ⟨h1, h2⟩ := hF i p' q' h
     refine ⟨?_, ?_, ?_, ?_⟩ <;> rintro rfl <;> contradiction) pq ne
@@ -408,7 +380,7 @@ theorem Level.last_gap {e : Fin 3 → ℕ → Option (T × T)}
     (deg : ∀ r v, ((C r).neighborSet v).encard = 2) {r r' r₂ : Fin 3} (rr' : r' ≠ r)
     (h1 : r₂ ≠ r) (h2 : r₂ ≠ r') (all : ∀ i, i ≠ r ↔ i = r' ∨ i = r₂) {g : ℕ} (hg : g ≤ m)
     (g2 : 2 ≤ g) (he : ∀ i j, e i j ≠ none ↔ (i = r' ∨ i = r₂) ∧ j < 2) {p q : T}
-    (pq : (C r').Adj p q) (ne : c p ≠ c q) (many : 16 ≤ count c) :
+    (pq : (C r').Adj p q) (ne : c p ≠ c q) (many : 11 ≤ count c) :
     ∃ e' σ' c' δ', State C m ∅ e' σ' ∧ Level m ∅ s e' σ' c' δ' ∧ count c' + 3 = count c ∧
       (∀ i j, e' i j ≠ none ↔ e i j ≠ none ∨ j = g) ∧
         (∀ i j p q, j < 2 → e' i j = some (p, q) → e i j = some (p, q)) ∧
@@ -429,7 +401,7 @@ theorem Level.last_gap {e : Fin 3 → ℕ → Option (T × T)}
       rcases put_eq h with ⟨-, -, rfl, rfl⟩ | ⟨-, h⟩
       · simp
       · exact (no h).elim)
-    (by have := Finset.card_le_two (a := p) (b := q); omega)
+    (by have := Finset.card_le_two (a := p) (b := q); omega) (by omega)
   have c₆ := count_glue ne₆
   obtain ⟨p₂, q₂, σ₇, δ₇, ne₇, S₇, L₇⟩ := L₆.one_more S₆ (conn r) (deg r) hg
     (by simp [put, h1.symm, rr'.symm, none₄ r])
@@ -443,7 +415,7 @@ theorem Level.last_gap {e : Fin 3 → ℕ → Option (T × T)}
       have := Finset.card_union_le {p, q} {p₁, q₁}
       have := Finset.card_le_two (a := p) (b := q)
       have := Finset.card_le_two (a := p₁) (b := q₁)
-      omega)
+      omega) (by omega)
   have c₇ := count_glue ne₇
   refine ⟨_, _, _, _, S₇, L₇, by omega, fun i j => ?_, fun i j p' q' hj h => ?_,
     fun a b h => cong (cong (cong h)), by simp [put, rr', h2.symm]⟩
@@ -453,13 +425,13 @@ theorem Level.last_gap {e : Fin 3 → ℕ → Option (T × T)}
   · simpa only [put, show j ≠ g by omega, and_false, ite_false] using h
 
 /-- **Short layers, one even count**: `n` tours and `m + 1` layers of any size from 29 on. Either
-both are odd numbers but `m`, `n ≥ 21` and `m ≥ 11`; or both are even but `m + 1`, `n ≥ 16` and
+both are odd numbers but `m`, `n ≥ 17` and `m ≥ 11`; or both are even but `m + 1`, `n ≥ 16` and
 `m ≥ 12`. The three cycles have no common colouring of the tours with two colours. -/
 theorem isHamiltonDecomposableInto_of_short_layers_even {G : SimpleGraph T}
     (hC : ∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G (C r))
     (hd : ∀ r r', r ≠ r' → Disjoint (C r) (C r')) {n : ℕ}
     (index : (AddSubgroup.zmultiples s).index = n) (size : 29 ≤ Fintype.card T)
-    (gaps : Odd n ∧ Odd m ∧ 21 ≤ n ∧ 11 ≤ m ∨ Even n ∧ Even m ∧ 16 ≤ n ∧ 12 ≤ m)
+    (gaps : Odd n ∧ Odd m ∧ 17 ≤ n ∧ 11 ≤ m ∨ Even n ∧ Even m ∧ 16 ≤ n ∧ 12 ≤ m)
     (paths : PathsBeside C s)
     (free : ∀ ε : T → Bool, (∀ t, ε (t + s) = ε t) → ∃ r a b, (C r).Adj a b ∧ ε a = ε b) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
@@ -506,7 +478,7 @@ theorem isHamiltonDecomposableInto_of_short_layers_even {G : SimpleGraph T}
     by_contra k
     rw [none₄ i g (by omega)] at h
     cases h
-  rcases gaps with ⟨⟨k, hk⟩, ⟨j, hj⟩, n21, m11⟩ | ⟨⟨k, hk⟩, ⟨j, hj⟩, -, m12⟩
+  rcases gaps with ⟨⟨k, hk⟩, ⟨j, hj⟩, n17, m11⟩ | ⟨⟨k, hk⟩, ⟨j, hj⟩, -, m12⟩
   · -- the three cycles join in the last gap
     obtain ⟨e₇, σ₇, c₇, δ₇, S₇, L₇, k₇, e₇', inW', mono, pq'⟩ := L₄.last_gap S₄ conn deg rr' h1 h2
       all (g := m - 1) (by omega) (by omega) e₄' pq ne₄ (by omega)
@@ -525,7 +497,7 @@ theorem isHamiltonDecomposableInto_of_short_layers_even {G : SimpleGraph T}
       (F := ∅) (fun i p' q' h => by
         rcases put_eq h with ⟨-, h, -⟩ | ⟨-, h⟩
         · omega
-        · have := low _ _ _ _ h; omega) (by rw [Finset.card_empty]; omega)
+        · have := low _ _ _ _ h; omega) (by rw [Finset.card_empty]; omega) (by omega)
     have c₆ := count_glue ne₆
     refine isHamiltonDecomposableInto_of_paths_made hC hd size S₆ L₆ (r := r)
       (hi := fun i => if i = r' then m - 2 else m) (fun i => ?_) (fun i => ?_) (fun i => ?_)

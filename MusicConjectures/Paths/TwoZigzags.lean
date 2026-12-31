@@ -28,7 +28,7 @@ gaps that follow, by a second zigzag, and 5 layers are enough.
   that generate a subgroup of `h` elements with `M` classes, and split it into three Hamilton
   cycles. None of the six is a multiple of `a`. The graph of all
   eight splits into four Hamilton cycles if `h ≥ 65` and: `n` and `M` are odd, `n ≥ 15` and
-  `M ≥ 5`; or only `M` is even, `n ≥ 21` and `M ≥ 6`; or only `n` is even, `n ≥ 14`, `M ≥ 5` and one
+  `M ≥ 5`; or only `M` is even, `n ≥ 17` and `M ≥ 6`; or only `n` is even, `n ≥ 14`, `M ≥ 5` and one
   of the six is twice an element. If `h` is only 29 or more, `M` has to be 11, 12 or 13 at least in
   the three cases, and `n` at least 16 in the last one. The six may be in six different classes
   modulo `a`; or in `d` classes (`FewClasses`), if `n` is at least `3 d`, and at least `5 d` when
@@ -541,7 +541,7 @@ variable [AddCommGroup T] [Fintype T] [DecidableEq T] {C : Fin 3 → SimpleGraph
 
 /-- **Five layers or more**: `n` tours and `m + 1` layers of 65 places or more. Either `n` is odd
 and 15 or more, and `m` is even and 4 or more; or both are even, `n ≥ 14`; or both are odd,
-`n ≥ 21` and `m ≥ 5`. In the two last cases the three cycles have no common colouring of the tours
+`n ≥ 17` and `m ≥ 5`. In the two last cases the three cycles have no common colouring of the tours
 with two colours. The cycles have the paths that the first joins need (`PathsFrom`, and
 `PathsBeside` if `m` is odd). -/
 theorem isHamiltonDecomposableInto_of_five_layers {G : SimpleGraph T}
@@ -549,7 +549,7 @@ theorem isHamiltonDecomposableInto_of_five_layers {G : SimpleGraph T}
     (hd : ∀ r r', r ≠ r' → Disjoint (C r) (C r')) {n : ℕ}
     (index : (AddSubgroup.zmultiples s).index = n) (size : 65 ≤ Fintype.card T)
     (gaps : Odd n ∧ Even m ∧ 15 ≤ n ∧ 4 ≤ m ∨ Even n ∧ Even m ∧ 14 ≤ n ∧ 4 ≤ m ∨
-      Odd n ∧ Odd m ∧ 21 ≤ n ∧ 5 ≤ m)
+      Odd n ∧ Odd m ∧ 17 ≤ n ∧ 5 ≤ m)
     (paths : PathsFrom C s) (near : Odd m → PathsBeside C s)
     (free : Odd n ∧ Even m ∨
       ∀ ε : T → Bool, (∀ t, ε (t + s) = ε t) → ∃ r a b, (C r).Adj a b ∧ ε a = ε b) :
@@ -595,7 +595,7 @@ theorem isHamiltonDecomposableInto_of_five_layers {G : SimpleGraph T}
     clear pq last
     revert r r'
     decide
-  rcases gaps with ⟨⟨k, hk⟩, even, n14, m4⟩ | ⟨⟨k, hk⟩, ⟨j, hj⟩, n21, m5⟩
+  rcases gaps with ⟨⟨k, hk⟩, even, n14, m4⟩ | ⟨⟨k, hk⟩, ⟨j, hj⟩, n17, m5⟩
   · -- it is the first exchange of its cycle
     obtain ⟨u, v, _, _, _, _, F, ends⟩ := paths l cls r' r₂ p q h2.symm pq
     obtain ⟨e, σ, δ, W, S, L, k₄, e', inW, neW, cW, on, first⟩ :=
@@ -646,7 +646,7 @@ theorem isHamiltonDecomposableInto_of_short_layers_group {A : Type u} [AddCommGr
     (gaps : Odd (AddSubgroup.zmultiples a).index ∧ Odd H.index ∧
         15 ≤ (AddSubgroup.zmultiples a).index ∧ 5 ≤ H.index ∧ (11 ≤ H.index ∨ 65 ≤ Nat.card H) ∨
       Odd (AddSubgroup.zmultiples a).index ∧ Even H.index ∧
-        21 ≤ (AddSubgroup.zmultiples a).index ∧ 6 ≤ H.index ∧ (12 ≤ H.index ∨ 65 ≤ Nat.card H) ∨
+        17 ≤ (AddSubgroup.zmultiples a).index ∧ 6 ≤ H.index ∧ (12 ≤ H.index ∨ 65 ≤ Nat.card H) ∨
       Even (AddSubgroup.zmultiples a).index ∧ Odd H.index ∧
         14 ≤ (AddSubgroup.zmultiples a).index ∧ 5 ≤ H.index ∧
           (16 ≤ (AddSubgroup.zmultiples a).index ∧ 13 ≤ H.index ∨ 65 ≤ Nat.card H) ∧
