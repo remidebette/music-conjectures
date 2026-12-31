@@ -14,9 +14,10 @@ on `ℤ/(p² * b)` (`p ∤ b`): for a spectral pair `(A, B)` of size `p * c` (`c
 `|A_{u mod p²}| * |B_{v mod p}| = c * m + |A| * r`.
 
 In particular:
-* `720 = 9 * 80`, `|A| = 60` (`p = 3, c = 20`): `|A_{u}| * |B_{v}| = 20 * m + 60 * r`.
-* `1008 = 9 * 112`, `|A| = 84` (`p = 3, c = 28`): `|A_{u}| * |B_{v}| = 28 * m + 84 * r`.
-* `1200 = 25 * 48`, `|A| = 60` (`p = 5, c = 12`): `|A_{u}| * |B_{v}| = 12 * m + 60 * r`.
+* `720 = 9 * 80`, `|A| = 60` (`p = 3, c = 20`): `|A_{u}| * |B_{v}| = 20 * m + 60 * r` (already proved).
+* `1440 = 9 * 160`, `|A| = 60` (`p = 3, c = 20`) or `|A| = 120` (`p = 3, c = 40`): the next target
+  needing the heavy method (`1200` and `1350` are already proved in PR #402; `1008` is being tested
+  with the lighter method).
 -/
 
 @[expose] public section
@@ -163,6 +164,7 @@ theorem card_child_mul_card_eq_of_rowOrth_prime {ι κ : Type*} [DecidableEq ι]
 For a spectral pair `(A, B)` of size `p * c` in `ℤ/(p² * b)` (`p` odd prime, `c ≠ 0`) and a
 class `S = cl A z 1 s` modulo `p`, there is a single `m : ℕ` such that for all `u, v : Fin p`,
 there exists `r : ℕ` with `|A_{child 2 s u}| * |B_{v mod p}| = c * m + |A| * r`.
+If `m = 0`, any two rows of `S` in different children are orthogonal over all columns.
 Proved uniformly for all `p ≥ 3` via `Matrix.KProjections.equal_trace_of_block_projection`. -/
 theorem card_child_mul_card_eq_of_rowOrth_prime_same_m {ι κ : Type*} [DecidableEq ι]
     {p b c : ℕ} [Fact p.Prime] [NeZero b] (hp3 : 3 ≤ p)
@@ -173,7 +175,9 @@ theorem card_child_mul_card_eq_of_rowOrth_prime_same_m {ι κ : Type*} [Decidabl
     (hsum_B : ∀ a ∈ A, ∀ a' ∈ A, z a = z a' →
       ∑ β ∈ B, cc x y a a' β = if a = a' then (A.card : ℂ) else 0)
     (s : ZMod (p ^ (1 + 1))) :
-    ∃ m : ℕ, ∀ u v : Fin p, ∃ r : ℕ,
+    ∃ m : ℕ, (m = 0 → ∀ i ∈ cl A z 1 s, ∀ l ∈ cl A z 1 s,
+        (z i).val % p ^ 2 ≠ (z l).val % p ^ 2 → Qj B x y w 0 0 i l = 0) ∧
+      ∀ u v : Fin p, ∃ r : ℕ,
       (cl A z 2 (child 2 s u.val)).card * (cl B w 1 ((v.val : ℕ) : ZMod (p ^ (1 + 1)))).card =
         c * m + A.card * r := by
   classical
@@ -750,7 +754,52 @@ theorem card_child_mul_card_eq_of_rowOrth_prime_same_m {ι κ : Type*} [Decidabl
     exact_mod_cast hcast
   let u0 : Fin p := ⟨0, hp0⟩
   obtain ⟨m, hm_val, hm0⟩ := hm_of u0
-  refine ⟨m, fun u v => ?_⟩
+  refine ⟨m, fun hm_zero i hi l hl hil => ?_, fun u v => ?_⟩
+  · -- `m = 0` forces `PV.trace.re = 0`, hence `Z.trace.re = ∑ a b, ‖H a b‖² = 0`, hence `H = 0`.
+    have hZ_tr_zero : Z.trace.re = 0 := by
+      have hPV_tr : PV.trace.re = 0 := by
+        have hc : PV.trace = ∑ u : Fin p, (Pblk u).trace := by
+          simp only [Matrix.trace, Matrix.diag_apply, Pblk, Matrix.of_apply]
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun j _ => ?_
+          have hterm : ∀ u : Fin p, (if grp j = u ∧ grp j = u then PV j j else 0) =
+              if grp j = u then PV j j else 0 := fun u => by simp
+          rw [Finset.sum_congr rfl fun u _ => hterm u, Finset.sum_ite_eq Finset.univ (grp j),
+            ite_eq_left (Finset.mem_univ _)]
+        rw [hc, Complex.re_sum]
+        refine Finset.sum_eq_zero fun u _ => ?_
+        rw [heq_tr u, ← heq_tr u0, ← hm_val, hm_zero, Nat.cast_zero]
+      have hcVR : cV = (((p : ℝ) ^ 2 / ((p : ℝ) - 1) : ℝ) : ℂ) := by dsimp [cV]; push_cast; rfl
+      have htr : PV.trace.re = ((p : ℝ) ^ 2 / ((p : ℝ) - 1)) * Z.trace.re := by
+        dsimp [PV]; rw [Matrix.trace_smul, smul_eq_mul, hcVR, Complex.re_ofReal_mul]
+      rw [htr] at hPV_tr
+      have hcpos : (0 : ℝ) < (p : ℝ) ^ 2 / ((p : ℝ) - 1) := by
+        have hpR : (3 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp3
+        have hp1pos : (0 : ℝ) < (p : ℝ) - 1 := by linarith
+        positivity
+      exact (mul_eq_zero.1 hPV_tr).resolve_left hcpos.ne'
+    have hZ_re : Z.trace.re = ∑ a : S, ∑ b : S, ‖H a b‖ ^ 2 := by
+      have hdiag : ∀ a : S, (Z a a).re = ∑ b : S, ‖H a b‖ ^ 2 := fun a => by
+        have h1 : Z a a = ∑ b : S, H a b * star (H a b) := by
+          simp only [Z, Matrix.of_apply, Matrix.mul_apply]
+          refine Finset.sum_congr rfl fun b _ => ?_
+          congr 1; exact (congrFun (congrFun hH_H.eq b) a).symm
+        rw [h1, Complex.re_sum]
+        refine Finset.sum_congr rfl fun b _ => ?_
+        rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+        exact Complex.ofReal_re _
+      simp only [Matrix.trace, Matrix.diag_apply, Complex.re_sum]
+      exact Finset.sum_congr rfl fun a _ => hdiag a
+    rw [hZ_re] at hZ_tr_zero
+    have h1 := (Finset.sum_eq_zero_iff_of_nonneg fun a _ =>
+      Finset.sum_nonneg fun b _ => sq_nonneg _).1 hZ_tr_zero ⟨i, hi⟩ (Finset.mem_univ _)
+    have h2 := (Finset.sum_eq_zero_iff_of_nonneg fun b _ => sq_nonneg _).1 h1 ⟨l, hl⟩ (Finset.mem_univ _)
+    have hH0 : H ⟨i, hi⟩ ⟨l, hl⟩ = 0 := by simpa using h2
+    have hgne : grp ⟨i, hi⟩ ≠ grp ⟨l, hl⟩ := fun h => hil ((hgrp_iff ⟨i, hi⟩ ⟨l, hl⟩).1 h)
+    simp only [H, Matrix.of_apply, ite_eq_right hgne] at hH0
+    have hinv_ne : (A.card : ℂ)⁻¹ * (p : ℂ)⁻¹ ≠ 0 :=
+      mul_ne_zero (inv_ne_zero hAC) (inv_ne_zero hpC)
+    exact (mul_eq_zero.1 hH0).resolve_left hinv_ne
   obtain ⟨m_u, hmu_val, hmu⟩ := hm_of u
   have heq_m : m_u = m := by
     have : (m_u : ℝ) = (m : ℝ) := by rw [hmu_val, heq_tr u, ← heq_tr u0, ← hm_val]
