@@ -1063,8 +1063,10 @@ again can cost rungs.
 with `n`, and let a row contain a piece `S` of rails of the step `a`. *Then backbites that never remove an edge of
 `S` lead to a closed row.* With the lemma above this gives all rows for these steps. It asks for more than that all
 rows are linked. The proof of the last part does not carry over: an end that touches `S` may not be free to move.
-That `S` is straight must be used: with a bent path of five edges or more in its place, some rows do not close (by
-computation).
+That `S` is straight must be used: with a bent path of five edges in its place, some rows do not close. On 12 notes
+with steps 1 and 5, keep the path 0 1 2 3 4 9 (four steps of 1, then one of 5): from the row 8 7 0 1 2 3 4 9 10 5 6 11,
+backbites that keep it reach one other row, and neither closes. On these 12 notes no bent path of two to four edges
+does this (by computation; no script is kept).
 
 **Two shortcuts that fail.**
 
