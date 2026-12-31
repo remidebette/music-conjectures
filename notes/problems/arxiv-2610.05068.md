@@ -1127,6 +1127,73 @@ The kinds of 7 to 17 notes and eight of the chosen pairs were done by two progra
 **Closed rows and exchanges.** Two closed rows that differ by at most three steps are linked (`BackbiteNear.lean`). Such exchanges alone do not join all closed rows: of 20 graphs tried (10 to 24 notes) they fail on 5
 (for instance steps 1 and 4 on 17 notes, two groups of 528). Exchanges of four steps join them in the four of these tried again; steps 1 and 4 on 20 notes was not.
 
+### Every graph with four neighbours (`scripts/backbite_regular.cpp`, `scripts/backbite_two_doors.py`)
+
+In a note graph with two steps every note has four neighbours. Is that alone what links the rows? **No**: it holds on
+every graph up to 14 vertices, fails on one graph with 16 vertices, which has cut vertices, and on one with 22 vertices
+that no single vertex disconnects.
+
+**Words.** The *connectivity* of a graph is the least number of vertices whose removal disconnects it (counted here up
+to 4); a *cut vertex* is one whose removal does. A set of edges whose removal disconnects the graph is an *edge cut*.
+The graphs are all the connected graphs with four neighbours at every vertex, one of each shape, from nauty's `geng`
+(B. D. McKay and A. Piperno, "Practical graph isomorphism, II", J. Symbolic Comput. 60 (2014) 94–112).
+
+| Vertices | Graphs | Rows not all linked | With one end held, not all linked |
+|---|---|---|---|
+| 5 to 10 | 69 | none | none |
+| 11 | 265 | none | 1, the one with a cut vertex |
+| 12 | 1 544 | none | 2, the two with a cut vertex |
+| 13 | 10 778 | none | 12: the 10 with a cut vertex, and 2 of the 109 of connectivity 2 |
+| 14 | 88 168 | none | not run |
+| 15, connectivity 1 or 2 only | 3 458 of 805 491 | none | not run |
+| 16, connectivity 1 or 2 only | 22 414 of 8 037 418 | 1, with two cut vertices (8 groups of 1 296 rows) | not run |
+
+So up to 14 vertices every such graph has its rows linked, cut vertex or not; among those that one or two vertices
+disconnect, the first whose rows are not all linked has 16 vertices: three pieces in a chain, joined through two cut
+vertices, and the part of a row in the middle piece (4 vertices, 8 ways) never changes. With one end held (the stronger
+question of the section above) no graph of connectivity 3 or 4 fails up to 13 vertices.
+
+**A graph with no cut vertex whose rows are not all linked (22 vertices).** One *side* has 11 vertices: a complete
+graph on 5 vertices less the edge between a and b, a complete graph on 4 vertices x, y, z, w, and two *door* vertices:
+p, joined to a, x and y, and q, joined to b, z and w. Two copies of the side are joined by the *door edges* p p′ and
+q q′. Every vertex has four neighbours and the connectivity is 2. Its 93 312 rows are two groups of 46 656: the rows
+through p p′ and the rows through q q′. The reason is short:
+
+1. A side has no path through all its vertices from p to q: the five vertices hang on the rest by the edges a p and
+   b q only, so such a path would be p, a, …, b, q and miss the four; and the four hang on the rest through p and q only.
+2. So no row uses both door edges (between them it would go through all of one side, from its p to its q), and every
+   row uses one.
+3. A backbite adds an edge and removes an edge that has a vertex in common with it. The door edges have none, and are
+   never both in a row: no backbite exchanges one for the other.
+
+The same three lines hold for any graph with an edge cut of two edges with no common vertex that no row uses together.
+The graph was found by looking for a **trap**: a graph H with four neighbours less one edge u v, and a group of its
+rows from u, under backbites of the other end, in which that end never comes to v. Two such pieces glued by u u′ and
+v v′ give a graph whose rows through u u′ stay through it. The smallest H with a trap have 11 vertices (42 choices
+of H and u v, in two graphs; one of the two has no cut vertex, and gives the graph above).
+
+**What it leaves.** The example has an edge cut of two edges. A note graph with two steps and four neighbours has
+none: by its symmetry, at least four edges must be removed to disconnect it. No graph was found whose rows are not all
+linked and that needs four edges to be disconnected:
+
+- traps with a door of four edges (H less a vertex z, rows from a neighbour of z, the moving end never at a neighbour of
+  z) exist from 11 vertices on, but in every one found H has a cut vertex (all graphs to 14 vertices; 1 954 choices of z
+  and the neighbour on 14 vertices);
+- for comparison, with **three** neighbours the rows fail to be linked much sooner, and connectivity does not prevent
+  it: first on 12 vertices with a cut vertex (1 graph of 85), on 16 with connectivity 2 (3 of 1 046), on 18 with
+  connectivity 3 (3 of 30 468). In these three the small groups have 64 rows: each end has 8 places of its own, and the
+  two never meet, as in the vertex-transitive example of "A vertex-transitive graph whose paths are not all linked";
+- adding a fourth neighbour to these six graphs (a perfect matching of the edges they lack; 300 choices for each on 16
+  vertices, 150 on 18, taken at random) always gives linked rows: 1 350 graphs.
+
+One reason to expect a difference between three and four neighbours: with one end held, a row has as many backbites as
+its moving end has neighbours, less one. With three neighbours that is two, so the rows with a given held end form
+rings and lines, and a ring can be short. With four it is three. This is a reason to look, not an argument: the traps
+above are closed sets of rows with three backbites each.
+
+Computed by one program; the 22-vertex graph by two that share no code (`scripts/backbite_two_doors.py` uses
+`scripts/backbite.py`). Not proved, except the three lines above.
+
 ### The two stronger statements, to 10 vertices (`scripts/backbite_strong.cpp`)
 
 Every connected graph of each size, from nauty's `geng` (for 10 vertices, the 2-connected ones with degrees
