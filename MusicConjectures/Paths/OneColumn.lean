@@ -13,7 +13,7 @@ top of one column to the bottom of the next. The steps `b` and `c` keep the row 
 on. So the classes are `q` columns wide, but there is only one circle along `a`, while
 `DoubledColumns.lean` needs three or more.
 
-**`LiftedTours.isHamiltonDecomposableInto_of_one_column`**: if `s` has order 4 or more and 88
+**`LiftedTours.isHamiltonDecomposableInto_of_one_column`**: if `s` has order 4 or more and 70
 classes or more, `T` is prime to `q`, `g` is at least 2, `q` at least 8, `2 T` at most `q - 2`, and
 `T` is at least 2, or 1 with `g` even, then the graph of the four steps splits into four Hamilton
 cycles. Example: the steps 91, 122, 105 and 287 on 364 notes, with 91 as `s`: 13 columns of 7
@@ -628,7 +628,7 @@ include S
 open Classical in
 /-- **Four cycles from a spiral**, with two stacks of squares, at 0 and at `W`. -/
 theorem isHamiltonDecomposableInto [Finite A] [NeZero q] (four : 4 ≤ addOrderOf s)
-    (index : 88 ≤ (AddSubgroup.zmultiples s).index) (a2 : a + a ∉ AddSubgroup.zmultiples s)
+    (index : 70 ≤ (AddSubgroup.zmultiples s).index) (a2 : a + a ∉ AddSubgroup.zmultiples s)
     (b2 : b + b ∉ AddSubgroup.zmultiples s) (ab : a - b ∉ AddSubgroup.zmultiples s)
     (ab' : a + b ∉ AddSubgroup.zmultiples s) (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c)
     (cop : ∀ n : ℤ, (q : ℤ) ∣ n * T → (q : ℤ) ∣ n) (two : 2 ≤ g) (T0 : 0 < T) (T2 : 2 * T < q)
@@ -694,12 +694,12 @@ theorem one_column_steps {A : Type*} [AddCommGroup A] [Finite A] {s a b : A} {g 
 
 open OneColumn in
 /-- **Two steps in one class, and a third that reaches every class.** `s` has order 4 or more and
-`g q` classes, 88 or more, and with `a` it generates the group. `b` and `c` are different, both
+`g q` classes, 70 or more, and with `a` it generates the group. `b` and `c` are different, both
 `g T` times `a` up to a multiple of `s`, where `T` is prime to `q`. Here `g` is at least 2, `q` at
 least 8, `2 T` at most `q - 2`, and `T` is at least 2, or 1 if `g` is even. -/
 theorem isHamiltonDecomposableInto_of_one_column {A : Type*} [AddCommGroup A] [Finite A]
     {s a b c : A} {g q T : ℕ} (four : 4 ≤ addOrderOf s)
-    (index : 88 ≤ (AddSubgroup.zmultiples s).index) (gen : AddSubgroup.closure {s, a} = ⊤)
+    (index : 70 ≤ (AddSubgroup.zmultiples s).index) (gen : AddSubgroup.closure {s, a} = ⊤)
     (classes : (AddSubgroup.zmultiples s).index = g * q) (bc : b - c ∈ AddSubgroup.zmultiples s)
     (ne : b ≠ c) (hb : b - (g * T) • a ∈ AddSubgroup.zmultiples s) (co : T.Coprime q)
     (two : 2 ≤ g) (q8 : 8 ≤ q) (T0 : 2 ≤ T ∨ T = 1 ∧ Even g) (T2 : 2 * T + 2 ≤ q) :
@@ -766,7 +766,7 @@ class.** The conditions are those of `LiftedTours.isHamiltonDecomposableInto_of_
 theorem isHamiltonDecomposableInto_of_one_column [Finite A] [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (hs : s ∈ S) (ha : a ∈ S) (hb : b ∈ S)
     (hc : c ∈ S) {g q T : ℕ} (four : 4 ≤ addOrderOf s)
-    (index : 88 ≤ (AddSubgroup.zmultiples s).index) (gen : AddSubgroup.closure {s, a} = ⊤)
+    (index : 70 ≤ (AddSubgroup.zmultiples s).index) (gen : AddSubgroup.closure {s, a} = ⊤)
     (classes : (AddSubgroup.zmultiples s).index = g * q) (bc : b - c ∈ AddSubgroup.zmultiples s)
     (ne : b ≠ c) (hbT : b - (g * T) • a ∈ AddSubgroup.zmultiples s) (co : T.Coprime q)
     (two : 2 ≤ g) (q8 : 8 ≤ q) (T0 : 2 ≤ T ∨ T = 1 ∧ Even g) (T2 : 2 * T + 2 ≤ q) :
