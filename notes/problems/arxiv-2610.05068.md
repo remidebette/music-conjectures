@@ -1435,6 +1435,21 @@ What remains open is proving that the `C1` / `C2a` `F`-walk (and the `Φ ≤ 2` 
 `C2b`) cannot cycle without hitting a `deg_T ≠ 1` defect (Stage 1) or returning to `T(v₁)` with smaller `min(Fe, Fo)`
 (Stage 2).
 
+**Stronger clue: both stages appear to be geometry-free.** Testing completely random 4-regular simple graphs
+`G = F ⊔ (⨆_{j=0}^{k−1} T_j)` (a `4k`-cycle `F` plus `k` arbitrary vertex-disjoint `4`-cycles covering `V(F)`, with no
+edge shared with `F`):
+
+- *Stage 1 on random `F ⊔ (⨆ T_j)`:* `1 000 / 1 000` random graphs (`250` each at `n = 12, 16, 20, 24`) dropped all the
+  way from a scrambled row to `Φ = 0` staying at `Φ ≤ Φ(r) + 2` (**`0` failures**, `max_depth = 4, 5, 5, 6`,
+  `max_states = 103, 246, 306, 436`), without even requiring a `T`-settled closed row to exist.
+- *Stage 2 reduces to a single tile:* on `C_{4k}(2, b)`, `599 / 599` random `Φ = 0` open rows (`n = 12, 16, 20, 24, 44,
+  48, 60`) dropped `min(Fe, Fo)` at `Φ ≤ 2` using only `F`-edges and **one** tile `T_j` (entered by `(+F, −T)`,
+  `(+T, −F)`, or `(+T, −T)`), leaving all `k − 1` other tiles frozen (**`0` failures**, `max_depth = 30`). The same
+  `1`-tile lemma passed `400 / 400` random `F ⊔ (⨆ T_j)` graphs that admit at least one `T`-settled closed row (`200`
+  each at `n = 12, 16`, **`0` failures**, `max_depth = 7, 10`).
+- *Necessity of a `T`-settled closed row for Stage 2:* on `n = 12` with `T = [[2, 11, 5, 8], [10, 4, 9, 3], [6, 1, 7, 0]]`,
+  the row `7 0 1 6 5 8 9 3 2 11 10 4` (`Fe = 4, Fo = 1`) has `0` `T`-settled closed rows and no `Φ ≤ 6` path to one.
+
 ### Open rows: what is known, and where proofs break
 
 **The state of (A).** By computation (`scripts/backbite_levels.cpp open`), on 7.7 million random rows of 13 layouts
