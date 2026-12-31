@@ -121,27 +121,29 @@ theorem reachable_of_isChain {D : SimpleGraph V} : ∀ {l : List V} {a : V}, (a 
     · obtain ⟨h1, h2⟩ := isChain_cons_cons.mp h
       exact h1.reachable.trans (reachable_of_isChain h2 v hv)
 
+/-- Every note of a board has two neighbours. -/
+theorem IsBoard.ncard_neighborSet (hB : IsBoard C) (v : V) :
+    ((edges C).neighborSet v).ncard = 2 := by
+  obtain ⟨t, t', m, k, m', k', hne, e, e', hu⟩ := hB.two v
+  refine Set.ncard_eq_two.mpr ⟨C t (!m) k, C t' (!m') k', fun h => hne ?_, ?_⟩
+  · exact hB.once (e.trans e'.symm) h
+  · ext w
+    simp only [mem_neighborSet, Set.mem_insert_iff, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨-, u, i, j, h1, rfl⟩
+      rcases hu u i j h1.symm with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+      exacts [Or.inl rfl, Or.inr rfl]
+    · rintro (rfl | rfl)
+      · rw [← e]; exact hB.adj t m k
+      · rw [← e']; exact hB.adj t' m' k'
+
 /-- The edges passed by a settled closed row are a loop. -/
 theorem IsRow.isLoop (hB : IsBoard C) {l : List V} (hl : IsRow C l) : IsLoop (edges C) := by
   obtain ⟨hl, a, b, ha, hb, hab⟩ := hl
-  constructor
-  · obtain ⟨l, rfl⟩ := head?_eq_some_iff.mp ha
-    have : Nonempty V := ⟨a⟩
-    exact ⟨fun v w => (reachable_of_isChain hl.2.2 v (hl.2.1 v)).symm.trans
-      (reachable_of_isChain hl.2.2 w (hl.2.1 w))⟩
-  · intro v
-    obtain ⟨t, t', m, k, m', k', hne, e, e', hu⟩ := hB.two v
-    refine Set.ncard_eq_two.mpr ⟨C t (!m) k, C t' (!m') k', fun h => hne ?_, ?_⟩
-    · exact hB.once (e.trans e'.symm) h
-    · ext w
-      simp only [mem_neighborSet, Set.mem_insert_iff, Set.mem_singleton_iff]
-      constructor
-      · rintro ⟨-, u, i, j, h1, rfl⟩
-        rcases hu u i j h1.symm with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-        exacts [Or.inl rfl, Or.inr rfl]
-      · rintro (rfl | rfl)
-        · rw [← e]; exact hB.adj t m k
-        · rw [← e']; exact hB.adj t' m' k'
+  obtain ⟨l, rfl⟩ := head?_eq_some_iff.mp ha
+  have : Nonempty V := ⟨a⟩
+  exact ⟨⟨fun v w => (reachable_of_isChain hl.2.2 v (hl.2.1 v)).symm.trans
+    (reachable_of_isChain hl.2.2 w (hl.2.1 w))⟩, hB.ncard_neighborSet⟩
 
 theorem linked_rotate {D : SimpleGraph V} {l : List V} (hl : IsHamPath D l) (hj : EndsJoined D l)
     (k : ℕ) : Linked D l (l.rotate k) := by
