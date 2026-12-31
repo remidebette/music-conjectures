@@ -911,7 +911,9 @@ public import MusicConjectures.Microtonal.NeutralThird
 public import MusicConjectures.Harmony.LerdahlRegions
 public import MusicConjectures.Metre.MetreByOrder
 public import MusicConjectures.Metre.MetreGrid
+public import MusicConjectures.Metre.BlockProjections
 public import MusicConjectures.Metre.SpectralSinglePrime
+public import MusicConjectures.Metre.SpectralSinglePrimeBlocks
 public import MusicConjectures.Metre.SpectralMirror
 public import MusicConjectures.Metre.SpectralMoreLengths
 public import MusicConjectures.Metre.SpectralOneSizeLeft
