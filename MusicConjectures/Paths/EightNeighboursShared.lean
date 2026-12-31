@@ -4,6 +4,7 @@ public import MusicConjectures.Paths.EightNeighboursLargeClocks
 public import MusicConjectures.Paths.EightNeighbours
 public import MusicConjectures.Paths.EightNeighboursSmallLayers
 public import MusicConjectures.Paths.FewerTours
+public import MusicConjectures.Paths.FewToursEvenLayers
 public import MusicConjectures.Paths.TwoStepsUp
 public import MusicConjectures.Paths.OneEvenStep
 public import MusicConjectures.Paths.RoundsThenZigzag
@@ -58,6 +59,12 @@ the subgroup of the others has: that subgroup may have 5 classes only, 4 if it i
 classes of `y`, and if `n` is even, one of the six other steps must be twice a note
 (`EightSteps.LongLayers`). This is `ZigzagTours.lean`. Example: the steps 3, 5, 9 and 12 on 150
 notes; the step 5 has 5 classes, and the subgroup of the others has 3.
+
+**`EightSteps.isHamiltonDecomposableInto_of_fewToursEvenLayers`** is the same for a step `y` with 5
+classes or more, an odd number, when the others leave an even number of classes, 4 or more, if at
+most one of the others is a multiple of `y`; their subgroup must have more than 40 elements
+(`EightSteps.FewToursEvenLayers`). This is `FewToursEvenLayers.lean`. Example: the steps 9, 30, 20
+and 140 on 1800 notes; the step 9 has 9 classes, and the subgroup of the others has 10.
 
 **`EightSteps.isHamiltonDecomposableInto_of_hasMultiple`** is for a step `s` with another step among
 its multiples. If the multiples of `s` are `u` times as many as those of the other step, the number
@@ -116,7 +123,7 @@ are enough. This is `LeafTour.lean`. Example: the steps 14, 21, 6 and 12 on 504 
 the step.
 
 Several of these conditions, with the theorems on few classes, on twin steps and on half steps, are
-enough on every note clock of more than 1 800 notes: this is `LargeNoteClocks.lean`.
+enough on every note clock of more than 1 593 notes: this is `LargeNoteClocks.lean`.
 `EightSteps.SharesClass` is the word for a step that the first theorem does not reach.
 
 This is part of the case of eight neighbours of a question of B. Alspach (Research problem 59,
@@ -522,11 +529,37 @@ theorem isHamiltonDecomposableInto_of_longLayers [Finite A] [IsAddCyclic A] [Dec
   exact LayerStages.isHamiltonDecomposableInto_of_zigzag_group
     (fun h => zeroL (Finset.mem_coe.1 h)) rfl (closure_insert_rest gen y) long cycles
 
+/-- `y` **has few tours over an even number of layers**: it has `n` classes, `n` odd, 5 or more, and
+the six other steps generate a subgroup of `h` elements with `M` classes, `M` even, 4 or more, where
+`h > 40` and `h ≥ 6 n - 1`. At most one of the six and its opposite are multiples of `y`. -/
+def FewToursEvenLayers [DecidableEq A] (S : Finset A) (y : A) : Prop :=
+  let n := (AddSubgroup.zmultiples y).index
+  let M := (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index
+  let h := Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A))
+  Odd n ∧ 5 ≤ n ∧ Even M ∧ 4 ≤ M ∧ 6 * n ≤ h + 1 ∧ 40 < h ∧
+    ∀ x ∈ S \ {y, -y}, ∀ z ∈ S \ {y, -y}, x ∈ AddSubgroup.zmultiples y →
+      z ∈ AddSubgroup.zmultiples y → z = x ∨ z = -x
+
+/-- **Eight neighbours on a note clock, one step has few tours over an even number of layers**: this
+gives the four cycles. -/
+theorem isHamiltonDecomposableInto_of_fewToursEvenLayers [Finite A] [IsAddCyclic A] [DecidableEq A]
+    {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
+    (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S)
+    (few : FewToursEvenLayers S y) : IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  have own := add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg
+  obtain ⟨-, zeroL, -, cycles⟩ := rest eight zero neg hy fun h =>
+    own y hy (eq_neg_iff_add_eq_zero.1 h)
+  obtain ⟨h1, h2, h3, h4, h5, h6, one⟩ := few
+  rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
+  exact LayerStages.isHamiltonDecomposableInto_of_fewToursEvenLayers_group
+    (fun h => zeroL (Finset.mem_coe.1 h)) rfl (closure_insert_rest gen y) h1 h2 h3 h4 h5 h6
+    (fun x hx => own x (Finset.mem_sdiff.1 (Finset.mem_coe.1 hx)).1) (by exact_mod_cast one) cycles
+
 /-- **Eight neighbours on a note clock, more tours than three cycles can join.** The multiples of
 `y` have `n` classes, and the six other steps generate a subgroup of `h` elements with `M` classes.
 For a number `g` of gaps, 1 or more and at most `M - 3`, with `M - g` odd, `3 g + 8 ≤ n` and
-`6 n + 17 ≤ h + 18 g`, the graph splits into four Hamilton cycles, if `n` is odd, or if `M` is odd
-and one of the six is twice an element. -/
+`6 n + 17 ≤ h + 18 g`, or `6 n + 11 ≤ h + 18 g` if `n - 3 g` is odd, the graph splits into four
+Hamilton cycles, if `n` is odd, or if `M` is odd and one of the six is twice an element. -/
 theorem isHamiltonDecomposableInto_of_rounds [Finite A] [IsAddCyclic A] [DecidableEq A]
     {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
     (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S) {g : ℕ} (g1 : 1 ≤ g)
@@ -534,7 +567,10 @@ theorem isHamiltonDecomposableInto_of_rounds [Finite A] [IsAddCyclic A] [Decidab
     (odd : Odd ((AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index - g))
     (many : 3 * g + 8 ≤ (AddSubgroup.zmultiples y).index)
     (size : 6 * (AddSubgroup.zmultiples y).index + 17 ≤
-      Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)) + 18 * g)
+        Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)) + 18 * g ∨
+      Odd ((AddSubgroup.zmultiples y).index - 3 * g) ∧
+        6 * (AddSubgroup.zmultiples y).index + 11 ≤
+          Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)) + 18 * g)
     (par : Odd (AddSubgroup.zmultiples y).index ∨
       Odd (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index ∧
         ∃ x, x + x ∈ S \ {y, -y}) :

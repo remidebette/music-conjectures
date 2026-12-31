@@ -21,7 +21,7 @@ the theorems on eight neighbours can be written with divisors only.
   `Four.of_side`: if `b`, `c` and `d` leave `M ≥ 25` classes and `a` has at most `3 M - 27`, the
   graph splits into four Hamilton cycles, up to a condition of parity.
 
-`TourTable.lean` and `LargeNoteClocks.lean` use them for every note clock of more than 1 800 notes.
+`TourTable.lean` and `LargeNoteClocks.lean` use them for every note clock of more than 1 593 notes.
 -/
 
 @[expose] public section
@@ -381,7 +381,8 @@ theorem of_side (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix 
 /-- More tours than three cycles can join, in `M` layers: `g` is a number of gaps. -/
 theorem of_rounds (h : Four S a b c d) {M g : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix d)) = M)
     (g1 : 1 ≤ g) (g3 : g + 3 ≤ M) (odd : Odd (M - g)) (many : 3 * g + 8 ≤ ix a)
-    (size : (6 * ix a + 17) * M ≤ Nat.card A + 18 * g * M)
+    (size : (6 * ix a + 17) * M ≤ Nat.card A + 18 * g * M ∨
+      Odd (ix a - 3 * g) ∧ (6 * ix a + 11) * M ≤ Nat.card A + 18 * g * M)
     (parity : Odd (ix a) ∨ Even (ix b)) : Goal S := by
   classical
   have card := card_rest b c d
@@ -389,9 +390,12 @@ theorem of_rounds (h : Four S a b c d) {M g : ℕ} (hM : (ix b).gcd ((ix c).gcd 
   have iM : (AddSubgroup.closure ((S \ {a, -a} : Finset A) : Set A)).index = M := by
     rw [h.closure_rest, index_three, hM]
   rw [← card, ← Nat.add_mul] at size
+  have M0 : 0 < M := by omega
   refine isHamiltonDecomposableInto_of_rounds h.eight h.zero h.neg h.gen h.ha g1 (by omega)
     (by rwa [iM]) many (by
-      rw [h.closure_rest]; exact Nat.le_of_mul_le_mul_right size (show 0 < M by omega)) ?_
+      rw [h.closure_rest]
+      exact size.imp (Nat.le_of_mul_le_mul_right · M0)
+        (And.imp_right (Nat.le_of_mul_le_mul_right · M0))) ?_
   rcases Nat.even_or_odd (ix a) with even | odda
   · obtain evenb := parity.resolve_left (Nat.not_odd_iff_even.2 even)
     refine Or.inr ⟨?_, ?_⟩
@@ -727,6 +731,32 @@ theorem of_longLayers (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gc
   · exact Or.inl ⟨h1, h2, h3, h4, le h5, le h6⟩
   · exact Or.inr (Or.inl ⟨h1, h2, h3, h4, (le h5).trans (Nat.le_succ _)⟩)
   · exact Or.inr (Or.inr ⟨h1, h2, h3, h4, h.exists_half h5, le h6, le h7⟩)
+
+/-- `a` has 5 classes or more, an odd number, over an even number of layers, and at most one of the
+others is a multiple of `a` (`FewToursEvenLayers`). -/
+theorem of_fewToursEvenLayers (h : Four S a b c d) {M : ℕ}
+    (hM : (ix b).gcd ((ix c).gcd (ix d)) = M) (odd : Odd (ix a)) (n5 : 5 ≤ ix a) (even : Even M)
+    (M4 : 4 ≤ M) (size : 6 * ix a * M ≤ Nat.card A) (size' : 41 * M ≤ Nat.card A)
+    (one : ¬ ix a ∣ ix b ∧ ¬ ix a ∣ ix c ∨ ¬ ix a ∣ ix b ∧ ¬ ix a ∣ ix d ∨
+      ¬ ix a ∣ ix c ∧ ¬ ix a ∣ ix d) : Goal S := by
+  classical
+  refine isHamiltonDecomposableInto_of_fewToursEvenLayers h.eight h.zero h.neg h.gen h.ha ?_
+  rw [FewToursEvenLayers, h.closure_rest, index_three, hM]
+  refine ⟨odd, n5, even, M4, (le_card_rest (hM.symm ▸ size)).trans (Nat.le_succ _),
+    le_card_rest (hM.symm ▸ size'), fun x hx z hz mx mz => ?_⟩
+  simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or] at hx hz
+  obtain ⟨u, hu, e⟩ := h.exists_step hx.1 hx.2.1 hx.2.2
+  obtain ⟨v, hv, f⟩ := h.exists_step hz.1 hz.2.1 hz.2.2
+  have mu : ix a ∣ ix u := by
+    rcases e with rfl | rfl
+    exacts [mem_iff_ix.1 mx, mem_iff_ix.1 (neg_mem_iff.1 mx)]
+  have mv : ix a ∣ ix v := by
+    rcases f with rfl | rfl
+    exacts [mem_iff_ix.1 mz, mem_iff_ix.1 (neg_mem_iff.1 mz)]
+  have uv : u = v := by
+    rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl <;> first | rfl | tauto
+  subst uv
+  rcases e with rfl | rfl <;> rcases f with rfl | rfl <;> simp
 
 /-- `a` has an even number of classes, over long layers, an odd number of them, and none of the
 others is a multiple of `a`. -/

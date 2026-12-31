@@ -460,6 +460,7 @@ public import MusicConjectures.Paths.LayersAnyShift28
 public import MusicConjectures.Paths.EightNeighboursSmallLayers
 public import MusicConjectures.Paths.OneJoins
 public import MusicConjectures.Paths.FewerTours
+public import MusicConjectures.Paths.FewToursEvenLayers
 public import MusicConjectures.Paths.SharedGaps
 public import MusicConjectures.Paths.TwoStepsUp
 public import MusicConjectures.Paths.ShiftBlocks
