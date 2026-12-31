@@ -406,20 +406,27 @@ theorem exists_state_wrap [Finite T] [DecidableEq T] {C : Fin 3 → SimpleGraph 
 
 /-! ### Groups -/
 
-/-- **A step with an even number of tours, over layers that one step fills alone**: a step `a` with
-`n` tours, `n` even; a step `b` that generates a subgroup `H` alone, with an odd number `M > n` of
-classes; and steps `L` that split `H` into two Hamilton cycles. See the head of the file. -/
-theorem isHamiltonDecomposableInto_of_one_even_step {A : Type u} [AddCommGroup A] [Finite A]
+/-- **Layers that one step fills alone, from the layers to the group**: a step `a`; a step `b` that
+generates a subgroup `H` alone; and steps `L` that split `H` into two Hamilton cycles. The layers
+are the classes of `H`, `s` is the first multiple of `a` in `H`, and the cycle 0 is the tour of
+`b`. -/
+theorem isHamiltonDecomposableInto_of_filled_group {A : Type u} [AddCommGroup A] [Finite A]
     {a b : A} {L : Set A} {H : AddSubgroup A} (h0 : 0 ∉ L) (hH : AddSubgroup.closure L = H)
     (hb : AddSubgroup.zmultiples b = H) (hbL : b ∉ L ∧ -b ∉ L)
-    (hg : AddSubgroup.closure (insert a (insert b L)) = ⊤) (size : 29 ≤ Nat.card H)
-    (one : (AddSubgroup.zmultiples a).index ≠ 1) (evenn : Even (AddSubgroup.zmultiples a).index)
-    (odd : Odd H.index) (lt : (AddSubgroup.zmultiples a).index < H.index)
+    (hg : AddSubgroup.closure (insert a (insert b L)) = ⊤) (size : 3 ≤ Nat.card H)
+    (two' : 2 ≤ H.index)
     (two : PaperLib.SimpleGraph.IsHamiltonDecomposableInto
-      (circulantGraph {t : H | (t : A) ∈ L}) 2) :
+      (circulantGraph {t : H | (t : A) ∈ L}) 2)
+    (key : ∀ (m : ℕ) (s b' : H) (D : Fin 3 → SimpleGraph H), H.index = m + 1 →
+      (AddSubgroup.zmultiples s).index = (AddSubgroup.zmultiples a).index →
+      AddSubgroup.zmultiples b' = ⊤ → D 0 = circulantGraph {b'} →
+      (∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph
+        (circulantGraph {t : H | (t : A) ∈ insert b L}) (D r)) →
+      (∀ r r', r ≠ r' → Disjoint (D r) (D r')) →
+      PaperLib.SimpleGraph.IsHamiltonDecomposableInto
+        (flat (⨆ r, D r) (m + 1) ⊔ steep (Equiv.addRight s) (m + 1)) 4) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (insert a (insert b L))) 4 := by
   classical
-  have n0 : (AddSubgroup.zmultiples a).index ≠ 0 := AddSubgroup.index_ne_zero_of_finite
   have bH : b ∈ H := hb ▸ AddSubgroup.mem_zmultiples b
   have b0 : b ≠ 0 := by
     rintro rfl
@@ -445,7 +452,6 @@ theorem isHamiltonDecomposableInto_of_one_even_step {A : Type u} [AddCommGroup A
     refine eq_top_iff.2 fun t _ => ?_
     obtain ⟨j, hj⟩ := AddSubgroup.mem_zmultiples_iff.1 (hb.ge t.2)
     exact AddSubgroup.mem_zmultiples_iff.2 ⟨j, Subtype.ext hj⟩
-  have R := isRun_nsmul top (by omega)
   obtain ⟨C, hC⟩ := PaperLib.SimpleGraph.isHamiltonDecomposableInto_iff.1 two
   obtain ⟨h1, h2, h3⟩ := PaperLib.SimpleGraph.isHamiltonDecomposition_iff.1 hC
   let D : Fin 3 → SimpleGraph H := Fin.cons (circulantGraph {b'}) C
@@ -490,13 +496,32 @@ theorem isHamiltonDecomposableInto_of_one_even_step {A : Type u} [AddCommGroup A
     ext t t'
     rw [adj, ← h3]
     simp only [iSup_adj, Fin.exists_fin_succ (n := 2), D, Fin.cons_zero, Fin.cons_succ]
-  -- the exchanges
+  have := key m s b' D hm index top rfl hD hd
+  rwa [sup, ← hm] at this
+
+/-- **A step with an even number of tours, over layers that one step fills alone**: a step `a` with
+`n` tours, `n` even; a step `b` that generates a subgroup `H` alone, with an odd number `M > n` of
+classes; and steps `L` that split `H` into two Hamilton cycles. See the head of the file. -/
+theorem isHamiltonDecomposableInto_of_one_even_step {A : Type u} [AddCommGroup A] [Finite A]
+    {a b : A} {L : Set A} {H : AddSubgroup A} (h0 : 0 ∉ L) (hH : AddSubgroup.closure L = H)
+    (hb : AddSubgroup.zmultiples b = H) (hbL : b ∉ L ∧ -b ∉ L)
+    (hg : AddSubgroup.closure (insert a (insert b L)) = ⊤) (size : 29 ≤ Nat.card H)
+    (one : (AddSubgroup.zmultiples a).index ≠ 1) (evenn : Even (AddSubgroup.zmultiples a).index)
+    (odd : Odd H.index) (lt : (AddSubgroup.zmultiples a).index < H.index)
+    (two : PaperLib.SimpleGraph.IsHamiltonDecomposableInto
+      (circulantGraph {t : H | (t : A) ∈ L}) 2) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (insert a (insert b L))) 4 := by
+  classical
+  have n0 : (AddSubgroup.zmultiples a).index ≠ 0 := AddSubgroup.index_ne_zero_of_finite
+  refine isHamiltonDecomposableInto_of_filled_group h0 hH hb hbL hg (by omega) (by omega) two
+    fun m s b' D hm index top D0 hD hd => ?_
   obtain ⟨j, hj⟩ := odd
-  have deg := fun r =>
-    (PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.1
-      (hD r)).2.2.1.2
+  have R := isRun_nsmul top (by omega)
+  rw [← D0] at R
+  have ham := fun r =>
+    PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.1 (hD r)
   obtain ⟨e, σ, u, v, S, o, full, d1, w1, w2, first⟩ := exists_state_wrap (C := D) (m := m) index
-    size deg (ColourSwitch.circulantGraph_singleton_connected top) (fun p q => R.dir_or) (by omega)
+    size (fun r => (ham r).2.2.1.2) (ham 0).2.2.2 (fun p q => R.dir_or) (by omega)
     evenn ⟨j, by omega⟩ (by omega)
   have d2 : Dir (fun i => i • b') (Nat.card H) (u + s) (v + s) := by
     have key : v = u + b' := by
@@ -504,8 +529,7 @@ theorem isHamiltonDecomposableInto_of_one_even_step {A : Type u} [AddCommGroup A
       exact succ_nsmul b' i
     rw [key, add_right_comm]
     exact dir_nsmul top (by omega) _
-  have := S.isHamiltonDecomposableInto_many_wrap hD hd (by omega) (by omega) full w1 w2 first o R
+  exact S.isHamiltonDecomposableInto_many_wrap hD hd (by omega) (by omega) full w1 w2 first o R
     d1 d2
-  rwa [sup, ← hm] at this
 
 end LayerStages

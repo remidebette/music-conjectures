@@ -351,6 +351,13 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     even, or `M ≥ 5` if `n` is even, with a step among the others that is twice a note. Example: steps 3, 5, 9, 12 on 150 notes. This
     settles 44 of the 59 choices left above; 15 of the 443 are left. In these, a zigzag would meet two layers only, or three with an
     even number of tours, or layers that are too short.
+  - *A step that fills alone long layers, even two of them* (`AroundLayers.lean`, `FillingStep.lean`,
+    `EightSteps.isHamiltonDecomposableInto_of_fillsLongLayers`): `y` has `n ≥ 3` tours, even or odd; another step `b` generates alone
+    the subgroup of the six others, with `M ≥ 2` classes, and so do the four that are left. This subgroup has `5 n` notes or more, and
+    `3 n + 26` or more if `M` is not 2. The tour of `b` joins all tours but one in a zigzag in two gaps: the one before the last
+    layer, and the one from the last layer back to the first. So two layers are enough, where the zigzag above takes three. A part
+    of the tour of `b`, moved by `y`, is again a part of it; that is what keeps its copies in one piece. Example: steps 2, 4, 6, 9 on 108
+    notes. In any finite commutative group the same holds if `n` or `M` is odd.
   - *A step that is a multiple of another* (`StepInside.lean`, `EightSteps.isHamiltonDecomposableInto_of_multiple`), in any finite
     commutative group: `y` is a multiple of `s`, of order 3 or more, twice each other step is outside the multiples of `s`, and the
     index of these is at least three times the order of `s`. One bundle with `s` gives a Hamilton cycle and a cycle `K` that runs

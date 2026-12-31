@@ -782,15 +782,19 @@ theorem Held.exists_away_later (H : Held C m s r l W e σ) (size : 29 ≤ Fintyp
       exacts [Finset.subset_union_left, Finset.subset_union_right]
     · simp [no ρ' a j h (hρ.imp_right (by omega)), ends]
 
-/-- **Two gaps filled**, by the cycle `ρ`. -/
-theorem Held.fill_two (H : Held C m s r l W e σ) (deg : ∀ r v, ((C r).neighborSet v).encard = 2)
-    {ρ : Fin 3} {g : ℕ} (hg : g + 1 < m) (away : Away e ρ g) (hρ : ρ ≠ r ∨ l ≤ g)
+/-- **Two gaps filled**, by the cycle `ρ`, once one tour is left: `F` holds the ends of the other
+edges in the two gaps, and `E` those of the same cycle in the gaps next to them. The place `b`
+between the two new edges is away from both. -/
+theorem State.fill_middle (S : State (fun i : Fin 3 × ℕ => C i.1) m ∅ e σ) (h1 : One (up m s) σ)
+    (turns : Turns e) {ρ : Fin 3} (deg : ∀ v, ((C ρ).neighborSet v).encard = 2) {g : ℕ}
+    (hg : g + 1 < m) {F E : Finset T} (card : 3 * F.card + E.card < Fintype.card T)
+    (hF : ∀ i j, i ≠ (ρ, 0) → j = g ∨ j = g + 1 → ends (e i j) ⊆ F)
+    (hE : ∀ i j, i.1 = ρ → j = g + 2 ∨ g = j + 1 → ends (e i j) ⊆ E)
     (h0 : e (ρ, 0) g = none) (h0' : e (ρ, 0) (g + 1) = none) :
-    ∃ e' σ', Held C m s r l W e' σ' ∧
+    ∃ e' σ', State (fun i : Fin 3 × ℕ => C i.1) m ∅ e' σ' ∧ One (up m s) σ' ∧ Turns e' ∧
       (∀ i j, i ≠ (ρ, 0) ∨ j ≠ g ∧ j ≠ g + 1 → e' i j = e i j) ∧
-        e' (ρ, 0) g ≠ none ∧ e' (ρ, 0) (g + 1) ≠ none := by
-  obtain ⟨F, E, card, hF, hE⟩ := away
-  obtain ⟨a, b, c, hab, hbc, hac, ha, hb, hc, bE, -⟩ := exists_three (deg ρ) F E card
+        ∃ u b w, b ∉ F ∧ b ∉ E ∧ e' (ρ, 0) g = some (u, b) ∧ e' (ρ, 0) (g + 1) = some (b, w) := by
+  obtain ⟨a, b, c, hab, hbc, hac, ha, hb, hc, bE, -⟩ := exists_three deg F E card
   have mem : ∀ {i j p q}, i ≠ (ρ, 0) → j = g ∨ j = g + 1 → e i j = some (p, q) →
       p ∈ F ∧ q ∈ F := by
     intro i j p q hi hj h
@@ -800,7 +804,7 @@ theorem Held.fill_two (H : Held C m s r l W e σ) (deg : ∀ r v, ((C r).neighbo
     intro i j p q hi hj h
     have : b ∉ ends (e i j) := fun k => bE (hE i j hi hj k)
     simpa [ends, h] using this
-  obtain ⟨u, w, huw, σ', S', h1'⟩ := H.state.pair_at H.one hg h0 h0' hab hbc hac
+  obtain ⟨u, w, huw, σ', S', h1'⟩ := S.pair_at h1 hg h0 h0' hab hbc hac
     (fun x hx j hj i hi p q h => by
       have := mem hi hj h
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
@@ -810,12 +814,26 @@ theorem Held.fill_two (H : Held C m s r l W e σ) (deg : ∀ r v, ((C r).neighbo
       constructor <;> intro k <;> rcases Sym2.eq_iff.1 k with ⟨k, k'⟩ | ⟨k, k'⟩ <;> tauto)
     (by simp)
   have uw : u ≠ w := by rcases huw with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> [exact hac; exact hac.symm]
-  have old : ∀ i j, i ≠ (ρ, 0) ∨ j ≠ g ∧ j ≠ g + 1 →
-      LayerStages.put (LayerStages.put e (ρ, 0) g u b) (ρ, 0) (g + 1) b w i j = e i j := by
-    intro i j h
-    have k : ¬ (i = (ρ, 0) ∧ j = g + 1) := by tauto
+  refine ⟨_, σ', S', h1', turns.put_two uw (fun i j p q h1 h2 h3 => ?_) fun i j p q => next,
+    fun i j h => ?_, u, b, w, hb, bE, ?_, ?_⟩
+  · have := mem h1 h2 h3
+    exact ⟨fun k => hb (k ▸ this.1), fun k => hb (k ▸ this.2)⟩
+  · have k : ¬ (i = (ρ, 0) ∧ j = g + 1) := by tauto
     have k' : ¬ (i = (ρ, 0) ∧ j = g) := by tauto
     simp only [LayerStages.put, k, k', ite_false]
+  · simp [LayerStages.put]
+  · simp [LayerStages.put]
+
+/-- **Two gaps filled**, by the cycle `ρ`. -/
+theorem Held.fill_two (H : Held C m s r l W e σ) (deg : ∀ r v, ((C r).neighborSet v).encard = 2)
+    {ρ : Fin 3} {g : ℕ} (hg : g + 1 < m) (away : Away e ρ g) (hρ : ρ ≠ r ∨ l ≤ g)
+    (h0 : e (ρ, 0) g = none) (h0' : e (ρ, 0) (g + 1) = none) :
+    ∃ e' σ', Held C m s r l W e' σ' ∧
+      (∀ i j, i ≠ (ρ, 0) ∨ j ≠ g ∧ j ≠ g + 1 → e' i j = e i j) ∧
+        e' (ρ, 0) g ≠ none ∧ e' (ρ, 0) (g + 1) ≠ none := by
+  obtain ⟨F, E, card, hF, hE⟩ := away
+  obtain ⟨e', σ', S', h1', u', old, u, b, w, -, -, n1, n2⟩ :=
+    H.state.fill_middle H.one H.turns (deg ρ) hg card hF hE h0 h0'
   have same : ∀ {i : Fin 3 × ℕ} {j}, i.2 ≠ 0 ∨ i.1 = r ∧ j < l → i ≠ (ρ, 0) ∨ j ≠ g ∧ j ≠ g + 1 :=
     fun {i j} h => by
       by_contra k
@@ -827,20 +845,15 @@ theorem Held.fill_two (H : Held C m s r l W e σ) (deg : ∀ r v, ((C r).neighbo
         · exact h1 h
         · have := k (by omega)
           omega
-  refine ⟨_, σ', ⟨S', h1', fun i i' j p q p' q' hi h h' => ?_, fun i => ?_, fun i j h => ?_,
-    fun i j h => ?_⟩, old, ?_, ?_⟩
-  · refine H.turns.put_two uw (fun i j p q h1 h2 h3 => ?_) (fun i j p q => next) i i' j p q p' q'
-      hi h h'
-    have := mem h1 h2 h3
-    exact ⟨fun k => hb (k ▸ this.1), fun k => hb (k ▸ this.2)⟩
+  refine ⟨e', σ', ⟨S', h1', u', fun i => ?_, fun i j h => ?_, fun i j h => ?_⟩, old, ?_, ?_⟩
   · rw [old _ _ (Or.inr ⟨by omega, by omega⟩)]
     exact H.last i
   · rw [old i j (same h)]
     exact H.extra i j h
   · rw [old i j (same h)]
     exact H.inW i j h
-  · simp [LayerStages.put]
-  · simp [LayerStages.put]
+  · simp [n1]
+  · simp [n2]
 
 /-- **Gaps filled two at a time**, by the cycle `ρ`, from the gap `g` on. -/
 theorem Held.fill_run (deg : ∀ r v, ((C r).neighborSet v).encard = 2) {ρ : Fin 3} {l' : ℕ}
