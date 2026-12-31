@@ -728,8 +728,28 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     That is 55, where 80 were left before. The condition was compared with a second program written from the Lean statement, on
     separate random choices, without a difference.
   - *Not covered*: the case left out for parity, in layers that are not cyclic. On the samples these are layers of 16 and of 24
-    places with 7 to 25 layers; the theorem on exchanges named beforehand above (`PlannedLayers.lean`) allows the exchange more
-    that parity asks for, and a program finds plans for them.
+    places with 7 to 25 layers. The next entry settles it.
+- **Eight neighbours, layers of 28 places or fewer: no case left out for parity** (`OddLayersUpTo28.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_small_layers`): six of the eight neighbours generate a subgroup `H` with 28 elements
+  or fewer, cyclic or not, of index `m ≥ 2`, and none of the six is its own opposite. If the multiples of the last step `y`
+  have an index of at most `3 m - 2`, there are four Hamilton cycles. Example: the product of note clocks of 28 and 4 notes,
+  with the steps `(7, 0)`, `(0, 3)`, `(14, 3)` and `y = (16, 0)`: 16 places in 7 layers, and the subgroup of the places whose
+  two numbers add up to an even number holds `y` and none of the three others.
+  - *The case that was left*: `m` odd, and a subgroup of index 2 that holds `y` and none of the six. There, one exchange for
+    each tour in each gap always leaves an even number of steep tours. `OddStepLayers.lean` adds one exchange, from the last
+    layer back to the first, and uses it on note clocks; its theorem holds for any group of places.
+  - *The table* (`OddLayersGroup.lean`, `settlesOddLayer_of`): what the kernel checks of a list of certificates, as
+    `ThreeLayersGroup.lean` does for the other case. It finds the shifts that need a certificate without a list of subgroups:
+    it removes the sums of an odd number of the three steps, which no subgroup of index 2 can hold beside none of the steps.
+  - *The lists* (`OddLayersPair2x6.lean` and eight other files, by `scripts/alspach_three_layers_group.py --odd`): 105
+    certificates, for the nine groups of 28 elements or fewer that are not cyclic, have a subgroup of index 2 and six elements
+    or more that are not their own opposite. The search answers in seconds. The list for the pairs modulo 2 and 6 is empty:
+    this case does not occur there.
+  - *Every group* (`LayerStages.exists_addEquiv_prod_zmod`): a finite commutative group with fewer than 32 elements is cyclic
+    or a product of two, three or four note clocks, in the order of their sizes.
+  - *Reach*, in the same four random samples, computed by a program from the conditions of the theorems (not proved): 30 of 3 000
+    are left from 9 to 200 elements, 11 of 3 000 from 201 to 500, 8 of 2 500 from 501 to 1 200, and 1 of 1 500 from 1 000 to 4 000.
+    That is 50, where 55 were left before. Most of them have two or three large layers.
 - **Eight neighbours, a step with two tours when the others generate everything** (`EightNeighboursTwoTours.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_two_tours`): the multiples of `y` are a subgroup `E` of index 2; `z` is outside `E`,
   has odd index `g` and order 6 or more; the two other steps are in `E` and generate it. On 30 notes: steps 2, 4, 5 and 6, with
