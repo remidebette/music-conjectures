@@ -15,7 +15,8 @@ k the first step that applies is named. The steps give one complement for all th
 * `interleaving`: `hasCommonComplement_of_isTiling` (`SpectralSharedComplement`).
 
 Others only say that the rhythm tiles: `odd size` (`SpectralOddSize`, `SpectralOddSizePow`), and `case trees`
-(60 onsets on 720 pulses, `MusicConjectures/Metre/SevenTwenty/`).
+(60 onsets on 720 pulses, `MusicConjectures/Metre/SevenTwenty/`), and `pair steps` (84 on 1008, 90 on 1080, 105 on 1260,
+`SpectralOneSizeLeft`).
 
     python scripts/fuglede_next_lengths.py --upto 1500        lengths with an open size
     python scripts/fuglede_next_lengths.py 1008 1200          every size of a length
@@ -95,6 +96,7 @@ def CC0(n,k):
 @lru_cache(None)
 def T0(n,k):
     if (n,k)==(720,60): return 'case trees'
+    if (n,k) in ((1008,84),(1080,90),(1260,105)): return 'pair steps'
     x=CC0(n,k)
     if x: return x
     f=fac(n)

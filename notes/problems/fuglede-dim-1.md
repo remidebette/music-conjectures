@@ -325,6 +325,7 @@ G. Kiss, R. D. Malikiosis, G. Somlai, M. Vizer, arXiv:1807.02844v3; "Fan–Kiss"
 | `SpectralFourPrimeSqPrimeSq` | `hasCommonComplements_four_mul_prime_sq_mul_prime_sq`, `fugledeOnClock_four_mul_prime_sq_mul_prime_sq` | `4 q² r²` | statement: `Er1c0v0`, `Main` (`common_unitary`); the general steps above | put together here |
 | `SpectralLargePrime` | `HasCommonComplements.mul_of_squarefree`, `fugledeOnClock_mul_of_squarefree` | `M m`, primes of `m` above a bound for `M` | the step: Uyar, Prop. 7; the bound that does not grow: `Er1c0v0`, `ReductionBound.squarefree_tail`; primes that grow: Somlai, Prop. 3.2 p. 8, Thm 1.2 p. 3 | in the sources; statement not found for 72 m, 360 m, 600 m |
 | `MusicConjectures/Metre/SpectralMoreLengths` | `fugledeOnClock_pow_two_mul_prime_mul_prime_sq_of_lt`, `fugledeOnClock_two_mul_prime_pow_three_mul_prime_sq` | `2^a p q²`, `p < q`, `2^a < 4 q` (1200); `2 p³ q²`, `p < q` (1350) | the general steps above | put together here; statements not found |
+| `MusicConjectures/Metre/SpectralOneSizeLeft` | `fugledeOnClock_tenHundredEight`, `fugledeOnClock_tenHundredEighty`, `fugledeOnClock_twelveHundredSixty` | 1008, 1080, 1260 | the general steps above; for the size left, Delsarte's inequalities with certificates (`SpectralPairSteps`) | statements not found |
 
 ### Arguments with no source found
 
@@ -351,30 +352,41 @@ The last length left below 1000 was 720 = 2⁴·3²·5, for spectral ⇒ tile wi
 `scripts/fuglede_three_primes.py`.
 
 **The next lengths.** By `scripts/fuglede_next_lengths.py`, a plan check and not a proof, the general steps settle every
-size on every other length up to 1500. For 1200 and 1350 `SpectralMoreLengths.lean` puts them together. Five pairs (length,
-onsets) stay open:
+size on every other length up to 1500. For 1200 and 1350 `SpectralMoreLengths.lean` puts them together. They leave five
+pairs (length, onsets). Three are proved in `SpectralOneSizeLeft.lean`; the two on 1440 pulses stay open:
 
 | Length | Onsets | Orders | Patterns modulo 3 | with (c, c, c) on one side | Remarks |
 |---|---|---|---|---|---|
 | 720 = 2⁴·3²·5 (proved) | 60 | 30 | 38 | 3 | for comparison |
-| 1008 = 2⁴·3²·7 | 84 | 30 | 84 | 5 | the nearest to 720 |
-| 1260 = 2²·3²·5·7 | 105 | 36 | 121 | 6 | odd size |
+| 1008 = 2⁴·3²·7 (proved) | 84 | 30 | 84 | 5 | the nearest to 720 |
+| 1260 = 2²·3²·5·7 (proved) | 105 | 36 | 121 | 6 | odd size |
 | 1440 = 2⁵·3²·5 | 60 | 36 | 38 | 3 | the sizes of 720, with one more binary place |
 | 1440 | 120 | 36 | 295 | 13 | |
-| 1080 = 2³·3³·5 | 90 | 32 | not counted | | three places in base 3 and 9 ∣ 90: the class-size equation does not cover it |
+| 1080 = 2³·3³·5 (proved) | 90 | 32 | not counted | | three places in base 3 and 9 ∣ 90: the class-size equation does not cover it |
 
 A *pattern* is the sizes of the classes modulo 3 of the two rhythms, as in [fuglede-720.md](fuglede-720.md); `c` is a third of the
 number of onsets. On 720 the patterns with (c, c, c) on one side held nearly all the cases. To carry the method over,
 the class-size equation, proved for 720, has to be stated for `9 b` pulses, and the step that erases a binary place
 needs common complements on half the length: for 1440 that is 720, where we have only that the rhythms tile.
 
-**A lighter test on the same pairs.** `scripts/fuglede_pair_counts.py` (the pair counts of a spectral pair, with no
-class sizes) leaves no counts for 84 onsets on 1008 pulses, 90 on 1080 and 105 on 1260; it leaves some for 60 and 120
-onsets on 1440, as it did for 60 on 720. That is a solver's answer with no certificate. `scripts/fuglede_case_tree.py`
-gives the same answer as a tree of cases closed in exact fractions, the method of 270, 360 and 378 pulses
-(`SpectralPairTree.lean`): for 84 onsets on 1008 pulses a run stopped after 50 minutes on 4 processes had closed 39,886
-cases, none had failed the exact check, and 4,862 were not reached (360 pulses took 21,355 cases in all). So 1008, 1080
-and 1260 may need neither class sizes nor patterns; the trees are not finished and nothing here is a proof.
+**A lighter proof for 1008, 1080 and 1260.** The pair counts of a spectral pair, with no class sizes and no patterns, are
+enough for these three. `scripts/fuglede_pair_clauses.py` looks for choices of the orders that occur; linear
+inequalities refute each choice, and the smallest part of it that they refute is kept as a *contradiction*, a set of orders
+that no spectral pair has. It stops when the contradictions leave no choice. A case tree says the same thing once for each
+case; here each contradiction is proved once and used many times.
+
+| Length, onsets | Inequalities | Contradictions with a certificate | Further steps | Uses of earlier steps | Lean file | Kernel check |
+|---|---|---|---|---|---|---|
+| 1260, 105 | 172 | 1,446 | 1,674 | 21,782 | 0.6 MB | 17 s |
+| 1080, 90 | 207 | 3,011 | 3,831 | 54,683 | 1.2 MB | 41 s |
+| 1008, 84 | 193 | 4,835 | 6,870 | 111,878 | 1.9 MB | 71 s |
+
+For comparison, the case tree for 30 onsets on 360 pulses had 21,355 cases, and that for 84 on 1008 was stopped at 39,886.
+The coefficients of large orders do not fit in the packed numbers, so an inequality is multiplied by a fraction and rounded up.
+
+**1440 pulses.** The same counts leave choices of orders for 60 and 120 onsets (`scripts/fuglede_pair_counts.py`, a solver's
+answer), as for 60 on 720, so class sizes are needed. The certificates of 720 do not carry over to `2^a · 45` pulses for free:
+in the three hard patterns 62 % to 65 % of the literals name an order divisible by 16, the exact power of 2.
 
 - **All lengths at once** stays open: every theorem here asks for few squared primes or for an inequality between the primes.
 - **The real line.** The reduction R1 above also asks that real spectra be replaced by cyclic ones (H4), and that a tile
