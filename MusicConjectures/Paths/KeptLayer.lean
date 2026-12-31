@@ -499,9 +499,10 @@ end layer
 
 section group
 
-/-- The classes of the multiples of `s`, numbered by the steps `r`. -/
+/-- The classes of the multiples of `s`, numbered by the steps `r`, when these reach them all. -/
 theorem exists_labels_zmod {T : Type u} [AddCommGroup T] [Finite T] {r s : T}
-    (top : AddSubgroup.zmultiples r = ⊤) {n : ℕ} (index : (AddSubgroup.zmultiples s).index = n) :
+    (reach : ∀ t, ∃ j : ℤ, t - j • r ∈ AddSubgroup.zmultiples s) {n : ℕ}
+    (index : (AddSubgroup.zmultiples s).index = n) :
     ∃ φ : T →+ ZMod n, φ r = 1 ∧ ∀ t, φ t = 0 ↔ t ∈ AddSubgroup.zmultiples s := by
   have n0 : n ≠ 0 := index ▸ AddSubgroup.index_ne_zero_of_finite
   have : NeZero n := ⟨n0⟩
@@ -517,8 +518,10 @@ theorem exists_labels_zmod {T : Type u} [AddCommGroup T] [Finite T] {r s : T}
   have bij : Function.Bijective ψ := by
     refine (Nat.bijective_iff_surjective_and_card ψ).2 ⟨fun y => ?_, ?_⟩
     · obtain ⟨t, rfl⟩ := QuotientAddGroup.mk'_surjective _ y
-      obtain ⟨j, rfl⟩ := AddSubgroup.mem_zmultiples_iff.1 (top.ge (AddSubgroup.mem_top t))
-      exact ⟨j • 1, by rw [map_zsmul, ψ1, ← map_zsmul]⟩
+      obtain ⟨j, hj⟩ := reach t
+      refine ⟨j • 1, ?_⟩
+      rw [map_zsmul, ψ1, ← map_zsmul, eq_comm, ← sub_eq_zero, ← map_sub]
+      exact (QuotientAddGroup.eq_zero_iff _).2 hj
     · rw [Nat.card_zmod, ← index]; rfl
   let e := AddEquiv.ofBijective ψ bij
   refine ⟨e.symm.toAddMonoidHom.comp π, ?_, fun t => ?_⟩
@@ -526,6 +529,124 @@ theorem exists_labels_zmod {T : Type u} [AddCommGroup T] [Finite T] {r s : T}
   · change e.symm (π t) = 0 ↔ _
     rw [map_eq_zero_iff e.symm e.symm.injective]
     exact QuotientAddGroup.eq_zero_iff t
+
+/-- Four places to avoid, two of them two steps `r` apart: with `6 n` places there is a start from
+which `n - 2` steps `r`, and the same row shifted by `s`, avoid them. -/
+theorem exists_start_near {T : Type u} [AddCommGroup T] [Finite T] [DecidableEq T] {x y y' : T}
+    (r s : T) {n : ℕ} (n3 : 3 ≤ n) (size : 6 * n ≤ Nat.card T) :
+    ∃ t₀, ∀ i < n - 2, t₀ + i • r ∉ ({x, x + (r + r), y, y'} : Finset T) ∧
+      t₀ + s + i • r ∉ ({x, x + (r + r), y, y'} : Finset T) := by
+  have := Fintype.ofFinite T
+  by_contra no
+  push Not at no
+  let g : T → ℕ → Finset T := fun z m =>
+    (Finset.range m).image (fun i => z - i • r) ∪ (Finset.range m).image fun i => z - s - i • r
+  have cg : ∀ z m, (g z m).card ≤ m + m := fun z m =>
+    (Finset.card_union_le _ _).trans (add_le_add (Finset.card_image_le.trans (by simp))
+      (Finset.card_image_le.trans (by simp)))
+  have sub : (Finset.univ : Finset T) ⊆ g (x + (r + r)) n ∪ (g y (n - 2) ∪ g y' (n - 2)) := by
+    intro t _
+    obtain ⟨i, hi, h⟩ := no t
+    have key : ∀ {z : T} {m j}, j < m → t + j • r = z ∨ t + s + j • r = z → t ∈ g z m := by
+      rintro z m j hj (rfl | rfl)
+      · exact Finset.mem_union_left _ (Finset.mem_image.2 ⟨j, by simpa using hj, by abel⟩)
+      · exact Finset.mem_union_right _ (Finset.mem_image.2 ⟨j, by simpa using hj, by abel⟩)
+    have h' : ∃ z ∈ ({x, x + (r + r), y, y'} : Finset T), t + i • r = z ∨
+        t + s + i • r = z := by
+      by_cases h1 : t + i • r ∈ ({x, x + (r + r), y, y'} : Finset T)
+      · exact ⟨_, h1, Or.inl rfl⟩
+      · exact ⟨_, h h1, Or.inr rfl⟩
+    obtain ⟨z, hz, e⟩ := h'
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hz
+    rcases hz with rfl | rfl | rfl | rfl
+    · refine Finset.mem_union_left _ (key (j := i + 2) (by omega) ?_)
+      rw [add_nsmul, two_nsmul, ← add_assoc, ← add_assoc (t + s)]
+      exact e.imp (fun h => by rw [h]) fun h => by rw [h]
+    · exact Finset.mem_union_left _ (key (by omega) e)
+    · exact Finset.mem_union_right _ (Finset.mem_union_left _ (key hi e))
+    · exact Finset.mem_union_right _ (Finset.mem_union_right _ (key hi e))
+  have h1 := (Finset.card_le_card sub).trans ((Finset.card_union_le _ _).trans
+    (add_le_add (cg _ _) ((Finset.card_union_le _ _).trans (add_le_add (cg _ _) (cg _ _)))))
+  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
+  omega
+
+/-- **A layer that keeps the step `r` gives the whole graph.** A step `a` with an odd number `n` of
+tours, 3 or more; `r`, `b` and `c` generate a subgroup `H` of index 2 or more, `b` and `c` are not
+multiples of `a`, and three cycles on `H` keep all steps `r` but at most four
+(`KeptSteps.lean`). `s` is the first multiple of `a` in `H`. The steps `r` reach all classes modulo
+`s`, and a long row of them, with the same row shifted by `s`, misses no step. The graph of the
+four steps splits into four Hamilton cycles if `H` has `6 n` elements or more, and `3 n + 26` or
+more if its index is not 2. -/
+theorem isHamiltonDecomposableInto_of_kept_group {A : Type u} [AddCommGroup A] [Finite A] {a : A}
+    {H : AddSubgroup A} [DecidableEq H] {r b c s : H}
+    (hH : AddSubgroup.closure {(r : A), (b : A), (c : A)} = H)
+    (hg : AddSubgroup.closure (insert a {(r : A), (b : A), (c : A)}) = ⊤) (two : 2 ≤ H.index)
+    (sr : Steps r b) (sc : Steps r c) (st : Steps b c)
+    (n3 : 3 ≤ (AddSubgroup.zmultiples a).index) (odd : Odd (AddSubgroup.zmultiples a).index)
+    (hb : (b : A) ∉ AddSubgroup.zmultiples a) (hc : (c : A) ∉ AddSubgroup.zmultiples a)
+    (size : 6 * (AddSubgroup.zmultiples a).index ≤ Nat.card H)
+    (size' : H.index = 2 ∨ 3 * (AddSubgroup.zmultiples a).index + 26 ≤ Nat.card H)
+    (hs : (s : A) = H.index • a) {C : Fin 3 → SimpleGraph H} {X : Finset H}
+    (K : Kept C r b c X) (X4 : X.card ≤ 4)
+    (reach : ∀ t, ∃ j : ℤ, t - j • r ∈ AddSubgroup.zmultiples s)
+    (start : ∃ t₀, ∀ i < (AddSubgroup.zmultiples a).index - 2,
+      t₀ + i • r ∉ X ∧ t₀ + s + i • r ∉ X) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto
+      (circulantGraph (insert a {(r : A), (b : A), (c : A)})) 4 := by
+  classical
+  have := Fintype.ofFinite H
+  have sa : (s : A) ∈ AddSubgroup.zmultiples a :=
+    hs ▸ nsmul_mem (AddSubgroup.mem_zmultiples a) _
+  have index : (AddSubgroup.zmultiples s).index = (AddSubgroup.zmultiples a).index := by
+    refine index_zmultiples_index_nsmul ?_ s hs
+    rw [eq_top_iff, ← hg, AddSubgroup.closure_le, Set.insert_subset_iff]
+    refine ⟨AddSubgroup.mem_sup_left (AddSubgroup.mem_zmultiples a), fun t ht =>
+      AddSubgroup.mem_sup_right ?_⟩
+    rcases ht with rfl | rfl | rfl <;> exact SetLike.coe_mem _
+  set n := (AddSubgroup.zmultiples a).index with hn
+  obtain ⟨φ, φr, ker⟩ := exists_labels_zmod reach index
+  have : NeZero n := ⟨by omega⟩
+  -- each tour meets the layer as often
+  have fib : ∀ P, (Finset.univ.filter fun t => φ t = P).card =
+      Nat.card (AddSubgroup.zmultiples s) := fun P => by
+    rw [← Set.ncard_coe_finset]
+    refine Nat.card_congr ((Equiv.subRight (P.val • r)).subtypeEquiv fun t => ?_)
+    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq,
+      Equiv.subRight_apply, ← ker, map_sub, map_nsmul, φr, nsmul_eq_mul, ZMod.natCast_val,
+      ZMod.cast_id', id_eq, mul_one, sub_eq_zero]
+  have card : Nat.card (AddSubgroup.zmultiples s) * n = Nat.card H := by
+    rw [← index]; exact (AddSubgroup.zmultiples s).card_mul_index
+  have o6 : 6 ≤ Nat.card (AddSubgroup.zmultiples s) :=
+    Nat.le_of_mul_le_mul_right (size.trans card.ge) (by omega)
+  obtain ⟨t₀, free⟩ := start
+  have lab : ∀ {y : H}, (y : A) ∉ AddSubgroup.zmultiples a → φ y ≠ 0 := fun {y} hy h => hy (by
+    obtain ⟨j, hj⟩ := AddSubgroup.mem_zmultiples_iff.1 ((ker y).1 h)
+    rw [← hj, AddSubgroup.coe_zsmul]
+    exact zsmul_mem sa j)
+  obtain ⟨k, hk⟩ : ∃ k, H.index = k + 2 := ⟨H.index - 2, by omega⟩
+  have neg : ∀ {x y : H}, Steps x y → x ≠ -y := fun h e => h.ne_neg (by rw [e, neg_add_cancel])
+  have main := K.isHamiltonDecomposableInto (k := k) (s := s) φr (lab hb) (lab hc) ker n3 odd fib o6
+    (by omega) sr.ne (neg sr) sc.ne (neg sc) st.ne (neg st)
+    (size'.imp (fun h => by omega) fun h => by rwa [← Nat.card_eq_fintype_card]) free
+  have r0 : (0 : A) ∉ ({(r : A), (b : A), (c : A)} : Set A) := by
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or, eq_comm (a := (0 : A)),
+      ZeroMemClass.coe_eq_zero]
+    exact ⟨sr.left_ne, st.left_ne, st.symm.left_ne⟩
+  obtain ⟨ψ⟩ := exists_iso_of_subgroup_set r0 hH hg two s hs
+  refine (PaperLib.SimpleGraph.Iso.isHamiltonDecomposableInto_iff ψ).1 ?_
+  have sup : ⨆ ρ, C ρ =
+      circulantGraph {t : H | (t : A) ∈ ({(r : A), (b : A), (c : A)} : Set A)} := by
+    ext v w
+    rw [iSup_adj, K.adj, circulantGraph_adj]
+    simp only [signed, Finset.mem_insert, Finset.mem_singleton, Set.mem_ofPred_eq,
+      Set.mem_insert_iff, Set.mem_singleton_iff, Subtype.ext_iff, ne_eq,
+      AddSubgroup.coe_neg, AddSubgroup.coe_sub]
+    have e : ∀ y : A, (w : A) - v = -y ↔ (v : A) - w = y := fun y => by
+      rw [← neg_sub, neg_inj]
+    simp only [e]
+    tauto
+  rw [← sup, hk]
+  exact main
 
 /-- **Two steps out of a step that fills the layers.** A step `a` with an odd number `n` of tours, 3
 or more; a step `r` that generates alone a subgroup `H` of index 2 or more; and two steps `b` and
@@ -549,12 +670,6 @@ theorem isHamiltonDecomposableInto_of_half_layers_group {A : Type u} [AddCommGro
   let b' : H := ⟨b, LH (by simp)⟩
   let c' : H := ⟨c, LH (by simp)⟩
   let s : H := ⟨H.index • a, H.nsmul_index_mem a⟩
-  have sa : (s : A) ∈ AddSubgroup.zmultiples a := nsmul_mem (AddSubgroup.mem_zmultiples a) _
-  have index : (AddSubgroup.zmultiples s).index = (AddSubgroup.zmultiples a).index := by
-    refine index_zmultiples_index_nsmul ?_ s rfl
-    rw [eq_top_iff, ← hg, AddSubgroup.closure_le, Set.insert_subset_iff]
-    exact ⟨AddSubgroup.mem_sup_left (AddSubgroup.mem_zmultiples a), fun t ht =>
-      AddSubgroup.mem_sup_right (LH ht)⟩
   have top : AddSubgroup.zmultiples r' = ⊤ := by
     refine eq_top_iff.2 fun t _ => ?_
     obtain ⟨j, hj⟩ := AddSubgroup.mem_zmultiples_iff.1 (hr.ge t.2)
@@ -576,55 +691,7 @@ theorem isHamiltonDecomposableInto_of_half_layers_group {A : Type u} [AddCommGro
     fun h => st.ne_neg (congrArg Subtype.val h)⟩
   obtain ⟨C, x, y, y', K⟩ := exists_kept top two' st' (by omega)
   set n := (AddSubgroup.zmultiples a).index with hn
-  obtain ⟨φ, φr, ker⟩ := exists_labels_zmod (s := s) top index
-  have : NeZero n := ⟨by omega⟩
-  -- each tour meets the layer as often
-  have fib : ∀ P, (Finset.univ.filter fun t => φ t = P).card =
-      Nat.card (AddSubgroup.zmultiples s) := fun P => by
-    rw [← Set.ncard_coe_finset]
-    refine Nat.card_congr ((Equiv.subRight (P.val • r')).subtypeEquiv fun t => ?_)
-    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq,
-      Equiv.subRight_apply, ← ker, map_sub, map_nsmul, φr, nsmul_eq_mul, ZMod.natCast_val,
-      ZMod.cast_id', id_eq, mul_one, sub_eq_zero]
-  have card : Nat.card (AddSubgroup.zmultiples s) * n = Nat.card H := by
-    rw [← index]; exact (AddSubgroup.zmultiples s).card_mul_index
-  have o6 : 6 ≤ Nat.card (AddSubgroup.zmultiples s) :=
-    Nat.le_of_mul_le_mul_right (size.trans card.ge) (by omega)
-  -- a start for the path
-  obtain ⟨t₀, free⟩ : ∃ t₀, ∀ i < n - 2, t₀ + i • r' ∉ ({x, x + (r' + r'), y, y'} : Finset H) ∧
-      t₀ + s + i • r' ∉ ({x, x + (r' + r'), y, y'} : Finset H) := by
-    by_contra no
-    push Not at no
-    let g : H → ℕ → Finset H := fun z m =>
-      (Finset.range m).image (fun i => z - i • r') ∪ (Finset.range m).image fun i => z - s - i • r'
-    have cg : ∀ z m, (g z m).card ≤ m + m := fun z m =>
-      (Finset.card_union_le _ _).trans (add_le_add (Finset.card_image_le.trans (by simp))
-        (Finset.card_image_le.trans (by simp)))
-    have sub : (Finset.univ : Finset H) ⊆ g (x + (r' + r')) n ∪ (g y (n - 2) ∪ g y' (n - 2)) := by
-      intro t _
-      obtain ⟨i, hi, h⟩ := no t
-      have key : ∀ {z : H} {m j}, j < m → t + j • r' = z ∨ t + s + j • r' = z → t ∈ g z m := by
-        rintro z m j hj (rfl | rfl)
-        · exact Finset.mem_union_left _ (Finset.mem_image.2 ⟨j, by simpa using hj, by abel⟩)
-        · exact Finset.mem_union_right _ (Finset.mem_image.2 ⟨j, by simpa using hj, by abel⟩)
-      have h' : ∃ z ∈ ({x, x + (r' + r'), y, y'} : Finset H), t + i • r' = z ∨
-          t + s + i • r' = z := by
-        by_cases h1 : t + i • r' ∈ ({x, x + (r' + r'), y, y'} : Finset H)
-        · exact ⟨_, h1, Or.inl rfl⟩
-        · exact ⟨_, h h1, Or.inr rfl⟩
-      obtain ⟨z, hz, e⟩ := h'
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hz
-      rcases hz with rfl | rfl | rfl | rfl
-      · refine Finset.mem_union_left _ (key (j := i + 2) (by omega) ?_)
-        rw [add_nsmul, two_nsmul, ← add_assoc, ← add_assoc (t + s)]
-        exact e.imp (fun h => by rw [h]) fun h => by rw [h]
-      · exact Finset.mem_union_left _ (key (by omega) e)
-      · exact Finset.mem_union_right _ (Finset.mem_union_left _ (key hi e))
-      · exact Finset.mem_union_right _ (Finset.mem_union_right _ (key hi e))
-    have h1 := (Finset.card_le_card sub).trans ((Finset.card_union_le _ _).trans
-      (add_le_add (cg _ _) ((Finset.card_union_le _ _).trans (add_le_add (cg _ _) (cg _ _)))))
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
-    omega
+  have start := exists_start_near (x := x) (y := y) (y' := y') r' s n3 size
   -- the subgroup of `b` and `c` does not contain `r`
   have rK : r ∉ AddSubgroup.closure {b, c} := fun h => by
     have : AddSubgroup.closure {b, c} = H := le_antisymm KH (by
@@ -632,37 +699,22 @@ theorem isHamiltonDecomposableInto_of_half_layers_group {A : Type u} [AddCommGro
     rw [this] at half; omega
   have bK : b ∈ AddSubgroup.closure {b, c} := AddSubgroup.subset_closure (by simp)
   have cK : c ∈ AddSubgroup.closure {b, c} := AddSubgroup.subset_closure (by simp)
-  have no : ∀ {y : H}, (y : A) ∈ AddSubgroup.closure {b, c} → r' ≠ y ∧ r' ≠ -y := fun {y} hy =>
-    ⟨fun h => rK (by rw [show r = y from congrArg Subtype.val h]; exact hy), fun h => rK (by
-      rw [show r = -y from congrArg Subtype.val h]; exact neg_mem hy)⟩
-  have lab : ∀ {y : H}, (y : A) ∉ AddSubgroup.zmultiples a → φ y ≠ 0 := fun {y} hy h => hy (by
-    obtain ⟨j, hj⟩ := AddSubgroup.mem_zmultiples_iff.1 ((ker y).1 h)
-    rw [← hj, AddSubgroup.coe_zsmul]
-    exact zsmul_mem sa j)
-  obtain ⟨k, hk⟩ : ∃ k, H.index = k + 2 := ⟨H.index - 2, by omega⟩
-  have main := K.isHamiltonDecomposableInto (k := k) (s := s) φr (lab hb) (lab hc) ker n3 odd fib o6
-    (by have := Finset.card_le_four (a := x) (b := x + (r' + r')) (c := y) (d := y'); omega)
-    (no bK).1 (no bK).2 (no cK).1 (no cK).2 st'.ne
-    (fun h => st'.ne_neg (by rw [h, neg_add_cancel]))
-    (size'.imp (fun h => by omega) fun h => by rwa [← Nat.card_eq_fintype_card]) free
-  have r0 : (0 : A) ∉ ({r, b, c} : Set A) := by
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-    exact ⟨fun h => rK (h ▸ zero_mem _), fun h => st.left (by rw [← h, add_zero]),
-      fun h => st.right (by rw [← h, add_zero])⟩
-  obtain ⟨ψ⟩ := exists_iso_of_subgroup_set r0 hH hg two s rfl
-  refine (PaperLib.SimpleGraph.Iso.isHamiltonDecomposableInto_iff ψ).1 ?_
-  have sup : ⨆ ρ, C ρ = circulantGraph {t : H | (t : A) ∈ ({r, b, c} : Set A)} := by
-    ext v w
-    rw [iSup_adj, K.adj, circulantGraph_adj]
-    simp only [signed, Finset.mem_insert, Finset.mem_singleton, Set.mem_ofPred_eq,
-      Set.mem_insert_iff, Set.mem_singleton_iff, r', b', c', Subtype.ext_iff, ne_eq,
-      AddSubgroup.coe_neg, AddSubgroup.coe_sub]
-    have e : ∀ y : A, (w : A) - v = -y ↔ (v : A) - w = y := fun y => by
-      rw [← neg_sub, neg_inj]
-    simp only [e]
-    tauto
-  rw [← sup, hk]
-  exact main
+  have r2 : r' + r' ≠ 0 := fun h => by
+    have h1 := addOrderOf_dvd_of_nsmul_eq_zero (x := r') (n := 2) (by rwa [two_nsmul])
+    rw [addOrderOf_eq_card_of_zmultiples_eq_top top] at h1
+    have := Nat.le_of_dvd two_pos h1
+    omega
+  have no : ∀ {y : H}, (y : A) ∈ AddSubgroup.closure {b, c} → y + y ≠ 0 → Steps r' y :=
+    fun {y} hy y2 => ⟨r2, y2, fun h => rK (by
+      rw [show r = y from congrArg Subtype.val h]; exact hy), fun h => rK (by
+      rw [show r = -y from congrArg Subtype.val (eq_neg_of_add_eq_zero_left h)]
+      exact neg_mem hy)⟩
+  exact isHamiltonDecomposableInto_of_kept_group (r := r') (b := b') (c := c') (s := s) hH hg two
+    (no bK st'.left) (no cK st'.right) st'
+    n3 odd hb hc size size' rfl K Finset.card_le_four
+    (fun t => by
+      obtain ⟨j, hj⟩ := AddSubgroup.mem_zmultiples_iff.1 (top.ge (AddSubgroup.mem_top t))
+      exact ⟨j, by rw [hj, sub_self]; exact zero_mem _⟩) start
 
 end group
 end LayerStages

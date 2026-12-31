@@ -90,12 +90,14 @@ theorem isAddCyclic_of_twelve (hA : Nat.card A = 12) (hs : (AddSubgroup.zmultipl
   rw [(AddCommute.all a (2 • s)).addOrderOf_add_eq_mul_addOrderOf_of_coprime
     (by rw [o1, o2]; decide), o1, o2, hA]
 
-/-- The exchange exists when the group is not cyclic; `a` is not a multiple of `s`. -/
+/-- The exchange exists when `a`, which is not a multiple of `s`, does not generate the group. The
+case of 12 elements is left out if the number of tours of `a` is odd. -/
 theorem exists_cross {φ : A →+ ZMod 2} (h : SixSteps s a b)
     (hab : AddSubgroup.closure {a, b} = ⊤) (hs : ∀ x, φ x = 0 ↔ x ∈ AddSubgroup.zmultiples s)
     (h22 : ¬ ((AddSubgroup.zmultiples a).index = 2 ∧ (AddSubgroup.zmultiples b).index = 2))
-    (hc : ¬ IsAddCyclic A) (pa : φ a = 1) :
-    HasCross a b s φ := by
+    (a1 : (AddSubgroup.zmultiples a).index ≠ 1)
+    (h12 : Odd (AddSubgroup.zmultiples a).index → Nat.card A ≠ 12)
+    (pa : φ a = 1) : HasCross a b s φ := by
   have two : ∀ z : ZMod 2, z = 0 ∨ z = 1 := by decide
   have o2 : (1 : ZMod 2) + 1 = 0 := by decide
   have st : Steps a b := ⟨h.b2, h.c2, h.bc, h.bc'⟩
@@ -119,26 +121,8 @@ theorem exists_cross {φ : A →+ ZMod 2} (h : SixSteps s a b)
     have n2 : (AddSubgroup.zmultiples b).index ≠ 0 := AddSubgroup.index_ne_zero_of_finite
     rw [Nat.even_iff] at ea eb
     omega
-  · have a1 : (AddSubgroup.zmultiples a).index ≠ 1 := fun h1 => hc
-      ⟨a, fun x => show x ∈ AddSubgroup.zmultiples a by
-        rw [AddSubgroup.index_eq_one.1 h1]; exact AddSubgroup.mem_top x⟩
-    rcases two (φ b) with pb | pb
-    · refine hasCross_of_one st hab pa pb φs (fun x => (hs x).1) oa a1 fun h12 => hc ?_
-      have i2 : (AddSubgroup.zmultiples s).index = 2 := by
-        have k : φ.ker = AddSubgroup.zmultiples s := by
-          ext x; rw [AddMonoidHom.mem_ker]; exact hs x
-        have sur : Function.Surjective φ := fun z => by
-          rcases two z with rfl | rfl
-          exacts [⟨0, map_zero φ⟩, ⟨a, pa⟩]
-        rw [← k, AddSubgroup.index_ker, AddMonoidHom.range_eq_top.2 sur, AddSubgroup.card_top,
-          Nat.card_zmod]
-      have d : (AddSubgroup.zmultiples a).index ∣ 12 := h12 ▸ AddSubgroup.index_dvd_card _
-      have le := Nat.le_of_dvd (by norm_num) d
-      refine isAddCyclic_of_twelve h12 i2 (a := a) ?_
-      generalize (AddSubgroup.zmultiples a).index = i at *
-      obtain ⟨j, rfl⟩ := oa
-      have : j ≤ 5 := by omega
-      interval_cases j <;> omega
+  · rcases two (φ b) with pb | pb
+    · exact hasCross_of_one st hab pa pb φs (fun x => (hs x).1) oa a1 (h12 oa)
     · refine hasCross_of_both st hab oa ?_ pa pb s
       by_contra hb
       exact Nat.not_even_iff_odd.2 oa (both hba st.symm pb pa (Nat.not_odd_iff_even.1 hb))
@@ -155,6 +139,18 @@ theorem isHamiltonDecomposableInto_of_index_two (h : SixSteps s a b)
       (top_le_iff.1 (hab ▸ AddSubgroup.closure_mono (Set.subset_insert _ _)))
   have two : ∀ z : ZMod 2, z = 0 ∨ z = 1 := by decide
   obtain ⟨φ, hφ⟩ := exists_hom_of_index_two hs
+  have a1 : ∀ a : A, (AddSubgroup.zmultiples a).index ≠ 1 := fun a h1 => hc
+    ⟨a, fun x => show x ∈ AddSubgroup.zmultiples a by
+      rw [AddSubgroup.index_eq_one.1 h1]; exact AddSubgroup.mem_top x⟩
+  have h12 : ∀ a : A, Odd (AddSubgroup.zmultiples a).index → Nat.card A ≠ 12 := fun a oa h12 => by
+    have d : (AddSubgroup.zmultiples a).index ∣ 12 := h12 ▸ AddSubgroup.index_dvd_card _
+    have le := Nat.le_of_dvd (by norm_num) d
+    have a1 := a1 a
+    refine hc (isAddCyclic_of_twelve h12 hs (a := a) ?_)
+    generalize (AddSubgroup.zmultiples a).index = i at *
+    obtain ⟨j, rfl⟩ := oa
+    have : j ≤ 5 := by omega
+    interval_cases j <;> omega
   have fin : ∀ {a b : A}, HasCross a b s φ → SixSteps s a b →
       PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, a, b}) 3 := fun hx h =>
     hx.isHamiltonDecomposableInto ((hφ s).2 (AddSubgroup.mem_zmultiples s)) (fun x => (hφ x).1)
@@ -172,7 +168,8 @@ theorem isHamiltonDecomposableInto_of_index_two (h : SixSteps s a b)
       rw [le, AddSubgroup.index_top] at hs
       omega
     · rw [Set.pair_comm]
-      exact fin (exists_cross h' (by rwa [Set.pair_comm]) hφ (fun h => h22 h.symm) hc pb) h'
-  · exact fin (exists_cross h hab hφ h22 hc pa) h
+      exact fin (exists_cross h' (by rwa [Set.pair_comm]) hφ (fun h => h22 h.symm) (a1 b)
+        (h12 b) pb) h'
+  · exact fin (exists_cross h hab hφ h22 (a1 a) (h12 a) pa) h
 
 end IndexTwo
