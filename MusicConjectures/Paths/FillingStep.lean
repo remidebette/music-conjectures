@@ -1000,7 +1000,7 @@ theorem isHamiltonDecomposableInto_of_filled_layers_group {A : Type u} [AddCommG
   have := Fintype.ofFinite H
   obtain ⟨C, hC⟩ := PaperLib.SimpleGraph.isHamiltonDecomposableInto_iff.1 two
   refine isHamiltonDecomposableInto_of_filled_group h0 hH hb hbL hg (by omega) two' hC
-    fun m s b' D hm index _ top D0 _ hD hd => ?_
+    fun m s b' D hm index _ _ top D0 _ hD hd => ?_
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
   rw [Nat.card_eq_fintype_card] at size size'
   refine isHamiltonDecomposableInto_of_filled hD hd top D0 index n3 (fun hk => ?_) size

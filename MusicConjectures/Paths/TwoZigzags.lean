@@ -26,11 +26,13 @@ gaps that follow, by a second zigzag, and 5 layers are enough.
   statements on the layers.
 * **`isHamiltonDecomposableInto_of_short_layers_group`**: a step `a` with `n` tours, and six steps
   that generate a subgroup of `h` elements with `M` classes, and split it into three Hamilton
-  cycles. The six are in six different classes modulo `a`, none of them that of 0. The graph of all
+  cycles. None of the six is a multiple of `a`. The graph of all
   eight splits into four Hamilton cycles if `h ≥ 65` and: `n` and `M` are odd, `n ≥ 15` and
   `M ≥ 5`; or only `M` is even, `n ≥ 21` and `M ≥ 6`; or only `n` is even, `n ≥ 14`, `M ≥ 5` and one
   of the six is twice an element. If `h` is only 29 or more, `M` has to be 11, 12 or 13 at least in
-  the three cases, and `n` at least 16 in the last one.
+  the three cases, and `n` at least 16 in the last one. The six may be in six different classes
+  modulo `a`; or in `d` classes (`FewClasses`), if `n` is at least `3 d`, and at least `5 d` when
+  `M` is even, or when `n` is even and `h` less than 65.
 
 Examples: the steps 31, 11, 22 and 33 on 341 notes, where the multiples of 31 have 31 classes and
 the three others generate the 31 multiples of 11, with 11 classes; and the steps 33, 5, 10 and 15 on
@@ -540,15 +542,15 @@ variable [AddCommGroup T] [Fintype T] [DecidableEq T] {C : Fin 3 → SimpleGraph
 /-- **Five layers or more**: `n` tours and `m + 1` layers of 65 places or more. Either `n` is odd
 and 15 or more, and `m` is even and 4 or more; or both are even, `n ≥ 14`; or both are odd,
 `n ≥ 21` and `m ≥ 5`. In the two last cases the three cycles have no common colouring of the tours
-with two colours. -/
+with two colours. The cycles have the paths that the first joins need (`PathsFrom`, and
+`PathsBeside` if `m` is odd). -/
 theorem isHamiltonDecomposableInto_of_five_layers {G : SimpleGraph T}
     (hC : ∀ r, PaperLib.SimpleGraph.IsHamiltonianCycleSubgraph G (C r))
     (hd : ∀ r r', r ≠ r' → Disjoint (C r) (C r')) {n : ℕ}
     (index : (AddSubgroup.zmultiples s).index = n) (size : 65 ≤ Fintype.card T)
     (gaps : Odd n ∧ Even m ∧ 15 ≤ n ∧ 4 ≤ m ∨ Even n ∧ Even m ∧ 14 ≤ n ∧ 4 ≤ m ∨
       Odd n ∧ Odd m ∧ 21 ≤ n ∧ 5 ≤ m)
-    (far : ∀ r v a b, (C r).Adj v a → (C r).Adj v b → a ≠ b → v - a ∉ AddSubgroup.zmultiples s ∧
-      v - b ∉ AddSubgroup.zmultiples s ∧ a - b ∉ AddSubgroup.zmultiples s)
+    (paths : PathsFrom C s) (near : Odd m → PathsBeside C s)
     (free : Odd n ∧ Even m ∨
       ∀ ε : T → Bool, (∀ t, ε (t + s) = ε t) → ∃ r a b, (C r).Adj a b ∧ ε a = ε b) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto
@@ -558,11 +560,12 @@ theorem isHamiltonDecomposableInto_of_five_layers {G : SimpleGraph T}
   have deg : ∀ r v, ((C r).neighborSet v).encard = 2 := fun r => (ham r).2.2.1.2
   have conn : ∀ r, (C r).Connected := fun r => (ham r).2.2.2
   rcases gaps with ⟨⟨k, hk⟩, even, n15, m4⟩ | gaps
-  · obtain ⟨_, _, _, uv, vw, uw, -⟩ := exists_path_away (s := s) (deg 1) (Q := ∅)
-      (by rw [Finset.card_empty]; omega)
-    obtain ⟨e, σ, c, δ, W, S, L, k₄, e', inW, neW, cW, ⟨u, u', on⟩, -⟩ :=
-      exists_state_of_paths (m := m) (r₁ := 1) (r₂ := 2) (by decide) ∅ deg index
-        (by rw [Finset.card_empty]; omega) (by omega) far uv vw uw (by simp)
+  · obtain ⟨l, -, hl⟩ := exists_labels s
+    obtain ⟨x, y, -, hxy⟩ := Set.encard_eq_two.1 (deg 1 0)
+    obtain ⟨_, _, _, _, _, _, F, -⟩ := paths l hl 1 2 0 x (by decide)
+      (by rw [← mem_neighborSet, hxy]; simp)
+    obtain ⟨e, σ, δ, W, S, L, k₄, e', inW, neW, cW, on, -⟩ :=
+      exists_state_of_paths (m := m) (by decide) (by omega) hl F
     refine isHamiltonDecomposableInto_of_two_zigzags hC hd size S L (r := 0) (hi := fun _ => m)
       (fun _ => even) (fun _ => m4) (fun _ => le_rfl) (fun i g _ => ?_)
       (Or.inl fun i => ?_) neW cW (fun i g p q _ => inW i g p q) on (k := k - 6) (by omega)
@@ -594,31 +597,26 @@ theorem isHamiltonDecomposableInto_of_five_layers {G : SimpleGraph T}
     decide
   rcases gaps with ⟨⟨k, hk⟩, even, n14, m4⟩ | ⟨⟨k, hk⟩, ⟨j, hj⟩, n21, m5⟩
   · -- it is the first exchange of its cycle
-    obtain ⟨w, qw, wp⟩ : ∃ w, (C r').Adj q w ∧ p ≠ w := by
-      obtain ⟨a, b, ab, hab⟩ := Set.encard_eq_two.1 (deg r' q)
-      have ha : (C r').Adj q a := by rw [← mem_neighborSet, hab]; simp
-      have hb : (C r').Adj q b := by rw [← mem_neighborSet, hab]; simp
-      by_cases h : p = a
-      · exact ⟨b, hb, h ▸ ab⟩
-      · exact ⟨a, ha, h⟩
-    obtain ⟨e, σ, c, δ, W, S, L, k₄, e', inW, neW, cW, ⟨u, u', on⟩, -, first⟩ :=
-      exists_state_of_paths (m := m) h2.symm ∅ deg index
-        (by rw [Finset.card_empty]; omega) (by omega) far pq qw wp (by simp)
+    obtain ⟨u, v, _, _, _, _, F, ends⟩ := paths l cls r' r₂ p q h2.symm pq
+    obtain ⟨e, σ, δ, W, S, L, k₄, e', inW, neW, cW, on, first⟩ :=
+      exists_state_of_paths (m := m) h2.symm (by omega) cls F
     refine isHamiltonDecomposableInto_of_two_zigzags hC hd size S L (r := r) (hi := fun _ => m)
       (fun _ => even) (fun _ => m4) (fun _ => le_rfl) (fun i g _ => ?_)
       (Or.inl fun i => ?_) neW cW (fun i g p q _ => inW i g p q) on (k := k - 6) (by omega)
-      (Or.inr ⟨by omega, fun ε h3 h4 => last ε h3 (h4 r' 0 p q first)⟩)
+      (Or.inr ⟨by omega, fun ε h3 h4 => last ε h3 ?_⟩)
     · rw [e', ← all]
       omega
     · by_contra h
       have := ((e' i m).1 h).2
       omega
+    · -- the first edge of the path joins the same two tours
+      have k := h4 r' 0 u v first
+      rcases ends with ⟨a, b⟩ | ⟨a, b⟩ <;> rw [same ε h3 _ _ a, same ε h3 _ _ b] at k
+      exacts [k, k.symm]
   · -- the three cycles join in the last gap
-    have pq2 := Finset.card_le_two (a := p) (b := q)
-    obtain ⟨_, _, _, uv, vw, uw, off⟩ := exists_path_away (s := s) (deg r') (Q := {p, q}) (by omega)
-    obtain ⟨e₄, σ₄, c₄, δ₄, W, S₄, L₄, k₄, e₄', inW, neW, cW, ⟨u, u', on⟩, alone, -⟩ :=
-      exists_state_of_paths (m := m) h2.symm {p, q} deg index (by omega) (by omega) far uv vw uw off
-    have ne₄ : c₄ p ≠ c₄ q := fun h => ne ((cls p q).2 (alone p (by simp) q h))
+    obtain ⟨u, v, w, u', v', w', F, ne₄⟩ := near ⟨j, hj⟩ l cls r' r₂ r' p q h2.symm pq
+    obtain ⟨e₄, σ₄, δ₄, W, S₄, L₄, k₄, e₄', inW, neW, cW, on, -⟩ :=
+      exists_state_of_paths (m := m) h2.symm (by omega) cls F
     obtain ⟨e, σ, c, δ, S, L, k₇, e', inW', mono, pq'⟩ := L₄.last_gap S₄ (conn) (deg) rr' h1 h2
       all (g := m - 1) (by omega) (by omega) e₄' pq ne₄ (by omega)
     refine isHamiltonDecomposableInto_of_two_zigzags hC hd size S L (r := r)
@@ -639,7 +637,8 @@ end short
 
 /-- **Short layers**, for a step `a` with `n` tours and six steps `L` that generate a subgroup and
 split it into three Hamilton cycles: 11 layers or more of 29 elements or more, or 5 layers or more
-of 65 elements or more. See the head of the file. -/
+of 65 elements or more. The steps `L` are in different classes modulo `a`, or in few. See the head
+of the file. -/
 theorem isHamiltonDecomposableInto_of_short_layers_group {A : Type u} [AddCommGroup A] [Finite A]
     {a : A} {L : Set A} {H : AddSubgroup A} (h0 : 0 ∉ L) (neg : ∀ x ∈ L, -x ∈ L)
     (hH : AddSubgroup.closure L = H) (hg : AddSubgroup.closure (insert a L) = ⊤)
@@ -653,7 +652,11 @@ theorem isHamiltonDecomposableInto_of_short_layers_group {A : Type u} [AddCommGr
           (16 ≤ (AddSubgroup.zmultiples a).index ∧ 13 ≤ H.index ∨ 65 ≤ Nat.card H) ∧
             ∃ x, x + x ∈ L)
     (out : ∀ x ∈ L, x ∉ AddSubgroup.zmultiples a)
-    (apart : ∀ x ∈ L, ∀ y ∈ L, x ≠ y → x - y ∉ AddSubgroup.zmultiples a)
+    (kind : (∀ x ∈ L, ∀ y ∈ L, x ≠ y → x - y ∉ AddSubgroup.zmultiples a) ∨
+      ∃ D, FewClasses a H L D ∧ 3 * D.card ≤ (AddSubgroup.zmultiples a).index ∧
+        (Odd (AddSubgroup.zmultiples a).index ∧ Odd H.index ∨
+          Even (AddSubgroup.zmultiples a).index ∧ 65 ≤ Nat.card H ∨
+            5 * D.card ≤ (AddSubgroup.zmultiples a).index))
     (three : PaperLib.SimpleGraph.IsHamiltonDecomposableInto
       (circulantGraph {t : H | (t : A) ∈ L}) 3) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (insert a L)) 4 := by
@@ -670,33 +673,63 @@ theorem isHamiltonDecomposableInto_of_short_layers_group {A : Type u} [AddCommGr
   have low : ∀ {x : H}, x ∈ AddSubgroup.zmultiples s → (x : A) ∈ AddSubgroup.zmultiples a := by
     rintro _ ⟨k, rfl⟩
     exact zsmul_mem hs k
-  have far : ∀ r v x y, (C r).Adj v x → (C r).Adj v y → x ≠ y →
-      v - x ∉ AddSubgroup.zmultiples s ∧ v - y ∉ AddSubgroup.zmultiples s ∧
-        x - y ∉ AddSubgroup.zmultiples s := fun r v x y hx hy ne => by
-    refine ⟨fun h => out _ (neg _ (adj hx)) ?_, fun h => out _ (neg _ (adj hy)) ?_, fun h =>
-      apart _ (adj hx) _ (adj hy) (fun k => ne ?_) ?_⟩
-    · simpa using low h
-    · simpa using low h
-    · simpa using k
-    · simpa using low h
+  -- two paths, and two beside an edge
+  obtain ⟨paths, near⟩ : PathsFrom C s ∧
+      ((Even (AddSubgroup.zmultiples a).index → Fintype.card H < 65) →
+        ¬ (Odd (AddSubgroup.zmultiples a).index ∧ Odd H.index) →
+          16 ≤ (AddSubgroup.zmultiples a).index → PathsBeside C s) := by
+    have n14 : 14 ≤ (AddSubgroup.zmultiples a).index := by omega
+    rcases kind with apart | ⟨D, F, d3, d5⟩
+    · have far : Spread C s := fun r v x y hx hy ne => by
+        refine ⟨fun h => out _ (neg _ (adj hx)) ?_, fun h => out _ (neg _ (adj hy)) ?_, fun h =>
+          apart _ (adj hx) _ (adj hy) (fun k => ne ?_) ?_⟩
+        · simpa using low h
+        · simpa using low h
+        · simpa using k
+        · simpa using low h
+      have deg : ∀ r v, ((C r).neighborSet v).encard = 2 := fun r =>
+        (PaperLib.SimpleGraph.isHamiltonianCycleSubgraph_iff_isKFactor_two_and_connected.1
+          (h1 r)).2.2.1.2
+      exact ⟨far.pathsFrom deg (by omega), fun _ _ n16 => far.pathsBeside deg (by omega)⟩
+    · have top : AddSubgroup.zmultiples a ⊔ H = ⊤ := by
+        rw [← hH, AddSubgroup.zmultiples_eq_closure, ← AddSubgroup.closure_union,
+          Set.singleton_union, hg]
+      obtain ⟨D', le, F'⟩ := F.few hs (fun x => mem_zmultiples_of_index top hs index)
+        fun r t t' => adj (r := r)
+      refine ⟨F'.pathsFrom h1 (by omega) (by omega), fun h k _ =>
+        F'.pathsBeside h1 ?_ (by omega)⟩
+      rcases d5 with d5 | ⟨even, d5⟩ | d5
+      · exact absurd d5 k
+      · have := h even
+        rw [Nat.card_eq_fintype_card] at d5
+        omega
+      · omega
   have size' : 29 ≤ Fintype.card H := by rwa [← Nat.card_eq_fintype_card]
   have free := exists_adj_same (s := s) h0 hH (by omega) h3
   rw [index, hm, odd_even_succ.1] at free
+  rw [hm, odd_even_succ.1] at near
   rw [hm, odd_even_succ.1, odd_even_succ.2] at gaps
   rw [Nat.card_eq_fintype_card] at gaps
   by_cases long : 65 ≤ Fintype.card H
-  · refine isHamiltonDecomposableInto_of_five_layers h1 h2 index long ?_ far ?_
+  · refine isHamiltonDecomposableInto_of_five_layers h1 h2 index long ?_ paths (fun oddm => ?_) ?_
     · rcases gaps with ⟨a1, a2, a3, a4, -⟩ | ⟨a1, a2, a3, a4, -⟩ | ⟨a1, a2, a3, a4, -⟩
       · exact Or.inl ⟨a1, a2, a3, by omega⟩
       · exact Or.inr (Or.inr ⟨a1, a2, a3, by omega⟩)
       · exact Or.inr (Or.inl ⟨a1, a2, a3, by omega⟩)
+    · rcases gaps with ⟨-, a2, -⟩ | ⟨a1, -, a3, -⟩ | ⟨-, a2, -⟩
+      · exact absurd oddm (Nat.not_odd_iff_even.2 a2)
+      · exact near (fun h => absurd a1 (Nat.not_odd_iff_even.2 h))
+          (fun h => Nat.not_odd_iff_even.2 h.2 oddm) (by omega)
+      · exact absurd oddm (Nat.not_odd_iff_even.2 a2)
     · rcases gaps with ⟨a1, a2, -⟩ | ⟨a1, -⟩ | ⟨-, a2, -, -, -, a5⟩
       exacts [Or.inl ⟨a1, a2⟩, Or.inr (free (Or.inl a1)), Or.inr (free (Or.inr ⟨a2, a5⟩))]
   rcases gaps with ⟨a1, a2, a3, a4, a6⟩ | ⟨a1, a2, a3, a4, a6⟩ | ⟨a1, a2, a3, a4, a6, a5⟩
-  · exact isHamiltonDecomposableInto_of_short_layers h1 h2 index a1 a3 a2 (by omega) size' far
+  · exact isHamiltonDecomposableInto_of_short_layers h1 h2 index a1 a3 a2 (by omega) size' paths
   · exact isHamiltonDecomposableInto_of_short_layers_even h1 h2 index size'
-      (Or.inl ⟨a1, a2, a3, by omega⟩) far (free (Or.inl a1))
+      (Or.inl ⟨a1, a2, a3, by omega⟩) (near (fun _ => by omega)
+        (fun h => Nat.not_odd_iff_even.2 h.2 a2) (by omega)) (free (Or.inl a1))
   · exact isHamiltonDecomposableInto_of_short_layers_even h1 h2 index size'
-      (Or.inr ⟨a1, a2, by omega, by omega⟩) far (free (Or.inr ⟨a2, a5⟩))
+      (Or.inr ⟨a1, a2, by omega, by omega⟩) (near (fun _ => by omega)
+        (fun h => Nat.not_odd_iff_even.2 a1 h.1) (by omega)) (free (Or.inr ⟨a2, a5⟩))
 
 end LayerStages

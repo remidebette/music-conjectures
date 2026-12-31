@@ -90,19 +90,23 @@ cycles can join, and layers too short for one cycle to join them all: the three 
 joins the others. This is `RoundsThenZigzag.lean`. Example: the steps 37, 111, 148 and 76 on
 16 872 notes.
 
-**`EightSteps.isHamiltonDecomposableInto_of_shortLayers`** is for a step that shares no class, with
-14 classes or a few more, however short the layers are for so many tours: 5 layers or 6 are enough
-if they have 65 elements or more, and 11 to 13 if they have 29 or more (`EightSteps.ShortLayers`).
-This is `ShortLayers.lean` and `TwoZigzags.lean`. Example: the steps 33, 5, 10 and 15 on 495 notes,
-with 33 classes, and 5 for the subgroup of the others.
+**`EightSteps.isHamiltonDecomposableInto_of_shortLayers`** is for a step with 14 classes or a few
+more, however short the layers are for so many tours: 5 layers or 6 are enough if they have 65
+elements or more, and 11 to 13 if they have 29 or more (`EightSteps.ShortLayers`). No other step is
+a multiple of this one. The others may share classes, if the step has classes enough: 25 always are
+(`EightSteps.ManyForShared`). This is `FreshPath.lean`, `ShortLayers.lean` and `TwoZigzags.lean`.
+Examples: the steps 33, 5, 10 and 15 on 495 notes, with 33 classes, and 5 for the subgroup of the
+others; and the steps 22, 20, 90 and 5 on 330 notes, where 20 + 90 is a multiple of 22.
 
-**`EightSteps.isHamiltonDecomposableInto_of_shortLayersWrap`** is the same for a step with 16
-classes or more when it is the only one with an even number of them, if one of the others generates
-alone the subgroup of the others, and the two last together do (`EightSteps.ShortLayersWrap`). Only
-these two must be in different classes. This is `ShortLayersWrap.lean`. Example: the steps 46, 27,
-81 and 135 on 4 968 notes. If each of the three others generates alone their subgroup, they may all
-be in one class (`EightSteps.isHamiltonDecomposableInto_of_three_fill`). Example: the steps 52, 51,
-2703 and 5355 on 10 608 notes.
+**`EightSteps.isHamiltonDecomposableInto_of_filledShortLayers`** is the same for a step with 15
+classes or more, or 21 or more if the others leave an even number, when one of the others, `b`,
+generates alone the subgroup of the others, and the two last together do
+(`EightSteps.FilledShortLayers`). None of the six need be twice a note. Only the two last must be in
+different classes, or the step has classes enough. This is `ShortLayersWrap.lean`. Examples: the
+steps 46, 27, 81 and 135 on 4 968 notes, and the steps 40, 51, 629 and 731 on 2 040 notes, where 51
++ 629 and 731 - 51 are multiples of 40. If each of the three others generates alone their subgroup,
+they may all be in one class (`EightSteps.isHamiltonDecomposableInto_of_three_fill`). Example: the
+steps 52, 51, 2703 and 5355 on 10 608 notes.
 
 **`EightSteps.isHamiltonDecomposableInto_of_leafTour`** is for a step with an even number `n` of
 classes, when the others leave 3 classes, or a larger odd number, and generate `11 n` elements or
@@ -555,70 +559,190 @@ def ShortLayers [DecidableEq A] (S : Finset A) (y : A) : Prop :=
     Odd n ∧ Even M ∧ 21 ≤ n ∧ 6 ≤ M ∧ (12 ≤ M ∨ 65 ≤ h) ∨
       Even n ∧ Odd M ∧ 14 ≤ n ∧ 5 ≤ M ∧ (16 ≤ n ∧ 13 ≤ M ∨ 65 ≤ h) ∧ ∃ x, x + x ∈ S \ {y, -y})
 
-/-- **Eight neighbours on a note clock, a step with short layers**: this gives the four cycles, or
-the step shares a class. -/
+/-- `y` **has classes enough for steps that share them**: three times as many as the other steps
+are in, and five times as many unless `easy` holds. The six other steps are in 5 classes at most as
+soon as two of them share one, and in 4 at most if twice each of them is no multiple of `y`. -/
+def ManyForShared (S : Finset A) (y : A) (easy : Prop) : Prop :=
+  ∃ d, (d = 5 ∨ d = 4 ∧ ∀ x ∈ S, x ≠ y → x ≠ -y → x + x ∉ AddSubgroup.zmultiples y) ∧
+    3 * d ≤ (AddSubgroup.zmultiples y).index ∧
+      (easy ∨ 5 * d ≤ (AddSubgroup.zmultiples y).index)
+
+/-- The classes of the six other steps, when two of them share one and none is a multiple of `y`. -/
+theorem SharesClass.exists_fewClasses [DecidableEq A] {S : Finset A} {y : A}
+    (h : SharesClass S y) (six : (S \ {y, -y}).card = 6) (neg : ∀ x ∈ S, -x ∈ S)
+    (own : ∀ x ∈ S, x + x ≠ 0)
+    (out : ∀ x ∈ S, x ≠ y → x ≠ -y → x ∉ AddSubgroup.zmultiples y) {H : AddSubgroup A}
+    (hH : ∀ x ∈ S \ {y, -y}, x ∈ H) :
+    ∃ D, LayerStages.FewClasses y H ((S \ {y, -y} : Finset A) : Set A) D ∧
+      (D.card = 4 ∨ D.card = 5 ∧ ∃ x ∈ S, x ≠ y ∧ x ≠ -y ∧ x + x ∈ AddSubgroup.zmultiples y) := by
+  have mem : ∀ x, x ∈ S \ {y, -y} ↔ x ∈ S ∧ x ≠ y ∧ x ≠ -y := fun x => by simp
+  have negL : ∀ x ∈ S \ {y, -y}, -x ∈ S \ {y, -y} := fun x hx => by
+    obtain ⟨h1, h2, h3⟩ := (mem x).1 hx
+    exact (mem _).2 ⟨neg x h1, fun e => h3 (neg_eq_iff_eq_neg.1 e), fun e => h2 (neg_inj.1 e)⟩
+  have out' : ∀ x ∈ ((S \ {y, -y} : Finset A) : Set A), x ∉ AddSubgroup.zmultiples y :=
+    fun x hx => by
+      obtain ⟨h1, h2, h3⟩ := (mem x).1 hx
+      exact out x h1 h2 h3
+  obtain ⟨x, h1, h2, h3, h4⟩ := h
+  have hx := (mem x).2 ⟨h1, h2, h3⟩
+  have ne : -x ≠ x := fun e => own x h1 (neg_eq_iff_add_eq_zero.1 e)
+  rcases h4 with h4 | h4 | ⟨x', g1, g2, g3, n1, n2, h4⟩
+  · exact absurd h4 (out x h1 h2 h3)
+  · refine ⟨(S \ {y, -y}).erase x, ⟨fun d hd => hH d (Finset.mem_of_mem_erase hd), out',
+      fun t ht => ?_⟩, Or.inr ⟨by rw [Finset.card_erase_of_mem hx, six], x, h1, h2, h3, h4⟩⟩
+    by_cases e : t = x
+    · exact ⟨-x, Finset.mem_erase.2 ⟨ne, negL x hx⟩, by rwa [e, sub_neg_eq_add]⟩
+    · exact ⟨t, Finset.mem_erase.2 ⟨e, ht⟩, by rw [sub_self]; exact zero_mem _⟩
+  · have hx' := (mem x').2 ⟨g1, g2, g3⟩
+    refine ⟨((S \ {y, -y}).erase x).erase (-x), ⟨fun d hd =>
+      hH d (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hd)), out', fun t ht => ?_⟩,
+      Or.inl (by rw [Finset.card_erase_of_mem (Finset.mem_erase.2 ⟨ne, negL x hx⟩),
+        Finset.card_erase_of_mem hx, six])⟩
+    by_cases e : t = x
+    · exact ⟨x', Finset.mem_erase.2 ⟨n2, Finset.mem_erase.2 ⟨n1, hx'⟩⟩, by rwa [e]⟩
+    by_cases e' : t = -x
+    · refine ⟨-x', Finset.mem_erase.2 ⟨fun k => n1 (neg_inj.1 k), Finset.mem_erase.2
+        ⟨fun k => n2 (neg_eq_iff_eq_neg.1 k), negL x' hx'⟩⟩, ?_⟩
+      rw [e', ← neg_mem_iff]
+      simpa [add_comm, sub_eq_add_neg] using h4
+    · exact ⟨t, Finset.mem_erase.2 ⟨e', Finset.mem_erase.2 ⟨e, ht⟩⟩, by
+        rw [sub_self]; exact zero_mem _⟩
+
+/-- The same, with the bound on the number of classes. -/
+theorem ManyForShared.exists_fewClasses [DecidableEq A] {S : Finset A} {y : A} {easy : Prop}
+    (many : ManyForShared S y easy) (h : SharesClass S y) (six : (S \ {y, -y}).card = 6)
+    (neg : ∀ x ∈ S, -x ∈ S) (own : ∀ x ∈ S, x + x ≠ 0)
+    (out : ∀ x ∈ S, x ≠ y → x ≠ -y → x ∉ AddSubgroup.zmultiples y) {H : AddSubgroup A}
+    (hH : ∀ x ∈ S \ {y, -y}, x ∈ H) :
+    ∃ D, LayerStages.FewClasses y H ((S \ {y, -y} : Finset A) : Set A) D ∧
+      3 * D.card ≤ (AddSubgroup.zmultiples y).index ∧
+        (easy ∨ 5 * D.card ≤ (AddSubgroup.zmultiples y).index) := by
+  obtain ⟨d, hd, d3, d5⟩ := many
+  obtain ⟨D, F, hD⟩ := h.exists_fewClasses six neg own out hH
+  have le : D.card ≤ d := by
+    rcases hd with rfl | ⟨rfl, no⟩ <;> rcases hD with e | ⟨e, x, h1, h2, h3, h4⟩
+    exacts [by omega, by omega, by omega, absurd h4 (no x h1 h2 h3)]
+  exact ⟨D, F, by omega, d5.imp_right fun h => by omega⟩
+
+/-- **Eight neighbours on a note clock, a step with short layers.** This gives the four cycles if no
+other step is a multiple of `y`. The other steps may share classes modulo `y`, if there are enough
+of these (`ManyForShared`): 15 or 25 are always enough, and 12 or 20 if twice each step is no
+multiple of `y`. The smaller number is for the cases where `y` and the subgroup of the others both
+have an odd number of classes, or `y` has an even number of them and the subgroup has 65 elements
+or more. -/
 theorem isHamiltonDecomposableInto_of_shortLayers [Finite A] [IsAddCyclic A] [DecidableEq A]
     {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
-    (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S) (short : ShortLayers S y) :
-    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 ∨ SharesClass S y := by
-  refine or_iff_not_imp_right.2 fun h => ?_
+    (gen : AddSubgroup.closure (S : Set A) = ⊤) {y : A} (hy : y ∈ S) (short : ShortLayers S y)
+    (out : ∀ x ∈ S, x ≠ y → x ≠ -y → x ∉ AddSubgroup.zmultiples y)
+    (many : SharesClass S y → ManyForShared S y (Odd (AddSubgroup.zmultiples y).index ∧
+        Odd (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)).index ∨
+      Even (AddSubgroup.zmultiples y).index ∧
+        65 ≤ Nat.card (AddSubgroup.closure ((S \ {y, -y} : Finset A) : Set A)))) :
+    IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
+  have own := add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg
   obtain ⟨size, gaps⟩ := short
-  obtain ⟨-, zeroL, negL, cycles⟩ := rest eight zero neg hy fun h =>
-    add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg y hy (eq_neg_iff_add_eq_zero.1 h)
+  obtain ⟨six, zeroL, negL, cycles⟩ := rest eight zero neg hy fun h =>
+    own y hy (eq_neg_iff_add_eq_zero.1 h)
   have mem : ∀ x, x ∈ S \ {y, -y} ↔ x ∈ S ∧ x ≠ y ∧ x ≠ -y := fun x => by simp
   rw [circulantGraph_sdiff_pair zero hy (neg y hy)]
   refine LayerStages.isHamiltonDecomposableInto_of_short_layers_group
     (fun h => zeroL (Finset.mem_coe.1 h)) negL rfl (closure_insert_rest gen y) size gaps
-    (fun x hx h' => ?_) (fun x hx x' hx' e h' => ?_) cycles
+    (fun x hx => ?_) ?_ cycles
   · obtain ⟨h1, h2, h3⟩ := (mem x).1 hx
-    exact h ⟨x, h1, h2, h3, Or.inl h'⟩
-  · obtain ⟨h1, h2, h3⟩ := (mem x).1 hx
+    exact out x h1 h2 h3
+  by_cases h : SharesClass S y
+  · obtain ⟨D, F, d3, d5⟩ := (many h).exists_fewClasses h six neg own out
+      fun x hx => AddSubgroup.subset_closure (Finset.mem_coe.2 hx)
+    exact Or.inr ⟨D, F, d3, or_assoc.1 d5⟩
+  · refine Or.inl fun x hx x' hx' e h' => ?_
+    obtain ⟨h1, h2, h3⟩ := (mem x).1 hx
     obtain ⟨g1, g2, g3⟩ := (mem x').1 hx'
     by_cases e' : x' = -x
     · exact h ⟨x, h1, h2, h3, Or.inr (Or.inl (by rwa [e', sub_neg_eq_add] at h'))⟩
     · exact h ⟨x, h1, h2, h3, Or.inr (Or.inr ⟨x', g1, g2, g3, Ne.symm e, e', h'⟩)⟩
 
-/-- `y` **has short layers that** `b` **fills alone**: `y` has an even number of classes, 16 or
-more, `b` is another step, and the multiples of `b` are the subgroup that the four steps other than
-`y`, `b` and their opposites generate. This subgroup has 65 elements or more and 5 classes or more,
-or 29 elements or more and 11 classes or more. -/
-def ShortLayersWrap [DecidableEq A] (S : Finset A) (y b : A) : Prop :=
-  b ≠ y ∧ b ≠ -y ∧ Even (AddSubgroup.zmultiples y).index ∧
-    16 ≤ (AddSubgroup.zmultiples y).index ∧
+/-- `y` **has short layers that** `b` **fills alone**: `b` is another step, and its multiples are
+the subgroup that the four steps other than `y`, `b` and their opposites generate. The step `y` has
+21 classes or more, or 15 or more if that subgroup has an odd number of them. The subgroup has 65
+elements or more and 5 classes or more, or 29 elements or more and 11 classes or more. -/
+def FilledShortLayers [DecidableEq A] (S : Finset A) (y b : A) : Prop :=
+  b ≠ y ∧ b ≠ -y ∧ (21 ≤ (AddSubgroup.zmultiples y).index ∨
+    15 ≤ (AddSubgroup.zmultiples y).index ∧ Odd (AddSubgroup.zmultiples b).index) ∧
       AddSubgroup.zmultiples b =
         AddSubgroup.closure (((S \ {y, -y}) \ {b, -b} : Finset A) : Set A) ∧
           (65 ≤ Nat.card (AddSubgroup.zmultiples b) ∧ 5 ≤ (AddSubgroup.zmultiples b).index ∨
             29 ≤ Nat.card (AddSubgroup.zmultiples b) ∧ 11 ≤ (AddSubgroup.zmultiples b).index)
 
-/-- **Eight neighbours on a note clock, a step with short layers that another one fills alone**, and
-the only one with an even number of classes. This gives the four cycles if twice each other step is
-no multiple of `y`, and the two last steps are neither in one class nor in opposite ones. The step
-`b` may be in the class of one of them. -/
-theorem isHamiltonDecomposableInto_of_shortLayersWrap [Finite A] [IsAddCyclic A] [DecidableEq A]
+/-- **Eight neighbours on a note clock, a step with short layers that another one fills alone.**
+This gives the four cycles if twice `b` is no multiple of `y`, and one of these holds. Twice each
+other step is no multiple of `y` either, and the two last steps are neither in one class nor in
+opposite ones; the step `b` may be in the class of one of them. Or no other step is a multiple of
+`y`, and `y` has classes enough (`ManyForShared`). -/
+theorem isHamiltonDecomposableInto_of_filledShortLayers [Finite A] [IsAddCyclic A] [DecidableEq A]
     {S : Finset A} (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
     (gen : AddSubgroup.closure (S : Set A) = ⊤) {y b : A} (hy : y ∈ S) (hb : b ∈ S)
-    (short : ShortLayersWrap S y b)
-    (twice : ∀ x ∈ S, x ≠ y → x ≠ -y → x + x ∉ AddSubgroup.zmultiples y)
-    (apart : ∀ x ∈ (S \ {y, -y}) \ {b, -b}, ∀ x' ∈ (S \ {y, -y}) \ {b, -b}, x' ≠ x → x' ≠ -x →
-      x - x' ∉ AddSubgroup.zmultiples y) :
+    (short : FilledShortLayers S y b)
+    (twice_b : b + b ∉ AddSubgroup.zmultiples y)
+    (kind : (∀ x ∈ S, x ≠ y → x ≠ -y → x + x ∉ AddSubgroup.zmultiples y) ∧
+        (∀ x ∈ (S \ {y, -y}) \ {b, -b}, ∀ x' ∈ (S \ {y, -y}) \ {b, -b}, x' ≠ x → x' ≠ -x →
+          x - x' ∉ AddSubgroup.zmultiples y) ∨
+      (∀ x ∈ S, x ≠ y → x ≠ -y → x ∉ AddSubgroup.zmultiples y) ∧
+        ManyForShared S y (Odd (AddSubgroup.zmultiples y).index ∧
+          Odd (AddSubgroup.zmultiples b).index)) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
-  obtain ⟨ne, ne', even, n16, eq, size⟩ := short
+  obtain ⟨ne, ne', many, eq, size⟩ := short
   have own := add_self_ne_zero_of_cyclic (by rw [eight]; decide) zero neg
   obtain ⟨card, zeroL, negL, graph⟩ := rest_two eight zero neg own hy hb ne ne'
   rw [graph]
   set L := (S \ {y, -y}) \ {b, -b} with hL
   have genL : AddSubgroup.closure (insert y (insert b (L : Set A))) = ⊤ :=
     closure_insert_two gen y b
-  have odd : Odd (AddSubgroup.zmultiples b).index :=
-    (odd_or_odd_index genL eq).resolve_left (Nat.not_odd_iff_even.2 even)
+  obtain ⟨C, hC⟩ := isHamiltonDecomposableInto_iff.1
+    (isHamiltonDecomposableInto_closure two_ne_zero (by omega) card zeroL negL)
+  refine LayerStages.isHamiltonDecomposableInto_of_filled_short_layers_group
+    (fun h => zeroL (Finset.mem_coe.1 h)) rfl eq ⟨by simp [hL], by simp [hL]⟩ genL
+    (eq ▸ odd_or_odd_index genL eq) (eq ▸ many) (eq ▸ size) twice_b hC ?_
+  have inS : ∀ x ∈ L, x ∈ S ∧ x ≠ y ∧ x ≠ -y := fun x hx => by
+    simp only [hL, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or] at hx
+    exact hx.1
+  -- without a shared class, the second kind is the first one
+  have kind : (∀ x ∈ S, x ≠ y → x ≠ -y → x + x ∉ AddSubgroup.zmultiples y) ∧
+      (∀ x ∈ L, ∀ x' ∈ L, x' ≠ x → x' ≠ -x → x - x' ∉ AddSubgroup.zmultiples y) ∨
+      SharesClass S y ∧ (∀ x ∈ S, x ≠ y → x ≠ -y → x ∉ AddSubgroup.zmultiples y) ∧
+        ManyForShared S y (Odd (AddSubgroup.zmultiples y).index ∧
+          Odd (AddSubgroup.zmultiples b).index) := by
+    rcases kind with h | h
+    · exact Or.inl h
+    by_cases shares : SharesClass S y
+    · exact Or.inr ⟨shares, h⟩
+    refine Or.inl ⟨fun x h1 h2 h3 h4 => shares ⟨x, h1, h2, h3, Or.inr (Or.inl h4)⟩,
+      fun x hx x' hx' n1 n2 h4 => ?_⟩
+    obtain ⟨h1, h2, h3⟩ := inS x hx
+    obtain ⟨g1, g2, g3⟩ := inS x' hx'
+    exact shares ⟨x, h1, h2, h3, Or.inr (Or.inr ⟨x', g1, g2, g3, n1, n2, h4⟩)⟩
+  rcases kind with ⟨twice, apart⟩ | ⟨shares, out, enough⟩
+  swap
+  · have six := (rest eight zero neg hy fun h => own y hy (eq_neg_iff_add_eq_zero.1 h)).1
+    have bH : b ∈ AddSubgroup.closure (L : Set A) := eq ▸ AddSubgroup.mem_zmultiples b
+    have split : ∀ x ∈ S \ {y, -y}, x = b ∨ x = -b ∨ x ∈ L := fun x hx => by
+      simp only [hL, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or] at hx ⊢
+      tauto
+    obtain ⟨D, F, d3, d5⟩ := enough.exists_fewClasses shares six neg own out
+      (H := AddSubgroup.closure (L : Set A)) fun x hx => by
+        rcases split x hx with rfl | rfl | h
+        exacts [bH, neg_mem bH, AddSubgroup.subset_closure (Finset.mem_coe.2 h)]
+    have sub : ∀ x ∈ insert b (insert (-b) (L : Set A)), x ∈ S \ {y, -y} := by
+      have : ∀ x, x ∈ S \ {y, -y} ↔ x ∈ S ∧ x ≠ y ∧ x ≠ -y := fun x => by simp
+      rintro x (rfl | rfl | h)
+      · exact (this _).2 ⟨hb, ne, ne'⟩
+      · exact (this _).2 ⟨neg b hb, fun e => ne' (neg_eq_iff_eq_neg.1 e), fun e => ne (neg_inj.1 e)⟩
+      · exact (this _).2 (inS x h)
+    exact Or.inr ⟨negL, D, ⟨F.mem, fun x hx => F.out x (Finset.mem_coe.2 (sub x hx)),
+      fun x hx => F.cover x (Finset.mem_coe.2 (sub x hx))⟩, d3, eq ▸ d5⟩
+  refine Or.inl fun r v x x' hx hx' e => ?_
   have twice' : ∀ x ∈ L, x + x ∉ AddSubgroup.zmultiples y := fun x hx => by
     simp only [hL, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or] at hx
     exact twice x hx.1.1 hx.1.2.1 hx.1.2.2
-  obtain ⟨C, hC⟩ := isHamiltonDecomposableInto_iff.1
-    (isHamiltonDecomposableInto_closure two_ne_zero (by omega) card zeroL negL)
-  refine LayerStages.isHamiltonDecomposableInto_of_short_layers_wrap_group
-    (fun h => zeroL (Finset.mem_coe.1 h)) rfl eq ⟨by simp [hL], by simp [hL]⟩ genL even n16
-    (eq ▸ odd) (eq ▸ size) (twice b hb ne ne') hC fun r v x x' hx hx' e => ?_
   have adj : ∀ {t}, (C r).Adj v t → ((v - t : AddSubgroup.closure (L : Set A)) : A) ∈ L :=
     fun {t} h => by
       have := ((isHamiltonDecomposition_iff.1 hC).1 r).le h
@@ -640,10 +764,11 @@ theorem isHamiltonDecomposableInto_of_shortLayersWrap [Finite A] [IsAddCyclic A]
     exact twice' _ h2 h
   · exact apart _ h2 _ h1 (fun k' => e (sub_right_injective (Subtype.ext k'))) k h
 
-/-- **Eight neighbours on a note clock, three steps with the same multiples.** The step `a` has an
-even number of classes, 16 or more; each of the three others generates alone the same subgroup, with
-65 elements or more and 5 classes or more, or 29 elements or more and 11 classes or more; and twice
-each of them is no multiple of `a`. Two of them, or all, may be in one class modulo `a`. -/
+/-- **Eight neighbours on a note clock, three steps with the same multiples.** The step `a` has 21
+classes or more, or 15 or more if the others have an odd number of them; each of the three others
+generates alone the same subgroup, with 65 elements or more and 5 classes or more, or 29 elements or
+more and 11 classes or more; and twice each of them is no multiple of `a`. Two of them, or all, may
+be in one class modulo `a`. -/
 theorem isHamiltonDecomposableInto_of_three_fill [Finite A] [IsAddCyclic A] [DecidableEq A]
     {S : Finset A} (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) {a b c d : A} (ha : a ∈ S)
     (hb : b ∈ S) (hc : c ∈ S) (hd : d ∈ S) (ab : Steps a b) (cd : Steps c d) (ac : Steps a c)
@@ -651,7 +776,8 @@ theorem isHamiltonDecomposableInto_of_three_fill [Finite A] [IsAddCyclic A] [Dec
     (gen : AddSubgroup.closure {a, b, c, d} = ⊤)
     (hbc : AddSubgroup.zmultiples c = AddSubgroup.zmultiples b)
     (hbd : AddSubgroup.zmultiples d = AddSubgroup.zmultiples b)
-    (even : Even (AddSubgroup.zmultiples a).index) (n16 : 16 ≤ (AddSubgroup.zmultiples a).index)
+    (many : 21 ≤ (AddSubgroup.zmultiples a).index ∨
+      15 ≤ (AddSubgroup.zmultiples a).index ∧ Odd (AddSubgroup.zmultiples b).index)
     (size : 65 ≤ Nat.card (AddSubgroup.zmultiples b) ∧ 5 ≤ (AddSubgroup.zmultiples b).index ∨
       29 ≤ Nat.card (AddSubgroup.zmultiples b) ∧ 11 ≤ (AddSubgroup.zmultiples b).index)
     (b2 : b + b ∉ AddSubgroup.zmultiples a) (c2 : c + c ∉ AddSubgroup.zmultiples a)
@@ -667,7 +793,7 @@ theorem isHamiltonDecomposableInto_of_three_fill [Finite A] [IsAddCyclic A] [Dec
     · rw [AddSubgroup.closure_le, Set.insert_subset_iff, Set.singleton_subset_iff]
       exact ⟨hbc ▸ AddSubgroup.mem_zmultiples c, hbd ▸ AddSubgroup.mem_zmultiples d⟩
   exact LayerStages.isHamiltonDecomposableInto_of_three_fill rfl hbc hbd (n bc) (n bd) (n cd) gen
-    even n16 ((odd_or_odd_index gen eq).resolve_left (Nat.not_odd_iff_even.2 even)) size b2 c2 d2
+    (odd_or_odd_index gen eq) many size b2 c2 d2
 
 /-- **Eight neighbours on a note clock, an even number of tours and an odd number of layers**, 3 or
 more. The six steps other than `y` and `-y` are no multiples of `y`, one of them is twice an

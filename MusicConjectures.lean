@@ -419,6 +419,7 @@ public import MusicConjectures.Paths.ZigzagTours
 public import MusicConjectures.Paths.AroundLayers
 public import MusicConjectures.Paths.FillingStep
 public import MusicConjectures.Paths.RoundsThenZigzag
+public import MusicConjectures.Paths.FreshPath
 public import MusicConjectures.Paths.ShortLayers
 public import MusicConjectures.Paths.TwoZigzags
 public import MusicConjectures.Paths.ShortLayersWrap
