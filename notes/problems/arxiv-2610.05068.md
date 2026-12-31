@@ -18,7 +18,7 @@ graphs of any size. On any number of notes they link all rows of
 steps 1 and 3, 1 and 4, 2 and 3, and 3 and 4 (proved), on any even number of notes those of two steps that add up to half the octave (proved), on any
 multiple of three those of any step with a third of the octave (proved), and
 on at most 33 notes those of any two steps (proved). On any even number of notes they link all rows of two odd steps
-(no common divisor with the number of notes, four different neighbours), by a proof on paper that is not in Lean yet.
+(four different neighbours at each note; proved, `BackbiteTwoOdd.lean`).
 
 ## The question
 
@@ -503,9 +503,8 @@ The same search also closes for every other pair with a step of 1 that was tried
 What is wanted: for any two steps on any number of notes, backbites link all rows. The rows that use one step the
 fewest times are linked (`BackbiteFewestRungs.lean`), so it is enough to bring every row down to them. This section
 splits that into two statements, closing and lowering, proves on paper what we can of them, and says where the proofs stop. **Nothing in
-this section is proved in Lean**, unless a Lean name is given; the open statements are marked OPEN. On paper: with two
-odd steps every row is linked to a closed row and all closed rows are linked, so **all rows are linked**; and for any
-two steps every closed row that has more than the least number of rungs is linked to a row with two rungs fewer. ("Two
+this section is proved in Lean**, unless a Lean name is given; the open statements are marked OPEN. In Lean: with two
+odd steps **all rows are linked** ("All rows are linked, for two odd steps"). On paper: for any two steps every closed row that has more than the least number of rungs is linked to a row with two rungs fewer. ("Two
 odd steps" is always said of an even number of notes.) For an odd number of notes, or steps of different parity, we
 could not prove the last step, and we found no counterexample.
 
@@ -532,11 +531,11 @@ could not prove the last step, and we found no counterexample.
 
 Two statements, for `d ≥ 1` lines (with `d = 1` all the notes are on one line, and the rungs join notes of that line):
 
-- **(I) Closing.** Every row is linked to a closed row. Proved below when the number of notes is even and both steps are
-  odd ("Every row closes, for two odd steps"); **OPEN** otherwise.
+- **(I) Closing.** Every row is linked to a closed row. Proved in Lean when the number of notes is even and both steps are
+  odd ("All rows are linked, for two odd steps"); **OPEN** otherwise.
 - **(II) Lowering. OPEN.** Every closed row with `L > d` rungs is linked, never above the level `L`, to a closed row
-  with fewer rungs or to a row with `d − 1` rungs. For two odd steps it is not needed any more: "All closed rows are
-  linked, for two odd steps".
+  with fewer rungs or to a row with `d − 1` rungs. For two odd steps it is not needed: "All rows are linked, for two
+  odd steps".
 
 **(I) and (II) together give that all rows are linked.** Proof. By (I) a row is linked to a closed row, and by (II), used
 again and again, to a row with `d − 1` rungs or to a closed row with `L ≤ d`. Such a closed row, opened well, has `d − 1`
@@ -945,7 +944,54 @@ By computation (no script is kept): a program written from this text followed th
 5 to 259 notes that use only `+a` and `+b`, 357 769 backbites, with every row compared to the lists above. Both
 theorems hold for every pair of steps with 7 to 18 notes (1 025 064 openings of closed rows).
 
+### All rows are linked, for two odd steps (proved in Lean)
+
+**Theorem** (`backbiteLinked_of_twoOddSteps`, `Paths/BackbiteTwoOdd.lean`). Let `n` be even, `a` and `b` odd, and let
+every note have four different neighbours. Then backbites link all rows.
+
+If `a`, `b` and `n` have a common divisor there is no row, and the theorem says nothing. The smallest case is 8 notes
+with steps 1 and 3. We did not find the statement in the sources we checked. **Not covered:** an odd number of notes;
+an even number with one even and one odd step; and the pairs with `a = ± b`, `2a = 0` or `2b = 0`.
+
+Use the tiles of "All closed rows are linked, for two odd steps" below: the tile of an even note `x` is the cycle `x`,
+`x + a`, `x + a + b`, `x + b`; every edge is in one tile and every note in two. A closed row is *settled* if it uses
+two opposite edges of each tile.
+
+**First half: every row, closed or not, is linked to a settled closed row** (`Tiles.exists_settled`,
+`Paths/BackbiteTileWalk.lean`). Walk through rows. One end of the row, the *front*, makes the backbites; the other end
+stays. At times one more edge is *pending*: an edge from the front `f`, not in the row, to a note `z` that is the end
+that stays or has both its edges in one tile. Take the edges of the row and the pending one, and count the pairs of a
+note and a tile of it where the note has none or two of these edges. In a tile call `y` the corner at hand, `u` and `v`
+the two next to it, `w` the opposite one.
+
+- *Nothing is pending.* The front has one edge, so it has none in one of its two tiles; there, `y` is the front. If
+  the row uses `u w` and `w v`, let `u` be the one that comes after `w`, seen from the front: add `y u`, and `u w` goes.
+  The tile keeps `y u` and `v w`, and the front is `w`. If not, one of the two is unused, say `v w`: now `y v` is
+  pending. For `v` has no edge in this tile, so it is the end that stays, or has both its edges in its other tile.
+- *`f y` is pending, and `y` has the edges `y u`, `y v` in one tile.* Let `u` be the one before `y`, seen from `f`. Add
+  `f y`; `y u` goes, and the front is `u`. Not both `u w` and `v w` are used, as the row does not go round a tile. If
+  `u w` is, nothing is pending. If `v w` is, `w` comes just after `v`: add `u w`, `v w` goes, the front is `v`, and
+  nothing is pending. If neither is, `u w` is pending.
+- *`f y` is pending, and `y` is the end that stays.* The row is closed. If it is settled, stop. If not, some note `y`
+  has two edges `y u`, `y v` in one tile. Not all four edges of the tile are used, as there are more than four notes;
+  let `v w` be unused. Open the row at `y u`, with `u` in front. If `u w` is used nothing is pending; if not, `u w` is.
+
+Each time only edges of one tile change, no corner of it gets worse, and the corner `y` and one more get better: the
+count falls by 2 (in Lean, that it falls is enough: `Tiles.count_lt`). So the walk stops, and it can only stop at a
+settled closed row. ∎
+
+**Second half: any two settled closed rows are linked** (`TwoOddSteps.linked_of_isRow`, `Paths/BackbiteTileNotes.lean`):
+steps 2 to 4 of "All closed rows are linked, for two odd steps" below. In Lean a settled closed row is a choice of the
+rails or the rungs in each tile, and "alternate" and "free" are read from functions with values 0 and 1 that change
+along the two edges of one tile only (`Tiles.Sides`, `Paths/BackbiteTileSides.lean`; `Paths/BackbiteTileRows.lean`).
+Step 3 has a shorter count there: a set of tiles cut off from the others would have two notes at most in common with
+them (`Tiles.IsRow.exists_gap`, `Paths/BackbiteTileGaps.lean`), and the steps `a + b` and `a − b` from tile to tile
+give three.
+
 ### Every row closes, for two odd steps (paper proof, not in Lean)
+
+*The first half of the section above gives this too, and is shorter; the Lean proof does not use what follows. It is
+kept as another argument, with cells and points in place of tiles.*
 
 **Theorem.** Let `n` be even, `a` and `b` odd with no common divisor of `a`, `b` and `n`, and let every note have
 four different neighbours. Then every row is linked to a closed row.
@@ -1038,7 +1084,10 @@ three branches in (4) and the end of (5) cannot be met on examples: they rest on
 **Where it uses the two colours.** With one odd and one even step, or `n` odd, a note is a cell and a point at once.
 Whether every row closes is then OPEN.
 
-### All closed rows are linked, for two odd steps (paper proof, not in Lean)
+### All closed rows are linked, for two odd steps (steps 2 to 4 in Lean)
+
+*Steps 2 to 4 are in Lean. In place of step 1 the Lean proof has the walk of "All rows are linked, for two odd steps",
+which starts from any row.*
 
 **Theorem.** Let `n` be even, `a` and `b` odd with no common divisor of `a`, `b` and `n`, and let every note have four
 different neighbours. Then any two closed rows are linked.
@@ -1216,13 +1265,13 @@ step `a`, and all openings of that are linked.
 ### What is left, on two routes
 
 **First route: closing and lowering.** (I) when the number of notes is odd or a step is even, and (II) for all steps,
-as stated in "The reduction". For two odd steps nothing is left on paper: "All closed rows are linked, for two odd
-steps" takes the place of (II). For the other steps (II) is even enough without the limit on the level. By computation
+as stated in "The reduction". For two odd steps nothing is left: "All rows are linked, for two odd
+steps" takes the place of both. For the other steps (II) is even enough without the limit on the level. By computation
 (II) holds for every pair of steps with 7 to 18 notes, for 1 017 689 openings of closed rows with more than `d` rungs.
 Theorem 2 gives a row with two rungs fewer, but that row is open, and closing it again can cost rungs.
 
 **Second route: closing without breaking a run. OPEN.** Let `n` be even, `a` and `b` odd, `a` with no common divisor
-with `n`, and let a row contain a piece `S` of rails of the step `a`. All rows are linked for these steps ("All closed
+with `n`, and let a row contain a piece `S` of rails of the step `a`. All rows are linked for these steps ("All
 rows are linked, for two odd steps"), but keeping `S` is a question of its own. *Then backbites that never remove an
 edge of `S` lead to a closed row.* With the lemma above this would give all rows for these steps a second time. It
 asks for more than that all rows are linked. The proof that every row closes does not carry over: an end that touches
@@ -1967,8 +2016,8 @@ repository's history (commit `eca7a25`).
    3a and 4a, a coprime to n, for all n (`BackbiteThirdsAll.lean`; "Thirds" above). For the
    other pairs: "One end fixed" above, and the reduction to two statements in "Two steps: paper proofs towards all rows": every row is linked
    to a closed row, and every closed row above the least number of rungs is linked to a closed row with fewer (on
-   paper, to an open row with two rungs fewer). For two odd steps on an even number of notes all rows are linked, by a
-   paper proof; the two statements are open for the other steps. No plan yet for the other triples of moves.
+   paper, to an open row with two rungs fewer). For two odd steps on an even number of notes all rows are linked
+   (`BackbiteTwoOdd.lean`); the two statements are open for the other steps. No plan yet for the other triples of moves.
 4. **For the site**: a corrected Lean statement of the conjecture, by GitHub issue, on the maintainer's go-ahead
    only.
 

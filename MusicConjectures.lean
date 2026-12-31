@@ -78,6 +78,12 @@ public import MusicConjectures.Regions.WeightedCount
 public import MusicConjectures.Paths.Backbite
 public import MusicConjectures.Paths.BackbiteCrossing
 public import MusicConjectures.Paths.BackbiteNear
+public import MusicConjectures.Paths.BackbiteTileSides
+public import MusicConjectures.Paths.BackbiteTileRows
+public import MusicConjectures.Paths.BackbiteTileGaps
+public import MusicConjectures.Paths.BackbiteTileNotes
+public import MusicConjectures.Paths.BackbiteTileWalk
+public import MusicConjectures.Paths.BackbiteTwoOdd
 public import MusicConjectures.Paths.BundleChain
 public import MusicConjectures.Paths.BundleEven
 public import MusicConjectures.Paths.BundleGrow
