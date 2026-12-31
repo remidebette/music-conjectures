@@ -413,6 +413,24 @@ theorem of_far_true (h : Four S a b c d) (b1 : ix b ≠ 1) (c1 : ix c ≠ 1)
     (fun s => t6.elim ne fun e => absurd s.gcd (ne e.2))
     fun s => t7.elim ne fun e => absurd s.gcd (ne e)
 
+/-- The theorems of `settled`, for `N` notes or more. -/
+theorem of_settled_true (h : Four S a b c d) {N : ℕ} (le : N ≤ Nat.card A) (ab : ix b ≤ ix a)
+    (bc : ix c ≤ ix b) (cd : ix d ≤ ix c)
+    (t : settled N (ix a) (ix b) (ix c) (ix d) = true) : Goal S := by
+  simp only [settled, Bool.or_eq_true] at t
+  obtain ((((((((((t | t) | t) | t) | t) | t) | t) | t) | t) | t) | t) := t
+  · exact h.of_pair_true le ab cd t
+  · exact h.swap'.of_pair_true le (by omega) (by omega) t
+  · exact h.swap''.swap'.of_pair_true le (by omega) (by omega) t
+  · exact h.swap.swap'.of_pair_true le (by omega) (by omega) t
+  · exact h.swap.swap''.swap'.of_pair_true le (by omega) (by omega) t
+  · exact h.last.last.of_pair_true le (by omega) (by omega) t
+  · exact h.of_lone_true le rfl t
+  · exact h.swap.of_lone_true le rfl t
+  · exact h.swap'.swap.of_lone_true le rfl t
+  · exact h.last.of_lone_true le rfl t
+  · exact h.of_rest_true le t
+
 /-- **No step has more than 53 tours**, and the note clock has more than 1 440 notes. -/
 theorem of_few_tours (h : Four S a b c d) (large : 1440 < Nat.card A)
     (d1 : ix d ≠ 1) (ta : ix a ≤ 53) (ab : ix b ≤ ix a)
@@ -443,19 +461,7 @@ theorem of_few_tours (h : Four S a b c d) (large : 1440 < Nat.card A)
     · exact h.of_far_true (by omega) (by omega) t
     · simp only [small, Bool.and_eq_true, Nat.ble_eq] at t
       exact h.last.of_small rfl t.1.1 t.1.2 t.2
-  simp only [settled, Bool.or_eq_true] at t
-  obtain ((((((((((t | t) | t) | t) | t) | t) | t) | t) | t) | t) | t) := t
-  · exact h.of_pair_true le ab cd t
-  · exact h.swap'.of_pair_true le (by omega) (by omega) t
-  · exact h.swap''.swap'.of_pair_true le (by omega) (by omega) t
-  · exact h.swap.swap'.of_pair_true le (by omega) (by omega) t
-  · exact h.swap.swap''.swap'.of_pair_true le (by omega) (by omega) t
-  · exact h.last.last.of_pair_true le (by omega) (by omega) t
-  · exact h.of_lone_true le rfl t
-  · exact h.swap.of_lone_true le rfl t
-  · exact h.swap'.swap.of_lone_true le rfl t
-  · exact h.last.of_lone_true le rfl t
-  · exact h.of_rest_true le t
+  exact h.of_settled_true le ab bc cd t
 
 end Four
 end EightSteps

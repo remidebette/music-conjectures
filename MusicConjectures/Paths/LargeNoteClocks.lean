@@ -41,8 +41,8 @@ The bound comes from the steps 45, 40, 24 and 2 on 1 440 notes: none of the theo
 applies to them. The step 45 has 45 classes, 4 too few for its order, which is 32. The step 2 makes
 two tours only, but the three others reach all notes, so there are no layers to join them in.
 
-On at most 100 notes there is a finite check in `EightNeighboursClocks.lean`. Between the two, most
-choices of steps are in one of the theorems used here, but not all are known to be.
+On at most 100 notes there is a finite check in `EightNeighboursClocks.lean`, and between the two
+there is another in `EightNeighboursCyclic.lean`, which puts the three together.
 
 This is part of the case of eight neighbours of a question of B. Alspach (Research problem 59,
 *Discrete Math.* 50 (1984) p. 115, doi:10.1016/0012-365X(84)90041-4); `EightNeighbours.lean` says
