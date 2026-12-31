@@ -29,6 +29,8 @@ all the rows. The rows must also close: `g a - n b` is a multiple of `s`.
 * `LiftedTours.exists_tour_of_injective`: a map of the group that commutes with `s`, and whose
   classes modulo `s` make one cycle, gives a tour as in `LiftedTours.lean`.
 * `LiftedTours.exists_rows`: the rows and the places, from the steps.
+* `LiftedTours.isHamiltonDecomposableInto_of_ways`: three ways that share the edges give four
+  Hamilton cycles.
 * **`LiftedTours.isHamiltonDecomposableInto_of_doubled_rows`**, and
   `EightSteps.isHamiltonDecomposableInto_of_doubled_rows` for a set of eight steps: four Hamilton
   cycles, if `s` has order 4 or more and 88 classes or more, there are 3 rows or more of 3 places or
@@ -382,6 +384,63 @@ theorem restRow_injective (hq : 3 ≤ q) : Function.Injective (restRow a b c δ 
     split_ifs at e
     exacts [sub_left_injective e, add_right_cancel e]
 
+/-- **Strands that turn.** A way enters each row at places `e n`, which depend on `n` modulo `w`
+only, and `n` changes by the sign of the row from one row to the next. If the sum of the signs is
+prime to `w`, and every place leads to such an entrance, the way meets every class. -/
+theorem one_of_strands [NeZero g] [NeZero q] {w : ℤ} (w0 : 0 < w) (e : ℤ → ZMod q)
+    (per : ∀ n n' : ℤ, n % w = n' % w → e n = e n')
+    (co : IsCoprime (∑ k ∈ Finset.range g, if δ (k : ZMod g) then (-1 : ℤ) else 1) w)
+    {E : A → A → Prop} (eq : Equivalence E) (hE : ∀ x y, cls s x = cls s y → E x y)
+    (step : ∀ (n : ℤ) x y, col x = e n → row y = row x + 1 →
+      col y = e (n + if δ (row x) then -1 else 1) → E x y)
+    (enter : ∀ x, ∃ z n, col z = e n ∧ E x z) : ∀ x y, E x y := by
+  -- from the first row to the row `i`
+  have climb : ∀ (i : ℕ) (n : ℤ) x y, row x = 0 → col x = e n → row y = i →
+      col y = e (n + ∑ k ∈ Finset.range i, if δ (k : ZMod g) then (-1 : ℤ) else 1) → E x y := by
+    intro i
+    induction i with
+    | zero =>
+      intro n x y h1 h2 h3 h4
+      exact hE _ _ (R.sep _ _ (by rw [h1, h3]; simp) (by rw [h2, h4]; simp))
+    | succ i ih =>
+      intro n x y h1 h2 h3 h4
+      obtain ⟨z, hz, hz'⟩ := R.exists_place (i : ZMod g)
+        (e (n + ∑ k ∈ Finset.range i, if δ (k : ZMod g) then (-1 : ℤ) else 1))
+      refine eq.trans (ih n x z h1 h2 hz hz') (step _ z y hz' (by rw [h3, hz]; push_cast; ring) ?_)
+      rw [h4, hz, Finset.sum_range_succ, add_assoc]
+  set D := ∑ k ∈ Finset.range g, if δ (k : ZMod g) then (-1 : ℤ) else 1 with hD
+  have around : ∀ (t : ℕ) (n : ℤ) x y, row x = 0 → col x = e n → row y = 0 →
+      col y = e (n + t * D) → E x y := by
+    intro t
+    induction t with
+    | zero =>
+      intro n x y h1 h2 h3 h4
+      exact hE _ _ (R.sep _ _ (by rw [h1, h3]) (by rw [h2, h4]; simp))
+    | succ t ih =>
+      intro n x y h1 h2 h3 h4
+      obtain ⟨z, hz, hz'⟩ := R.exists_place 0 (e (n + t * D))
+      refine eq.trans (ih n x z h1 h2 hz hz') (climb g _ z y hz hz' (by rw [h3]; simp) ?_)
+      rw [h4, ← hD]; push_cast; ring_nf
+  have first : ∀ (n n' : ℤ) x y, row x = 0 → col x = e n → row y = 0 → col y = e n' → E x y := by
+    intro n n' x y h1 h2 h3 h4
+    obtain ⟨v, z, hvz⟩ := co
+    have h := Int.emod_add_mul_ediv (v * (n' - n)) w
+    refine around ((v * (n' - n)) % w).toNat n x y h1 h2 h3 ?_
+    rw [h4, Int.toNat_of_nonneg (Int.emod_nonneg _ w0.ne')]
+    exact per _ _ (Int.modEq_iff_dvd.2 ⟨-(n' - n) * z - v * (n' - n) / w * D, by
+      linear_combination D * h + (n' - n) * hvz⟩)
+  have base : ∀ x, ∃ z n, row z = 0 ∧ col z = e n ∧ E z x := by
+    intro x
+    obtain ⟨y, n, hy, h⟩ := enter x
+    obtain ⟨z, hz, hz'⟩ := R.exists_place 0 (e (n - ∑ k ∈ Finset.range (row y).val,
+      if δ (k : ZMod g) then (-1 : ℤ) else 1))
+    exact ⟨z, _, hz, hz', eq.trans (climb (row y).val _ z y hz hz' (ZMod.natCast_zmod_val _).symm
+      (by rw [hy, sub_add_cancel])) (eq.symm h)⟩
+  intro x y
+  obtain ⟨z, n, h1, h2, h3⟩ := base x
+  obtain ⟨z', n', h1', h2', h3'⟩ := base y
+  exact eq.trans (eq.symm h3) (eq.trans (first n n' z z' h1 h2 h1' h2') h3')
+
 /-- The third way meets every class if the sum of the signs of the rows is prime to `q - 2`: it
 enters each row at `q - 2` places, and its number among them changes by one in each row. -/
 theorem restRow_one [NeZero g] (hq : 3 ≤ q)
@@ -487,46 +546,6 @@ theorem restRow_one [NeZero g] (hq : 3 ≤ q)
           have := Int.le_of_dvd (by omega) ((cast _ _).1 k)
           omega
         · rw [R.col_a, h, hx, hy]; simp only [e]; rw [l']; push_cast; ring
-  -- from the first row to the row `i`
-  have climb : ∀ (i : ℕ) (n : ℤ) x y, row x = 0 → col x = e n → row y = i →
-      col y = e (n + ∑ k ∈ Finset.range i, if δ (k : ZMod g) then (-1 : ℤ) else 1) → E x y := by
-    intro i
-    induction i with
-    | zero =>
-      intro n x y h1 h2 h3 h4
-      exact hE _ _ (R.sep _ _ (by rw [h1, h3]; simp) (by rw [h2, h4]; simp))
-    | succ i ih =>
-      intro n x y h1 h2 h3 h4
-      obtain ⟨z, hz, hz'⟩ := R.exists_place (i : ZMod g)
-        (e (n + ∑ k ∈ Finset.range i, if δ (k : ZMod g) then (-1 : ℤ) else 1))
-      refine eq.trans (ih n x z h1 h2 hz hz') (step _ z y hz' (by rw [h3, hz]; push_cast; ring) ?_)
-      rw [h4, hz, Finset.sum_range_succ, add_assoc]
-  set D := ∑ k ∈ Finset.range g, if δ (k : ZMod g) then (-1 : ℤ) else 1 with hD
-  have around : ∀ (t : ℕ) (n : ℤ) x y, row x = 0 → col x = e n → row y = 0 →
-      col y = e (n + t * D) → E x y := by
-    intro t
-    induction t with
-    | zero =>
-      intro n x y h1 h2 h3 h4
-      exact hE _ _ (R.sep _ _ (by rw [h1, h3]) (by rw [h2, h4]; simp))
-    | succ t ih =>
-      intro n x y h1 h2 h3 h4
-      obtain ⟨z, hz, hz'⟩ := R.exists_place 0 (e (n + t * D))
-      refine eq.trans (ih n x z h1 h2 hz hz') (climb g _ z y hz hz' (by rw [h3]; simp) ?_)
-      rw [h4, ← hD]; push_cast; ring_nf
-  have first : ∀ (n n' : ℤ) x y, row x = 0 → col x = e n → row y = 0 → col y = e n' → E x y := by
-    intro n n' x y h1 h2 h3 h4
-    obtain ⟨u, v, huv⟩ := co
-    have w : 0 < (q : ℤ) - 2 := by omega
-    have h := Int.emod_add_mul_ediv (u * (n' - n)) ((q : ℤ) - 2)
-    refine around ((u * (n' - n)) % ((q : ℤ) - 2)).toNat n x y h1 h2 h3 ?_
-    rw [h4]
-    simp only [e]
-    rw [Int.toNat_of_nonneg (Int.emod_nonneg _ w.ne')]
-    have k : n' % ((q : ℤ) - 2) = (n + u * (n' - n) % ((q : ℤ) - 2) * D) % ((q : ℤ) - 2) :=
-      Int.modEq_iff_dvd.2 ⟨-(n' - n) * v - u * (n' - n) / ((q : ℤ) - 2) * D, by
-        linear_combination D * h + (n' - n) * huv⟩
-    rw [← k]
   -- every place is on a strand
   have strand : ∀ x, col x ≠ 0 → col x ≠ 1 → ∃ n, col x = e n := by
     intro x h0 h1
@@ -569,17 +588,8 @@ theorem restRow_one [NeZero g] (hq : 3 ≤ q)
           (by rw [c1]; exact n2.symm))⟩
     · obtain ⟨n, hn⟩ := strand x h0 h1
       exact ⟨x, n, hn, eq.refl _⟩
-  have base : ∀ x, ∃ z n, row z = 0 ∧ col z = e n ∧ E z x := by
-    intro x
-    obtain ⟨y, n, hy, h⟩ := enter x
-    obtain ⟨z, hz, hz'⟩ := R.exists_place 0 (e (n - ∑ k ∈ Finset.range (row y).val,
-      if δ (k : ZMod g) then (-1 : ℤ) else 1))
-    exact ⟨z, _, hz, hz', eq.trans (climb (row y).val _ z y hz hz' (ZMod.natCast_zmod_val _).symm
-      (by rw [hy, sub_add_cancel])) (eq.symm h)⟩
-  intro x y
-  obtain ⟨z, n, h1, h2, h3⟩ := base x
-  obtain ⟨z', n', h1', h2', h3'⟩ := base y
-  exact eq.trans (eq.symm h3) (eq.trans (first n n' z z' h1 h2 h1' h2') h3')
+  exact R.one_of_strands (w := (q : ℤ) - 2) (by omega) e (fun n n' k => by simp only [e, k]) co
+    eq hE step enter
 
 end Rows
 
@@ -831,6 +841,85 @@ theorem exists_way (hq : 3 ≤ q) (x : A) {y : A} (hy : y = a ∨ y = b ∨ y = 
 
 end Rows
 
+/-- Signs for `g` rows, `u` of them `-1`. -/
+theorem exists_sum_signs {g u : ℕ} [NeZero g] (hu : u ≤ g) : ∃ δ : ZMod g → Bool,
+    ∑ k ∈ Finset.range g, (if δ (k : ZMod g) then (-1 : ℤ) else 1) = (g : ℤ) - 2 * u := by
+  let δ : ZMod g → Bool := fun r => decide (r.val < u)
+  refine ⟨δ, ?_⟩
+  have e : ∀ k ∈ Finset.range g, (if δ (k : ZMod g) then (-1 : ℤ) else 1) =
+      if k < u then -1 else 1 := fun k hk => by
+    simp only [δ, ZMod.val_natCast_of_lt (Finset.mem_range.1 hk), decide_eq_true_eq]
+  rw [Finset.sum_congr rfl e, ← Finset.sum_range_add_sum_Ico _ hu,
+    Finset.sum_congr rfl (fun k hk => ite_eq_left (Finset.mem_range.1 hk)),
+    Finset.sum_congr (s₁ := Finset.Ico u g) rfl
+      (fun k hk => ite_eq_right (not_lt.2 (Finset.mem_Ico.1 hk).1))]
+  simp only [Finset.sum_const, Finset.card_range, Nat.card_Ico, nsmul_eq_mul]
+  push_cast [hu]; ring
+
+/-- **Three ways that share the edges** of `a`, `b` and `c`. Each way `W r` commutes with `s`, and
+its classes modulo `s` make one cycle. If `s` has order 4 or more and 88 classes or more, the graph
+splits into four Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_of_ways {A : Type*} [AddCommGroup A] [Finite A] {s a b c : A}
+    (four : 4 ≤ addOrderOf s) (index : 88 ≤ (AddSubgroup.zmultiples s).index) (W : Fin 3 → A → A)
+    (inj : ∀ r, Function.Injective (W r)) (add : ∀ r x, W r (x + s) = W r x + s)
+    (one : ∀ r, ∀ R : A → A → Prop, Equivalence R → (∀ x y, cls s x = cls s y → R x y) →
+      (∀ x, R x (W r x)) → ∀ x y, R x y)
+    (ne : ∀ x r r', r ≠ r' → W r x ≠ W r' x) (back : ∀ r r' x, W r' (W r x) ≠ x)
+    (step : ∀ r x, W r x - x ∈ ({a, b, c} : Set A) ∨ x - W r x ∈ ({a, b, c} : Set A))
+    (all : ∀ x y, y ∈ ({a, b, c} : Set A) → ∃ r, x + y = W r x ∨ x = W r (x + y)) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, a, b, c}) 4 := by
+  have tours : ∀ r, ∃ p k, Tour s (addOrderOf s) (AddSubgroup.zmultiples s).index p k ∧
+      ∀ v w, (graph s p).Adj v w ↔ w = W r v ∨ v = W r w :=
+    fun r => exists_tour_of_injective (inj r) (add r) (by omega) (one r)
+  choose p k T G using tours
+  have dis : ∀ r r', r ≠ r' → Disjoint (graph s (p r)) (graph s (p r')) := by
+    intro r r' h
+    rw [disjoint_left]
+    intro v w h1 h2
+    rw [G] at h1 h2
+    rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
+    · exact ne v r r' h (h1.symm.trans h2)
+    · exact back r r' v (by rw [← h1, ← h2])
+    · exact back r' r v (by rw [← h2, ← h1])
+    · exact ne w r r' h (h1.symm.trans h2)
+  have hG : ∀ v w, (circulantGraph {s, a, b, c}).Adj v w ↔
+      (∃ r, (graph s (p r)).Adj v w) ∨ (circulantGraph {s}).Adj v w := by
+    intro v w
+    simp only [G]
+    rw [circulantGraph_adj, circulantGraph_adj]
+    have split : ∀ x, x ∈ ({s, a, b, c} : Set A) ↔ x ∈ ({s} : Set A) ∨ x ∈ ({a, b, c} : Set A) :=
+      fun x => by simp
+    rw [split, split]
+    constructor
+    · rintro ⟨h, (h' | h') | (h' | h')⟩
+      · exact Or.inr ⟨h, Or.inl h'⟩
+      · obtain ⟨r, hr⟩ := all w _ h'
+        rw [add_sub_cancel] at hr
+        exact Or.inl ⟨r, hr.symm⟩
+      · exact Or.inr ⟨h, Or.inr h'⟩
+      · obtain ⟨r, hr⟩ := all v _ h'
+        rw [add_sub_cancel] at hr
+        exact Or.inl ⟨r, hr⟩
+    · rintro (⟨r, h⟩ | ⟨h, h'⟩)
+      · refine ⟨?_, ?_⟩
+        · rintro rfl
+          have h : W r v = v := by rcases h with h | h <;> exact h.symm
+          exact back r r v (by rw [h, h])
+        · rcases h with h | h
+          · rcases step r v with k | k <;> rw [← h] at k
+            exacts [Or.inr (Or.inr k), Or.inl (Or.inr k)]
+          · rcases step r w with k | k <;> rw [← h] at k
+            exacts [Or.inl (Or.inr k), Or.inr (Or.inr k)]
+      · exact ⟨h, h'.imp Or.inl Or.inl⟩
+  have hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = (AddSubgroup.zmultiples s).index := rfl
+  generalize (AddSubgroup.zmultiples s).index = d at *
+  generalize addOrderOf s = m at *
+  rcases (by omega : m = 4 ∨ m = 5 ∨ m = 7 ∨ (m = 6 ∨ 8 ≤ m)) with rfl | rfl | rfl | h
+  · exact isHamiltonDecomposableInto_of_four_bundles hN (by omega) T dis (Or.inl (by omega)) hG
+  · exact isHamiltonDecomposableInto_of_odd_bundles (by decide) (by omega) hN (by omega) T dis hG
+  · exact isHamiltonDecomposableInto_of_odd_bundles (by decide) (by omega) hN (by omega) T dis hG
+  · exact isHamiltonDecomposableInto_of_bundles_many_classes h hN index T dis hG
+
 /-- **Two steps in one class whose rows do not make one circle.** Four steps `s`, `a`, `b`, `c`:
 `s` has order 4 or more and 88 classes or more, and `b - c` is a multiple of `s`. The classes modulo
 `s` make `g` rows of `q` places, joined by the step `a`. With `u` rows of one sign and `g - u` of
@@ -846,79 +935,19 @@ theorem isHamiltonDecomposableInto_of_doubled_rows {A : Type*} [AddCommGroup A] 
     (co : IsCoprime ((g : ℤ) - 2 * u) ((q : ℤ) - 2)) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph {s, a, b, c}) 4 := by
   have : NeZero g := ⟨by omega⟩
-  let δ : ZMod g → Bool := fun r => decide (r.val < u)
-  have sum : ∑ k ∈ Finset.range g, (if δ (k : ZMod g) then (-1 : ℤ) else 1) = (g : ℤ) - 2 * u := by
-    have e : ∀ k ∈ Finset.range g, (if δ (k : ZMod g) then (-1 : ℤ) else 1) =
-        if k < u then -1 else 1 := fun k hk => by
-      simp only [δ, ZMod.val_natCast_of_lt (Finset.mem_range.1 hk), decide_eq_true_eq]
-    rw [Finset.sum_congr rfl e, ← Finset.sum_range_add_sum_Ico _ hu,
-      Finset.sum_congr rfl (fun k hk => ite_eq_left (Finset.mem_range.1 hk)),
-      Finset.sum_congr (s₁ := Finset.Ico u g) rfl
-        (fun k hk => ite_eq_right (not_lt.2 (Finset.mem_Ico.1 hk).1))]
-    simp only [Finset.sum_const, Finset.card_range, Nat.card_Ico, nsmul_eq_mul]
-    push_cast [hu]; ring
+  obtain ⟨δ, sum⟩ := exists_sum_signs hu
   obtain ⟨row, col, R⟩ := exists_rows δ gen bc hg hq (by rwa [sum])
-  have tours : ∀ r, ∃ p k, Tour s (addOrderOf s) (AddSubgroup.zmultiples s).index p k ∧
-      ∀ v w, (graph s p).Adj v w ↔ w = ways a b c δ row col r v ∨ v = ways a b c δ row col r w :=
-    forall_fin_three.2 ⟨
-      exists_tour_of_injective (R.alongRow_injective 0) (R.alongRow_add 0) (by omega)
-        fun _ eq h h' => R.alongRow_one q3 0 eq h h',
-      exists_tour_of_injective (R.swap.alongRow_injective 1) (R.swap.alongRow_add 1) (by omega)
-        fun _ eq h h' => R.swap.alongRow_one q3 1 eq h h',
-      exists_tour_of_injective (R.restRow_injective q3) R.restRow_add (by omega)
-        fun _ eq h h' => R.restRow_one q3 (by rwa [sum]) eq h h'⟩
-  choose p k T G using tours
-  have dis : ∀ r r', r ≠ r' → Disjoint (graph s (p r)) (graph s (p r')) := by
-    intro r r' h
-    rw [disjoint_left]
-    intro v w h1 h2
-    rw [G] at h1 h2
-    rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
-    · exact R.ways_ne (by omega) q3 ne v r r' h (h1.symm.trans h2)
-    · exact R.ways_back g3 q3 r r' v (by rw [← h1, ← h2])
-    · exact R.ways_back g3 q3 r' r v (by rw [← h2, ← h1])
-    · exact R.ways_ne (by omega) q3 ne w r r' h (h1.symm.trans h2)
-  have hG : ∀ v w, (circulantGraph {s, a, b, c}).Adj v w ↔
-      (∃ r, (graph s (p r)).Adj v w) ∨ (circulantGraph {s}).Adj v w := by
-    have one : ∀ r x, ways a b c δ row col r x - x ∈ ({a, b, c} : Set A) ∨
-        x - ways a b c δ row col r x ∈ ({a, b, c} : Set A) := by
-      intro r x
-      rcases R.ways_step q3 r x with h | ⟨-, h | h⟩ <;> rw [h] <;> (try split_ifs) <;> simp
-    intro v w
-    simp only [G]
-    rw [circulantGraph_adj, circulantGraph_adj]
-    have split : ∀ x, x ∈ ({s, a, b, c} : Set A) ↔ x ∈ ({s} : Set A) ∨ x ∈ ({a, b, c} : Set A) :=
-      fun x => by simp
-    rw [split, split]
-    constructor
-    · rintro ⟨h, (h' | h') | (h' | h')⟩
-      · exact Or.inr ⟨h, Or.inl h'⟩
-      · obtain ⟨r, hr⟩ := R.exists_way q3 w h'
-        rw [add_sub_cancel] at hr
-        exact Or.inl ⟨r, hr.symm⟩
-      · exact Or.inr ⟨h, Or.inr h'⟩
-      · obtain ⟨r, hr⟩ := R.exists_way q3 v h'
-        rw [add_sub_cancel] at hr
-        exact Or.inl ⟨r, hr⟩
-    · rintro (⟨r, h⟩ | ⟨h, h'⟩)
-      · refine ⟨?_, ?_⟩
-        · rintro rfl
-          have h : ways a b c δ row col r v = v := by rcases h with h | h <;> exact h.symm
-          exact R.ways_back g3 q3 r r v (by rw [h, h])
-        · rcases h with h | h
-          · rcases one r v with k | k <;> rw [← h] at k
-            exacts [Or.inr (Or.inr k), Or.inl (Or.inr k)]
-          · rcases one r w with k | k <;> rw [← h] at k
-            exacts [Or.inl (Or.inr k), Or.inr (Or.inr k)]
-      · exact ⟨h, h'.imp Or.inl Or.inl⟩
-  have hN : Nat.card (A ⧸ AddSubgroup.zmultiples s) = (AddSubgroup.zmultiples s).index := rfl
-  generalize (AddSubgroup.zmultiples s).index = d at *
-  generalize addOrderOf s = m at *
-  rcases (by omega : m = 4 ∨ m = 5 ∨ m = 7 ∨ (m = 6 ∨ 8 ≤ m)) with rfl | rfl | rfl | h
-  · exact isHamiltonDecomposableInto_of_four_bundles hN (by omega) T dis (Or.inl (by omega)) hG
-  · exact isHamiltonDecomposableInto_of_odd_bundles (by decide) (by omega) hN (by omega) T dis hG
-  · exact isHamiltonDecomposableInto_of_odd_bundles (by decide) (by omega) hN (by omega) T dis hG
-  · exact isHamiltonDecomposableInto_of_bundles_many_classes h hN index T dis hG
+  exact isHamiltonDecomposableInto_of_ways four index (ways a b c δ row col)
+    (forall_fin_three.2 ⟨R.alongRow_injective 0, R.swap.alongRow_injective 1,
+      R.restRow_injective q3⟩)
+    (forall_fin_three.2 ⟨R.alongRow_add 0, R.swap.alongRow_add 1, R.restRow_add⟩)
+    (forall_fin_three.2 ⟨fun _ eq h h' => R.alongRow_one q3 0 eq h h',
+      fun _ eq h h' => R.swap.alongRow_one q3 1 eq h h',
+      fun _ eq h h' => R.restRow_one q3 (by rwa [sum]) eq h h'⟩)
+    (R.ways_ne (by omega) q3 ne) (R.ways_back g3 q3)
+    (fun r x => by
+      rcases R.ways_step q3 r x with h | ⟨-, h | h⟩ <;> rw [h] <;> (try split_ifs) <;> simp)
+    fun x _ hy => R.exists_way q3 x hy
 
 end LiftedTours
 
@@ -926,6 +955,43 @@ namespace EightSteps
 open SimpleGraph ColourSwitch LiftedTours
 
 variable {A : Type*} [AddCommGroup A] {s a b c : A}
+
+/-- If `s`, `a` and `b` generate the group, the multiples of `a` meet the subgroup of `s` and `b`
+once in as many steps as this subgroup has classes. -/
+theorem zsmul_mem_closure_pair_iff [Finite A] (gen : AddSubgroup.closure {s, a, b} = ⊤) (n : ℤ) :
+    n • a ∈ AddSubgroup.closure {s, b} ↔ ((AddSubgroup.closure {s, b}).index : ℤ) ∣ n := by
+  have ord : addOrderOf (QuotientAddGroup.mk a : A ⧸ AddSubgroup.closure {s, b}) =
+      (AddSubgroup.closure {s, b}).index := by
+    refine addOrderOf_eq_card_of_forall_mem_zmultiples fun q => ?_
+    obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective q
+    have hx : x ∈ AddSubgroup.closure {s, a, b} := gen ▸ AddSubgroup.mem_top x
+    rw [Set.insert_comm, Set.insert_eq, AddSubgroup.closure_union, AddSubgroup.mem_sup] at hx
+    obtain ⟨_, hl, y, hy, rfl⟩ := hx
+    obtain ⟨l, rfl⟩ := AddSubgroup.mem_closure_singleton.1 hl
+    exact ⟨l, by simp [(QuotientAddGroup.eq_zero_iff y).2 hy]⟩
+  rw [← ord, addOrderOf_dvd_iff_zsmul_eq_zero, ← QuotientAddGroup.mk_zsmul,
+    QuotientAddGroup.eq_zero_iff]
+
+/-- The multiples of `b` meet those of `s` once in `q` steps, if the class of `b` has order `q`. -/
+theorem zsmul_mem_zmultiples_iff (n : ℤ) :
+    n • b ∈ AddSubgroup.zmultiples s ↔ (addOrderOf (cls s b) : ℤ) ∣ n := by
+  rw [addOrderOf_dvd_iff_zsmul_eq_zero, cls, ← QuotientAddGroup.mk_zsmul,
+    QuotientAddGroup.eq_zero_iff]
+
+/-- The class of `b` modulo `s` has order 3 or more if `2 b` is no multiple of `s`. -/
+theorem three_le_addOrderOf_cls [Finite A] (b2 : b + b ∉ AddSubgroup.zmultiples s) :
+    3 ≤ addOrderOf (cls s b) := by
+  have h1 := (zsmul_mem_zmultiples_iff (s := s) (b := b) 1).not
+  have h2 := (zsmul_mem_zmultiples_iff (s := s) (b := b) 2).not
+  rw [one_smul] at h1
+  rw [two_zsmul] at h2
+  have h1 := h1.1 fun h => b2 (add_mem h h)
+  have h2 := h2.1 b2
+  have := addOrderOf_pos (cls s b)
+  by_contra h
+  rcases (by omega : addOrderOf (cls s b) = 1 ∨ addOrderOf (cls s b) = 2) with h | h
+  · exact h1 (by rw [h]; exact one_dvd _)
+  · exact h2 (by rw [h]; exact dvd_refl _)
 
 /-- **Eight neighbours, two steps in one class modulo a third, in rows.** `s` has order 4 or more
 and 88 classes or more, `b - c` is a multiple of `s`, `2 b` is not, and `s`, `a` and `b` generate
@@ -949,36 +1015,9 @@ theorem isHamiltonDecomposableInto_of_doubled_rows [Finite A] [DecidableEq A] {S
   have hbH : b ∈ AddSubgroup.closure {s, b} := AddSubgroup.subset_closure (by simp)
   have le : AddSubgroup.zmultiples s ≤ AddSubgroup.closure {s, b} := by
     rwa [AddSubgroup.zmultiples_le]
-  -- the order of `a` modulo `s` and `b`
-  have ord : addOrderOf (QuotientAddGroup.mk a : A ⧸ AddSubgroup.closure {s, b}) =
-      (AddSubgroup.closure {s, b}).index := by
-    refine addOrderOf_eq_card_of_forall_mem_zmultiples fun q => ?_
-    obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective q
-    have hx : x ∈ AddSubgroup.closure {s, a, b} := gen ▸ AddSubgroup.mem_top x
-    rw [Set.insert_comm, Set.insert_eq, AddSubgroup.closure_union, AddSubgroup.mem_sup] at hx
-    obtain ⟨_, hl, y, hy, rfl⟩ := hx
-    obtain ⟨l, rfl⟩ := AddSubgroup.mem_closure_singleton.1 hl
-    exact ⟨l, by simp [(QuotientAddGroup.eq_zero_iff y).2 hy]⟩
-  have hg : ∀ n : ℤ, n • a ∈ AddSubgroup.closure {s, b} ↔
-      ((AddSubgroup.closure {s, b}).index : ℤ) ∣ n := fun n => by
-    rw [← ord, addOrderOf_dvd_iff_zsmul_eq_zero, ← QuotientAddGroup.mk_zsmul,
-      QuotientAddGroup.eq_zero_iff]
-  have hq : ∀ n : ℤ, n • b ∈ AddSubgroup.zmultiples s ↔ (addOrderOf (cls s b) : ℤ) ∣ n :=
-      fun n => by
-    rw [addOrderOf_dvd_iff_zsmul_eq_zero, cls, ← QuotientAddGroup.mk_zsmul,
-      QuotientAddGroup.eq_zero_iff]
-  have q3 : 3 ≤ addOrderOf (cls s b) := by
-    have h1 := (hq 1).not
-    have h2 := (hq 2).not
-    rw [one_smul] at h1
-    rw [two_zsmul] at h2
-    have h1 := h1.1 fun h => b2 (add_mem h h)
-    have h2 := h2.1 b2
-    have := addOrderOf_pos (cls s b)
-    by_contra h
-    rcases (by omega : addOrderOf (cls s b) = 1 ∨ addOrderOf (cls s b) = 2) with h | h
-    · exact h1 (by rw [h]; exact one_dvd _)
-    · exact h2 (by rw [h]; exact dvd_refl _)
+  have hg := zsmul_mem_closure_pair_iff gen
+  have hq := zsmul_mem_zmultiples_iff (s := s) (b := b)
+  have q3 := three_le_addOrderOf_cls b2
   -- `a` is outside the rows
   have a2 : a + a ∉ AddSubgroup.closure {s, b} := fun h => by
     rw [← two_zsmul, hg] at h
@@ -1053,10 +1092,7 @@ theorem isHamiltonDecomposableInto_of_many_rows [Finite A] [DecidableEq A] {S : 
     (many : addOrderOf (cls s b) * (addOrderOf (cls s b) - 2) ≤ (AddSubgroup.closure {s, b}).index)
     (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c) :
     PaperLib.SimpleGraph.IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
-  have hq : ∀ n : ℤ, n • b ∈ AddSubgroup.zmultiples s ↔ (addOrderOf (cls s b) : ℤ) ∣ n :=
-      fun n => by
-    rw [addOrderOf_dvd_iff_zsmul_eq_zero, cls, ← QuotientAddGroup.mk_zsmul,
-      QuotientAddGroup.eq_zero_iff]
+  have hq := zsmul_mem_zmultiples_iff (s := s) (b := b)
   obtain ⟨k, hk⟩ : ∃ k, addOrderOf (cls s b) = 2 * k + 3 := by
     obtain ⟨k, hk⟩ := odd
     rcases k with _ | k
