@@ -6,13 +6,22 @@ public import MusicConjectures.Paths.StepIndices
 # Eight neighbours on every large note clock
 
 **`EightSteps.isHamiltonDecomposableInto_of_many_notes`**: `S` is a set of eight elements that
-generates a finite cyclic group of more than 36 785 340 elements, without 0 and with the opposite of
+generates a finite cyclic group of more than 1 000 000 elements, without 0 and with the opposite of
 each element. The graph splits into four Hamilton cycles. Nothing else is asked of the steps.
 
 A step `y` cuts the note clock into *classes*: two notes are in one class if their difference is a
-multiple of `y`. Take the step `a` with the most classes. If it has 87 or fewer, or if some step has
-one class only, `EightNeighboursLargeClocks.lean` and `EightNeighbours.lean` are enough. If not,
-look at the three other steps modulo `a`.
+multiple of `y`. If some step has one class only, `EightNeighbours.lean` is enough. If not, take
+the step `a` with the most classes.
+
+If `a` has 69 classes or fewer (`Four.of_few`), look at two steps at a time.
+
+* *Two steps generate the note clock.* They carry the two others (`EightNeighboursHost.lean`).
+* *Any two steps leave 23 classes or fewer.* This is `EightNeighboursLargeClocks.lean`.
+* *Two steps leave 24 classes or more.* They have as many classes as each other, or one has twice as
+  many as the other. This is `TwinSteps.lean` or `HalfSteps.lean`, or three steps leave 13 classes
+  or more and the last step has long layers (`Four.of_layers`).
+
+If `a` has 70 classes or more, look at the three other steps modulo `a`.
 
 * *One of them is a multiple of `a`* (`Four.of_dvd`). It has as many classes as `a`, so the two make
   the same tours, and `TwinSteps.lean` does it. If a third step, or its double, is a multiple of `a`
@@ -24,9 +33,9 @@ look at the three other steps modulo `a`.
   `TwoInOneClass.lean`, or `EachGenerates.lean` if all three are. One case is left there: the class
   has order 4. Then three steps have `4 M`, and `M` or `3 M` classes.
 * *Three steps with `4 M`, and `M`, `2 M` or `3 M` classes* (`Four.of_quarters`). If the last step
-  has at most `3 M - 39` classes, it has few tours for the `M` classes of the others. If it has
-  more, it has 88 or more, and it can take the place of `a`: it has no common divisor with `M`, so
-  none of the bad cases happens for it.
+  has at most `3 M - 39` classes, it has few tours for the `M` classes of the others. If `M` is 200
+  or less, it has long layers. If not, it has 70 classes or more, and it can take the place of `a`:
+  it has no common divisor with `M`, so none of the bad cases happens for it.
 * *Two of them are in one class, or in opposite ones, and `a` has order 3* (`Four.of_order_three`).
   Let the pair have `g` classes with `a`, and the last step `k`. If `k` is about `2 g` or more, the
   pair goes up together (`TwoStepsUp.lean`, `SharedGaps.lean`). If it is less than about `3 g`, the
@@ -53,9 +62,9 @@ variable {A : Type*} [AddCommGroup A]
 namespace Four
 variable {S : Finset A} {a b c d : A} [Finite A] [IsAddCyclic A]
 
-/-- `a` has 88 classes or more and order 4 or more, no other step is a multiple of `a` or half of
+/-- `a` has 70 classes or more and order 4 or more, no other step is a multiple of `a` or half of
 one, and two steps in one class do not have order 4 modulo `a`. -/
-theorem of_far (h : Four S a b c d) (index : 88 ≤ ix a) (four : 4 * ix a ≤ Nat.card A)
+theorem of_far (h : Four S a b c d) (index : 70 ≤ ix a) (four : 4 * ix a ≤ Nat.card A)
     (b2 : ¬ ix a ∣ 2 * ix b) (c2 : ¬ ix a ∣ 2 * ix c) (d2 : ¬ ix a ∣ 2 * ix d)
     (bc : SameClass a b c → ix a ≠ 4 * (ix b).gcd (ix a))
     (bd : SameClass a b d → ix a ≠ 4 * (ix b).gcd (ix a))
@@ -83,9 +92,9 @@ theorem of_far (h : Four S a b c d) (index : 88 ≤ ix a) (four : 4 * ix a ≤ N
     · exact h.of_many index b2 c2 d2 l l' k
 
 /-- One step has `4 M` classes, two others `M`, `2 M` or `3 M`. -/
-theorem of_quarters (h : Four S a b c d) (large : 36785340 < Nat.card A) {M : ℕ}
+theorem of_quarters (h : Four S a b c d) (large : 1000000 < Nat.card A) {M : ℕ}
     (hb : ix b = 4 * M) (hc : ix c = M ∨ ix c = 2 * M ∨ ix c = 3 * M)
-    (hd : ix d = M ∨ ix d = 3 * M) (ne : ix c ≠ 3 * M ∨ ix d ≠ 3 * M) (h22 : 22 ≤ M)
+    (hd : ix d = M ∨ ix d = 3 * M) (ne : ix c ≠ 3 * M ∨ ix d ≠ 3 * M) (h18 : 18 ≤ M)
     (one : ix a ≠ 1) (le : ix a ≤ 4 * M) (order : 16 * M ≤ Nat.card A ∨ ix a ≤ 12) : Goal S := by
   have gM : (ix b).gcd ((ix c).gcd (ix d)) = M := by
     rw [hb]
@@ -99,8 +108,7 @@ theorem of_quarters (h : Four S a b c d) (large : 36785340 < Nat.card A) {M : �
   have cop : (ix a).Coprime M := by have := h.gcd_eq; rwa [gM] at this
   have small : ∀ k, 0 < k → (ix a).gcd (k * M) ≤ k := fun k hk => by
     rw [cop.symm.gcd_mul_right_cancel_right]; exact Nat.gcd_le_right _ hk
-  have small' : (ix a).gcd M ≤ 1 := cop.le
-  rcases Nat.lt_or_ge 42 M with h43 | h42
+  rcases Nat.lt_or_ge 200 M with h201 | h200
   · rcases Nat.lt_or_ge (3 * M) (ix a + 39) with far | near
     · have dvd : ∀ {k}, ix a ∣ k * M → ix a ∣ k := fun h => cop.dvd_of_dvd_mul_right h
       have no : ∀ {k}, 0 < k → k ≤ 8 → ¬ ix a ∣ k * M := fun k0 k8 h => by
@@ -122,41 +130,26 @@ theorem of_quarters (h : Four S a b c d) (large : 36785340 < Nat.card A) {M : �
       · rw [Nat.gcd_comm]
         rcases hc with e | e | e <;> rw [e] <;> omega
     · exact h.of_side gM one (by omega) near (Or.inr (by rw [hb]; exact ⟨2 * M, by ring⟩))
-  · have g1 : (ix a).gcd (ix b) ≤ 84 := by rw [hb]; exact (small 4 (by norm_num)).trans (by omega)
-    have g2 : (ix a).gcd (ix c) ≤ 84 := by
-      rcases hc with e | e | e <;> rw [e]
-      · omega
-      · exact (small 2 (by norm_num)).trans (by omega)
-      · exact (small 3 (by norm_num)).trans (by omega)
-    have g3 : (ix a).gcd (ix d) ≤ 84 := by
-      rcases hd with e | e <;> rw [e]
-      · omega
-      · exact (small 3 (by norm_num)).trans (by omega)
-    have g4 : (ix b).gcd (ix c) ≤ 84 := by
-      rw [hb]
-      rcases hc with e | e | e <;> rw [e]
-      · simp; omega
-      · rw [Nat.gcd_mul_right]; norm_num; omega
-      · rw [Nat.gcd_mul_right]; norm_num; omega
-    have g5 : (ix b).gcd (ix d) ≤ 84 := by
-      rw [hb]
-      rcases hd with e | e <;> rw [e]
-      · simp; omega
-      · rw [Nat.gcd_mul_right]; norm_num; omega
-    have g6 : (ix c).gcd (ix d) ≤ 84 := by
-      rcases hd with e | e
-      · exact (Nat.gcd_le_right _ (ix_pos d)).trans (by omega)
-      · rcases hc with f | f | f
-        · exact (Nat.gcd_le_left _ (ix_pos c)).trans (by omega)
-        · exact (Nat.gcd_le_left _ (ix_pos c)).trans (by omega)
-        · omega
-    exact h.of_closed (t := 168) (m := 84) (by omega) (by omega) (by omega) (by omega) g1 g2 g3 g4
-      g5 g6 (by omega)
+  · refine h.of_layers gM one (by omega) (Or.inl h18) ?_
+      (Or.inr (by rw [hb]; exact ⟨2 * M, by ring⟩))
+    have : (6 * ix a + 17) * M ≤ (6 * (4 * 200) + 17) * 200 := Nat.mul_le_mul (by omega) h200
+    omega
+
+/-- The three other steps leave `M ≥ 18` classes, and `a` has at most `2 M`. -/
+theorem of_twice (h : Four S a b c d) (large : 1000000 < Nat.card A) {M : ℕ}
+    (hM : (ix b).gcd ((ix c).gcd (ix d)) = M) (one : ix a ≠ 1) (h18 : 18 ≤ M) (le : ix a ≤ 2 * M)
+    (parity : Odd (ix a) ∨ Even (ix b)) : Goal S := by
+  rcases Nat.lt_or_ge 200 M with h201 | h200
+  · exact h.of_side hM one (by omega) (by omega) parity
+  · refine h.of_layers hM one (by omega) (Or.inl h18) ?_ parity
+    have : (6 * ix a + 17) * M ≤ (6 * (2 * 200) + 17) * 200 := Nat.mul_le_mul (by omega) h200
+    omega
 
 /-- A second step has the same multiples as `a`, and a third step is a multiple of `a` or half of
 one. -/
-theorem of_three_in (h : Four S a b c d) (index : 88 ≤ ix a) (hb : ix b = ix a) (lc : ix c ≤ ix a)
-    (ld : ix d ≤ ix a) (one : ix d ≠ 1) (c2 : ix a ∣ 2 * ix c) : Goal S := by
+theorem of_three_in (h : Four S a b c d) (large : 1000000 < Nat.card A) (index : 70 ≤ ix a)
+    (hb : ix b = ix a) (lc : ix c ≤ ix a) (ld : ix d ≤ ix a) (one : ix d ≠ 1)
+    (c2 : ix a ∣ 2 * ix c) : Goal S := by
   obtain ⟨k, hk⟩ := c2
   have c0 := ix_pos c
   have k0 : 0 < k := by rcases Nat.eq_zero_or_pos k with rfl | h; exacts [by omega, h]
@@ -170,7 +163,7 @@ theorem of_three_in (h : Four S a b c d) (index : 88 ≤ ix a) (hb : ix b = ix a
     have ha : ix a = 2 * ix c := by omega
     have gM : (ix a).gcd ((ix b).gcd (ix c)) = ix c := by
       rw [hb, ha]; simp
-    exact h.last.of_side gM one (by omega) (by omega) (Or.inr ⟨ix c, by omega⟩)
+    exact h.last.of_twice large gM one (by omega) (by omega) (Or.inr ⟨ix c, by omega⟩)
   · have hc : ix c = ix a := by omega
     have gM : (ix a).gcd ((ix b).gcd (ix c)) = ix a := by rw [hb, hc]; simp
     rw [gM] at all
@@ -186,7 +179,7 @@ theorem of_three_in (h : Four S a b c d) (index : 88 ≤ ix a) (hb : ix b = ix a
     · exact h.last.of_side gM one (by omega) (by omega) (Or.inl odd)
 
 /-- `b` is half of a multiple of `a`, and no multiple of `a`. -/
-theorem of_half_in (h : Four S a b c d) (large : 36785340 < Nat.card A) (index : 88 ≤ ix a)
+theorem of_half_in (h : Four S a b c d) (large : 1000000 < Nat.card A) (index : 70 ≤ ix a)
     (lc : ix c ≤ ix a) (ld : ix d ≤ ix a) (one : ix d ≠ 1) (one' : ix c ≠ 1)
     (hb : ix a = 2 * ix b) (nc : ¬ ix a ∣ ix c) (nd : ¬ ix a ∣ ix d) : Goal S := by
   -- one of the two others is half of a multiple of `b`
@@ -205,7 +198,7 @@ theorem of_half_in (h : Four S a b c d) (large : 36785340 < Nat.card A) (index :
     · subst e2
       have hc : ix c = ix b := by omega
       have gM : (ix a).gcd ((ix b).gcd (ix c)) = ix b := by rw [hc, hb]; simp
-      exact h.last.of_side gM one (by omega) (by omega) (Or.inr ⟨ix b, by omega⟩)
+      exact h.last.of_twice large gM one (by omega) (by omega) (Or.inr ⟨ix b, by omega⟩)
     obtain ⟨M, hM⟩ : ∃ M, ix b = 2 * M := by
       obtain rfl | rfl : k = 1 ∨ k = 3 := by omega
       · exact ⟨ix c, by omega⟩
@@ -253,7 +246,7 @@ theorem of_half_in (h : Four S a b c d) (large : 36785340 < Nat.card A) (index :
   · exact h.swap.of_half hb (by omega) size c2 d2
 
 /-- `c` and `d` are in one class modulo `a`, of order 4. -/
-theorem of_pair_four (h : Four S a b c d) (large : 36785340 < Nat.card A) (index : 88 ≤ ix a)
+theorem of_pair_four (h : Four S a b c d) (large : 1000000 < Nat.card A) (index : 70 ≤ ix a)
     (four : 4 * ix a ≤ Nat.card A) (lb : ix b ≤ ix a) (lc : ix c ≤ ix a) (ld : ix d ≤ ix a)
     (one : ix b ≠ 1) (cd : SameClass a c d) (e : ix a = 4 * (ix c).gcd (ix a)) : Goal S := by
   have f := e
@@ -297,7 +290,7 @@ theorem of_pair_four (h : Four S a b c d) (large : 36785340 < Nat.card A) (index
       (Or.inl (by omega))
 
 /-- `a` and `b` generate the group and make few tours, and `d` has order 3. -/
-theorem of_short (h : Four S a b c d) (large : 36785340 < Nat.card A) {g k : ℕ}
+theorem of_short (h : Four S a b c d) (large : 1000000 < Nat.card A) {g k : ℕ}
     (hd : Nat.card A = 3 * ix d) (ab : (ix a).gcd (ix b) = 1) (hg : (ix c).gcd (ix d) = g)
     (hk : (ix a).gcd (ix d) = k) (ag : (ix a).gcd g = 1) (ck : (ix c).gcd k = 1) (k1 : k ≠ 1)
     (la : ix a ≤ 171) (lb : ix b ≤ 171) (lg : g ≤ 57) : Goal S := by
@@ -377,7 +370,7 @@ theorem eq_or_eq_three_mul {x a : ℕ} (a0 : 0 < a) (h : x ∣ 3 * a) :
   · right; rwa [mul_comm] at hu
 
 /-- `a` has order 3, and `c` and `d` are in one class modulo `a`, or in opposite ones. -/
-theorem of_order_three (h : Four S a b c d) (large : 36785340 < Nat.card A)
+theorem of_order_three (h : Four S a b c d) (large : 1000000 < Nat.card A)
     (order : Nat.card A = 3 * ix a) (b1 : ix b ≠ 1) (c1 : ix c ≠ 1) (d1 : ix d ≠ 1)
     (cd : SameClass a c d) : Goal S := by
   obtain ⟨g, hg⟩ : ∃ g, (ix c).gcd (ix a) = g := ⟨_, rfl⟩
@@ -504,17 +497,126 @@ theorem of_order_three (h : Four S a b c d) (large : 36785340 < Nat.card A)
       (by omega) (by omega) (by omega)
 
 /-- Another step is a multiple of `a`. -/
-theorem of_dvd (h : Four S a b c d) (index : 88 ≤ ix a) (lb : ix b ≤ ix a) (lc : ix c ≤ ix a)
-    (ld : ix d ≤ ix a) (c1 : ix c ≠ 1) (d1 : ix d ≠ 1) (hb : ix a ∣ ix b) : Goal S := by
+theorem of_dvd (h : Four S a b c d) (large : 1000000 < Nat.card A) (index : 70 ≤ ix a)
+    (lb : ix b ≤ ix a) (lc : ix c ≤ ix a) (ld : ix d ≤ ix a) (c1 : ix c ≠ 1) (d1 : ix d ≠ 1)
+    (hb : ix a ∣ ix b) : Goal S := by
   have e : ix b = ix a := le_antisymm lb (Nat.le_of_dvd (ix_pos b) hb)
   by_cases c2 : ix a ∣ 2 * ix c
-  · exact h.of_three_in index e lc ld d1 c2
+  · exact h.of_three_in large index e lc ld d1 c2
   by_cases d2 : ix a ∣ 2 * ix d
-  · exact h.swap''.of_three_in index e ld lc c1 d2
+  · exact h.swap''.of_three_in large index e ld lc c1 d2
   exact h.of_twins e.symm (by omega) c2 d2
 
+/-- `b` has as many classes as `a` or twice as many, no two steps generate the group, and `2 c` is
+a multiple of `a`. -/
+theorem of_few_near (h : Four S a b c d) (large : 1000000 < Nat.card A) (ha : 24 ≤ ix a)
+    (hb : ix b = ix a ∨ ix b = 2 * ix a) (tc : ix c ≤ 69) (td : ix d ≤ 69) (tb : ix b ≤ 69)
+    (d1 : ix d ≠ 1) (ad : (ix a).gcd (ix d) ≠ 1) (c2 : ix a ∣ 2 * ix c) : Goal S := by
+  have ab : ix a ∣ ix b := by rcases hb with e | e <;> rw [e]; exact dvd_mul_left _ _
+  have all := h.last.gcd_eq
+  -- `c` is no multiple of `a`
+  have nc : ¬ ix a ∣ ix c := fun ac => ad (by
+    rwa [Nat.gcd_eq_left (Nat.dvd_gcd ab ac), Nat.gcd_comm] at all)
+  obtain ⟨k, hk⟩ := c2
+  have k5 : k ≤ 5 := by
+    by_contra h'
+    have := Nat.mul_le_mul ha (Nat.succ_le_of_lt (not_le.1 h'))
+    omega
+  obtain ⟨M, hM⟩ : ∃ M, ix a = 2 * M := by
+    refine even_iff_exists_two_mul.1 (Nat.not_odd_iff_even.1 fun odd => nc ?_)
+    exact (Nat.Coprime.dvd_of_dvd_mul_left (Nat.coprime_two_right.2 odd) ⟨k, hk⟩)
+  have hc : ix c = M * k := by rw [hM] at hk; linarith
+  have ok : Odd k := by
+    by_contra h'
+    obtain ⟨j, rfl⟩ := even_iff_exists_two_mul.1 (Nat.not_odd_iff_even.1 h')
+    exact nc ⟨j, by rw [hc, hM]; ring⟩
+  have gM : (ix a).gcd ((ix b).gcd (ix c)) = M := by
+    rw [← Nat.gcd_assoc, Nat.gcd_eq_left ab, hM, hc, mul_comm 2, Nat.gcd_mul_left,
+      Nat.coprime_two_left.2 ok, mul_one]
+  rw [gM] at all
+  have oM : Odd M := by
+    by_contra h'
+    refine ad (Nat.dvd_one.1 (all ▸ Nat.dvd_gcd (Nat.gcd_dvd_right _ _) ?_))
+    have o : Odd (ix d) := by
+      by_contra h''
+      have := Nat.dvd_gcd (Nat.not_odd_iff_even.1 h'').two_dvd (Nat.not_odd_iff_even.1 h').two_dvd
+      omega
+    refine Nat.Coprime.dvd_of_dvd_mul_left (m := 2) ?_ ((Nat.gcd_dvd_left _ _).trans hM.dvd)
+    exact (Nat.coprime_two_right.2 o).coprime_dvd_left (Nat.gcd_dvd_right _ _)
+  refine h.last.of_layers gM d1 (by omega) (Or.inr oM) ?_ (Or.inr ⟨M, by omega⟩)
+  have : (6 * ix d + 17) * M ≤ (6 * 69 + 17) * 35 := Nat.mul_le_mul (by omega) (by omega)
+  omega
+
+/-- No step has more than 69 classes, no two steps generate the group, and `a` and `b` generate a
+subgroup with 24 classes or more. -/
+theorem of_few_pair (h : Four S a b c d) (large : 1000000 < Nat.card A) (ta : ix a ≤ 69)
+    (tb : ix b ≤ 69) (tc : ix c ≤ 69) (td : ix d ≤ 69) (c1 : ix c ≠ 1) (d1 : ix d ≠ 1)
+    (ac : (ix a).gcd (ix c) ≠ 1) (ad : (ix a).gcd (ix d) ≠ 1) (bc : (ix b).gcd (ix c) ≠ 1)
+    (bd : (ix b).gcd (ix d) ≠ 1) (ab : 24 ≤ (ix a).gcd (ix b)) : Goal S := by
+  wlog le : ix a ≤ ix b generalizing a b with H
+  · exact H h.swap tb ta bc bd ac ad (by rwa [Nat.gcd_comm]) (by omega)
+  have ha := ab.trans (Nat.gcd_le_left _ (ix_pos a))
+  have hb : ix b = ix a ∨ ix b = 2 * ix a := by
+    obtain ⟨u, hu⟩ := Nat.gcd_dvd_left (ix a) (ix b)
+    obtain ⟨v, hv⟩ := Nat.gcd_dvd_right (ix a) (ix b)
+    have a0 := ix_pos a
+    generalize (ix a).gcd (ix b) = g at *
+    have u2 : u ≤ 2 := by
+      by_contra h'
+      have := Nat.mul_le_mul ab (Nat.succ_le_of_lt (not_le.1 h'))
+      omega
+    have v2 : v ≤ 2 := by
+      by_contra h'
+      have := Nat.mul_le_mul ab (Nat.succ_le_of_lt (not_le.1 h'))
+      omega
+    interval_cases u <;> interval_cases v <;> omega
+  by_cases c2 : ix a ∣ 2 * ix c
+  · exact h.of_few_near large ha hb tc td tb d1 ad c2
+  by_cases d2 : ix a ∣ 2 * ix d
+  · exact h.swap''.of_few_near large ha hb td tc tb c1 ac d2
+  rcases hb with e | e
+  · exact h.of_twins e.symm (by omega) c2 d2
+  · exact h.of_half e (by omega) (by omega) c2 d2
+
+/-- **No step has more than 69 classes.** If two steps generate the group, they carry the two
+others. If any two steps generate a subgroup with 23 classes at most, the classes are large. If not,
+two steps have the same number of classes, or one has twice that of the other. -/
+theorem of_few (h : Four S a b c d) (large : 1000000 < Nat.card A) (ta : ix a ≤ 69)
+    (tb : ix b ≤ 69) (tc : ix c ≤ 69) (td : ix d ≤ 69) (b1 : ix b ≠ 1) (c1 : ix c ≠ 1)
+    (d1 : ix d ≠ 1) : Goal S := by
+  by_cases a1 : ix a = 1
+  · exact h.of_one a1
+  by_cases ab : (ix a).gcd (ix b) = 1
+  · exact h.of_coprime ab ta tb tc td (by omega)
+  by_cases ac : (ix a).gcd (ix c) = 1
+  · exact h.swap'.of_coprime ac ta tc tb td (by omega)
+  by_cases ad : (ix a).gcd (ix d) = 1
+  · exact h.swap''.swap'.of_coprime ad ta td tb tc (by omega)
+  by_cases bc : (ix b).gcd (ix c) = 1
+  · exact h.swap.swap'.of_coprime bc tb tc ta td (by omega)
+  by_cases bd : (ix b).gcd (ix d) = 1
+  · exact h.swap.swap''.swap'.of_coprime bd tb td ta tc (by omega)
+  by_cases cd : (ix c).gcd (ix d) = 1
+  · exact h.last.last.of_coprime cd tc td ta tb (by omega)
+  have sym : ∀ {x y : A}, (ix x).gcd (ix y) ≠ 1 → (ix y).gcd (ix x) ≠ 1 := fun h => by
+    rwa [Nat.gcd_comm]
+  by_cases ab' : 24 ≤ (ix a).gcd (ix b)
+  · exact h.of_few_pair large ta tb tc td c1 d1 ac ad bc bd ab'
+  by_cases ac' : 24 ≤ (ix a).gcd (ix c)
+  · exact h.swap'.of_few_pair large ta tc tb td b1 d1 ab ad (sym bc) cd ac'
+  by_cases ad' : 24 ≤ (ix a).gcd (ix d)
+  · exact h.swap''.swap'.of_few_pair large ta td tb tc b1 c1 ab ac (sym bd) (sym cd) ad'
+  by_cases bc' : 24 ≤ (ix b).gcd (ix c)
+  · exact h.swap.swap'.of_few_pair large tb tc ta td a1 d1 (sym ab) bd (sym ac) cd bc'
+  by_cases bd' : 24 ≤ (ix b).gcd (ix d)
+  · exact h.swap.swap''.swap'.of_few_pair large tb td ta tc a1 c1 (sym ab) bc (sym ad) (sym cd) bd'
+  by_cases cd' : 24 ≤ (ix c).gcd (ix d)
+  · exact h.last.last.of_few_pair large tc td ta tb a1 b1 (sym ac) (sym bc) (sym ad) (sym bd) cd'
+  exact h.of_closed (t := 69) (m := 23) ta tb tc td (by omega) (by omega) (by omega) (by omega)
+    (by omega) (by omega) (by omega)
+
 /-- `a` has the most classes. -/
-theorem of_max (h : Four S a b c d) (large : 36785340 < Nat.card A) (lb : ix b ≤ ix a)
+theorem of_max (h : Four S a b c d) (large : 1000000 < Nat.card A) (lb : ix b ≤ ix a)
     (lc : ix c ≤ ix a) (ld : ix d ≤ ix a) : Goal S := by
   by_cases b1 : ix b = 1
   · exact h.swap.of_one b1
@@ -522,18 +624,15 @@ theorem of_max (h : Four S a b c d) (large : 36785340 < Nat.card A) (lb : ix b �
   · exact h.swap'.swap.of_one c1
   by_cases d1 : ix d = 1
   · exact h.last.of_one d1
-  rcases Nat.lt_or_ge (ix a) 88 with few | index
-  · have le : ∀ x y : A, ix x ≤ ix a → (ix x).gcd (ix y) ≤ 87 := fun x y l =>
-      (Nat.gcd_le_left _ (ix_pos x)).trans (by omega)
-    exact h.of_closed (t := 87) (m := 87) (by omega) (by omega) (by omega) (by omega)
-      (le _ _ le_rfl) (le _ _ le_rfl) (le _ _ le_rfl) (le _ _ lb) (le _ _ lb) (le _ _ lc) (by omega)
+  rcases Nat.lt_or_ge (ix a) 70 with few | index
+  · exact h.of_few large (by omega) (by omega) (by omega) (by omega) b1 c1 d1
   -- another step is a multiple of `a`
   by_cases bn : ix a ∣ ix b
-  · exact h.of_dvd index lb lc ld c1 d1 bn
+  · exact h.of_dvd large index lb lc ld c1 d1 bn
   by_cases cn : ix a ∣ ix c
-  · exact h.swap'.of_dvd index lc lb ld b1 d1 cn
+  · exact h.swap'.of_dvd large index lc lb ld b1 d1 cn
   by_cases dn : ix a ∣ ix d
-  · exact h.swap''.swap'.of_dvd index ld lb lc b1 c1 dn
+  · exact h.swap''.swap'.of_dvd large index ld lb lc b1 c1 dn
   -- or half of one
   have half : ∀ {x : A}, ix x ≤ ix a → ¬ ix a ∣ ix x → ix a ∣ 2 * ix x → ix a = 2 * ix x := by
     rintro x l n ⟨j, hj⟩
@@ -578,9 +677,9 @@ theorem of_max (h : Four S a b c d) (large : 36785340 < Nat.card A) (lb : ix b �
 end Four
 
 /-- **Eight neighbours on a large note clock.** Eight steps that generate a cyclic group of more
-than 36 785 340 elements split its graph into four Hamilton cycles. -/
+than 1 000 000 elements split its graph into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_many_notes [Finite A] [IsAddCyclic A] {S : Finset A}
-    (large : 36785340 < Nat.card A) (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
+    (large : 1000000 < Nat.card A) (eight : S.card = 8) (zero : 0 ∉ S) (neg : ∀ x ∈ S, -x ∈ S)
     (gen : AddSubgroup.closure (S : Set A) = ⊤) :
     IsHamiltonDecomposableInto (circulantGraph (S : Set A)) 4 := by
   obtain ⟨v, hv, st⟩ := exists_four_of_eight eight neg

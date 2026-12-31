@@ -21,7 +21,7 @@ and they generate the group.
   `Four.of_side`: if `b`, `c` and `d` leave `M ≥ 25` classes and `a` has at most `3 M - 39`, the
   graph splits into four Hamilton cycles, up to a condition of parity.
 
-`LargeNoteClocks.lean` uses them for every note clock of more than 36 785 340 notes.
+`LargeNoteClocks.lean` uses them for every note clock of more than 1 000 000 notes.
 -/
 
 @[expose] public section
@@ -330,6 +330,60 @@ theorem of_side (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix 
       rw [hz, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or]
       exact ⟨h.hb, h.ab.ne.symm, fun e => h.ab.ne_neg (by rw [e, add_neg_cancel])⟩
 
+/-- Room, or long layers. `M` is the number of classes of the three other steps: 18 or more, or odd
+and 7 or more. -/
+theorem of_layers (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix d)) = M)
+    (one : ix a ≠ 1) (h7 : 7 ≤ M) (h18 : 18 ≤ M ∨ Odd M)
+    (size : (6 * ix a + 17) * M ≤ Nat.card A) (parity : Odd (ix a) ∨ Even (ix b)) : Goal S := by
+  classical
+  have card := le_card_rest (x := b) (y := c) (z := d) (hM.symm ▸ size)
+  have half : Even (ix b) → ∃ x, x + x ∈ S \ {a, -a} := fun even => by
+    obtain ⟨z, hz⟩ := exists_add_self even
+    refine ⟨z, ?_⟩
+    rw [hz, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or]
+    exact ⟨h.hb, h.ab.ne.symm, fun e => h.ab.ne_neg (by rw [e, add_neg_cancel])⟩
+  have a0 := ix_pos a
+  rcases Nat.lt_or_ge M (ix a + 3) with far | near
+  · refine isHamiltonDecomposableInto_of_longLayers h.eight h.zero h.neg h.gen h.ha ?_
+    rw [LongLayers, h.closure_rest, index_three, hM]
+    change Odd (ix a) ∧ _ ∧ _ ∧ 3 ≤ ix a ∧ 6 * ix a + 11 ≤ _ ∧ 2 * ix a + 27 ≤ _ ∨
+      Odd (ix a) ∧ _ ∧ _ ∧ 17 ≤ ix a ∧ 6 * ix a ≤ _ ∨
+      Even (ix a) ∧ _ ∧ _ ∧ 4 ≤ ix a ∧ _ ∧ 6 * ix a + 5 ≤ _ ∧ 2 * ix a + 25 ≤ _
+    rcases Nat.even_or_odd (ix a) with even | odd
+    · have oM : Odd M := by
+        by_contra e
+        have all := h.gcd_eq
+        rw [hM] at all
+        have := Nat.dvd_gcd even.two_dvd (Nat.not_odd_iff_even.1 e).two_dvd
+        omega
+      exact Or.inr (Or.inr ⟨even, oM, by omega, by omega,
+        half (parity.resolve_left (Nat.not_odd_iff_even.2 even)), by omega, by omega⟩)
+    · rcases Nat.even_or_odd M with eM | oM
+      · have := h18.resolve_right (Nat.not_odd_iff_even.2 eM)
+        have : ix a ≠ 16 := by rintro e; rw [e] at odd; exact absurd odd (by decide)
+        exact Or.inr (Or.inl ⟨odd, eM, by omega, by omega, by omega⟩)
+      · exact Or.inl ⟨odd, oM, by omega, by omega, by omega, by omega⟩
+  · refine isHamiltonDecomposableInto_of_hasRoom h.eight h.zero h.neg h.gen h.ha
+      ⟨one, Or.inl ?_, ?_, parity.imp_right half⟩
+    · rw [h.closure_rest, index_three, hM]; exact near
+    · rw [h.closure_rest]; omega
+
+/-- `a` and `b` generate the group. No step has more than `t` classes, and the subgroup of `c` and
+`d` has more than `12 t + 52` elements. -/
+theorem of_coprime (h : Four S a b c d) (gen : (ix a).gcd (ix b) = 1) {t : ℕ} (ta : ix a ≤ t)
+    (tb : ix b ≤ t) (tc : ix c ≤ t) (td : ix d ≤ t) (size : (12 * t + 53) * t ≤ Nat.card A) :
+    Goal S := by
+  classical
+  refine isHamiltonDecomposableInto_of_size h.eight h.neg h.ha h.hb h.hc h.hd h.ab h.cd h.ac h.ad
+    h.bc h.bd (by rw [← AddSubgroup.index_eq_one, index_pair, gen]) (t := t) (fun u hu => ?_) ?_
+  · simp only [Finset.mem_insert, Finset.mem_singleton] at hu
+    rcases hu with rfl | rfl | rfl | rfl <;> assumption
+  · have card := (AddSubgroup.closure {c, d}).card_mul_index
+    rw [index_pair] at card
+    have M0 : 0 < (ix c).gcd (ix d) := Nat.gcd_pos_of_pos_left _ (ix_pos c)
+    have le : (ix c).gcd (ix d) ≤ t := (Nat.gcd_le_left _ (ix_pos c)).trans tc
+    exact Nat.le_of_mul_le_mul_right (((Nat.mul_le_mul_left _ le).trans size).trans_eq card.symm) M0
+
 theorem of_small (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix d)) = M)
     (h2 : 2 ≤ M) (size : Nat.card A ≤ 28 * M) (le : ix a + 2 ≤ 3 * M) : Goal S := by
   classical
@@ -457,7 +511,7 @@ theorem of_up (h : Four S a b c d) (same : SameClass c a b)
       fun e => h.bc.ne_neg (by rw [e, add_neg_cancel])⟩
 
 /-- No other step shares a class with `a`. -/
-theorem of_many (h : Four S a b c d) (index : 88 ≤ ix a) (b2 : ¬ ix a ∣ 2 * ix b)
+theorem of_many (h : Four S a b c d) (index : 70 ≤ ix a) (b2 : ¬ ix a ∣ 2 * ix b)
     (c2 : ¬ ix a ∣ 2 * ix c) (d2 : ¬ ix a ∣ 2 * ix d) (bc : ¬ SameClass a b c)
     (bd : ¬ SameClass a b d) (cd : ¬ SameClass a c d) : Goal S := by
   classical
@@ -494,7 +548,7 @@ theorem of_many (h : Four S a b c d) (index : 88 ≤ ix a) (b2 : ¬ ix a ∣ 2 *
     first | exact yz rfl | exact bc same | exact bd same | exact cd same | exact bc same.symm |
       exact bd same.symm | exact cd same.symm
 
-theorem of_each (h : Four S a b c d) (index : 88 ≤ ix a) (four : 4 * ix a ≤ Nat.card A)
+theorem of_each (h : Four S a b c d) (index : 70 ≤ ix a) (four : 4 * ix a ≤ Nat.card A)
     (b1 : (ix b).gcd (ix a) = 1) (c1 : (ix c).gcd (ix a) = 1) (d1 : (ix d).gcd (ix a) = 1) :
     Goal S := by
   classical
@@ -507,7 +561,7 @@ theorem of_each (h : Four S a b c d) (index : 88 ≤ ix a) (four : 4 * ix a ≤ 
     h.cd.ne (n h.cd)
 
 /-- `c` and `d` are in one class modulo `a`, or in opposite ones, and `b` is not. -/
-theorem of_two (h : Four S a b c d) (index : 88 ≤ ix a) (four : 4 * ix a ≤ Nat.card A)
+theorem of_two (h : Four S a b c d) (index : 70 ≤ ix a) (four : 4 * ix a ≤ Nat.card A)
     (b2 : ¬ ix a ∣ 2 * ix b) (c2 : ¬ ix a ∣ 2 * ix c) (bc : ¬ SameClass a b c)
     (cd : SameClass a c d) (ne : ix a ≠ 4 * (ix c).gcd (ix a)) : Goal S := by
   classical

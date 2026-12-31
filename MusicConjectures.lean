@@ -415,6 +415,7 @@ public import MusicConjectures.Paths.OddThreeTours
 public import MusicConjectures.Paths.OneEvenStep
 public import MusicConjectures.Paths.Zigzag
 public import MusicConjectures.Paths.ZigzagTours
+public import MusicConjectures.Paths.RoundsThenZigzag
 public import MusicConjectures.Paths.ManyQuiet
 public import MusicConjectures.Paths.ManyParts
 public import MusicConjectures.Paths.StepInside
