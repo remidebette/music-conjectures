@@ -640,6 +640,32 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     groups of 9 to 200 elements that are not cyclic, 10 of the choices left are settled by this theorem; none in the three samples
     of larger groups, where such groups are rare. The condition was compared with a second program written from the Lean
     statement, on separate random choices, without a difference.
+- **Eight neighbours, one step outside a subgroup of index 2, three steps inside** (`WalkSwitch.lean`, `SwitchedWalks.lean`,
+  `TwoLayerWalks.lean`, `TwoLayerSwitched.lean`, `LayerStages.isHamiltonDecomposableInto_of_two_layers_switched`): the step `y` is
+  outside a subgroup `H` of index 2 that the three other steps generate, so there are two layers, and `y` goes from one to the
+  other and back, which moves the place by `2 y`. Each of the three steps generates `H` modulo the multiples of `2 y`; the classes
+  of `H` modulo `2 y` are an odd number, and `2 y` has order 5 or more. Many choices left on the product of a note clock of `2 p`
+  notes and one of `p` are of this kind. Example: the product of a note clock of 22 notes and one of 11, with the steps `(15, 10)`,
+  `(20, 5)`, `(16, 0)` and `(0, 9)`.
+  - *The way.* With two layers a cycle of a layer can make one exchange only in the gap between them, unless the step `2 y` takes
+    the cycle to itself: then it can also make exchanges in the gap back. The cycles of a layer are therefore taken as lifts of
+    closed walks modulo `2 y`, which `2 y` always takes to themselves. Such a lift is one cycle when the walk comes back moved by
+    a generator of the multiples of `2 y`, and the walk of one step alone comes back moved by 0 here.
+  - *A stretch walked the other way* (`ClassWalks.Walk.switch`, `ClassWalks.Walk.lift_switch`): to exchange two edges of a closed
+    walk modulo a subgroup for two others gives a closed walk again, and its move after one round changes by an element that is
+    read on the two new edges. The walks of the three steps exchange two squares (`ClassWalks.exists_three_walks`): the three new
+    walks share out the edges of the three steps, and their moves are written down. The theorem asks that each generates the
+    multiples of `2 y`.
+  - *Two layers, three walks* (`LayerStages.isHamiltonDecomposableInto_of_three_walks`): the first walk gives a path through all
+    classes but one, which `2 y` takes to another path of the same cycle; this is what `FillingStep.lean` asks for
+    (`isHamiltonDecomposableInto_of_path`). The second walk gives an edge from the class left out, and the third an edge between two
+    classes of the same colour, which exists because it goes round an odd number of classes.
+  - *Reach*, in the same four random samples, computed by a program from the conditions of the theorems (not proved): 45 of 3 000
+    are left from 9 to 200 elements, 39 of 3 000 from 201 to 500, 20 of 2 500 from 501 to 1 200, and 1 of 1 500 from 1 000 to 4 000.
+    That is 105, where 134 were left before. Of the choices left on products of a note clock of `2 p` notes and one of `p`, about
+    one half are settled; the others have a step among the multiples of `2 y`, or two steps in the same class modulo them, up to
+    sign. The condition was compared with a second program written from the Lean statement, on separate random choices, without a
+    difference.
 - **Eight neighbours, a step with two tours when the others generate everything** (`EightNeighboursTwoTours.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_two_tours`): the multiples of `y` are a subgroup `E` of index 2; `z` is outside `E`,
   has odd index `g` and order 6 or more; the two other steps are in `E` and generate it. On 30 notes: steps 2, 4, 5 and 6, with
