@@ -74,17 +74,18 @@ theorem sq_le {K : SimpleGraph V} (h1 : K.Adj a b) (h2 : K.Adj c d) : sq a b c d
   rw [sq_adj] at h
   rcases h.1 with h | h <;> rw [← mem_edgeSet, h] <;> assumption
 
-/-- Three graphs of degree two, and an exchange of the edges `a b`, `c d` of the first with the
-edges `a c`, `b d` of the third. -/
-theorem isHamiltonDecomposableInto_square [Finite V] [Nonempty V] {G K₁ K₂ K₃ : SimpleGraph V}
-    (e₁ : ∀ v, (K₁.neighborSet v).encard = 2) (e₂ : ∀ v, (K₂.neighborSet v).encard = 2)
-    (e₃ : ∀ v, (K₃.neighborSet v).encard = 2) (D12 : Disjoint K₁ K₂) (D13 : Disjoint K₁ K₃)
-    (D23 : Disjoint K₂ K₃)
+/-- Three graphs of degree two that share out the edges of a graph, and an exchange of the edges
+`a b`, `c d` of the first with the edges `a c`, `b d` of the third: three such graphs again. -/
+theorem square_exchange [Finite V] {G K₁ K₂ K₃ : SimpleGraph V}
+    (e₁ : ∀ v, (K₁.neighborSet v).encard = 2) (e₃ : ∀ v, (K₃.neighborSet v).encard = 2)
+    (D12 : Disjoint K₁ K₂) (D13 : Disjoint K₁ K₃) (D23 : Disjoint K₂ K₃)
     (U : ∀ v w, (K₁.Adj v w ∨ K₂.Adj v w ∨ K₃.Adj v w) ↔ G.Adj v w) (hab : K₁.Adj a b)
-    (hcd : K₁.Adj c d) (hac : K₃.Adj a c) (hbd : K₃.Adj b d) (had : a ≠ d) (hbc : b ≠ c)
-    (c₁ : (K₁ \ sq a b c d ⊔ sq a c b d).Connected) (c₂ : K₂.Connected)
-    (c₃ : (K₃ \ sq a c b d ⊔ sq a b c d).Connected) :
-    PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 := by
+    (hcd : K₁.Adj c d) (hac : K₃.Adj a c) (hbd : K₃.Adj b d) (had : a ≠ d) (hbc : b ≠ c) :
+    let M₁ := K₁ \ sq a b c d ⊔ sq a c b d
+    let M₃ := K₃ \ sq a c b d ⊔ sq a b c d
+    (∀ v, (M₁.neighborSet v).encard = 2) ∧ (∀ v, (M₃.neighborSet v).encard = 2) ∧
+      Disjoint M₁ K₂ ∧ Disjoint M₁ M₃ ∧ Disjoint K₂ M₃ ∧
+      ∀ v w, (M₁.Adj v w ∨ K₂.Adj v w ∨ M₃.Adj v w) ↔ G.Adj v w := by
   classical
   have l1 := sq_le hab hcd
   have l3 := sq_le hac hbd
@@ -97,10 +98,9 @@ theorem isHamiltonDecomposableInto_square [Finite V] [Nonempty V] {G K₁ K₂ K
       ↔ (K₁.Adj v w ∨ K₃.Adj v w) := fun v w => by
     have := congrArg (fun K : SimpleGraph V => K.Adj v w) (sup_exchange l1 l3)
     simpa only [sup_adj, eq_iff_iff] using this
-  refine isHamiltonDecomposableInto_three
-    (fun v => (encard_exchange D13 l1 l3 v (deg v)).trans (e₁ v)) e₂
-    (fun v => (encard_exchange D13.symm l3 l1 v (deg v).symm).trans (e₃ v)) ?_
-    (disjoint_exchange D13 l1 l3) ?_ (fun v w => ?_) c₁ c₂ c₃
+  refine ⟨fun v => (encard_exchange D13 l1 l3 v (deg v)).trans (e₁ v),
+    fun v => (encard_exchange D13.symm l3 l1 v (deg v).symm).trans (e₃ v), ?_,
+    disjoint_exchange D13 l1 l3, ?_, fun v w => ?_⟩
   · rw [disjoint_left] at D12 D23 ⊢
     intro v w h h2
     rcases (pt v w).1 (Or.inl h) with h | h
@@ -112,6 +112,19 @@ theorem isHamiltonDecomposableInto_square [Finite V] [Nonempty V] {G K₁ K₂ K
   · rw [← U v w]
     have := pt v w
     tauto
+
+/-- If the three graphs after the exchange are connected, they are Hamilton cycles. -/
+theorem isHamiltonDecomposableInto_square [Finite V] [Nonempty V] {G K₁ K₂ K₃ : SimpleGraph V}
+    (e₁ : ∀ v, (K₁.neighborSet v).encard = 2) (e₂ : ∀ v, (K₂.neighborSet v).encard = 2)
+    (e₃ : ∀ v, (K₃.neighborSet v).encard = 2) (D12 : Disjoint K₁ K₂) (D13 : Disjoint K₁ K₃)
+    (D23 : Disjoint K₂ K₃)
+    (U : ∀ v w, (K₁.Adj v w ∨ K₂.Adj v w ∨ K₃.Adj v w) ↔ G.Adj v w) (hab : K₁.Adj a b)
+    (hcd : K₁.Adj c d) (hac : K₃.Adj a c) (hbd : K₃.Adj b d) (had : a ≠ d) (hbc : b ≠ c)
+    (c₁ : (K₁ \ sq a b c d ⊔ sq a c b d).Connected) (c₂ : K₂.Connected)
+    (c₃ : (K₃ \ sq a c b d ⊔ sq a b c d).Connected) :
+    PaperLib.SimpleGraph.IsHamiltonDecomposableInto G 3 :=
+  let ⟨h₁, h₃, d₁₂, d₁₃, d₂₃, u⟩ := square_exchange e₁ e₃ D12 D13 D23 U hab hcd hac hbd had hbc
+  isHamiltonDecomposableInto_three h₁ e₂ h₃ d₁₂ d₁₃ d₂₃ u c₁ c₂ c₃
 
 end square
 
