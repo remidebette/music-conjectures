@@ -914,6 +914,11 @@ public import MusicConjectures.Metre.MetreGrid
 public import MusicConjectures.Metre.SpectralSinglePrime
 public import MusicConjectures.Metre.SpectralMirror
 public import MusicConjectures.Metre.SpectralMoreLengths
+public import MusicConjectures.Metre.SpectralOneSizeLeft
+public import MusicConjectures.Metre.SpectralPairSteps
+public import MusicConjectures.Metre.PairSteps.TenEighty
+public import MusicConjectures.Metre.PairSteps.TenHundredEight
+public import MusicConjectures.Metre.PairSteps.TwelveSixty
 public import MusicConjectures.Metre.SevenTwenty.PackedFarkas
 public import MusicConjectures.Metre.SevenTwenty.SpectralBinaryPlace
 public import MusicConjectures.Metre.SevenTwenty.SpectralClassCounts

@@ -57,5 +57,6 @@ along with 10 additional equal-thirds patterns (13 total).
 
 From `scripts/fuglede_next_lengths.py --upto 3000`:
 - **`p = 3, p^2 || n, p || k`**: `1008@84`, `1260@105`, `1440@{60,120}`, `1584@132`, `1800@{60,150}`, `1980@165`, `2016@{84,168}`, `2250@75`, `2520@{105,210}`, `2772@231`, `2880@{60,120,240}`.
+  (`1008@84`, `1260@105` and, below, `1080@90` are proved in Lean by pair counts alone: `MusicConjectures/Metre/SpectralOneSizeLeft.lean`.)
 - **`p = 5, p^2 || n, p || k`**: `2400@60`, `2800@105` (directly covered by `exists_card_class_eq_prime` with `p = 5`).
 - **`p = 3, p^3 || n` (needs arbitrary `p^k` level generalization)**: `1080@90`, `1512@126`, `2160@{60,75,90,180}`, `2376@198`, `2700@{60,75,90,225}`, plus `p^4`: `1620@45`, `2268@63`.
