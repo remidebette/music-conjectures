@@ -40,7 +40,20 @@ steps, length by length. For `M = q^a r^b` the hypothesis on `M` is a theorem he
 * **Matrices without the cycle.** In `ℤ/3 × (ℤ/2)^12` a real Hadamard matrix of order 12 gives a pair with all its elements
   in one class: `m = 0`, and `r ≠ 0`. So the proof must use the cycle of `M` pulses, as step 3 does through the
   hypothesis on `M`.
+* **`m ≥ 1` alone.** Glue two pairs of `ℤ/3 × (ℤ/2)^n`: `X`, 12 by 12, with all its classes of 4 and `r = 0`; `Y`, the pair
+  of the item above with its two sides exchanged, so rows in classes of 4 and all the columns in one class. The matrix
+  with the rows `(X, Y)` and `(X, -Y)` is a pair of size 24 with classes (8, 8, 8) and (16, 4, 4), `m = 4`, and `r_ij = 4` in
+  one column of `r` (checked by computer). For size 12 with real matrices, a solver finds no pair with `m ≥ 1` and some
+  `r_ij ≥ 1`.
 * **Other spectra from the same pair.** Multiplying `L` by a unit modulo `p M` gives back the equations we had.
+
+## A step that would use the cycle (on paper only)
+
+The glued example has a counterpart on a cycle: a rhythm that repeats after `N / q` pulses, `q` a prime that divides `M`.
+Then `A` is a rhythm `A'` of `N / q` pulses repeated `q` times, and the frequencies of `L` with one remainder modulo `q`
+give a spectrum of `A'`, for each of the `q` remainders. If all the `r_ij` are 0 on `p M / q` pulses, they are 0 for each
+of these `q` pairs, and so for `(A, L)`. The same holds when `L` repeats. So in a smallest counterexample neither `A` nor `L`
+repeats after `N / q` pulses, for any prime `q` that divides `M`.
 
 ## Checked by computer
 
