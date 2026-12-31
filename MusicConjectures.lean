@@ -914,6 +914,8 @@ public import MusicConjectures.Metre.MetreGrid
 public import MusicConjectures.Metre.BlockProjections
 public import MusicConjectures.Metre.SpectralSinglePrime
 public import MusicConjectures.Metre.SpectralSinglePrimeBlocks
+public import MusicConjectures.Metre.SpectralRepeating
+public import MusicConjectures.Metre.SpectralDropPrime
 public import MusicConjectures.Metre.SpectralMirror
 public import MusicConjectures.Metre.SpectralMoreLengths
 public import MusicConjectures.Metre.SpectralOneSizeLeft
