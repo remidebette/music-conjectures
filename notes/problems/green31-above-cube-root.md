@@ -704,7 +704,9 @@ bound beyond counting).
   notion, where the sums `a + a` are distinct too; its sets are Sidon sets in the sense of
   Babai and Sós, and its values stay lower bounds. With the notion of Babai and Sós itself, a
   search over all subsets finds 3, 8 and 21 elements for `k = 1, 2, 3` (the same search with
-  the strict notion: 3, 7, 18), against the bounds 3, 8, 23. The set of 21 found has 7 pairs `{a, a + e}`, one for each
+  the strict notion: 3, 7, 18), against the bounds 3, 8, 23; for `k = 3` the search stopped
+  before the end, and 21 is the maximum by the complete search by class sizes further down.
+  The set of 21 found has 7 pairs `{a, a + e}`, one for each
   element `e` of order 2, and classes modulo 2 of sizes 7, 2, 2, 2, 2, 2, 2, 2.
 - **Three orbits.** A search over the unions of orbits of the Teichmüller units in the Galois
   ring finds `3 (q - 1)` elements for `q = 8` and `3 (q - 1) + 1` for `q = 16` and `q = 32`
@@ -1233,10 +1235,10 @@ bound beyond counting).
   this kind there.
 - **Exact search.** A search of all sets that contain 0 and a given element of order 8 (every
   set of more than 8 elements can be moved to one) did not finish for the sizes 19 to 23 in
-  `(ℤ / 8) ^ 3` (90 seconds and 30 to 100 million nodes each): the maximum there is 21 or 22
-  (23 is excluded by the class sizes, below).
+  `(ℤ / 8) ^ 3` (90 seconds and 30 to 100 million nodes each).
   An estimate of the whole search by random descents (Knuth's method) gives about `3 · 10 ^ 16`
-  nodes for 23 and more than `3 · 10 ^ 17` for 22: out of reach as it stands.
+  nodes for 23 and more than `3 · 10 ^ 17` for 22: out of reach in this form. The class sizes
+  decide both sizes (the next two points): 23 by a proof, 22 by a search a million times smaller.
 - **A set of 22 has no symmetry of order 3 or 7.** A complete search among the sets that are
   kept by an automorphism of order 7, or by one of order 3, finds 21 and no more
   (`scripts/sidon_babai_sos_symmetric.cpp`: 899 and 6.5 million nodes; the unions of orbits of
@@ -1266,10 +1268,49 @@ bound beyond counting).
   `8 m_x = 23 + 5 t_x` with `t_x` a sum of seven signs: `t_x` is 5 or -3 and `m_x` is 6 or 1,
   so three classes have 6 elements and five have 1, and `Σ_x m_x ^ 2 = 113`. But
   `8 Σ_x m_x ^ 2 = 23 ^ 2 + 7 · 25` gives 88. So `(ℤ / 8) ^ 3` has no Sidon set of 23 elements in
-  the sense of Babai and Sós, and its maximum is 21 or 22. The enumeration of all lists of eight
+  the sense of Babai and Sós. The enumeration of all lists of eight
   class sizes agrees: none for 23, 18,188 for 22 (37 up to order, from `8, 2, 2, 2, 2, 2, 2, 2`
   to `3, 3, 3, 3, 3, 3, 2, 2`), and for `k = 2` none for 9 (`scripts/sidon_class_profiles.py
   classes`).
+- **A complete search by class sizes finds no set of 22 for `k = 3`: the maximum is 21.**
+  (Computed with one program, run once; not in Lean.) A set of 22 elements has one of the 18,188
+  lists of class sizes above. An affine map of `G / 2 G = (ℤ / 2) ^ 3` lifts to an affine map of
+  `G`, which carries Sidon sets to Sidon sets and moves the classes accordingly, so one list in
+  each orbit of lists is enough: 46 orbits (`scripts/sidon_cube_class_cases.py orbits`). Four
+  classes hold at most 18 elements (`Σ_x m_x (m_x - 1) ≤ 70`), so the classes that are not empty
+  do not lie in a plane, and each orbit has a list in which the classes of 0, `e₁`, `e₂`, `e₃` are
+  not empty. For such a list take `s₀, …, s₃` in these four classes: the matrix `M` with columns
+  `sᵢ - s₀` is the identity modulo 2, and `x ↦ M⁻¹ (x - s₀)` keeps every class and sends the
+  four elements to 0, `e₁`, `e₂`, `e₃`. So it is enough to go through the sets with the given
+  list that contain 0, `e₁`, `e₂`, `e₃`. `scripts/sidon_cube_class_search.cpp` does it: a node
+  is a partial set with the exact set of elements that can still join it, it branches on the
+  next element of one class in increasing order, and it stops when a class has fewer free
+  elements than it still needs. The class is the one with the fewest free elements that can
+  come next, or the fewest free elements per element still needed (which gives trees 2 to 20
+  times smaller for the lists in the middle); the size of each tree was estimated beforehand by
+  random descents (Knuth 1975) to choose the list of the orbit and the rule.
+  The 46 cases take `1.63 · 10 ^ 11` nodes in all, from `4 · 10 ^ 5` for the orbit of
+  `8, 2, 2, 2, 2, 2, 2, 2` to `5.5 · 10 ^ 10` and `6.5 · 10 ^ 10` for the two flattest,
+  `3, 3, 3, 3, 3, 3, 3, 1` and `3, 3, 3, 3, 3, 3, 2, 2`, and no case holds a set of 22
+  (`scripts/sidon_cube_class_search_22.tsv`: the list searched, the rule, the branches and the
+  nodes of each case; `sidon_cube_class_cases.py check` verifies that every orbit has its case
+  and `run` runs them again). With the three-orbit set of 21 elements, the maximum for
+  `(ℤ / 8) ^ 3` is 21, two below the counting bound. Controls of the program, none of which
+  shares code with it:
+  - the number of sets it finds equals a count straight from the definition
+    (`scripts/sidon_cube_class_count.py`) for five small lists, with both rules: 3,328 for
+    `2, 1, 1, 0, 2, 0, 0, 0`; 167,664 for `2, 2, 1, 0, 1, 1, 0, 0` and for
+    `1, 2, 2, 1, 1, 0, 0, 0`; 1,608 for `3, 1, 1, 0, 1, 0, 0, 0`; 170,332 for
+    `2, 2, 2, 0, 1, 0, 0, 0`;
+  - asked for 21 elements, it finds every normal form of the three-orbit set: that set has class
+    sizes `7, 2, 2, 2, 2, 2, 2, 2` in some order, and its 1,152 images that contain 0, `e₁`,
+    `e₂`, `e₃`, listed from its frames by `scripts/sidon_cube_normal_forms.py`, are over 8 lists;
+    the search finds these 1,152 sets and no other. So the sets of 21 elements with these class
+    sizes are all images of the three-orbit set under affine maps of `G`. (The lists for 21
+    elements number 86,032; the other class sizes were not searched.)
+
+  What is missing for more than "computed": a second complete search by a program written
+  apart, or a proof. The Lean proof stops at `#S ≤ 22`.
 - **The same count does not decide 22, and gives nothing for larger `k`.** One digit finer, with
   the classes modulo `4 G` (at most `2 ^ k` ordered pairs for each class but 0, at most
   `2 (2 ^ k - 1)` inside the classes), lists of class sizes exist for 22 elements (`finer 3 22`).
@@ -1324,9 +1365,9 @@ bound beyond counting).
   (`scripts/sidon_two_blocks.py`). The search is too weak to conclude: the question
   whether such an image has at most `2 ^ (k + 1)` elements stays open, and would be a proof of
   the obstacle for sets given by formulas.
-- **Reading.** In the three cases where the maximum is known or nearly known, it is at or near
-  the counting bound (3 of 3, 8 of 8, 21 or 22 of 23), so the small cases give no sign of an
-  upper bound below `c √n`; and no argument beyond counting was found. Since the question allows
+- **Reading.** In the three cases where the maximum is known, it is at or near the counting
+  bound (3 of 3, 8 of 8, 21 of 23, the last by the search above), so the small cases give no sign
+  of an upper bound below `c √n`; and no argument beyond counting was found. Since the question allows
   `c = 0.01`, such an argument would have to hold far from the sets of full size, where the
   known obstructions (the relative difference sets of `green31-sidon-open-region.md`) say
   nothing.
@@ -1389,6 +1430,8 @@ Programs: `scripts/sidon_babai_sos_search.cpp` (all subsets, either notion),
   Theory 123 (2007), 144–153: Theorem 2, pp. 146–147 (the count of ordered pairs by their
   difference); Tables 1 and 2, pp. 151–152 (the largest sets in the groups of order at most 183,
   for their notion).
+- D. E. Knuth, *Estimating the efficiency of backtrack programs*, Math. Comp. 29 (1975),
+  121–136 (the estimate of the size of a search tree by random descents).
 - J. Verstraëte, C. Wilson, *Independent sets in hypergraphs*, arXiv:2409.19908: Theorem 1,
   p. 2 (the theorem on hypergraphs with no cycle of length 3, whose proof the Lean follows).
 - I. Z. Ruzsa, *An infinite Sidon sequence*, J. Number Theory 68 (1998), 63–71: pp. 64–66 and
