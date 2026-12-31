@@ -21,7 +21,7 @@ and they generate the group.
   `Four.of_side`: if `b`, `c` and `d` leave `M ≥ 25` classes and `a` has at most `3 M - 39`, the
   graph splits into four Hamilton cycles, up to a condition of parity.
 
-`LargeNoteClocks.lean` uses them for every note clock of more than 30 600 notes.
+`LargeNoteClocks.lean` uses them for every note clock of more than 18 400 notes.
 -/
 
 @[expose] public section
@@ -642,7 +642,7 @@ theorem of_up (h : Four S a b c d) (same : SameClass c a b)
       fun e => h.bc.ne_neg (by rw [e, add_neg_cancel])⟩
 
 /-- No other step shares a class with `a`. -/
-theorem of_many (h : Four S a b c d) (index : 70 ≤ ix a) (b2 : ¬ ix a ∣ 2 * ix b)
+theorem of_many (h : Four S a b c d) (index : 54 ≤ ix a) (b2 : ¬ ix a ∣ 2 * ix b)
     (c2 : ¬ ix a ∣ 2 * ix c) (d2 : ¬ ix a ∣ 2 * ix d) (bc : ¬ SameClass a b c)
     (bd : ¬ SameClass a b d) (cd : ¬ SameClass a c d) : Goal S := by
   classical
@@ -679,7 +679,7 @@ theorem of_many (h : Four S a b c d) (index : 70 ≤ ix a) (b2 : ¬ ix a ∣ 2 *
     first | exact yz rfl | exact bc same | exact bd same | exact cd same | exact bc same.symm |
       exact bd same.symm | exact cd same.symm
 
-theorem of_each (h : Four S a b c d) (index : 70 ≤ ix a) (four : 4 * ix a ≤ Nat.card A)
+theorem of_each (h : Four S a b c d) (index : 54 ≤ ix a) (four : 4 * ix a ≤ Nat.card A)
     (b1 : (ix b).gcd (ix a) = 1) (c1 : (ix c).gcd (ix a) = 1) (d1 : (ix d).gcd (ix a) = 1) :
     Goal S := by
   classical
@@ -692,7 +692,7 @@ theorem of_each (h : Four S a b c d) (index : 70 ≤ ix a) (four : 4 * ix a ≤ 
     h.cd.ne (n h.cd)
 
 /-- `c` and `d` are in one class modulo `a`, or in opposite ones, and `b` is not. -/
-theorem of_two (h : Four S a b c d) (index : 70 ≤ ix a) (four : 4 * ix a ≤ Nat.card A)
+theorem of_two (h : Four S a b c d) (index : 54 ≤ ix a) (four : 4 * ix a ≤ Nat.card A)
     (b2 : ¬ ix a ∣ 2 * ix b) (c2 : ¬ ix a ∣ 2 * ix c) (bc : ¬ SameClass a b c)
     (cd : SameClass a c d) (ne : ix a ≠ 4 * (ix c).gcd (ix a)) : Goal S := by
   classical

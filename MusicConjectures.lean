@@ -95,6 +95,7 @@ public import MusicConjectures.Paths.OddStepLayers12To24
 public import MusicConjectures.Paths.OddStepLayers26To28
 public import MusicConjectures.Paths.TowerSquares
 public import MusicConjectures.Paths.TowerBundles
+public import MusicConjectures.Paths.NearbyHeights
 public import MusicConjectures.Paths.ManyClasses
 public import MusicConjectures.Paths.OrderSixColumns
 public import MusicConjectures.Paths.EvenOrderStep

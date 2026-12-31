@@ -13,7 +13,7 @@ subgroup of `s` and `a`.
 
 **`LiftedTours.isHamiltonDecomposableInto_of_sheet`**, and
 `EightSteps.isHamiltonDecomposableInto_of_doubled_sheet` for a set of eight steps: the graph splits
-into four Hamilton cycles if `s` has order 4 or more and 70 classes or more, if `2 a`, `2 b`,
+into four Hamilton cycles if `s` has order 4 or more and 54 classes or more, if `2 a`, `2 b`,
 `a - b` and `a + b` are no multiples of `s`, if `g` is 2 or more and `h` is 5 or more, or 3 or more
 when `g` is 2, and if `g` and `h` are not both even. On a note clock they never are, as `s`, `a` and
 `b` generate it. There is no condition on how the rows close up, unlike in `DoubledRows.lean`,
@@ -85,12 +85,12 @@ theorem exists_rowShift [Finite A] (gen : AddSubgroup.closure {s, a, b} = ⊤)
   abel
 
 /-- **Two steps in one class modulo a third, on a sheet.** Four steps `s`, `a`, `b`, `c`: `s` has
-order 4 or more and 70 classes or more, `s`, `a` and `b` generate the group, `b - c` is a multiple
+order 4 or more and 54 classes or more, `s`, `a` and `b` generate the group, `b - c` is a multiple
 of `s`, and `2 a`, `2 b`, `a - b` and `a + b` are not. The subgroup of `s` and `b` has `g ≥ 2`
 classes, and that of `s` and `a` has 5 or more, or 3 or more if `g = 2`; the two numbers are not
 both even. The graph splits into four Hamilton cycles. -/
 theorem isHamiltonDecomposableInto_of_sheet [Finite A] (four : 4 ≤ addOrderOf s)
-    (index : 70 ≤ (AddSubgroup.zmultiples s).index) (gen : AddSubgroup.closure {s, a, b} = ⊤)
+    (index : 54 ≤ (AddSubgroup.zmultiples s).index) (gen : AddSubgroup.closure {s, a, b} = ⊤)
     (a2 : a + a ∉ AddSubgroup.zmultiples s) (b2 : b + b ∉ AddSubgroup.zmultiples s)
     (ab : a - b ∉ AddSubgroup.zmultiples s) (ab' : a + b ∉ AddSubgroup.zmultiples s)
     (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c)
@@ -151,7 +151,7 @@ variable {A : Type*} [AddCommGroup A] {s a b c : A}
 those of `LiftedTours.isHamiltonDecomposableInto_of_sheet`. -/
 theorem isHamiltonDecomposableInto_of_doubled_sheet [Finite A] [DecidableEq A] {S : Finset A}
     (eight : S.card = 8) (neg : ∀ x ∈ S, -x ∈ S) (hs : s ∈ S) (ha : a ∈ S) (hb : b ∈ S)
-    (hc : c ∈ S) (four : 4 ≤ addOrderOf s) (index : 70 ≤ (AddSubgroup.zmultiples s).index)
+    (hc : c ∈ S) (four : 4 ≤ addOrderOf s) (index : 54 ≤ (AddSubgroup.zmultiples s).index)
     (gen : AddSubgroup.closure {s, a, b} = ⊤) (a2 : a + a ∉ AddSubgroup.zmultiples s)
     (b2 : b + b ∉ AddSubgroup.zmultiples s) (ab : a - b ∉ AddSubgroup.zmultiples s)
     (ab' : a + b ∉ AddSubgroup.zmultiples s) (bc : b - c ∈ AddSubgroup.zmultiples s) (ne : b ≠ c)
