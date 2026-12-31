@@ -343,14 +343,15 @@ theorem Zig.free {j : ℕ} (hj : j ∉ A) : e' (r, j / 2) (b + j % 2) = none := 
 
 include R mono lt sub Z in
 /-- The edges already there are elsewhere. -/
-theorem Zig.off {j : ℕ} (h : j < 2 * k) (hj : j ∉ A) (away : ∀ i g p q, b ≤ g ∧ g < b + 2 →
-    e i g = some (p, q) → f (x j) ≠ p ∧ f (x j) ≠ q ∧ f (x j + 1) ≠ p ∧ f (x j + 1) ≠ q)
+theorem Zig.off {j : ℕ} (h : j < 2 * k) (hj : j ∉ A)
+    (away : ∀ i p q, e i (b + j % 2) = some (p, q) →
+      f (x j) ≠ p ∧ f (x j) ≠ q ∧ f (x j + 1) ≠ p ∧ f (x j + 1) ≠ q)
     (i : Fin κ × ℕ) (p q : T)
     (h' : e' i (b + j % 2) = some (p, q)) : f (x j) ≠ p ∧ f (x j) ≠ q ∧ f (x j + 1) ≠ p ∧
       f (x j + 1) ≠ q := by
   rcases (Z.here _ _ _ _ (slot b j)).1 h' with ⟨l, hl, -, h2, rfl, rfl⟩ | h'
   swap
-  · exact away _ _ _ _ (slot b j) h'
+  · exact away _ _ _ h'
   exact slots_apart R mono lt h (sub l hl) (by rintro rfl; exact hj hl) (by omega)
 
 include Z in
@@ -474,12 +475,13 @@ variable [AddCommGroup T] [Fintype T] [DecidableEq T] {κ : ℕ} {C : Fin κ →
   {σ : (Fin (m + 1) × T) × Bool → (Fin (m + 1) × T) × Bool} {s : T} {c : T → T} {δ : T → Bool}
   {r : Fin κ} {f : ℕ → T} {N k b : ℕ} {x : ℕ → ℕ} {ok : ℕ → Bool}
 
-/-- **The joins along the run**: the edges that lead to another tour are among the steps `x j`. -/
+/-- **The joins along the run**: the edges that lead to another tour are among the steps `x j`. The
+edges that are there already are away from the steps for the same gap. -/
 theorem exists_state_of_tree (S : State (fun i : Fin κ × ℕ => C i.1) m ∅ e σ)
     (L : Level m ∅ s e σ c δ) (hm : b + 2 ≤ m) (turns : Turns e)
     (h0 : ∀ i g, i.1 = r → b ≤ g ∧ g < b + 2 → e i g = none)
-    (away : ∀ t < N, ok t = true → ∀ i g p q, b ≤ g ∧ g < b + 2 → e i g = some (p, q) →
-      f t ≠ p ∧ f t ≠ q ∧ f (t + 1) ≠ p ∧ f (t + 1) ≠ q)
+    (away : ∀ j < 2 * k, ok (x j) = true → ∀ i p q, e i (b + j % 2) = some (p, q) →
+      f (x j) ≠ p ∧ f (x j) ≠ q ∧ f (x j + 1) ≠ p ∧ f (x j + 1) ≠ q)
     (R : IsRun (C r) f N) (mono : ∀ i j, i < j → j < 2 * k → x i < x j)
     (lt : ∀ j < 2 * k, x j < N) (all : ∀ t < N, Joins ok c δ f t → ∃ j < 2 * k, x j = t) :
     ∀ t ≤ N, ∃ e' σ' A, State (fun i : Fin κ × ℕ => C i.1) m ∅ e' σ' ∧
@@ -503,7 +505,7 @@ theorem exists_state_of_tree (S : State (fun i : Fin κ × ℕ => C i.1) m ∅ e
       have adj : (C r).Adj (f (x j)) (f (x j + 1)) := R.adj.2 ⟨x j, by omega, rfl⟩
       have h1 := Z.free out
       have h2 := fun (i : Fin κ × ℕ) (_ : i ≠ (r, j / 2)) =>
-        Z.off R mono lt (fun j hj => ((hA j).1 hj).1) hj out (away _ (lt j hj) J.1) i
+        Z.off R mono lt (fun j hj => ((hA j).1 hj).1) hj out (away j hj J.1) i
       have new : ∀ i' g' p' q', e' i' g' = some (p', q') →
           s(f (x j), f (x j + 1)) ≠ s(p', q') := fun i' g' p' q' h k => by
         have := (L'.entry h).1
@@ -563,13 +565,85 @@ theorem exists_level_of_zigzag (S : State (fun i : Fin κ × ℕ => C i.1) m ∅
   obtain ⟨x, mono, mem, all⟩ := exists_order (X := J) (n := 2 * k) (by omega)
   have lt : ∀ j < 2 * k, x j < N := fun j hj =>
     Finset.mem_range.1 (Finset.mem_filter.1 (mem j hj)).1
-  obtain ⟨e', σ', A, S', L', u', Z, hA⟩ := exists_state_of_tree S L hm turns h0 away R mono lt
+  obtain ⟨e', σ', A, S', L', u', Z, hA⟩ := exists_state_of_tree S L hm turns h0
+    (fun j hj o i p q h => away _ (lt j hj) o i _ p q (slot b j) h) R mono lt
     (fun t ht h => all t (Finset.mem_filter.2 ⟨Finset.mem_range.2 ht, h⟩)) N le_rfl
   obtain rfl : A = Finset.range (2 * k) := by
     ext j
     rw [hA, Finset.mem_range]
     exact ⟨fun h => h.1, fun h => ⟨h, lt j h, (Finset.mem_filter.1 (mem j h)).2⟩⟩
   exact ⟨e', σ', x, mono, fun j hj => ⟨lt j hj, (Finset.mem_filter.1 (mem j hj)).2⟩, S', L', u', Z⟩
+
+/-- The steps that join, and one more, `y`, in order. -/
+theorem exists_order_of_last (card : count c = 2 * k) (one : count (tree ok c δ f N).1 ≤ 1)
+    {y : ℕ} (hy : y < N) (no : ¬ Joins ok c δ f y) : ∃ x : ℕ → ℕ,
+    (∀ i j, i < j → j < 2 * k → x i < x j) ∧ (∀ j < 2 * k, x j < N) ∧
+      (∀ t < N, Joins ok c δ f t → ∃ j < 2 * k, x j = t) ∧
+        ∃ j < 2 * k, x j = y ∧ ∀ i < 2 * k, i = j ∨ Joins ok c δ f (x i) := by
+  classical
+  let J := (Finset.range N).filter (Joins ok c δ f)
+  have cJ : count (tree ok c δ f N).1 + J.card = count c := count_tree N
+  have pos : 1 ≤ count (tree ok c δ f N).1 :=
+    Finset.card_pos.2 ⟨_, Finset.mem_image_of_mem _ (Finset.mem_univ (0 : T))⟩
+  have yJ : y ∉ J := fun h => no (Finset.mem_filter.1 h).2
+  obtain ⟨x, mono, mem, all⟩ := exists_order (X := insert y J) (n := 2 * k) (by
+    rw [Finset.card_insert_of_notMem yJ]; omega)
+  obtain ⟨j, hj, rfl⟩ := all y (Finset.mem_insert_self _ _)
+  refine ⟨x, mono, fun i hi => ?_, fun t ht h => all t (Finset.mem_insert_of_mem
+    (Finset.mem_filter.2 ⟨Finset.mem_range.2 ht, h⟩)), j, hj, rfl, fun i hi => ?_⟩
+  · rcases Finset.mem_insert.1 (mem i hi) with h | h
+    · omega
+    · exact Finset.mem_range.1 (Finset.mem_filter.1 h).1
+  · rcases Finset.mem_insert.1 (mem i hi) with h | h
+    · refine Or.inl ?_
+      rcases Nat.lt_trichotomy i j with h3 | h3 | h3
+      · have := mono i j h3 hj; omega
+      · exact h3
+      · have := mono j i h3 hi; omega
+    · exact Or.inr (Finset.mem_filter.1 h).2
+
+/-- **All the tours joined by one cycle in two gaps**, at steps `x i`, with one of them, `x j`,
+that joins nothing: its ends are passed in the same direction once all the others are made. An edge
+that is there already is away from the steps for its gap; it may touch one for the other gap. -/
+theorem exists_state_of_last (S : State (fun i : Fin κ × ℕ => C i.1) m ∅ e σ)
+    (L : Level m ∅ s e σ c δ) (hm : b + 2 ≤ m) (turns : Turns e)
+    (h0 : ∀ i g, i.1 = r → b ≤ g ∧ g < b + 2 → e i g = none)
+    (away : ∀ j < 2 * k, ok (x j) = true → ∀ i p q, e i (b + j % 2) = some (p, q) →
+      f (x j) ≠ p ∧ f (x j) ≠ q ∧ f (x j + 1) ≠ p ∧ f (x j + 1) ≠ q)
+    (R : IsRun (C r) f N) (one : count (tree ok c δ f N).1 ≤ 1)
+    (mono : ∀ i j, i < j → j < 2 * k → x i < x j) (lt : ∀ j < 2 * k, x j < N)
+    (all : ∀ t < N, Joins ok c δ f t → ∃ j < 2 * k, x j = t) {j : ℕ} (hj : j < 2 * k)
+    (mem : ∀ i < 2 * k, i = j ∨ Joins ok c δ f (x i)) (okj : ok (x j) = true)
+    (eq : (tree ok c δ f N).2 (f (x j)) = (tree ok c δ f N).2 (f (x j + 1))) :
+    ∃ e' σ', State (fun i : Fin κ × ℕ => C i.1) m ∅ e' σ' ∧ One (up m s) σ' ∧ Turns e' ∧
+      Zig f b r x (Finset.range (2 * k)) e e' := by
+  classical
+  have no : ¬ Joins ok c δ f (x j) := fun h => tree_joined (lt j hj) h eq
+  obtain ⟨e', σ', A, S', L', u', Z, hA⟩ := exists_state_of_tree S L hm turns h0 away R mono lt all
+    N le_rfl
+  have out : j ∉ A := fun h => no ((hA j).1 h).2.2
+  have g1 := slot b j
+  have adj : (C r).Adj (f (x j)) (f (x j + 1)) := R.adj.2 ⟨x j, lt j hj, rfl⟩
+  have h1 := Z.free out
+  have h2 := fun (i : Fin κ × ℕ) (_ : i ≠ (r, j / 2)) =>
+    Z.off R mono lt (fun j hj => ((hA j).1 hj).1) hj out (away j hj okj) i
+  have new : ∀ i' g' p' q', e' i' g' = some (p', q') →
+      s(f (x j), f (x j + 1)) ≠ s(p', q') := fun i' g' p' q' h k => by
+    have := (L'.entry h).2
+    rcases Sym2.eq_iff.1 k with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    exacts [this eq, this eq.symm]
+  obtain ⟨w1, w2⟩ := S'.whole_pair_of h1 h2 (by omega)
+  have Z' := Z.put j
+  obtain e₁ : insert j A = Finset.range (2 * k) := by
+    ext i
+    rw [Finset.mem_insert, hA, Finset.mem_range]
+    constructor
+    · rintro (rfl | h)
+      exacts [hj, h.1]
+    · exact fun h => (mem i h).imp_right fun h' => ⟨h, lt i h, h'⟩
+  rw [e₁] at Z'
+  exact ⟨_, _, S'.put_of h1 h2 (by omega) adj (by simp) fun g' p' q' _ h => new _ _ _ _ h,
+    L'.neutral S' (by omega) w1 w2 adj.ne eq (count_le_one.1 one), u'.put new, Z'⟩
 
 /-- **All the tours joined by one cycle in two gaps**, at steps that are `ok`, if these steps can do
 it. Either the tours are `2 k + 1`; or they are `2 k`, and there is always an `ok` step between two
@@ -592,55 +666,13 @@ theorem exists_state_of_zigzag (S : State (fun i : Fin κ × ℕ => C i.1) m ∅
   · obtain ⟨e', σ', x, mono, lt, S', L', u', Z⟩ := exists_level_of_zigzag (k := k) S L hm turns h0
       away R (by have := one_le_count (c := (tree ok c δ f N).1); omega)
     exact ⟨e', σ', x, mono, fun j hj => (lt j hj).1, S', L'.one one, u', Z⟩
-  let J := (Finset.range N).filter (Joins ok c δ f)
-  have cJ : count (tree ok c δ f N).1 + J.card = count c := count_tree N
-  have pos : 1 ≤ count (tree ok c δ f N).1 :=
-    Finset.card_pos.2 ⟨_, Finset.mem_image_of_mem _ (Finset.mem_univ (0 : T))⟩
   obtain ⟨y, hy, oky, eq⟩ := last (tree ok c δ f N).2 (tree_dir L.label L.dir) fun i g p q h =>
     (tree_keep (i := 0) (Nat.zero_le _) (L.entry h)).2
-  have yJ : y ∉ J := fun h => tree_joined hy (Finset.mem_filter.1 h).2 eq
-  obtain ⟨x, mono, mem, all⟩ := exists_order (X := insert y J) (n := 2 * k) (by
-    rw [Finset.card_insert_of_notMem yJ]; omega)
-  have lt : ∀ j < 2 * k, x j < N := fun j hj => by
-    rcases Finset.mem_insert.1 (mem j hj) with h | h
-    · omega
-    · exact Finset.mem_range.1 (Finset.mem_filter.1 h).1
-  obtain ⟨e', σ', A, S', L', u', Z, hA⟩ := exists_state_of_tree S L hm turns h0 away R mono lt
-    (fun t ht h => all t (Finset.mem_insert_of_mem (Finset.mem_filter.2
-      ⟨Finset.mem_range.2 ht, h⟩))) N le_rfl
-  obtain ⟨j, hj, rfl⟩ := all y (Finset.mem_insert_self _ _)
-  have no : ¬ Joins ok c δ f (x j) := fun h => yJ (Finset.mem_filter.2 ⟨Finset.mem_range.2 hy, h⟩)
-  have out : j ∉ A := fun h => no ((hA j).1 h).2.2
-  have g1 := slot b j
-  have adj : (C r).Adj (f (x j)) (f (x j + 1)) := R.adj.2 ⟨x j, hy, rfl⟩
-  have h1 := Z.free out
-  have h2 := fun (i : Fin κ × ℕ) (_ : i ≠ (r, j / 2)) =>
-    Z.off R mono lt (fun j hj => ((hA j).1 hj).1) hj out (away _ (lt j hj) oky) i
-  have new : ∀ i' g' p' q', e' i' g' = some (p', q') →
-      s(f (x j), f (x j + 1)) ≠ s(p', q') := fun i' g' p' q' h k => by
-    have := (L'.entry h).2
-    rcases Sym2.eq_iff.1 k with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    exacts [this eq, this eq.symm]
-  obtain ⟨w1, w2⟩ := S'.whole_pair_of h1 h2 (by omega)
-  have Z' := Z.put j
-  obtain e₁ : insert j A = Finset.range (2 * k) := by
-    ext i
-    rw [Finset.mem_insert, hA, Finset.mem_range]
-    constructor
-    · rintro (rfl | h)
-      exacts [hj, h.1]
-    · intro h
-      rcases Finset.mem_insert.1 (mem i h) with h' | h'
-      · refine Or.inl ?_
-        rcases Nat.lt_trichotomy i j with h3 | h3 | h3
-        · have := mono i j h3 hj; omega
-        · exact h3
-        · have := mono j i h3 h; omega
-      · exact Or.inr ⟨h, lt i h, (Finset.mem_filter.1 h').2⟩
-  rw [e₁] at Z'
-  exact ⟨_, _, x, mono, lt, S'.put_of h1 h2 (by omega) adj (by simp)
-    fun g' p' q' _ h => new _ _ _ _ h,
-    L'.neutral S' (by omega) w1 w2 adj.ne eq (count_le_one.1 one), u'.put new, Z'⟩
+  obtain ⟨x, mono, lt, all, j, hj, rfl, mem⟩ := exists_order_of_last card one hy
+    fun h => tree_joined hy h eq
+  obtain ⟨e', σ', h⟩ := exists_state_of_last S L hm turns h0
+    (fun j hj o i p q h => away _ (lt j hj) o i _ p q (slot b j) h) R one mono lt all hj mem oky eq
+  exact ⟨e', σ', x, mono, lt, h⟩
 
 end block
 

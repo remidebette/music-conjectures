@@ -767,23 +767,17 @@ theorem of_fewToursEvenLayers (h : Four S a b c d) {M : ℕ}
   subst uv
   rcases e with rfl | rfl <;> rcases f with rfl | rfl <;> simp
 
-/-- `a` has an even number of classes, over long layers, an odd number of them, and none of the
-others is a multiple of `a`. -/
-theorem of_leaf (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix d)) = M)
+/-- `a` has an even number of classes, over an odd number of layers, 3 or more. -/
+theorem of_evenTours (h : Four S a b c d) {M : ℕ} (hM : (ix b).gcd ((ix c).gcd (ix d)) = M)
     (even : Even (ix a)) (n4 : 4 ≤ ix a) (odd : Odd M) (m3 : 3 ≤ M)
     (half : Even (ix b) ∨ Even (ix c) ∨ Even (ix d))
-    (size : min (ix a) 11 * ix a * M ≤ Nat.card A) (size' : (6 * ix a + 17) * M ≤ Nat.card A)
-    (nb : ¬ ix a ∣ ix b) (nc : ¬ ix a ∣ ix c) (nd : ¬ ix a ∣ ix d) : Goal S := by
+    (size : (6 * ix a + 17) * M ≤ Nat.card A) : Goal S := by
   classical
   have iM : (AddSubgroup.closure ((S \ {a, -a} : Finset A) : Set A)).index = M := by
     rw [h.closure_rest, index_three, hM]
-  refine isHamiltonDecomposableInto_of_leafTour h.eight h.zero h.neg h.gen h.ha even n4
+  exact isHamiltonDecomposableInto_of_evenTours h.eight h.zero h.neg h.gen h.ha even n4
     (iM ▸ odd) (iM ▸ m3) (h.exists_half half)
     (by rw [h.closure_rest]; exact le_card_rest (hM.symm ▸ size))
-    (by rw [h.closure_rest]; exact le_card_rest (hM.symm ▸ size')) fun x hx => ?_
-  have hx := Finset.mem_sdiff.1 hx
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
-  exact h.notMem nb nc nd x hx.1 hx.2.1 hx.2.2
 
 omit [Finite A] [IsAddCyclic A] in
 theorem manyForShared {easy : Prop} (k : ℕ) (hk : k = 5 ∨ k = 4 ∧

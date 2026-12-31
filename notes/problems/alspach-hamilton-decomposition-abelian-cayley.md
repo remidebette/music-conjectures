@@ -498,13 +498,16 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     case. If no two do, three steps leave long layers for the last one.
     For that least number itself, but not for more notes, a step with 45 classes or more, and at least 17 more than its order, is
     also used, and layers of 28 notes or fewer.
-  - *Three layers and an even number of tours* (`LeafTour.lean`, `EightSteps.isHamiltonDecomposableInto_of_leafTour`): the last step
-    has `n` classes, `n` even, the three others generate `11 n` notes or more, one of them has an even number of classes, and none is a
-    multiple of the last step. For `n ≤ 10`, `n²` notes and `6 n + 17` are enough. Three layers have three gaps, one for each cycle, and an even number of tours needs one exchange more. A
-    cycle has room for it, unless all its joins lead from one colour of the tours to the other, for some colouring with two
-    colours. If that happens for the three cycles, a tour that is joined at one end only is joined elsewhere. The joins make a
-    tree, by six steps only, so at most six of them touch one tour, however many tours there are. Example: the steps 14, 21, 6 and
-    12 on 504 notes.
+  - *Three layers and an even number of tours* (`EvenToursThreeLayers.lean`,
+    `EightSteps.isHamiltonDecomposableInto_of_evenTours`): the last step has `n` classes, `n` even and 4 or more, the three others
+    leave an odd number of layers, 3 or more, generate `6 n + 17` notes or more, and one of them has an even number of classes. They
+    may be multiples of the last step. Three layers have three gaps, one for each cycle, and an even number of tours needs one
+    exchange more. A cycle has room for it, unless all its joins lead from one colour of the tours to the other, for some colouring
+    with two colours. If that happens for the three cycles, a second cycle has an edge between two tours of one colour of the first.
+    It joins them there, and makes one more join elsewhere. The first cycle can go around that edge, but for one step, which is put
+    in the other gap. Examples: the steps 14, 21, 6 and 12 on 504 notes; and 4, 6, 9 and 12 on 180 notes, where 12 is a multiple
+    of 4. `LeafTour.lean` has an earlier proof, for `11 n` notes and
+    no multiples.
   - *Five, seven or nine tours, an even number of layers* (`FewToursEvenLayers.lean`,
     `EightSteps.isHamiltonDecomposableInto_of_fewToursEvenLayers`): the last step has `n` classes, `n` odd and 5 or more, the three
     others generate `h` notes and leave an even number of layers, 4 or more, with `h > 40` and `h ≥ 6 n - 1`, and at most one of the

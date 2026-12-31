@@ -65,7 +65,7 @@ def short (N x M : ℕ) : Bool :=
   Nat.ble 25 x && Nat.ble 5 M && Nat.ble (29 * M) N && (Nat.ble 13 M || Nat.ble (65 * M) N)
 
 /-- The step with `x` tours, over the `M` layers that the three others leave: `of_hasRoom`,
-`of_rounds`, `of_short`, `of_longLayers`, `of_fewToursEvenLayers` or `of_leaf`. -/
+`of_rounds`, `of_short`, `of_longLayers`, `of_fewToursEvenLayers` or `of_evenTours`. -/
 def lone (N x y z w M : ℕ) : Bool :=
   (Nat.beq (x % 2) 1 || half y z w) && (
     (Nat.ble (29 * M) N && (Nat.ble (x + 3) M || Nat.beq (M % 2) 1 && Nat.ble (x + 1) M ||
@@ -81,9 +81,7 @@ def lone (N x y z w M : ℕ) : Bool :=
       else
         (Nat.beq (M % 2) 1 && Nat.ble 5 M && Nat.ble 4 x && Nat.ble ((6 * x + 5) * M) N &&
           Nat.ble ((2 * x + 25) * M) N) ||
-        (Nat.beq (M % 2) 1 && Nat.ble 3 M && Nat.ble 4 x && Nat.ble 1 (y % x) &&
-          Nat.ble 1 (z % x) && Nat.ble 1 (w % x) && Nat.ble (min x 11 * x * M) N &&
-          Nat.ble ((6 * x + 17) * M) N))
+        (Nat.beq (M % 2) 1 && Nat.ble 3 M && Nat.ble 4 x && Nat.ble ((6 * x + 17) * M) N))
 
 /-- The step with `a` tours, over the `b` layers of a step that fills them alone, as the two last
 steps do together: `of_fillsLong`. -/
@@ -308,9 +306,8 @@ theorem of_lone_true (h : Four S a b c d) {N M : ℕ} (le : N ≤ Nat.card A)
     · obtain ⟨⟨⟨⟨t1, t2⟩, t3⟩, t4⟩, t5⟩ := t
       exact h.of_longLayers hM (Or.inr (Or.inr
         ⟨Nat.even_iff.2 e, Nat.odd_iff.2 t1, t2, t3, hf, t4.trans le, t5.trans le⟩))
-    · obtain ⟨⟨⟨⟨⟨⟨⟨t1, t2⟩, t3⟩, t4⟩, t5⟩, t6⟩, t7⟩, t8⟩ := t
-      exact h.of_leaf hM (Nat.even_iff.2 e) t3 (Nat.odd_iff.2 t1) t2 hf (t7.trans le) (t8.trans le)
-        (dv t4) (dv t5) (dv t6)
+    · obtain ⟨⟨⟨t1, t2⟩, t3⟩, t4⟩ := t
+      exact h.of_evenTours hM (Nat.even_iff.2 e) t3 (Nat.odd_iff.2 t1) t2 hf (t4.trans le)
   · simp only [e, show Nat.beq 1 1 = true from rfl, Bool.cond_true, Bool.and_eq_true,
       Bool.or_eq_true, Nat.beq_eq, Nat.ble_eq] at t
     rcases t with (t | t) | t
@@ -343,7 +340,7 @@ theorem of_wide_true (h : Four S a b c d) {N M : ℕ} (le : N ≤ Nat.card A)
   refine t.imp Or.inl fun t => ?_
   generalize Nat.beq (ix a % 2) 1 = k at t ⊢
   cases k
-  · exact (Bool.or_eq_true _ _).mpr (Or.inl t)
+  · exact t
   · exact (Bool.or_eq_true _ _).mpr (Or.inl t)
 
 theorem of_fillsLong_true (h : Four S a b c d) {N : ℕ} (le : N ≤ Nat.card A)
