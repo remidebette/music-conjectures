@@ -1,7 +1,9 @@
 # 60 onsets on 720 pulses
 
 Part of [fuglede-dim-1.md](fuglede-dim-1.md). **Settled, in Lean**: `TilingCanons.fugledeOnClock_sevenTwenty`
-(`SpectralSevenTwentyEqualThirds.lean`), with the three standard axioms and no hypothesis. The question was: does every
+(`MusicConjectures/Metre/SevenTwenty/SpectralSevenTwentyEqualThirds.lean`), with the three standard axioms and no
+hypothesis. The other files named below are in the same folder. No source with this length was found among those we checked
+([fuglede-literature.md](fuglede-literature.md)), so it is not in the known-result libraries. The question was: does every
 spectral rhythm of 60 onsets on 720 = 2⁴·3²·5 pulses tile? It is the only size that our general theorems leave on 720 pulses.
 The proof rests on case trees that the kernel checks; no proof without cases is known to us.
 
@@ -20,7 +22,8 @@ holds on 720 pulses if `EqualThirds720` holds. It contains:
   which of the two rhythms fails to tile, so they cover both orders.
 
 **Second part, `equalThirds720 : EqualThirds720`**: patterns 33, 35 and 37, by finer counts (next section). There `B` has
-20 onsets in each class modulo 3, and `A` has (12, 12, 36), (12, 24, 24) or (15, 15, 30). The case trees of the first part are far too large there: an earlier run of
+20 onsets in each class modulo 3, and `A` has (12, 12, 36), (12, 24, 24) or (15, 15, 30). The case trees of the first part
+are far too large there: an earlier run of
 `fuglede_720_tree.py`, with the numbers `M_9` fixed one by one, closed all the choices of sizes, but 4.1 of its 4.4
 million cases are in these three patterns. That run took `A` as the side that does not tile and the smaller sizes first,
 so it covers one order only: it is not a proof of 720, even on paper.
@@ -120,9 +123,9 @@ projection `P_t`, and `P_0 + P_1 + P_2 = 1`. Up to a diagonal change of basis th
 
 with one `m_s` for the three children. The matrix lemma itself (`eigenvalues_mem` and `trace_eq_third_add_nat`:
 three PSD Hermitian matrices summing to `1` with a common `E_t - E_t²` have eigenvalues in `{0, 1/3, 1}` and trace
-`m / 3 + r`) is now **proved in Lean** in `KnownResults/Analysis/Matrix/ThreeProjections.lean` (pure Mathlib,
+`m / 3 + r`) is now **proved in Lean** in `MusicConjectures/Metre/SevenTwenty/ThreeProjections.lean` (pure Mathlib,
 2.2 s, standard axioms), and its application to `720, 60` (`|A_{s,u}| · |B_t| = 20 m + 60 r`, with per-child `m`)
-is **proved in Lean** in `KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyClasses.lean`
+is **proved in Lean** in `MusicConjectures/Metre/SevenTwenty/SpectralSevenTwentyClasses.lean`
 (`card_child_mul_card_eq_of_rowOrth_same_m`, and `exists_card_class_eq` in `SpectralSevenTwentyLinks.lean`, with **one common `m_s`** for all three children of each class `s` modulo 3,
 proved via the triple-product identity `3 F_{u,u''} F_{u'',u'} = |A| F_{u,u'}` and trace cyclicity; 10 s,
 standard axioms). The place 1 is linked when some `m_s` is positive. The same holds with `A` and `B`
@@ -161,14 +164,14 @@ misses an order modulo 80, and one modulo 144; and so does its spectrum. The mod
 (`dvd_card_class_of_cyclotomic_dvd`), the class-size bound mod 80 (`card_class_80_le_three`), and the
 missing-order implications from non-full classes (`exists_missing_order_80_of_not_full`,
 `exists_missing_order_144_of_not_full`) are now **proved in Lean** in
-`KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyFullClasses.lean` (2.4 s, standard axioms).
+`MusicConjectures/Metre/SevenTwenty/SpectralSevenTwentyFullClasses.lean` (2.4 s, standard axioms).
 The full-class tiling lemmas for order `p` (`isTiling_of_full_B_ord_p`, `isTiling_of_full_A_ord_p`),
 all of modulo `144` (`isTiling_of_full_144_720`), and the resulting missing order mod `144` for a non-tiling
 set (`exists_missing_order_144_of_not_tiling`) are now **proved in Lean** in
-`KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyTiling.lean` (3.4 s, standard axioms).
+`MusicConjectures/Metre/SevenTwenty/SpectralSevenTwentyTiling.lean` (3.4 s, standard axioms).
 All of modulo `80` (both order `3` and order `9`, for both `A` and `B`, `isTiling_of_full_80_720`) and the
 resulting missing order mod `80` for a non-tiling set (`exists_missing_order_80_of_not_tiling`) are now
-**proved in Lean** in `KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyOrd9.lean` (6.7 s,
+**proved in Lean** in `MusicConjectures/Metre/SevenTwenty/SpectralSevenTwentyOrd9.lean` (6.7 s,
 standard axioms).
 
 ## Together, no case is left (computed)

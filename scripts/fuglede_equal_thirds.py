@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["highspy>=1.7", "numpy>=1.26"]
 # ///
-"""Writes KnownResultsPaperLib/Combinatorics/Additive/SpectralEqualThirds/ (Sides.lean, Pat33, Pat35 and Pat37.lean).
+"""Writes MusicConjectures/Metre/SevenTwenty/SpectralEqualThirds/ (Sides.lean, Pat33, Pat35 and Pat37.lean).
 
 From the clauses of `fuglede_equal_thirds_search.py` (out/equal_thirds_33.json, _35, _37): an exact certificate for
 each, in natural numbers, as a combination of the inequalities of `SpectralClassRows.lean`; then a case tree on the orders
@@ -296,7 +296,7 @@ def solve(cl0,minsz=3,cap=300000,rest=None,seed=0,LIM=1e9,ACT=0.0):
     L=sorted(i for i in need if i>=base); C=sorted(i for i in need if i<base)
     tot=size(t)+sum(size(lem[i]) for i in L)
     return dict(tree=t,lem={i:lem[i] for i in L},cl=cl,C=C,total=tot,time=time.time()-t0,n=n[0])
-DIR='KnownResultsPaperLib/Combinatorics/Additive/SpectralEqualThirds/'
+DIR='MusicConjectures/Metre/SevenTwenty/SpectralEqualThirds/'
 SZ=121; pos=lambda j:40*j+39
 occ=lambda i:1<<pos(SZ+1+i)
 mark=lambda s:1<<pos(2*SZ if s=='A' else 2*SZ+1)
@@ -342,7 +342,7 @@ def certificates(idx):
     return cl,[min((v for v in r.items() if v[1][0]!='hard'),key=lambda v:len(v[1]),default=None) for r in R]
 def write_sides(rows):
     B=Side('B',33); assert len(rows)<=256
-    s=HEAD+'''public import KnownResultsPaperLib.Combinatorics.Additive.SpectralClassTree
+    s=HEAD+'''public import MusicConjectures.Metre.SevenTwenty.SpectralClassTree
 
 /-!
 # The two sides of `EqualThirds720`, and the rules of the case trees
@@ -510,7 +510,7 @@ def write_pattern(rows,idx,r,out,t1,t2,t3,SD,_):
   if t3:
     r3='rows₃'; R3="\n/-- The third list of inequalities for `A`. -/\ndef rows₃ : Table CFact :=\n"+bt([SD['A'].rows[i] for i in t3],0,lambda r:rowlean(SD['A'],r))+"\n"
     R4=f"\ntheorem rows₃_ok : RowsOk (sideA {c[0]} {c[1]} {c[2]}) true rows₃ := by decide +kernel\n"
-  s=HEAD+f'''public import KnownResultsPaperLib.Combinatorics.Additive.SpectralEqualThirds.Sides
+  s=HEAD+f'''public import MusicConjectures.Metre.SevenTwenty.SpectralEqualThirds.Sides
 
 /-!
 # `EqualThirds720`, classes modulo 9 of sizes {c[0]}, {c[1]}, {c[2]}

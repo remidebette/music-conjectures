@@ -874,6 +874,26 @@ public import MusicConjectures.Metre.MetreByOrder
 public import MusicConjectures.Metre.MetreGrid
 public import MusicConjectures.Metre.SpectralSinglePrime
 public import MusicConjectures.Metre.SpectralMirror
+public import MusicConjectures.Metre.SevenTwenty.PackedFarkas
+public import MusicConjectures.Metre.SevenTwenty.SpectralBinaryPlace
+public import MusicConjectures.Metre.SevenTwenty.SpectralClassCounts
+public import MusicConjectures.Metre.SevenTwenty.SpectralClassForms
+public import MusicConjectures.Metre.SevenTwenty.SpectralClassMissing
+public import MusicConjectures.Metre.SevenTwenty.SpectralClassRows
+public import MusicConjectures.Metre.SevenTwenty.SpectralClassTree
+public import MusicConjectures.Metre.SevenTwenty.SpectralPairBounds
+public import MusicConjectures.Metre.SevenTwenty.SpectralPairTree
+public import MusicConjectures.Metre.SevenTwenty.SpectralPairTreeBase
+public import MusicConjectures.Metre.SevenTwenty.SpectralSevenTwenty
+public import MusicConjectures.Metre.SevenTwenty.SpectralSevenTwentyClasses
+public import MusicConjectures.Metre.SevenTwenty.SpectralSevenTwentyEqualThirds
+public import MusicConjectures.Metre.SevenTwenty.SpectralSevenTwentyFact
+public import MusicConjectures.Metre.SevenTwenty.SpectralSevenTwentyFullClasses
+public import MusicConjectures.Metre.SevenTwenty.SpectralSevenTwentyLinks
+public import MusicConjectures.Metre.SevenTwenty.SpectralSevenTwentyOrd9
+public import MusicConjectures.Metre.SevenTwenty.SpectralSevenTwentyPatterns
+public import MusicConjectures.Metre.SevenTwenty.SpectralSevenTwentyTiling
+public import MusicConjectures.Metre.SevenTwenty.ThreeProjections
 public import MusicConjectures.Metre.FormByOrder.Transfer
 public import MusicConjectures.Metre.FormByOrder
 

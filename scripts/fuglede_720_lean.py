@@ -2,7 +2,7 @@
 
     python scripts/fuglede_720_lean.py out/tree_720_parts/pat_00.json
 
-Produces `KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyTrees/PatXX.lean`
+Produces `MusicConjectures/Metre/SevenTwenty/SpectralSevenTwentyTrees/PatXX.lean`
 proving `TilingCanons.SevenTwentyTrees.PatXX.false_of_bounds`: no spectral pair `(A, B)` of size `60` in
 `ZMod 720`, of which one side at least does not tile, satisfies that pattern's `(M_3, [lo9, hi9])` bounds.
 """
@@ -17,7 +17,7 @@ BITS, OFFSET = 40, 16384
 LIMIT = 1 << 24  # the multipliers of a leaf add up to less
 PART = 2000
 ROOT = Path(__file__).resolve().parent.parent
-OUT_DIR = ROOT / "KnownResultsPaperLib/Combinatorics/Additive/SpectralSevenTwentyTrees"
+OUT_DIR = ROOT / "MusicConjectures/Metre/SevenTwenty/SpectralSevenTwentyTrees"
 
 N, K = 720, 60
 ORDERS = [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16, 18, 20, 24, 30, 36, 40, 45, 48,
@@ -29,7 +29,7 @@ INDEX = {d: i for i, d in enumerate(ORDERS)}
 
 HEADER = '''module
 
-public import KnownResultsPaperLib.Combinatorics.Additive.SpectralSevenTwentyFact
+public import MusicConjectures.Metre.SevenTwenty.SpectralSevenTwentyFact
 
 /-!
 # Case tree for 60 onsets on 720 pulses: pattern {name}
