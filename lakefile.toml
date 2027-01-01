@@ -1,5 +1,5 @@
 name = "music-conjectures"
-defaultTargets = ["MusicConjectures", "KnownResults", "KnownResultsPaperLib", "KnownResultsCslib", "CFSG", "Maroti", "PaperLibDropped"]
+defaultTargets = ["MusicConjectures", "KnownResults", "KnownResultsPaperLib", "KnownResultsCslib", "CFSG", "Maroti", "Cui", "PaperLibDropped"]
 
 [leanOptions]
 autoImplicit = false
@@ -45,6 +45,12 @@ globs = ["CFSG.Permutation.BurnsideSchur.+", "CFSG.ThirdParty.QiuzhenCFSG.Theory
 [[lean_lib]]
 name = "Maroti"
 globs = ["Maroti.Alternating.Bochert"]
+
+# Fangge Cui's proofs that a spectrum of size p^a q^b or p q r, on any cyclic group, has one
+# tiling complement common to all its sets (MIT License), ported to our Lean version, Mathlib
+# imports only (Cui/README.md).
+[[lean_lib]]
+name = "Cui"
 
 # Declarations this repository uses that PaperLib dropped at release v4.37.0 (it keeps only what
 # its papers import): credited copies from its v4.36.0 tag (Apache-2.0), trimmed to what we use,

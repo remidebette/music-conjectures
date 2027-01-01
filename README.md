@@ -24,7 +24,7 @@ Four Lean libraries, by where a result can go next:
 
 Also: `CFSG/`, a slice of Axiom Math's CFSG formalisation copied unchanged (the Burnside–Schur
 theorem and the automorphisms of the alternating groups, the second from Qiuzhen-CFSG by Tianjiao Nie and contributors, Apache-2.0; `CFSG/README.md`), `Maroti/`, one file from Mahdi JafariRaviz's formalisation of the
-orders of primitive groups, ported to our Lean version (Bochert's theorem, Apache-2.0; `Maroti/README.md`), `PaperLibDropped/`, credited copies of modules PaperLib dropped at release
+orders of primitive groups, ported to our Lean version (Bochert's theorem, Apache-2.0; `Maroti/README.md`), `Cui/`, Fangge Cui's proofs on spectral sets of size `p^a q^b` and `p q r`, ported to our Lean version (MIT; `Cui/README.md`), `PaperLibDropped/`, credited copies of modules PaperLib dropped at release
 v4.37.0 and did not reinstate, which we use or which may serve us (those not used yet are out of the
 default target, in `PaperLibDroppedUnused`), to delete once upstream has them
 (`PaperLibDropped/README.md`), and `notes/` (one note per problem, the music anchors, the known results, what we sent to other
@@ -358,7 +358,7 @@ against its pin before it is sent.
 Apache License 2.0 (`LICENSE`), like formal-conjectures, PaperLib and Mathlib. Statements taken from
 formal-conjectures keep their own header. The files under `CFSG/` are Axiom Math's, with their
 `LICENSE`, but for `CFSG/ThirdParty/QiuzhenCFSG/`, by Tianjiao Nie and contributors, with its own; those under `Maroti/` and `join/Maroti/` are Mahdi JafariRaviz's, each with its `LICENSE` and the changes made listed in its
-`README.md`.
+`README.md`. The files under `Cui/` are Fangge Cui's, under the MIT License (`Cui/LICENSE`, changes in `Cui/README.md`).
 
 ## Continuous integration
 
