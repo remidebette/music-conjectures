@@ -795,6 +795,19 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Not covered*: when such a colouring exists, for example two of the three steps in one class modulo the multiples of the
     first. For layers of at most 28 places `OddLayersGroup.lean` adds one exchange, from the last layer back to the first;
     for larger layers this is open here.
+  - *When the colouring exists: a pair of edges is enough* (`EvenToursPair.lean`,
+    `LayerStages.isHamiltonDecomposableInto_of_even_pair_group`): `n >= 4` tours, `n` even, over an odd number `M >= n - 1` of
+    layers of 29 places or more. One of the three Hamilton cycles of the layer passes an edge `u v` and its image by `s`, the
+    first multiple of `y` in `H`, the same way round, and `v - u` is no multiple of `y`. That cycle joins two tours at `u v`
+    in the gap from the last layer back to the first; its copies stay in one piece because the number of layers is odd
+    (`OneEvenStep.lean` proved this for a cycle that is the tour of one step). It joins the other tours in the first gaps, and
+    the gaps left are filled two at a time.
+  - *What is missing*: three Hamilton cycles of the layer with such a pair. The six-neighbour theorem gives three cycles and
+    says nothing of their edges. Smallest case in the samples: the product of the note clocks of 84 and 2 notes, steps
+    `(74, 0)`, `(81, 0)`, `(39, 0)`, `(51, 1)`. The first makes 4 tours over 3 layers of 56 places, and the three others
+    all change the colour. There `s` is a multiple of each of the three, as in the 12 other sample choices of this kind
+    (computed). A cycle made of the tours of one step, joined by exchanges, passes two edges of one tour the same way; to use
+    it, the six-neighbour proof must keep track of that cycle.
 - **Eight neighbours when some steps are their own opposite**: not started. Every statement above for eight neighbours asks
   that no step is its own opposite. On a note clock this is no restriction: it has one such element at most, and eight is
   even. In the other groups a set of eight neighbours may hold two, four, six or eight of them (five to eight steps).
