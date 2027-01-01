@@ -1471,6 +1471,21 @@ Because a nested depth-`d` tile flip takes `Φ = 2d`, the bound `Φ ≤ 4` may l
 `R + 2`, `R + 3`, `R + 4` do in "Two shortcuts that fail" above), so Stage 2 without a fixed `Φ` bound — allowing
 arbitrary-depth tile flips — is the safer statement to aim to prove.
 
+**Inductive depth-`d` `Order-2` tile-flip lemma (proved on paper).** For a row `r = v₀ … v_{n−1}` with a settled tile
+`T_j = (w, a, x, y)` in order `v₀, …, x, y, …, a, w, …` (`a w, x y ∈ r`), the `3` backbites `v₀ → w`, `a → x`, `y → w`
+flip only `T_j` to `{a x, y w}`, keep both endpoints `(v₀, v_{n−1})`, `r ∩ F`, and every other tile fixed, and peak at
+`Φ(r) + 2`. Inductively, if `v₀ → w'` cuts `a' w' ∈ T_i` (`i ≠ j`) and the prefix `[a', …, v₀]` admits a depth-`(d − 1)`
+`Order-2` flip of `T_j` that never touches `w'` or `v₀ w'`, then applying `v₀ → w'`, that flip, and `a' → w'` flips
+only `T_j` while fixing `(v₀, v_{n−1})`, `r ∩ F`, and all other tiles, peaking at `Φ(r) + 2d`.
+
+- Both `Φ ≤ 2` traps above (`C_32(2, 7)` and `C_44(2, 9)`) are broken by `C1` plus pure depth-`2` `Order-2` flips
+  (`max_d = 1` exhausts at `1` row; `max_d = 2` drops `(12, 3) → (13, 2)` and `(14, 7) → (15, 6)`).
+- A third `Φ ≤ 2` trap turned up on `52` notes with `b = 11` (`Fe = 20, Fo = 5`, `23` rows at `Φ ≤ 2`), also broken at
+  `Φ ≤ 4` in `6` moves (`615` rows). Targeted SA hunts across `n = 32..64` found no `Φ ≤ 4` trap.
+- Pure nested `Order-2` flips alone are not enough for all of Stage 2: on the `60`-note `(2, 7)` all-four-`C2b` row,
+  they exhaust at `1` row for `max_d = 1, 2, 3`, whereas allowing `C1` steps inside the `Φ = 2` corridor closes it in
+  `25` moves (`79` rows).
+
 **Stronger clue: both stages appear to be geometry-free.** (For Stage 2 these tests use the bound `Φ ≤ 2`, which stops
 on the 32-note row above; they were not run again with `Φ ≤ 4`.) Testing completely random 4-regular simple graphs
 `G = F ⊔ (⨆_{j=0}^{k−1} T_j)` (a `4k`-cycle `F` plus `k` arbitrary vertex-disjoint `4`-cycles covering `V(F)`, with no
@@ -1558,7 +1573,11 @@ with `0` failures.)
   `max_moves_per_drop = 18`) were sanity-checked constructively with `0` failures.
 
 For `4`-regular `F ⊔ (⨆ T_j)` (including `C_{4k}(2, b)`), Stage 1 is now reduced to rows with `Φ(r) > 0`, both ends
-having `deg_H = 1`, `v₀ v_{n−1} ∉ F`, and no `F`-neighbour of either end having `deg_H = 2`.
+having `deg_H = 1`, `v₀ v_{n−1} ∉ F`, and no `F`-neighbour of either end having `deg_H = 2`. In a quick coverage check
+(`1 185` random rows across `C₁₆(2, 3)`, `C₂₀(2, 3)`, `C₂₄(2, 5)`, and random `F ⊔ (⨆ T_j)` on `16` notes), `C1` slides
+alone already reach one of the three proved lemmas (`F`-end, `HH`-neighbour, or `F`-closed) on `1 179 / 1 185` rows
+(`99.5%`, including `293 / 293` on random `16`-note graphs); every single miss (`3, 1, 2, 0`) has a `C1`-component of
+size `1` (all four `F`-moves hit tile edges).
 
 ### Open rows: what is known, and where proofs break
 
