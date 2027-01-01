@@ -794,7 +794,7 @@ computation, for `m ≤ 15`, no shorter way at level at most `L` leads to a clos
 no bound on the number of backbites that holds for all closed rows. `scripts/backbite_boxes.py zigzags` follows the
 lemma on these and on random closed rows.
 
-### Every closed row comes down (paper proof, not in Lean)
+### Every closed row comes down (paper proof; staples and uniform `+a, +b` case for `d ≥ 2` in Lean)
 
 Here `d = 1` is allowed: one line that holds all the notes, its rungs joining notes of that line. `N ≥ 3`, every
 note has four different neighbours, and there is no other condition. The torus of the picture is the plane of the
@@ -946,6 +946,13 @@ The rungs of `C` that are not in it are the `J` rungs before the notes `n_r`; th
 By computation (no script is kept): a program written from this text followed the last part on 28 531 closed rows of
 5 to 259 notes that use only `+a` and `+b`, 357 769 backbites, with every row compared to the lists above. Both
 theorems hold for every pair of steps with 7 to 18 notes (1 025 064 openings of closed rows).
+
+**In Lean (`Paths/BackbiteDescent.lean`):** for `d ≥ 2`, `Backbite.Descent.staple_lowers` proves the staple
+reduction (a wrapper around `BackbiteTight.crossing_rung_lowers`), and `Backbite.Descent.UniformRow.uniform_lowers`
+proves the uniform `+a, +b` descent (both `len_two_lowers` for (i) and `ge_three_lowers` for (ii), via the explicit
+state machines `S_j` and `S_i` never going above `level L` and reaching `L − 2` rungs with ends at most two lines
+apart). Theorem 1, the `d = 1` case, and assembling these pieces with the non-tight, crossing, and box lemmas into
+the full statement of Theorem 2 remain on paper. These are steps toward linking all rows and do not link them yet.
 
 ### All rows are linked, for two odd steps (proved in Lean)
 

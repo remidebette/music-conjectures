@@ -228,6 +228,7 @@ public import MusicConjectures.Paths.BackbiteThirdOfOctave
 public import MusicConjectures.Paths.BackbiteNest
 public import MusicConjectures.Paths.BackbiteFewestRungs
 public import MusicConjectures.Paths.BackbiteTight
+public import MusicConjectures.Paths.BackbiteDescent
 public import MusicConjectures.Paths.BackbiteLowWinding
 public import MusicConjectures.Paths.BackbiteStuck
 public import MusicConjectures.Paths.BackbiteStuckFamily
