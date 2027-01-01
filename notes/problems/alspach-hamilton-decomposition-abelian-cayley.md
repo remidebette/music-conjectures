@@ -780,6 +780,31 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Reach*, in the same four random samples, computed by a program from the conditions of the theorems (not proved): 19 of
     3 000 are left from 9 to 200 elements, 4 of 3 000 from 201 to 500, 7 of 2 500 from 501 to 1 200, and none of 1 500 from
     1 000 to 4 000. That is 30, where 39 were left before.
+- **Eight neighbours, an even number of tours: the exact condition on colourings** (`NoCommonColouring.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_evenTours_sum`): the step `y` makes `n >= 4` tours, `n` even, over an odd number
+  `M >= 3` of layers, the classes of the subgroup `H` of the six other steps. `FewerTours.lean` and `EvenToursThreeLayers.lean`
+  ask that no colouring of `H` with two colours is kept by the first multiple of `y` in `H` and changed by each of the six
+  steps, and get it from a step that is twice an element. Here it comes from the condition that is also necessary: one of the
+  six is a sum of sums of two of them and of multiples of `y`. Then `H` needs 29 elements and `n < M`, or `6 n + 17` elements.
+  - *Example*: in the product of the note clocks of 618 and 2 notes, four steps of orders 309, 206, 206 and 206. The first
+    makes 4 tours over 3 layers of 412 places. None of the three others is twice an element, but modulo the multiples of the
+    first they are the three elements other than 0 of a group of four, so each is the sum of the two others and of a multiple.
+  - *Reach*, computed by a program from the conditions of the theorems (not proved): the four usual samples are unchanged, 30
+    left. Of 4 000 choices in groups of 1 200 to 2 500 elements 5 are left where 7 were; with other draws, 13 where 15 were
+    of 3 000 from 201 to 500 elements, and 5 where 7 were of 2 500 from 501 to 1 200.
+  - *Not covered*: when such a colouring exists, for example two of the three steps in one class modulo the multiples of the
+    first. For layers of at most 28 places `OddLayersGroup.lean` adds one exchange, from the last layer back to the first;
+    for larger layers this is open here.
+- **Eight neighbours when some steps are their own opposite**: not started. Every statement above for eight neighbours asks
+  that no step is its own opposite. On a note clock this is no restriction: it has one such element at most, and eight is
+  even. In the other groups a set of eight neighbours may hold two, four, six or eight of them (five to eight steps).
+  - *Size*, computed (exact numbers of sets, and the share that reaches every element estimated on 300 random sets for each
+    group): among the sets of eight neighbours that reach every element, in the groups that are not cyclic, those with such
+    steps are 84 % from 9 to 64 elements, 45 % from 65 to 200, 22 % from 201 to 500 and 11 % from 501 to 1 200.
+  - *What six neighbours did* (`SixNeighboursAll.lean`): two such steps `a`, `b` make squares `0`, `a`, `a + b`, `b`, as one
+    step of order 4 does in another group (`OwnOpposites.lean`), or blocks of two layers of four places
+    (`TwoOwnOpposites.lean`); four make layers of 8 or 16 places (`FourOwnOpposites.lean`); six are a finite check
+    (`SixOwnOpposites.lean`). For eight neighbours the same cases come back with one ordinary step more.
 - **Eight neighbours, a step with two tours when the others generate everything** (`EightNeighboursTwoTours.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_two_tours`): the multiples of `y` are a subgroup `E` of index 2; `z` is outside `E`,
   has odd index `g` and order 6 or more; the two other steps are in `E` and generate it. On 30 notes: steps 2, 4, 5 and 6, with
