@@ -241,12 +241,12 @@ exception.
 
 ### To resume
 
-The programs and the saved progress are not in the repository. They are on
-the maintainer's PC, in `out/` of the worktree `out/wt-720` and on the local branch `local/fuglede-1440-search`.
+The programs are `scripts/fuglede_1440_*.py`. The saved progress (`out/*.pkl`, `out/*.json`, about 20 MB) is not in the repository: the
+maintainer keeps it. Without it, the same searches start again from `scripts/fuglede_pair_clauses.py`.
 
-* 60 onsets, both sides equal: `uv run --no-project --with highspy --with numpy --with ortools python -u out/pool60z.py 3600 4`
-  (seconds, workers). It goes on from `out/pool60z.pkl` and `out/pool60z_state.json`.
-* 120 onsets, both sides equal, not started: the same with `out/pool120z.py`, from `out/pool120.pkl`.
+* 60 onsets, both sides equal: `uv run scripts/fuglede_1440_equal_60.py 3600 4` (seconds, workers). It goes on from
+  `out/pool60z.pkl` and `out/pool60z_state.json`.
+* 120 onsets, both sides equal, not started: `uv run scripts/fuglede_1440_equal_120.py 3600 4`, from `out/pool120.pkl`.
 * Lean: the rule and the consequence for 60 on 1440 are done. Next, exact certificates for the runs.
 
 ## Checked by computer
