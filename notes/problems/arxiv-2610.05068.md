@@ -1314,11 +1314,19 @@ graph*. That no two notes cut the board says that `H` stays connected when two e
 cuboctahedron, with its six squares as tiles, from the octahedron (`backbiteLinked_cuboctahedron`). The statement was
 not found in the sources we checked.
 
-*Open: is the condition on cuts needed?* On two boards that two notes do cut, backbites still link all rows (by search,
-`scripts/backbite_boards.py`): 12 notes, 3 584 rows, and 18 notes, 64 512 rows. There `H` is two or three triangles with two sides
-doubled, joined in a ring by single edges. The proof stops at step 3, where no tile `x` need exist: two tiles can be joined by a
-whole stretch of notes instead of one shared note, and the three backbites of a pair turn would need an edge at the
-wrong end of that stretch.
+*Solved: the condition on cuts is needed (`Backbite.Tiles.not_backbiteLinked_b4`, `Paths/BackbiteBoardCut.lean`).*
+On two small boards that two notes do cut, backbites still link all rows (by search, `scripts/backbite_boards.py`):
+12 notes, 3 584 rows, and 18 notes, 64 512 rows. There `H` is two or three triangles with two sides doubled, joined in
+a ring by single edges. The proof stops at step 3, where no tile `x` need exist: two tiles can be joined by a whole
+stretch of notes instead of one shared note, and the three backbites of a pair turn would need an edge at the wrong end
+of that stretch. However, on any four-gadget graph — vertices split into four blocks `V₀, V₁, V₂, V₃` with distinct
+`eᵢ, fᵢ, mᵢ ∈ Vᵢ` whose only inter-block edges are the two 4-cycles `e₀–e₁–e₂–e₃–e₀` and `f₀–f₁–f₂–f₃–f₀` — an invariant
+on the edges `{e₀e₁, e₂e₃, f₁f₂, f₃f₀}` separates two Hamiltonian paths (`not_backbiteLinked_of_inv`). Instantiating the
+blocks with 14 tiles on 28 notes gives a connected board `b4Tile` (`b4_isBoard`, `b4_connected`) whose rows are not
+linked by backbites (`not_backbiteLinked_b4`).
+(By computation, not proved: boards with a single two-note cut separating two halves without two-note cuts showed no
+obstruction to `Sides.exists_through`, and the double `K₅ − e` board formed one component under single-tile and
+shared-note pair turns.)
 
 *This is the whole open case for boards.* Four edges meet at each vertex of `H`, so every cut of `H` has an even number of
 edges. So "no two notes cut the board" is the same as "at least four edges are needed to cut `H`", and for a connected
