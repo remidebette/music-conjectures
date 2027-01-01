@@ -80,11 +80,10 @@ public import MusicConjectures.Paths.BackbiteCrossing
 public import MusicConjectures.Paths.BackbiteNear
 public import MusicConjectures.Paths.BackbiteTileSides
 public import MusicConjectures.Paths.BackbiteTileRows
-public import MusicConjectures.Paths.BackbiteTileGaps
-public import MusicConjectures.Paths.BackbiteTileNotes
 public import MusicConjectures.Paths.BackbiteTileWalk
 public import MusicConjectures.Paths.BackbiteTilePair
 public import MusicConjectures.Paths.BackbiteTilePairRows
+public import MusicConjectures.Paths.BackbiteBoards
 public import MusicConjectures.Paths.BackbiteTileGroup
 public import MusicConjectures.Paths.BackbiteOddSteps
 public import MusicConjectures.Paths.BackbiteTwoOdd
@@ -524,7 +523,6 @@ public import MusicConjectures.Paths.ThreeSquares
 public import MusicConjectures.Paths.SquarePairs
 public import MusicConjectures.Paths.QuotientPattern
 public import MusicConjectures.Paths.QuotientSheets1
-public import MusicConjectures.Paths.QuotientSheets3
 public import MusicConjectures.Paths.FourCubed
 public import MusicConjectures.Paths.StepBlocks
 public import MusicConjectures.Paths.StepBlockCheck
@@ -559,7 +557,6 @@ public import MusicConjectures.Paths.FreshPath
 public import MusicConjectures.Paths.ShortLayers
 public import MusicConjectures.Paths.TwoZigzags
 public import MusicConjectures.Paths.ShortLayersWrap
-public import MusicConjectures.Paths.LeafTour
 public import MusicConjectures.Paths.EvenToursPair
 public import MusicConjectures.Paths.EvenToursThreeLayers
 public import MusicConjectures.Paths.NoCommonColouring
@@ -666,9 +663,6 @@ public import MusicConjectures.Paths.FourOwnOpposites
 public import MusicConjectures.Paths.SixOwnSteps
 public import MusicConjectures.Paths.SixOwnStocks
 public import MusicConjectures.Paths.SixOwnOpposites
-public import MusicConjectures.Paths.WalkSheet
-public import MusicConjectures.Paths.WalkSheets1
-public import MusicConjectures.Paths.WalkSheets2
 public import MusicConjectures.Paths.FibreLift
 public import MusicConjectures.Paths.FibreOdd
 public import MusicConjectures.Paths.FibreSwitches
@@ -1053,6 +1047,8 @@ public import MusicConjectures.Metre.SpectralMirror
 public import MusicConjectures.Metre.SpectralMoreLengths
 public import MusicConjectures.Metre.SpectralOneSizeLeft
 public import MusicConjectures.Metre.SpectralPairSteps
+public import MusicConjectures.Metre.SpectralClassLevels
+public import MusicConjectures.Metre.SpectralDropTwoPrimes
 public import MusicConjectures.Metre.PairSteps.TenEighty
 public import MusicConjectures.Metre.PairSteps.TenHundredEight
 public import MusicConjectures.Metre.PairSteps.TwelveSixty

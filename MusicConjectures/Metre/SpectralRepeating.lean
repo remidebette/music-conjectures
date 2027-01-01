@@ -22,7 +22,13 @@ pulses.
 * `classesShareSpectrum_prime_pow`: the open statement holds when `M` is a power of a prime. So on `p q ^ k r` pulses,
   `r` a prime, it holds for the pairs where `A` or `L` repeats after `p q ^ k` pulses.
 
-So in a smallest counterexample neither `A` nor `L` repeats after `N / q` pulses, for any prime `q` that divides `M`.
+* `isSpectralPair_residueClass_of_mod_eq`, `isSpectralPair_residueClass_of_mod_eq_right`: the same reduction when `A`, or
+  `L`, lies in one class modulo `q`. If `L` does, `A` keeps its size when it is read modulo `p M'`, with the spectrum `L`
+  moved to the multiples of `q` and divided by `q`.
+* `classesShareSpectrum_mul_of_forall`: so only the pairs with none of these four properties are left.
+
+So in a smallest counterexample, for any prime `q` that divides `M`, neither `A` nor `L` repeats after `N / q` pulses or
+lies in one class modulo `q`.
 
 **Sources.** The frequencies of one class modulo `q` as a spectrum of the shorter rhythm: G. Kiss, R. D. Malikiosis,
 G. Somlai, M. Vizer, *On the discrete Fuglede and Pompeiu problems*, Analysis & PDE 13 (2020), arXiv:1807.02844v3,
@@ -119,6 +125,14 @@ theorem sum_stdAddChar_mul_of_repeats (hn : n = q * n') (hd : n' ∣ n) {S : Fin
   rw [← sum_comp_castHom_of_repeats hn hd hS fun b => stdAddChar (b * (t : ZMod n'))]
   exact Finset.sum_congr rfl fun a _ => stdAddChar_mul_mul hn hd a t
 
+omit [NeZero n] in
+private theorem natCast_mul_val_injective (hn : n = q * n') (hq : 0 < q) :
+    Function.Injective fun y : ZMod n' => ((q * y.val : ℕ) : ZMod n) := fun y y' hy => by
+  have hlt (y : ZMod n') : q * y.val < n := hn ▸ Nat.mul_lt_mul_of_pos_left y.val_lt hq
+  have h1 := congrArg ZMod.val hy
+  simp only [ZMod.val_natCast_of_lt (hlt _)] at h1
+  exact ZMod.val_injective n' (Nat.eq_of_mul_eq_mul_left hq h1)
+
 /-- **A rhythm that repeats after `n'` of `n = q n'` pulses**, read modulo `n'`, has as a spectrum the `y`
 with `l + q y` in `L`, for every `l`. -/
 theorem isSpectralPair_image_castHom_of_repeats (hn : n = q * n') (hd : n' ∣ n) {A L : Finset (ZMod n)}
@@ -130,11 +144,7 @@ theorem isSpectralPair_image_castHom_of_repeats (hn : n = q * n') (hd : n' ∣ n
   have hq : 0 < q := Nat.pos_of_ne_zero fun h0 => NeZero.ne n (by rw [hn, h0, zero_mul])
   have hqC : (q : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hq.ne'
   set F : ZMod n → Finset (ZMod n') := fun l => Finset.univ.filter fun y => l + ((q * y.val : ℕ) : ZMod n) ∈ L with hF
-  have hinj : Function.Injective fun y : ZMod n' => ((q * y.val : ℕ) : ZMod n) := fun y y' hy => by
-    have hlt (y : ZMod n') : q * y.val < n := hn ▸ Nat.mul_lt_mul_of_pos_left y.val_lt hq
-    have h1 := congrArg ZMod.val hy
-    simp only [ZMod.val_natCast_of_lt (hlt _)] at h1
-    exact ZMod.val_injective n' (Nat.eq_of_mul_eq_mul_left hq h1)
+  have hinj := natCast_mul_val_injective (n' := n') hn hq
   have horth (l) : ∀ y ∈ F l, ∀ y' ∈ F l, y ≠ y' →
       ∑ a ∈ A.image (castHom hd (ZMod n')), stdAddChar (a * (y - y')) = 0 := fun y hy y' hy' hne => by
     have h1 := (isSpectralPair_iff.1 h).2 _ (Finset.mem_filter.1 hy).2 _ (Finset.mem_filter.1 hy').2
@@ -205,6 +215,99 @@ section Classes
 variable {p q M' : ℕ} [NeZero M'] [NeZero (q * M')] [NeZero (p * M')] [NeZero (p * (q * M'))]
   {A L : Finset (ZMod (p * (q * M')))}
 
+/-- The step from `p M'` to `p q M'` pulses, from what the cases below have in common: `A` read modulo `p M'` has as a
+spectrum the `y` with `l + q y` in `L`, for every `l` in `L`; the sums over the classes of `A` at the multiples of `q` are,
+up to a factor, those of the shorter rhythm; those at the other differences are `0`. -/
+private theorem isSpectralPair_residueClass_of_shorter (hp : p.Prime) (hpM : p.Coprime (q * M'))
+    (H : ClassesShareSpectrum p M') (h : IsSpectralPair A L) (hne : A.Nonempty) (hd : p * M' ∣ p * (q * M'))
+    (hdM : M' ∣ q * M') (hA'p : p ∣ (A.image (castHom hd (ZMod (p * M')))).card)
+    (hpair : ∀ l ∈ L, IsSpectralPair (A.image (castHom hd (ZMod (p * M'))))
+      (Finset.univ.filter fun y : ZMod (p * M') => l + ((q * y.val : ℕ) : ZMod (p * (q * M'))) ∈ L))
+    (h0 : ∀ i j, ∀ y ∈ residueClass p (q * M') j L, ∀ y' ∈ residueClass p (q * M') j L, ¬ q ∣ (y - y').val →
+      ∑ a ∈ residueClass p (q * M') i A, stdAddChar (a * (y - y')) = 0) {C : ℂ}
+    (hmul : ∀ i, ∀ t : ℤ, ∑ a ∈ residueClass p (q * M') i A, stdAddChar (a * ((q * t : ℤ) : ZMod (q * M'))) =
+      C * ∑ b ∈ (residueClass p (q * M') i A).image (castHom hdM (ZMod M')), stdAddChar (b * (t : ZMod M')))
+    (i j : ZMod p) : IsSpectralPair (residueClass p (q * M') i A) (residueClass p (q * M') j L) := by
+  classical
+  have : NeZero p := ⟨hp.ne_zero⟩
+  have hpM' : p.Coprime M' := hpM.coprime_mul_left_right
+  have hpq : p.Coprime q := hpM.coprime_mul_right_right
+  have hn : p * (q * M') = q * (p * M') := by ring
+  set A' := A.image (castHom hd (ZMod (p * M'))) with hA'
+  have hP (x) : modP p M' (castHom hd (ZMod (p * M')) x) = modP p (q * M') x :=
+    RingHom.congr_fun (Subsingleton.elim ((modP p M').comp (castHom hd (ZMod (p * M')))) (modP p (q * M'))) x
+  have hB (x) : modB p M' (castHom hd (ZMod (p * M')) x) = castHom hdM (ZMod M') (modB p (q * M') x) :=
+    RingHom.congr_fun (Subsingleton.elim ((modB p M').comp (castHom hd (ZMod (p * M'))))
+      ((castHom hdM (ZMod M')).comp (modB p (q * M')))) x
+  -- the classes of `A` repeat after `M'` pulses, and read modulo `M'` they are the classes of `A'`
+  have himg (i) : (residueClass p (q * M') i A).image (castHom hdM (ZMod M')) = residueClass p M' i A' := by
+    ext y
+    simp only [Finset.mem_image, mem_residueClass, hA']
+    constructor
+    · rintro ⟨_, ⟨a, ha, hi, rfl⟩, rfl⟩
+      exact ⟨_, ⟨a, ha, rfl⟩, by rw [hP, hi], hB a⟩
+    · rintro ⟨_, ⟨a, ha, rfl⟩, hi, rfl⟩
+      exact ⟨_, ⟨a, ha, by rw [← hP, hi], rfl⟩, (hB a).symm⟩
+  obtain ⟨l₀, hl₀⟩ : L.Nonempty := Finset.card_pos.1 (h.card_eq ▸ Finset.card_pos.2 hne)
+  have key := (classesShareSpectrum_iff_forall hp hpM').1 H A'
+  -- no class is empty
+  have hpos (i) : (residueClass p (q * M') i A).Nonempty := by
+    have h1 := key _ hA'p (hpair l₀ hl₀)
+    rw [← Finset.image_nonempty (f := castHom hdM (ZMod M')), himg, ← Finset.card_pos, (h1 i 0).card_eq]
+    refine Nat.pos_of_ne_zero fun h0 => (hne.image (castHom hd (ZMod (p * M')))).card_ne_zero ?_
+    rw [← hA', ← sum_card_residueClass hpM' A']
+    exact Finset.sum_eq_zero fun i _ => by rw [(h1 i 0).card_eq, h0]
+  have horth (i j) : ∀ y ∈ residueClass p (q * M') j L, ∀ y' ∈ residueClass p (q * M') j L, y ≠ y' →
+      ∑ a ∈ residueClass p (q * M') i A, stdAddChar (a * (y - y')) = 0 := fun y hy y' hy' hyy => by
+    by_cases hqd : q ∣ (y - y').val
+    swap
+    · exact h0 i j _ hy _ hy' hqd
+    obtain ⟨l, hl, hlj, rfl⟩ := mem_residueClass.1 hy
+    obtain ⟨l', hl', hlj', rfl⟩ := mem_residueClass.1 hy'
+    have hql : q ∣ (l - l').val := by
+      have h1 := (dvd_val_iff (dvd_mul_right q M') _).1 hqd
+      refine (dvd_val_iff (⟨p * M', by ring⟩ : q ∣ p * (q * M')) _).2 ?_
+      rw [← h1, ← map_sub]
+      exact RingHom.congr_fun (Subsingleton.elim _ ((castHom (dvd_mul_right q M') (ZMod q)).comp (modB p (q * M')))) _
+    obtain ⟨t, ht⟩ := hql
+    have hdiff : l - l' = ((q * t : ℕ) : ZMod (p * (q * M'))) := by rw [← ht, ZMod.natCast_zmod_val]
+    have hval : ((t : ZMod (p * M')).val) = t := ZMod.val_natCast_of_lt
+      (Nat.lt_of_mul_lt_mul_left (a := q) (by rw [← ht, ← hn]; exact ZMod.val_lt _))
+    have hpair' := key _ hA'p (hpair l' hl') i 0
+    have hdB : modB p (q * M') l - modB p (q * M') l' = ((q * t : ℤ) : ZMod (q * M')) := by
+      rw [← map_sub, hdiff, map_natCast]
+      push_cast
+      rfl
+    have hm : ((t : ℕ) : ZMod M') ∈ residueClass p M' 0 (Finset.univ.filter fun y : ZMod (p * M') =>
+        l' + ((q * y.val : ℕ) : ZMod (p * (q * M'))) ∈ L) := by
+      refine mem_residueClass.2 ⟨(t : ZMod (p * M')), Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩, ?_, map_natCast _ _⟩
+      · rw [hval, ← hdiff, add_sub_cancel]
+        exact hl
+      · have h1 : modP p (q * M') (l - l') = 0 := by rw [map_sub, hlj, hlj', sub_self]
+        rw [hdiff, map_natCast, ZMod.natCast_eq_zero_iff] at h1
+        rw [map_natCast, ZMod.natCast_eq_zero_iff]
+        exact hpq.dvd_of_dvd_mul_left h1
+    have hm0 : (0 : ZMod M') ∈ residueClass p M' 0 (Finset.univ.filter fun y : ZMod (p * M') =>
+        l' + ((q * y.val : ℕ) : ZMod (p * (q * M'))) ∈ L) :=
+      mem_residueClass.2 ⟨0, Finset.mem_filter.2 ⟨Finset.mem_univ _, by simpa using hl'⟩, map_zero _, map_zero _⟩
+    have h3 := (isSpectralPair_iff.1 hpair').2 _ hm _ hm0 fun h0 => hyy (sub_eq_zero.1 (by
+      rw [ZMod.natCast_eq_zero_iff] at h0
+      rw [hdB]
+      exact_mod_cast (ZMod.natCast_eq_zero_iff _ _).2 (Nat.mul_dvd_mul_left q h0)))
+    rw [hdB, hmul i, himg]
+    rw [sub_zero] at h3
+    rw [Int.cast_natCast, h3, mul_zero]
+  -- `p` classes on each side, with the same sum, and none of `L` larger than one of `A`
+  have hle (i j) : (residueClass p (q * M') j L).card ≤ (residueClass p (q * M') i A).card :=
+    card_le_of_orthogonal (hpos i) (horth i j)
+  refine isSpectralPair_iff.2 ⟨?_, horth i j⟩
+  have hsum : ∑ u : ZMod p, (residueClass p (q * M') (u + j - i) L).card =
+      ∑ u, (residueClass p (q * M') u A).card := by
+    rw [sum_card_residueClass hpM A, h.card_eq, ← sum_card_residueClass hpM L]
+    exact Fintype.sum_equiv (Equiv.addRight (j - i)) _ _ fun u => by simp [add_sub_assoc]
+  have := (Finset.sum_eq_sum_iff_of_le fun u _ => hle u _).1 hsum i (Finset.mem_univ _)
+  rw [← this, add_sub_cancel_left]
+
 /-- **Rhythms that repeat.** On `p q M'` pulses, `p` a prime that does not divide `q M'`: if `A` repeats after
 `p M'` pulses and the classes of the spectral pairs on `p M'` pulses are spectral pairs, those of `A` and `L` are too. -/
 theorem isSpectralPair_residueClass_of_repeats (hp : p.Prime) (hpM : p.Coprime (q * M'))
@@ -230,23 +333,12 @@ theorem isSpectralPair_residueClass_of_repeats (hp : p.Prime) (hpM : p.Coprime (
     rw [← natCast_val_eq_castHom hd, ← natCast_val_eq_castHom hd, ZMod.natCast_eq_natCast_iff']
   have hS : ∀ a ∈ A, ∀ x, castHom hd (ZMod (p * M')) x = castHom hd (ZMod (p * M')) a → x ∈ A :=
     fun a ha x hx => hrep a ha x ((hcast x a).1 hx)
-  set A' := A.image (castHom hd (ZMod (p * M'))) with hA'
-  have hAcard : A.card = q * A'.card := card_of_repeats hn hd hS
-  have hA'p : p ∣ A'.card := hpq.dvd_of_dvd_mul_left (hAcard ▸ hA)
   have hP (x) : modP p M' (castHom hd (ZMod (p * M')) x) = modP p (q * M') x :=
     RingHom.congr_fun (Subsingleton.elim ((modP p M').comp (castHom hd (ZMod (p * M')))) (modP p (q * M'))) x
   have hB (x) : modB p M' (castHom hd (ZMod (p * M')) x) = castHom hdM (ZMod M') (modB p (q * M') x) :=
     RingHom.congr_fun (Subsingleton.elim ((modB p M').comp (castHom hd (ZMod (p * M'))))
       ((castHom hdM (ZMod M')).comp (modB p (q * M')))) x
-  -- the classes of `A` repeat after `M'` pulses, and read modulo `M'` they are the classes of `A'`
-  have himg (i) : (residueClass p (q * M') i A).image (castHom hdM (ZMod M')) = residueClass p M' i A' := by
-    ext y
-    simp only [Finset.mem_image, mem_residueClass, hA']
-    constructor
-    · rintro ⟨_, ⟨a, ha, hi, rfl⟩, rfl⟩
-      exact ⟨_, ⟨a, ha, rfl⟩, by rw [hP, hi], hB a⟩
-    · rintro ⟨_, ⟨a, ha, rfl⟩, hi, rfl⟩
-      exact ⟨_, ⟨a, ha, by rw [← hP, hi], rfl⟩, (hB a).symm⟩
+  -- the classes of `A` repeat after `M'` pulses
   have hSi (i) : ∀ a ∈ residueClass p (q * M') i A, ∀ x, castHom hdM (ZMod M') x = castHom hdM (ZMod M') a →
       x ∈ residueClass p (q * M') i A := fun a ha x hx => by
     obtain ⟨b, hb, hbi, rfl⟩ := mem_residueClass.1 ha
@@ -258,64 +350,11 @@ theorem isSpectralPair_residueClass_of_repeats (hp : p.Prime) (hpM : p.Coprime (
     refine mem_residueClass.2 ⟨c, hS b hb c ((eq_iff_modP_modB hpM').2 ⟨?_, ?_⟩), hc.1, hc.2⟩
     · rw [hP, hP, hc.1, hbi]
     · rw [hB, hB, hc.2, hx]
-  have key := (classesShareSpectrum_iff_forall hp hpM').1 H A'
-  -- no class is empty
-  have hpos (i) : (residueClass p (q * M') i A).Nonempty := by
-    have h1 := key _ hA'p (isSpectralPair_image_castHom_of_repeats hn hd hne h hS 0)
-    rw [← Finset.image_nonempty (f := castHom hdM (ZMod M')), himg, ← Finset.card_pos, (h1 i 0).card_eq]
-    refine Nat.pos_of_ne_zero fun h0 => (hne.image (castHom hd (ZMod (p * M')))).card_ne_zero ?_
-    rw [← hA', ← sum_card_residueClass hpM' A']
-    exact Finset.sum_eq_zero fun i _ => by rw [(h1 i 0).card_eq, h0]
-  have horth (i j) : ∀ y ∈ residueClass p (q * M') j L, ∀ y' ∈ residueClass p (q * M') j L, y ≠ y' →
-      ∑ a ∈ residueClass p (q * M') i A, stdAddChar (a * (y - y')) = 0 := fun y hy y' hy' hyy => by
-    by_cases hqd : q ∣ (y - y').val
-    swap
-    · exact sum_stdAddChar_eq_zero_of_repeats rfl hdM (hSi i) hqd
-    obtain ⟨l, hl, hlj, rfl⟩ := mem_residueClass.1 hy
-    obtain ⟨l', hl', hlj', rfl⟩ := mem_residueClass.1 hy'
-    have hql : q ∣ (l - l').val := by
-      have h1 := (dvd_val_iff (dvd_mul_right q M') _).1 hqd
-      refine (dvd_val_iff (⟨p * M', by ring⟩ : q ∣ p * (q * M')) _).2 ?_
-      rw [← h1, ← map_sub]
-      exact RingHom.congr_fun (Subsingleton.elim _ ((castHom (dvd_mul_right q M') (ZMod q)).comp (modB p (q * M')))) _
-    obtain ⟨t, ht⟩ := hql
-    have hdiff : l - l' = ((q * t : ℕ) : ZMod (p * (q * M'))) := by rw [← ht, ZMod.natCast_zmod_val]
-    have hval : ((t : ZMod (p * M')).val) = t := ZMod.val_natCast_of_lt
-      (Nat.lt_of_mul_lt_mul_left (a := q) (by rw [← ht, ← hn]; exact ZMod.val_lt _))
-    have hpair := key _ hA'p (isSpectralPair_image_castHom_of_repeats hn hd hne h hS l') i 0
-    have hdB : modB p (q * M') l - modB p (q * M') l' = ((q * t : ℤ) : ZMod (q * M')) := by
-      rw [← map_sub, hdiff, map_natCast]
-      push_cast
-      rfl
-    have hm : ((t : ℕ) : ZMod M') ∈ residueClass p M' 0 (Finset.univ.filter fun y : ZMod (p * M') =>
-        l' + ((q * y.val : ℕ) : ZMod (p * (q * M'))) ∈ L) := by
-      refine mem_residueClass.2 ⟨(t : ZMod (p * M')), Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩, ?_, map_natCast _ _⟩
-      · rw [hval, ← hdiff, add_sub_cancel]
-        exact hl
-      · have h1 : modP p (q * M') (l - l') = 0 := by rw [map_sub, hlj, hlj', sub_self]
-        rw [hdiff, map_natCast, ZMod.natCast_eq_zero_iff] at h1
-        rw [map_natCast, ZMod.natCast_eq_zero_iff]
-        exact hpq.dvd_of_dvd_mul_left h1
-    have hm0 : (0 : ZMod M') ∈ residueClass p M' 0 (Finset.univ.filter fun y : ZMod (p * M') =>
-        l' + ((q * y.val : ℕ) : ZMod (p * (q * M'))) ∈ L) :=
-      mem_residueClass.2 ⟨0, Finset.mem_filter.2 ⟨Finset.mem_univ _, by simpa using hl'⟩, map_zero _, map_zero _⟩
-    have h3 := (isSpectralPair_iff.1 hpair).2 _ hm _ hm0 fun h0 => hyy (sub_eq_zero.1 (by
-      rw [ZMod.natCast_eq_zero_iff] at h0
-      rw [hdB]
-      exact_mod_cast (ZMod.natCast_eq_zero_iff _ _).2 (Nat.mul_dvd_mul_left q h0)))
-    rw [hdB, sum_stdAddChar_mul_of_repeats rfl hdM (hSi i), himg]
-    rw [sub_zero] at h3
-    rw [Int.cast_natCast, h3, mul_zero]
-  -- `p` classes on each side, with the same sum, and none of `L` larger than one of `A`
-  have hle (i j) : (residueClass p (q * M') j L).card ≤ (residueClass p (q * M') i A).card :=
-    card_le_of_orthogonal (hpos i) (horth i j)
-  refine isSpectralPair_iff.2 ⟨?_, horth i j⟩
-  have hsum : ∑ u : ZMod p, (residueClass p (q * M') (u + j - i) L).card =
-      ∑ u, (residueClass p (q * M') u A).card := by
-    rw [sum_card_residueClass hpM A, h.card_eq, ← sum_card_residueClass hpM L]
-    exact Fintype.sum_equiv (Equiv.addRight (j - i)) _ _ fun u => by simp [add_sub_assoc]
-  have := (Finset.sum_eq_sum_iff_of_le fun u _ => hle u _).1 hsum i (Finset.mem_univ _)
-  rw [← this, add_sub_cancel_left]
+  exact isSpectralPair_residueClass_of_shorter hp hpM H h hne hd hdM
+    (hpq.dvd_of_dvd_mul_left (card_of_repeats hn hd hS ▸ hA))
+    (fun l _ => isSpectralPair_image_castHom_of_repeats hn hd hne h hS l)
+    (fun i _ _ _ _ _ hqd => sum_stdAddChar_eq_zero_of_repeats rfl hdM (hSi i) hqd)
+    (fun i t => sum_stdAddChar_mul_of_repeats rfl hdM (hSi i) t) i j
 
 /-- **Spectra that repeat**: the same when `L` repeats after `p M'` pulses. -/
 theorem isSpectralPair_residueClass_of_repeats_right (hp : p.Prime) (hpM : p.Coprime (q * M'))
@@ -323,6 +362,120 @@ theorem isSpectralPair_residueClass_of_repeats_right (hp : p.Prime) (hpM : p.Cop
     (hrep : ∀ l ∈ L, ∀ x : ZMod (p * (q * M')), x.val % (p * M') = l.val % (p * M') → x ∈ L) (i j : ZMod p) :
     IsSpectralPair (residueClass p (q * M') i A) (residueClass p (q * M') j L) :=
   (isSpectralPair_residueClass_of_repeats hp hpM H h.symm (h.card_eq ▸ hA) hrep j i).symm
+
+/-! ### A side in one class -/
+
+/-- **A spectrum in one class modulo `q`.** On `p q M'` pulses, `p` a prime that does not divide `q M'`: if the
+frequencies of `L` agree modulo `q` and the classes of the spectral pairs on `p M'` pulses are spectral pairs, those of `A`
+and `L` are too. -/
+theorem isSpectralPair_residueClass_of_mod_eq_right (hp : p.Prime) (hpM : p.Coprime (q * M'))
+    (H : ClassesShareSpectrum p M') (h : IsSpectralPair A L) (hA : p ∣ A.card)
+    (hL : ∀ l ∈ L, ∀ l' ∈ L, l.val % q = l'.val % q) (i j : ZMod p) :
+    IsSpectralPair (residueClass p (q * M') i A) (residueClass p (q * M') j L) := by
+  classical
+  obtain rfl | hne := A.eq_empty_or_nonempty
+  · have hL : L = ∅ := Finset.card_eq_zero.1 (by rw [← h.card_eq, Finset.card_empty])
+    subst hL
+    have h0 (i) : residueClass p (q * M') i (∅ : Finset (ZMod (p * (q * M')))) = ∅ := by
+      rw [residueClass, Finset.filter_empty, Finset.image_empty]
+    rw [h0, h0]
+    exact isSpectralPair_iff.2 ⟨rfl, by simp⟩
+  have hpM' : p.Coprime M' := hpM.coprime_mul_left_right
+  have hn : p * (q * M') = q * (p * M') := by ring
+  have hd : p * M' ∣ p * (q * M') := ⟨q, by ring⟩
+  have hdM : M' ∣ q * M' := dvd_mul_left _ _
+  have hqn : q ∣ p * (q * M') := ⟨p * M', by ring⟩
+  have hq : 0 < q := Nat.pos_of_ne_zero (left_ne_zero_of_mul (NeZero.ne (q * M')))
+  have hdiv : ∀ l ∈ L, ∀ l' ∈ L, castHom hqn (ZMod q) (l - l') = 0 := fun l hl l' hl' => by
+    rw [map_sub, sub_eq_zero, ← natCast_val_eq_castHom hqn, ← natCast_val_eq_castHom hqn, ZMod.natCast_eq_natCast_iff']
+    exact hL l hl l' hl'
+  -- a difference of two frequencies is `q` times a number
+  have hsurj : ∀ l ∈ L, ∀ l' ∈ L, ∃ y : ZMod (p * M'), l + ((q * y.val : ℕ) : ZMod (p * (q * M'))) = l' :=
+    fun l hl l' hl' => by
+      obtain ⟨t, ht⟩ := (dvd_val_iff hqn _).2 (hdiv l' hl' l hl)
+      have ht1 : t < p * M' := Nat.lt_of_mul_lt_mul_left (a := q) (by rw [← ht, ← hn]; exact ZMod.val_lt _)
+      exact ⟨t, by rw [ZMod.val_natCast_of_lt ht1, ← ht, ZMod.natCast_zmod_val, add_sub_cancel]⟩
+  have hinj : Set.InjOn (castHom hd (ZMod (p * M'))) A := by
+    intro a ha a' ha' haa
+    by_contra hne'
+    obtain ⟨l, hl⟩ : L.Nonempty := Finset.card_pos.1 (h.card_eq ▸ Finset.card_pos.2 hne)
+    have h1 := (isSpectralPair_iff.1 h.symm).2 a ha a' ha' hne'
+    have h2 : ∀ l' ∈ L, stdAddChar (l' * (a - a')) = (stdAddChar (l * (a - a')) : ℂ) := fun l' hl' => by
+      obtain ⟨y, rfl⟩ := hsurj l hl l' hl'
+      obtain ⟨t, ht⟩ := (dvd_val_iff hd (a - a')).2 (by rw [map_sub, haa, sub_self])
+      have h3 : ((q * y.val : ℕ) : ZMod (p * (q * M'))) * (a - a') = 0 := by
+        rw [← ZMod.natCast_zmod_val (a - a'), ht, ← Nat.cast_mul, ZMod.natCast_eq_zero_iff]
+        exact ⟨y.val * t, by ring⟩
+      rw [add_mul, h3, add_zero]
+    rw [Finset.sum_congr rfl h2, Finset.sum_const, nsmul_eq_mul] at h1
+    refine (mul_ne_zero (Nat.cast_ne_zero.2 (Finset.card_ne_zero_of_mem hl)) fun h3 => ?_) h1
+    have h4 := (stdAddChar (N := p * (q * M'))).map_add_eq_mul (l * (a - a')) (-(l * (a - a')))
+    rw [add_neg_cancel, AddChar.map_zero_eq_one, h3, zero_mul] at h4
+    exact one_ne_zero h4
+  have hP (x) : modP p M' (castHom hd (ZMod (p * M')) x) = modP p (q * M') x :=
+    RingHom.congr_fun (Subsingleton.elim ((modP p M').comp (castHom hd (ZMod (p * M')))) (modP p (q * M'))) x
+  have hB (x) : modB p M' (castHom hd (ZMod (p * M')) x) = castHom hdM (ZMod M') (modB p (q * M') x) :=
+    RingHom.congr_fun (Subsingleton.elim ((modB p M').comp (castHom hd (ZMod (p * M'))))
+      ((castHom hdM (ZMod M')).comp (modB p (q * M')))) x
+  have hinjB (i) : Set.InjOn (castHom hdM (ZMod M')) (residueClass p (q * M') i A) := by
+    intro y hy y' hy' he
+    obtain ⟨a, ha, hi, rfl⟩ := mem_residueClass.1 (Finset.mem_coe.1 hy)
+    obtain ⟨a', ha', hi', rfl⟩ := mem_residueClass.1 (Finset.mem_coe.1 hy')
+    rw [hinj ha ha' ((eq_iff_modP_modB hpM').2 ⟨by rw [hP, hP, hi, hi'], by rw [hB, hB, he]⟩)]
+  refine isSpectralPair_residueClass_of_shorter (C := 1) hp hpM H h hne hd hdM
+    (by rwa [Finset.card_image_of_injOn hinj]) (fun l hl => isSpectralPair_iff.2 ⟨?_, fun y hy y' hy' hyy => ?_⟩)
+    (fun i j y hy y' hy' hqd => absurd ?_ hqd) (fun i t => ?_) i j
+  · rw [Finset.card_image_of_injOn hinj, h.card_eq]
+    refine (Finset.card_bij (fun y _ => l + ((q * y.val : ℕ) : ZMod (p * (q * M'))))
+      (fun y hy => (Finset.mem_filter.1 hy).2) (fun y _ y' _ he => natCast_mul_val_injective hn hq (add_left_cancel he))
+      fun l' hl' => ?_).symm
+    obtain ⟨y, hy⟩ := hsurj l hl l' hl'
+    exact ⟨y, Finset.mem_filter.2 ⟨Finset.mem_univ _, hy.symm ▸ hl'⟩, hy⟩
+  · have h1 := (isSpectralPair_iff.1 h).2 _ (Finset.mem_filter.1 hy).2 _ (Finset.mem_filter.1 hy').2
+      fun he => hyy (natCast_mul_val_injective hn hq (add_left_cancel he))
+    rw [show l + ((q * y.val : ℕ) : ZMod (p * (q * M'))) - (l + ((q * y'.val : ℕ) : ZMod (p * (q * M')))) =
+      ((q * ((y.val : ℤ) - y'.val) : ℤ) : ZMod (p * (q * M'))) by push_cast; ring,
+      Finset.sum_congr rfl fun a _ => stdAddChar_mul_mul hn hd a _] at h1
+    rw [Finset.sum_image hinj, ← h1]
+    simp
+  · obtain ⟨l, hl, -, rfl⟩ := mem_residueClass.1 hy
+    obtain ⟨l', hl', -, rfl⟩ := mem_residueClass.1 hy'
+    refine (dvd_val_iff (dvd_mul_right q M') _).2 ?_
+    rw [← hdiv l hl l' hl', ← map_sub]
+    exact RingHom.congr_fun (Subsingleton.elim ((castHom (dvd_mul_right q M') (ZMod q)).comp (modB p (q * M'))) _) _
+  · rw [one_mul, Finset.sum_image (hinjB i)]
+    exact Finset.sum_congr rfl fun a _ => stdAddChar_mul_mul rfl hdM a t
+
+/-- **A rhythm in one class modulo `q`**: the same when the onsets of `A` agree modulo `q`. -/
+theorem isSpectralPair_residueClass_of_mod_eq (hp : p.Prime) (hpM : p.Coprime (q * M'))
+    (H : ClassesShareSpectrum p M') (h : IsSpectralPair A L) (hA : p ∣ A.card)
+    (hmod : ∀ a ∈ A, ∀ a' ∈ A, a.val % q = a'.val % q) (i j : ZMod p) :
+    IsSpectralPair (residueClass p (q * M') i A) (residueClass p (q * M') j L) :=
+  (isSpectralPair_residueClass_of_mod_eq_right hp hpM H h.symm (h.card_eq ▸ hA) hmod j i).symm
+
+/-- **The pairs that are left.** On `p q M'` pulses, the classes of all the spectral pairs whose size `p` divides are
+spectral pairs if this holds on `p M'` pulses, and on `p q M'` pulses for the pairs where neither side repeats after `p M'`
+pulses and neither side lies in one class modulo `q`. -/
+theorem classesShareSpectrum_mul_of_forall (hp : p.Prime) (hpM : p.Coprime (q * M')) (H : ClassesShareSpectrum p M')
+    (h : ∀ A L : Finset (ZMod (p * (q * M'))), p ∣ A.card → IsSpectralPair A L →
+      (∀ X ∈ ({A, L} : Set (Finset (ZMod (p * (q * M'))))),
+        (∃ a ∈ X, ∃ x : ZMod (p * (q * M')), x.val % (p * M') = a.val % (p * M') ∧ x ∉ X) ∧
+        ∃ a ∈ X, ∃ a' ∈ X, a.val % q ≠ a'.val % q) →
+      ∀ i j, IsSpectralPair (residueClass p (q * M') i A) (residueClass p (q * M') j L)) :
+    ClassesShareSpectrum p (q * M') := by
+  refine (classesShareSpectrum_iff_forall hp hpM).2 fun A L hA hAL i j => ?_
+  by_cases h1 : ∀ a ∈ A, ∀ x : ZMod (p * (q * M')), x.val % (p * M') = a.val % (p * M') → x ∈ A
+  · exact isSpectralPair_residueClass_of_repeats hp hpM H hAL hA h1 i j
+  by_cases h2 : ∀ l ∈ L, ∀ x : ZMod (p * (q * M')), x.val % (p * M') = l.val % (p * M') → x ∈ L
+  · exact isSpectralPair_residueClass_of_repeats_right hp hpM H hAL hA h2 i j
+  by_cases h3 : ∀ a ∈ A, ∀ a' ∈ A, a.val % q = a'.val % q
+  · exact isSpectralPair_residueClass_of_mod_eq hp hpM H hAL hA h3 i j
+  by_cases h4 : ∀ l ∈ L, ∀ l' ∈ L, l.val % q = l'.val % q
+  · exact isSpectralPair_residueClass_of_mod_eq_right hp hpM H hAL hA h4 i j
+  push Not at h1 h2 h3 h4
+  refine h A L hA hAL (fun X hX => ?_) i j
+  obtain rfl | rfl := hX
+  exacts [⟨h1, h3⟩, ⟨h2, h4⟩]
 
 end Classes
 

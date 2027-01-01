@@ -1468,7 +1468,11 @@ of order up to 256), `scripts/sidon_invariant_orbit_search.cpp` (the sets kept b
 For `(ℤ / 8) ^ k`, the case that resists, with `q = 2 ^ k` and `n = 8 ^ k`.
 
 - **Proved in Lean.** The count class by class and its consequence, at most `3 q - 2` elements
-  for a set with a full class modulo `2 G` (`MusicConjectures/Chords/SidonClassCount.lean`); at
+  for a set with a full class modulo `2 G`; the count of the pairs between classes,
+  `∑_x m_x m_(x+c) ≤ 4 ^ k` for `c ≠ 0`, and the counting bound `N (N - 1) ≤ |G| - 1 + t` for
+  every finite commutative group; both counts, inside the classes and between them, for the
+  cosets of any subgroup of any finite commutative group, stated with a homomorphism
+  (`MusicConjectures/Chords/SidonClassCount.lean`); at
   most 22 elements in `(ℤ / 8) ^ 3` (`MusicConjectures/Chords/SidonClassProfile.lean`).
 - **Computed.** The largest Sidon set of `(ℤ / 8) ^ 3` has 21 elements (two programs written
   apart) and is the only one up to affine maps (one program). The largest Sidon sets of the
@@ -1478,16 +1482,32 @@ For `(ℤ / 8) ^ k`, the case that resists, with `q = 2 ^ k` and `n = 8 ^ k`.
 - **Open, from the cheapest.**
   1. The eight groups of order 256 that are not settled, and a second program for `32·2³`,
      `16·4·2·2`, `16·2⁴` and for the uniqueness of the set of 21.
-  2. In `(ℤ / 8) ^ 4`, the sets kept by a map of order 3: with a fixed plane the search is about
+  2. In the groups `8·8·2`, `16·4·2` and `32·2·2` of order 128 the largest set has 11 elements
+     and the counting bound allows 12. Whether the counts inside and between the cosets of
+     their subgroups exclude 12 was not tested. A program that lists the ways of sharing 12
+     elements among the cosets of each subgroup that all the counts allow would say; an
+     exclusion found this way can be written in Lean, as was done for 23 elements in
+     `(ℤ / 8) ^ 3`.
+  3. In `(ℤ / 8) ^ 4`, the sets kept by a map of order 3: with a fixed plane the search is about
      `2 · 10 ^ 10` nodes, once the program holds its list of cases in less memory; without
      fixed point it is about `10 ^ 15` nodes and needs another method.
-  3. A proof that 22 elements are impossible in `(ℤ / 8) ^ 3`: the search is `10 ^ 11` nodes and
-     gives no argument.
-  4. Whether `(ℤ / 8) ^ 4` has a Sidon set of 47 to 64 elements. No exact method used here
+  4. A proof that 22 elements are impossible in `(ℤ / 8) ^ 3`: the search is `10 ^ 11` nodes and
+     gives no argument. The sets of 21 elements all have the class sizes 7, 2, 2, 2, 2, 2, 2, 2;
+     an argument could start from the class sizes that the counts leave for 22 elements (46
+     lists up to affine maps) and from the counts for the cosets of `4 G`, which the search
+     did not use.
+  5. Whether `(ℤ / 8) ^ 4` has a Sidon set of 47 to 64 elements. No exact method used here
      reaches these sizes. By the count class by class a set of 64 elements has
      `∑ m_x ^ 2 ≤ 334`, against 256 for 4 elements in every class, so it is spread over the
-     classes, unlike every set of 46 built so far.
-  5. The question itself, `c √n` elements for every `k`. The largest sets known follow
+     classes, unlike every set of 46 built so far. Two things were not tried. A search that
+     fixes first how many elements each class modulo `2 G` gets, the spread lists first: the
+     complete search of `(ℤ / 8) ^ 3` is far too large here, so it would be a search by trial.
+     And the counts for the cosets of `4 G`, which has 16 elements, all but zero of order 2:
+     a set of 64 elements has `∑ m (m - 1) ≤ 30` over these 256 cosets, and each non-zero
+     difference of two cosets is used by at most 16 ordered pairs, so its picture modulo
+     `4 G` is nearly a set of 64 points of `(ℤ / 4) ^ 4` with every difference at most 16
+     times. Which such pictures exist, and which lift, was not looked at.
+  6. The question itself, `c √n` elements for every `k`. The largest sets known follow
      `(n log n) ^ (1/3)`; the small cases give no sign of an upper bound below `c √n`; and
      neither direction has an idea left here that was not tried (the sections above and
      `green31-exotic-directions.md` say which, and why each stopped).

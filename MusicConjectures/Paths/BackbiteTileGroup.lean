@@ -20,8 +20,8 @@ neighbours (`OddSteps`). The **tile** of a note `t` of colour `0` has the corner
   row. A set of tiles, not empty and not all, has at least three notes in common with the others:
   the steps `a + b` and `a - b` from tile to tile leave and enter it.
 
-`TwoOddSteps` (`BackbiteTileNotes`) is the case of an even number of notes and two odd steps, and
-the proofs here follow it.
+Two odd steps on an even number of notes are a case (`BackbiteTwoOdd`). This is part of step 3 of
+"All closed rows are linked, for two odd steps" in `notes/problems/arxiv-2610.05068.md`.
 -/
 
 @[expose] public section
@@ -154,15 +154,6 @@ theorem isBoard : IsBoard (tile φ a b) := by
         exact Or.inr ⟨Subtype.ext (show u.1 = v - b by
           linear_combination (norm := abel1) e'), rfl, rfl⟩
 
-omit h in
-/-- The edges of the tiles, turned or not, are steps `a` and `b`. -/
-theorem edges_le (M : EvenNote φ → Bool) :
-    edges (act M (tile φ a b)) ≤ circulantGraph {a, b} := by
-  rintro v w ⟨hne, t, m, k, rfl, rfl⟩
-  rw [circulantGraph, fromRel_adj]
-  refine ⟨hne, ?_⟩
-  cases hM : M t <;> cases m <;> cases k <;> simp [act, hM, tile]
-
 /-- The steps `a` and `b` are the edges of the tiles. -/
 theorem isGrid : IsGrid (tile φ a b) (circulantGraph {a, b}) := by
   have ca := h.col_a
@@ -196,22 +187,9 @@ theorem isGrid : IsGrid (tile φ a b) (circulantGraph {a, b}) := by
   · rintro ⟨t, v, w, hc⟩
     have hne := (hc.ne hB).1
     obtain ⟨m, k, rfl, -, ⟨rfl, -⟩ | ⟨rfl, -⟩⟩ := hc
-    · exact edges_le (fun _ => false) ⟨hne, t, m, k, by simp [act], by simp [act]⟩
-    · exact edges_le (fun _ => true) ⟨hne, t, k, m, by simp [act], by simp [act]⟩
-
-theorem four_lt_card [Fintype A] : 4 < Fintype.card A := by
-  have a0 := h.a_ne
-  have b0 := h.b_ne
-  have e1 : a ≠ -a := fun e => h.two_a (eq_neg_iff_add_eq_zero.mp e)
-  have e2 : b ≠ -b := fun e => h.two_b (eq_neg_iff_add_eq_zero.mp e)
-  have e3 : -a ≠ b := fun e => h.ne_neg (neg_eq_iff_eq_neg.mp e)
-  have e4 : -a ≠ -b := fun e => h.ne (neg_injective e)
-  have hn : [0, a, -a, b, -b].Nodup := by
-    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
-      not_false_eq_true, List.nodup_nil, and_true]
-    exact ⟨⟨a0.symm, (neg_ne_zero.mpr a0).symm, b0.symm, (neg_ne_zero.mpr b0).symm⟩,
-      ⟨e1, h.ne, h.ne_neg⟩, ⟨e3, e4⟩, e2⟩
-  exact hn.length_le_card
+    all_goals
+      rw [circulantGraph, fromRel_adj]
+      exact ⟨hne, by cases m <;> cases k <;> simp [tile]⟩
 
 /-! ### No two notes cut the board -/
 
