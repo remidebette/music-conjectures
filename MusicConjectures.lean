@@ -503,6 +503,7 @@ public import MusicConjectures.Paths.BundleLabels
 public import MusicConjectures.Paths.BundleFill
 public import MusicConjectures.Paths.OrderFourStep
 public import MusicConjectures.Paths.EightNeighbours
+public import MusicConjectures.Paths.EightNeighboursOwnOpposites
 public import MusicConjectures.Paths.EightNeighboursShared
 public import MusicConjectures.Paths.EightNeighboursSharedGroups
 public import MusicConjectures.Paths.SixNeighboursAll
