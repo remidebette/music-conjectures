@@ -556,6 +556,7 @@ public import MusicConjectures.Paths.TwoZigzags
 public import MusicConjectures.Paths.ShortLayersWrap
 public import MusicConjectures.Paths.LeafTour
 public import MusicConjectures.Paths.EvenToursThreeLayers
+public import MusicConjectures.Paths.NoCommonColouring
 public import MusicConjectures.Paths.ManyQuiet
 public import MusicConjectures.Paths.ManyParts
 public import MusicConjectures.Paths.StepInside
