@@ -38,12 +38,14 @@ def brickOrder (μ k : ℕ) : ℕ :=
 theorem brickOrder_eq (μ i : ℕ) {r : ℕ} (hr : r < 2 * μ) :
     brickOrder μ (2 * μ * i + r) = 2 * μ * i + r / 2 + r % 2 + if r / 2 % 2 = 1 then μ else 0 := by
   have h : (2 * μ * i + r) % (2 * μ) = r := by
-    first
-      | rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hr]
-      | rw [Nat.add_comm, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr]
+    rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hr]
   unfold brickOrder
   rw [h]
   split_ifs <;> omega
+
+/-- The first integer of a brick stays in place. -/
+theorem brickOrder_mul (μ i : ℕ) : brickOrder μ (2 * μ * i) = 2 * μ * i := by
+  simp [brickOrder]
 
 /-- Every `k` is in a brick. -/
 theorem exists_brick (μ : ℕ) (hμ : 0 < μ) (k : ℕ) : ∃ i r, r < 2 * μ ∧ k = 2 * μ * i + r :=
@@ -73,8 +75,8 @@ theorem brickOrder_odd {μ : ℕ} (hμ : μ % 2 = 1) {k : ℕ} (hk : k % 2 = 1) 
     split_ifs <;> omega
   · -- the last place of a brick: the step `+ μ` into the next brick
     have hs : 2 * μ * (i + 1) = 2 * μ * i + 2 * μ := Nat.mul_succ _ _
-    have h2 := brickOrder_eq μ (i + 1) (r := 0) (by omega)
-    have hk' : 2 * μ * i + r + 1 = 2 * μ * (i + 1) + 0 := by omega
+    have h2 := brickOrder_mul μ (i + 1)
+    have hk' : 2 * μ * i + r + 1 = 2 * μ * (i + 1) := by omega
     rw [hk', h1, h2]
     split_ifs <;> omega
 
@@ -136,9 +138,9 @@ theorem exists_order_of_bricks {μ m p : ℕ} (hμ : μ % 2 = 1)
       rcases Nat.lt_or_ge k (2 * μ * m) with h | h
       · have h1 := brickOrder_lt hμ h
         omega
-      · obtain rfl : k = 2 * μ * m + 0 := by omega
-        rw [brickOrder_eq μ m (r := 0) (by omega)]
-        split_ifs <;> omega
+      · obtain rfl : k = 2 * μ * m := by omega
+        rw [brickOrder_mul]
+        omega
     refine ⟨x, fun k hk l hl h => ?_, fun k _ hk => ?_, fun k _ hk => ?_⟩
     · simp only [hx] at h
       have h1 := hlt k hk
