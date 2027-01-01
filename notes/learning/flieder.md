@@ -7,7 +7,8 @@ alone:
 - **P**: *Mathematical principles of a generalized tonal practice*, [arXiv:2609.22975](https://arxiv.org/abs/2609.22975)
 
 The summaries are our own words. [`../problems/orbit-covers.md`](../problems/orbit-covers.md) says what is proved, and which
-printed statements needed a repair. It is a reference, not an introduction.
+printed statements needed a repair. It is a reference, not an introduction. To learn the
+mathematics on its own (group actions, nerves, categories, grammars), take [`flieder-mathematics.md`](flieder-mathematics.md).
 
 ## For the tutor
 
