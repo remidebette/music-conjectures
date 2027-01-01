@@ -2174,6 +2174,13 @@ repository's history (commit `eca7a25`).
   degree d ≥ 3 are linked by edge exchanges is PSPACE-complete (Theorem 2, p. 4); d = 2 is left open (p. 29).
 - Wu and Peng also study the repair of stuck paths in other cubic graphs,
   [doi:10.5281/zenodo.24621957](https://doi.org/10.5281/zenodo.24621957) (Theorem 2, p. 2).
+- Two preprints of December 2026, not refereed, on boxes of the cubic lattice. J. Cantarella and S. Nelson,
+  [arXiv:2612.39888v1](https://arxiv.org/abs/2612.39888), claim that backbites link all Hamiltonian paths of an
+  a × b × c box with a, b ≥ 6 and c even (Theorem 1.1, p. 2). A. Kazazi,
+  [arXiv:2612.43108v1](https://arxiv.org/abs/2612.43108), claims a classification for boxes of dimension 3 or more with
+  one end fixed (Theorem 1.1, p. 2), and the same for two layers of a torus, P₂ × C_m × C_n, for most sizes
+  (Corollary 12.2, p. 28). Neither states a result on one layer, C_m × C_n. The first says that it has not considered
+  periodic boundaries, and that the question is open there as far as its authors know (p. 2).
 - For symmetric graphs of small degree nothing else was found (web, zbMATH Open, OpenAlex). "Not found" is not
   "new".
 

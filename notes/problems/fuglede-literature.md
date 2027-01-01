@@ -127,6 +127,19 @@ counts modulo `p`, which functions do not allow.
 | `p² q² r`, `r > p² q²` | Fallon, Kiss, Mayeli, Somlai, arXiv:2308.16277v4, Thm 1.1 p. 2 | no |
 | `p^n m`; `p^n q^a m` with a condition | A. Uyar, doi:10.5281/zenodo.25109611, Thms A, C pp. 1-2 | no: `3 > 2⁴` is false |
 | `p^n 2^a m`, `p > 2^(a-1)` | Andersen, doi:10.5281/zenodo.25637946, Thm 6 p. 4 | no: `3 > 2³` is false |
+| `ℓ p^a q^b`, no condition on the sizes | J. Liang, doi:10.5281/zenodo.25594049 (24 December 2026), Thm 1 p. 1; preprint, not refereed | claimed: `5·2⁴·3²` |
+| `s q^b r^c`, `s` odd | S. Gengorō, doi:10.5281/zenodo.25688499 (27 December 2026), abstract p. 1; preprint, not refereed | claimed: `5·2⁴·3²` |
+| `p² q² r²` | S. Gengorō, doi:10.5281/zenodo.25664173 (v5, 26 December 2026), Thm 1.1 p. 1; preprint, not refereed | no (900 is of this form) |
+
+**By the number of onsets, on every cycle.** These preprints, not refereed, claim that all the sets with a given
+spectrum tile with one common complement, when their size is:
+
+- a prime power or a product of two primes: J. Liang, doi:10.5281/zenodo.24091806, Thm 1.1 p. 2;
+- a number with at most two prime factors: F. Cui, doi:10.5281/zenodo.25177122, Thm 1 p. 1;
+- a product of three different primes: J. Liang, doi:10.5281/zenodo.25141657, Thm 1.1 p. 1; F. Cui,
+  doi:10.5281/zenodo.25142880, p. 1.
+
+None of them claims "spectral ⇒ tile" for every length.
 
 **A doubtful step.** Fallon et al., Lemma 3.6 p. 10, take a tile of `ℤ/N` for a direct summand in the sense of
 S. Pedersen, Y. Wang, Math. Scand. 88 (2001), Def. 1.2 p. 247. That definition asks for `A ⊕ B = {0, …, n-1}` in
