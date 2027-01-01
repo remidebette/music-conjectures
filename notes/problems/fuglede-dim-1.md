@@ -386,6 +386,8 @@ The coefficients of large orders do not fit in the packed numbers, so an inequal
 
 **One statement for all the lengths `p q^a r^b`**, `p` an odd prime: [fuglede-single-prime.md](fuglede-single-prime.md).
 
+**The ideas tried, alive and dead**, with a condition on pairs of onsets that gives a tiling: [fuglede-ideas.md](fuglede-ideas.md).
+
 **1440 pulses.** The same counts leave choices of orders for 60 and 120 onsets (`scripts/fuglede_pair_counts.py`, a solver's
 answer), as for 60 on 720, so class sizes are needed. The certificates of 720 do not carry over to `2^a · 45` pulses for free:
 in the three hard patterns 62 % to 65 % of the literals name an order divisible by 16, the exact power of 2.
