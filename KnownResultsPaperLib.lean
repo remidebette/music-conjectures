@@ -16,6 +16,7 @@ public import KnownResultsPaperLib.Combinatorics.Hypergraph.LocallySparseWeights
 public import KnownResultsPaperLib.Combinatorics.MaximallyEven.ChristoffelScales
 public import KnownResultsPaperLib.Combinatorics.MaximallyEven.LyndonStepWord
 public import KnownResultsPaperLib.Combinatorics.Words.RotationSturmian
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralAnyLength
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCanons
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCofactorClasses
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCommonComplement

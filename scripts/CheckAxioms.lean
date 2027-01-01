@@ -5,13 +5,14 @@ import KnownResultsCslib
 import CFSG.Permutation.BurnsideSchur.Main
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 import Maroti.Alternating.Bochert
+import Cui
 import PaperLibDropped
 
 /-!
 # Axiom check for the whole library
 
 Run by CI (`lake env lean scripts/CheckAxioms.lean`): for every declaration of a module under
-`MusicConjectures`, `KnownResults`, `KnownResultsPaperLib`, `KnownResultsCslib`, the vendored `CFSG` and `Maroti` slices or
+`MusicConjectures`, `KnownResults`, `KnownResultsPaperLib`, `KnownResultsCslib`, the vendored `CFSG`, `Maroti` and `Cui` files or
 the copies of `PaperLibDropped`, collect the axioms it depends on, and fail if any is outside `propext`,
 `Classical.choice` and `Quot.sound`. This catches `sorry` (`sorryAx`) and `native_decide`
 (`Lean.ofReduceBool`) as well. `TwelveHex`, `BackbiteHex` and `TwelveNotes` are not imported (too heavy for
@@ -32,7 +33,7 @@ elab "#check_all_axioms" : command => do
   for modName in env.header.moduleNames, data in env.header.moduleData do
     unless (`MusicConjectures).isPrefixOf modName || (`KnownResults).isPrefixOf modName ||
         (`KnownResultsPaperLib).isPrefixOf modName || (`KnownResultsCslib).isPrefixOf modName ||
-        (`CFSG).isPrefixOf modName || (`Maroti).isPrefixOf modName ||
+        (`CFSG).isPrefixOf modName || (`Maroti).isPrefixOf modName || (`Cui).isPrefixOf modName ||
         (`PaperLibDropped).isPrefixOf modName do continue
     for name in data.constNames do
       if name.isInternal then continue
