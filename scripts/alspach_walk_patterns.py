@@ -11,7 +11,8 @@ patterns of alspach_lattices.py ask for the same v for the three walks.
 1. `python scripts/alspach_walk_patterns.py --search 161 240 72`: patterns for the choices in groups of 161 to 240
    elements that alspach_lattices.py leaves, on quotients of 72 classes at most, added to
    scripts/alspach_walk_patterns.json.
-2. `... --lean`: writes MusicConjectures/Paths/WalkSheets1.lean and 2 from that file (see COVERED).
+2. `... --lean`: writes MusicConjectures/Paths/WalkSheets1.lean and 2 from that file (see COVERED). These files and
+   WalkSheet.lean are no longer in the repository: the theorem for six neighbours in every group covers them.
 
 Computation; Lean checks each pattern.
 """

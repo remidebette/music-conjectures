@@ -523,7 +523,6 @@ public import MusicConjectures.Paths.ThreeSquares
 public import MusicConjectures.Paths.SquarePairs
 public import MusicConjectures.Paths.QuotientPattern
 public import MusicConjectures.Paths.QuotientSheets1
-public import MusicConjectures.Paths.QuotientSheets3
 public import MusicConjectures.Paths.FourCubed
 public import MusicConjectures.Paths.StepBlocks
 public import MusicConjectures.Paths.StepBlockCheck
@@ -558,7 +557,6 @@ public import MusicConjectures.Paths.FreshPath
 public import MusicConjectures.Paths.ShortLayers
 public import MusicConjectures.Paths.TwoZigzags
 public import MusicConjectures.Paths.ShortLayersWrap
-public import MusicConjectures.Paths.LeafTour
 public import MusicConjectures.Paths.EvenToursPair
 public import MusicConjectures.Paths.EvenToursThreeLayers
 public import MusicConjectures.Paths.NoCommonColouring
@@ -665,9 +663,6 @@ public import MusicConjectures.Paths.FourOwnOpposites
 public import MusicConjectures.Paths.SixOwnSteps
 public import MusicConjectures.Paths.SixOwnStocks
 public import MusicConjectures.Paths.SixOwnOpposites
-public import MusicConjectures.Paths.WalkSheet
-public import MusicConjectures.Paths.WalkSheets1
-public import MusicConjectures.Paths.WalkSheets2
 public import MusicConjectures.Paths.FibreLift
 public import MusicConjectures.Paths.FibreOdd
 public import MusicConjectures.Paths.FibreSwitches
