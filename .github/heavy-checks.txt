@@ -54,6 +54,8 @@ MusicConjectures.Paths.ClockLists.Notes92To96
 MusicConjectures.Metre.SevenTwenty.SpectralEqualThirds.Pat33
 MusicConjectures.Metre.SevenTwenty.SpectralEqualThirds.Pat35
 MusicConjectures.Metre.SevenTwenty.SpectralEqualThirds.Pat37
+MusicConjectures.Metre.PairSteps.TenEighty
+MusicConjectures.Metre.PairSteps.TenHundredEight
 MusicConjectures.Paths.LayersAnyShift24
 MusicConjectures.Paths.LayersAnyShift26
 MusicConjectures.Paths.LayersAnyShift27
@@ -86,3 +88,10 @@ MusicConjectures.Paths.MiddleTable.Notes882To1091
 MusicConjectures.Paths.MiddleTable.Notes1092To1259
 MusicConjectures.Paths.MiddleTable.Notes1260To1403
 MusicConjectures.Paths.MiddleTable.Notes1404To1440
+MusicConjectures.Paths.ThreeLayersPair2x12
+MusicConjectures.Paths.ThreeLayersPair2x14
+MusicConjectures.Paths.ThreeLayersPair3x9
+MusicConjectures.Paths.ThreeLayersPair5x5
+MusicConjectures.Paths.ThreeLayersPair3x3x3
+MusicConjectures.Paths.OddLayersPair2x12
+MusicConjectures.Paths.OddLayersPair2x14

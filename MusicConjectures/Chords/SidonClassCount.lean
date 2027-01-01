@@ -36,6 +36,17 @@ elements in one class has at most `3 · 2 ^ k - 2` elements. The sets of
 `SidonThreeOrbitsAll.lean` have this shape and this number of elements for `k ≥ 4`: they are the
 largest Sidon sets with a full class.
 
+**Pairs between classes, and the counting bound.** The same count applied to all ordered pairs
+gives the counting bound, `#S (#S - 1) ≤ |G| - 1 + t` with `t` the number of elements of order 2
+(`Finset.IsBabaiSosSidon.card_mul_card_sub_card_le_card_add`). Applied to the pairs that go from
+a class `x` to the class `σ x`, it bounds `∑ x, m (σ x) * m x`
+(`Finset.IsBabaiSosSidon.sum_card_mul_card_le`); in `(ℤ / 8) ^ k`, for the classes modulo `2 G`
+and a shift by a pattern of parities that is not all even, the bound is `4 ^ k`
+(`Finset.IsBabaiSosSidon.sum_card_mul_card_parity_le`). For the classes of any homomorphism
+`φ` of a finite commutative group (the cosets of its kernel), the pairs between the classes `x`
+and `x + γ` are counted by `Finset.IsBabaiSosSidon.sum_card_mul_card_fiber_le`, and the pairs
+inside the classes by `Finset.IsBabaiSosSidon.sum_card_mul_card_sub_card_fiber_le`.
+
 ## Sources
 
 * L. Babai, V. T. Sós, *Sidon sets in groups and induced subgraphs of Cayley graphs*, European J.
@@ -275,5 +286,187 @@ theorem IsBabaiSosSidon.card_le_three_mul_two_pow_sub_two {k : ℕ}
       omega
     exact harith _ _ _ _ _ Nat.one_le_two_pow (Nat.le_mul_self _) hu (hsub.trans hDcard.le) ht
   · rw [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
+
+/-- **The counting bound.** A Sidon set `S` in the sense of Babai and Sós of a finite
+commutative group has `#S (#S - 1)` at most the number of non-zero elements of the group, those
+of order 2 counted twice. -/
+theorem IsBabaiSosSidon.card_mul_card_sub_card_le [Fintype G] [DecidableEq G]
+    (hS : S.IsBabaiSosSidon) :
+    #S * #S - #S ≤ #((Finset.univ.erase (0 : G)).filter fun d => ¬ (d + d = 0)) +
+      2 * #((Finset.univ.erase (0 : G)).filter fun d => d + d = 0) := by
+  have h := hS.card_pairs_le (D := Finset.univ.erase (0 : G)) (P := S.offDiag) (fun p hp => by
+    obtain ⟨h1, h2, h3⟩ := Finset.mem_offDiag.1 hp
+    exact ⟨h1, h2, h3, Finset.mem_erase.2 ⟨sub_ne_zero.2 h3, Finset.mem_univ _⟩⟩)
+  rwa [Finset.offDiag_card] at h
+
+/-- The counting bound with the order of the group: `#S (#S - 1) ≤ |G| - 1 + t`, where `t` is
+the number of elements of order 2. -/
+theorem IsBabaiSosSidon.card_mul_card_sub_card_le_card_add [Fintype G] [DecidableEq G]
+    (hS : S.IsBabaiSosSidon) :
+    #S * #S - #S ≤
+      Fintype.card G - 1 + #((Finset.univ.erase (0 : G)).filter fun d => d + d = 0) := by
+  have h := hS.card_mul_card_sub_card_le
+  have hu : #(((Finset.univ.erase (0 : G)).filter fun d => d + d = 0) ∪
+      ((Finset.univ.erase (0 : G)).filter fun d => ¬ (d + d = 0))) =
+      #((Finset.univ.erase (0 : G)).filter fun d => d + d = 0) +
+        #((Finset.univ.erase (0 : G)).filter fun d => ¬ (d + d = 0)) :=
+    Finset.card_union_of_disjoint (Finset.disjoint_left.2 fun _ h1 h2 =>
+      (Finset.mem_filter.1 h2).2 (Finset.mem_filter.1 h1).2)
+  have hsub : #(((Finset.univ.erase (0 : G)).filter fun d => d + d = 0) ∪
+      ((Finset.univ.erase (0 : G)).filter fun d => ¬ (d + d = 0))) ≤
+      #(Finset.univ.erase (0 : G)) :=
+    Finset.card_le_card
+      (Finset.union_subset (Finset.filter_subset _ _) (Finset.filter_subset _ _))
+  have hc : #(Finset.univ.erase (0 : G)) = Fintype.card G - 1 := by
+    rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ]
+  have harith : ∀ L nt t X : ℕ, L ≤ nt + 2 * t → t + nt ≤ X → L ≤ X + t := by
+    intro L nt t X _ _
+    omega
+  exact harith _ _ _ _ h ((hu.symm.le.trans hsub).trans hc.le)
+
+/-- **Pairs between classes.** Cut the group into classes (a map `c`), let `σ` send every class
+to another class, and let `D` hold the differences `a - b` of the elements of `S` with `a` in
+the class `σ x` and `b` in the class `x`, for all `x`. With `m x` the number of elements of `S`
+in the class `x`, the number of these ordered pairs is `∑ x, m (σ x) * m x`, and it is at most
+`#{d ∈ D | 2 d ≠ 0} + 2 #{d ∈ D | 2 d = 0}`. -/
+theorem IsBabaiSosSidon.sum_card_mul_card_le [DecidableEq G] {ι : Type*} [Fintype ι]
+    [DecidableEq ι] (hS : S.IsBabaiSosSidon) (c : G → ι) (σ : ι → ι) (hσ : ∀ x, σ x ≠ x)
+    {D : Finset G} (hD : ∀ a ∈ S, ∀ b ∈ S, c a = σ (c b) → a - b ∈ D) :
+    ∑ x, #(S.filter fun a => c a = σ x) * #(S.filter fun a => c a = x) ≤
+      #(D.filter fun d => ¬ (d + d = 0)) + 2 * #(D.filter fun d => d + d = 0) := by
+  obtain ⟨P, hPdef⟩ : ∃ P : Finset (G × G),
+      P = (S ×ˢ S).filter fun p : G × G => c p.1 = σ (c p.2) := ⟨_, rfl⟩
+  have hPmem : ∀ p : G × G, p ∈ P ↔ (p.1 ∈ S ∧ p.2 ∈ S) ∧ c p.1 = σ (c p.2) := by
+    intro p
+    rw [hPdef, Finset.mem_filter, Finset.mem_product]
+  have hP := hS.card_pairs_le (D := D) (P := P) (fun p hp => by
+    obtain ⟨⟨h1, h2⟩, h3⟩ := (hPmem p).1 hp
+    refine ⟨h1, h2, fun e => ?_, hD _ h1 _ h2 h3⟩
+    rw [e] at h3
+    exact hσ _ h3.symm)
+  have hcard : #P = ∑ x, #(S.filter fun a => c a = σ x) * #(S.filter fun a => c a = x) := by
+    rw [Finset.card_eq_sum_card_fiberwise (f := fun p : G × G => c p.2) (s := P)
+      (t := Finset.univ) (by intro p _; exact Finset.mem_coe.2 (Finset.mem_univ _))]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [← Finset.card_product]
+    congr 1
+    ext p
+    rw [Finset.mem_filter, hPmem, Finset.mem_product, Finset.mem_filter, Finset.mem_filter]
+    constructor
+    · rintro ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩
+      exact ⟨⟨h1, by rw [h3, h4]⟩, h2, h4⟩
+    · rintro ⟨⟨h1, h3⟩, h2, h4⟩
+      exact ⟨⟨⟨h1, h2⟩, by rw [h3, h4]⟩, h4⟩
+  rw [← hcard]
+  exact hP
+
+/-- **Pairs between classes modulo `2 G` in `(ℤ / 8) ^ k`.** Let `γ` be a pattern of parities
+that is not all even. In a Sidon set in the sense of Babai and Sós of `(ℤ / 8) ^ k`, the ordered
+pairs `(a, b)` whose difference `a - b` has the parities `γ` number at most `4 ^ k`: with `m x`
+the number of elements whose coordinates have the parities `x`, `∑ x, m (x + γ) * m x ≤ 4 ^ k`
+(the sum of two patterns is written with `Bool.xor`). -/
+theorem IsBabaiSosSidon.sum_card_mul_card_parity_le {k : ℕ} {S : Finset (Fin k → ZMod 8)}
+    (hS : S.IsBabaiSosSidon) (γ : Fin k → Bool) (hγ : ∃ i, γ i = true) :
+    ∑ x : Fin k → Bool,
+        #(S.filter fun a =>
+          (fun i => decide ((a i).val % 2 = 1)) = fun i => Bool.xor (x i) (γ i)) *
+        #(S.filter fun a => (fun i => decide ((a i).val % 2 = 1)) = x) ≤ 4 ^ k := by
+  obtain ⟨i₀, hi₀⟩ := hγ
+  have keyD : ∀ (g : Bool) (z w : ZMod 8),
+      decide (z.val % 2 = 1) = Bool.xor (decide (w.val % 2 = 1)) g →
+      z - w ∈ cond g ({1, 3, 5, 7} : Finset (ZMod 8)) {0, 2, 4, 6} := by decide +kernel
+  have keyO : ∀ z : ZMod 8, z ∈ ({1, 3, 5, 7} : Finset (ZMod 8)) → ¬ (z + z = 0) := by decide
+  have h4 : ∀ g : Bool, #(cond g ({1, 3, 5, 7} : Finset (ZMod 8)) {0, 2, 4, 6}) = 4 := by
+    decide
+  have hb : ∀ b : Bool, Bool.xor b true ≠ b := by decide
+  obtain ⟨D, hDdef⟩ : ∃ D : Finset (Fin k → ZMod 8), D = Fintype.piFinset fun i : Fin k =>
+      cond (γ i) ({1, 3, 5, 7} : Finset (ZMod 8)) {0, 2, 4, 6} := ⟨_, rfl⟩
+  have hDmem : ∀ d : Fin k → ZMod 8,
+      d ∈ D ↔ ∀ i, d i ∈ cond (γ i) ({1, 3, 5, 7} : Finset (ZMod 8)) {0, 2, 4, 6} := by
+    intro d
+    rw [hDdef, Fintype.mem_piFinset]
+  have hDcard : #D = 4 ^ k := by
+    rw [hDdef]
+    simp only [Fintype.card_piFinset, h4, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  have hDno : ∀ d ∈ D, ¬ (d + d = 0) := by
+    intro d hd h
+    have h1 : d i₀ ∈ cond (γ i₀) ({1, 3, 5, 7} : Finset (ZMod 8)) {0, 2, 4, 6} :=
+      (hDmem d).1 hd i₀
+    rw [hi₀] at h1
+    exact keyO (d i₀) h1 (congrFun h i₀)
+  have h := hS.sum_card_mul_card_le (fun a i => decide ((a i).val % 2 = 1))
+    (fun x i => Bool.xor (x i) (γ i))
+    (fun x e => by
+      have h1 : Bool.xor (x i₀) (γ i₀) = x i₀ := congrFun e i₀
+      rw [hi₀] at h1
+      exact hb _ h1)
+    (D := D) (fun a _ b _ hc => (hDmem _).2 fun i => keyD (γ i) (a i) (b i) (congrFun hc i))
+  have h0 : #(D.filter fun d => d + d = 0) = 0 := by
+    rw [Finset.filter_false_of_mem hDno, Finset.card_empty]
+  calc _ ≤ #(D.filter fun d => ¬ (d + d = 0)) + 2 * #(D.filter fun d => d + d = 0) := h
+    _ = #(D.filter fun d => ¬ (d + d = 0)) := by rw [h0, Nat.mul_zero, Nat.add_zero]
+    _ ≤ #D := Finset.card_filter_le _ _
+    _ = 4 ^ k := hDcard
+
+/-- **Pairs between the classes of any homomorphism.** Let `φ` be a homomorphism from a finite
+commutative group `G` to a finite group `A`, and `γ ≠ 0` in `A`. With `m x` the number of
+elements of a Sidon set `S` in the sense of Babai and Sós that `φ` sends to `x`,
+`∑ x, m (x + γ) * m x` is at most the number of elements of `G` that `φ` sends to `γ`, those of
+order 2 counted twice. For `φ` the quotient by a subgroup `H`, the classes are the cosets of
+`H` and the bound is `|H|` plus the number of elements of order 2 in the coset `γ`. -/
+theorem IsBabaiSosSidon.sum_card_mul_card_fiber_le [Fintype G] [DecidableEq G] {A : Type*}
+    [AddCommGroup A] [Fintype A] [DecidableEq A] (hS : S.IsBabaiSosSidon) (φ : G →+ A) {γ : A}
+    (hγ : γ ≠ 0) :
+    ∑ x : A, #(S.filter fun a => φ a = x + γ) * #(S.filter fun a => φ a = x) ≤
+      #((Finset.univ.filter fun d : G => φ d = γ).filter fun d => ¬ (d + d = 0)) +
+        2 * #((Finset.univ.filter fun d : G => φ d = γ).filter fun d => d + d = 0) := by
+  have h := hS.sum_card_mul_card_le (fun a => φ a) (fun x => x + γ)
+    (fun x e => hγ (add_left_cancel (e.trans (add_zero x).symm)))
+    (D := Finset.univ.filter fun d : G => φ d = γ)
+    (fun a _ b _ hc => Finset.mem_filter.2 ⟨Finset.mem_univ _, by
+      have hc' : φ a = φ b + γ := hc
+      rw [map_sub, hc']
+      abel⟩)
+  exact h
+
+/-- **Pairs inside the classes of any homomorphism.** Let `φ` be a homomorphism from a finite
+commutative group `G` to a finite group `A`. With `m x` the number of elements of a Sidon set
+`S` in the sense of Babai and Sós that `φ` sends to `x`, `∑ x, m x * (m x - 1)` is at most the
+number of non-zero elements of the kernel of `φ`, those of order 2 counted twice. -/
+theorem IsBabaiSosSidon.sum_card_mul_card_sub_card_fiber_le [Fintype G] [DecidableEq G]
+    {A : Type*} [AddCommGroup A] [Fintype A] [DecidableEq A] (hS : S.IsBabaiSosSidon)
+    (φ : G →+ A) :
+    ∑ x : A, (#(S.filter fun a => φ a = x) * #(S.filter fun a => φ a = x) -
+        #(S.filter fun a => φ a = x)) ≤
+      #(((Finset.univ.filter fun d : G => φ d = 0).erase 0).filter fun d => ¬ (d + d = 0)) +
+        2 * #(((Finset.univ.filter fun d : G => φ d = 0).erase 0).filter
+          fun d => d + d = 0) := by
+  obtain ⟨P, hPdef⟩ : ∃ P : Finset (G × G),
+      P = S.offDiag.filter fun p : G × G => φ p.1 = φ p.2 := ⟨_, rfl⟩
+  have hPmem : ∀ p : G × G,
+      p ∈ P ↔ (p.1 ∈ S ∧ p.2 ∈ S ∧ p.1 ≠ p.2) ∧ φ p.1 = φ p.2 := by
+    intro p
+    rw [hPdef, Finset.mem_filter, Finset.mem_offDiag]
+  have hP := hS.card_pairs_le (D := (Finset.univ.filter fun d : G => φ d = 0).erase 0)
+    (P := P) (fun p hp => by
+      obtain ⟨⟨h1, h2, h3⟩, h4⟩ := (hPmem p).1 hp
+      exact ⟨h1, h2, h3, Finset.mem_erase.2 ⟨sub_ne_zero.2 h3,
+        Finset.mem_filter.2 ⟨Finset.mem_univ _, by rw [map_sub, h4, sub_self]⟩⟩⟩)
+  have hcard : #P = ∑ x : A, (#(S.filter fun a => φ a = x) * #(S.filter fun a => φ a = x) -
+      #(S.filter fun a => φ a = x)) := by
+    rw [Finset.card_eq_sum_card_fiberwise (f := fun p : G × G => φ p.2) (s := P)
+      (t := Finset.univ) (by intro p _; exact Finset.mem_coe.2 (Finset.mem_univ _))]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [← Finset.offDiag_card]
+    congr 1
+    ext p
+    rw [Finset.mem_filter, hPmem, Finset.mem_offDiag, Finset.mem_filter, Finset.mem_filter]
+    constructor
+    · rintro ⟨⟨⟨h1, h2, h3⟩, h4⟩, h5⟩
+      exact ⟨⟨h1, h4.trans h5⟩, ⟨h2, h5⟩, h3⟩
+    · rintro ⟨⟨h1, h4⟩, ⟨h2, h5⟩, h3⟩
+      exact ⟨⟨⟨h1, h2, h3⟩, h4.trans h5.symm⟩, h5⟩
+  rw [← hcard]
+  exact hP
 
 end Finset

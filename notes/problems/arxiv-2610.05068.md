@@ -18,7 +18,10 @@ graphs of any size. On any number of notes they link all rows of
 steps 1 and 3, 1 and 4, 2 and 3, and 3 and 4 (proved), on any even number of notes those of two steps that add up to half the octave (proved), on any
 multiple of three those of any step with a third of the octave (proved), and
 on at most 33 notes those of any two steps (proved). On any even number of notes they link all rows of two odd steps
-(four different neighbours at each note; proved, `BackbiteTwoOdd.lean`).
+(four different neighbours at each note; proved, `BackbiteTwoOdd.lean`), and more generally on a finite commutative
+group when both steps change a colour, as on a grid closed up both ways with even sides (proved,
+`BackbiteOddSteps.lean`), and on any graph made of tiles of four notes that no two notes cut
+(`BackbiteBoards.lean`).
 
 ## The question
 
@@ -980,13 +983,14 @@ Each time only edges of one tile change, no corner of it gets worse, and the cor
 count falls by 2 (in Lean, that it falls is enough: `Tiles.count_lt`). So the walk stops, and it can only stop at a
 settled closed row. ∎
 
-**Second half: any two settled closed rows are linked** (`TwoOddSteps.linked_of_isRow`, `Paths/BackbiteTileNotes.lean`):
-steps 2 to 4 of "All closed rows are linked, for two odd steps" below. In Lean a settled closed row is a choice of the
-rails or the rungs in each tile, and "alternate" and "free" are read from functions with values 0 and 1 that change
-along the two edges of one tile only (`Tiles.Sides`, `Paths/BackbiteTileSides.lean`; `Paths/BackbiteTileRows.lean`).
-Step 3 has a shorter count there: a set of tiles cut off from the others would have two notes at most in common with
-them (`Tiles.IsRow.exists_gap`, `Paths/BackbiteTileGaps.lean`), and the steps `a + b` and `a − b` from tile to tile
-give three.
+**Second half: any two settled closed rows are linked.** In Lean this is a case of a more general theorem, for steps
+that both change a colour (`Tiles.linked_of_noGap`; "Steps that both change a colour" below), which does not use that
+some tile is free. For two odd steps alone, steps 2 to 4 of "All closed rows are linked, for two odd steps" below are a
+proof by turns of one tile at a time. In Lean a settled closed row is a choice of the rails or the rungs in each tile,
+and "alternate" and "free" are read from functions with values 0 and 1 that change along the two edges of one tile only
+(`Tiles.Sides`, `Paths/BackbiteTileSides.lean`; `Paths/BackbiteTileRows.lean`). Step 3 is not used as it stands, only
+the count of notes in it: a set of tiles, not empty and not all, has at least three notes in common with the others
+(`OddSteps.noGap`, `Paths/BackbiteTileGroup.lean`).
 
 ### Every row closes, for two odd steps (paper proof, not in Lean)
 
@@ -1084,10 +1088,11 @@ three branches in (4) and the end of (5) cannot be met on examples: they rest on
 **Where it uses the two colours.** With one odd and one even step, or `n` odd, a note is a cell and a point at once.
 Whether every row closes is then OPEN.
 
-### All closed rows are linked, for two odd steps (steps 2 to 4 in Lean)
+### All closed rows are linked, for two odd steps (by turns of one tile at a time)
 
-*Steps 2 to 4 are in Lean. In place of step 1 the Lean proof has the walk of "All rows are linked, for two odd steps",
-which starts from any row.*
+*In place of step 1 the Lean proof has the walk of "All rows are linked, for two odd steps", which starts from any row.
+In step 4 it turns `e` and `f` in a shorter way, which needs neither a free tile (step 2) nor the chain of step 3:
+"Steps that both change a colour" below.*
 
 **Theorem.** Let `n` be even, `a` and `b` odd with no common divisor of `a`, `b` and `n`, and let every note have four
 different neighbours. Then any two closed rows are linked.
@@ -1244,7 +1249,98 @@ orders (7 114 rows), and between 4 500 random pairs of closed rows with 16 to 90
 every settled row that step 4 starts a round from.
 
 **Where the two colours are used.** The tiles need them: "the tile of each even note" has no meaning without them.
-Step 2 needs that `a` is odd. With `n` odd, or one odd and one even step, whether all closed rows are linked is OPEN.
+Step 2 needs that `a` is odd; on other groups than the note clock it can fail, and "Steps that both change a colour"
+below does without it. With `n` odd, or one odd and one even step, whether all closed rows are linked is OPEN.
+
+### Steps that both change a colour (proved in Lean)
+
+This goes beyond a note clock: it holds for grids closed up both ways, and on a note clock it is the theorem on two
+odd steps.
+
+**Theorem** (`backbiteLinked_of_oddSteps`, `Paths/BackbiteOddSteps.lean`). The notes are the elements of a finite
+commutative group, and two steps `a` and `b` are given. Suppose that (`OddSteps`, `Paths/BackbiteTileGroup.lean`)
+
+- the notes can be coloured with two colours, by a homomorphism to `Z/2`, so that `a` and `b` both change the colour;
+- every note has four different neighbours: `a ≠ ±b`, `2a ≠ 0` and `2b ≠ 0`.
+
+Then backbites link all rows. If the steps do not reach every note there is no row, and the theorem says nothing.
+
+**What it contains.**
+
+- Two odd steps on an even number of notes, `backbiteLinked_of_twoOddSteps`: the colour is even or odd
+  (`TwoOddSteps.oddSteps`).
+- Grids closed up in both directions, with an even number of columns and an even number of lines, four or more of each
+  (`backbiteLinked_grid`): the colour is that of a chessboard.
+- Three examples on groups that are not cyclic: the grid of 4 by 4; `Z/4 × Z/2` with the steps `(1, 0)` and `(1, 1)`;
+  and `Z/6 × Z/3` with the steps `(1, 0)` and `(3, 1)`, where the second side is odd.
+
+**Less is assumed than in our first proof for grids.** That one, on paper, asked for two colours, each changed by one
+step only, and for `2(a + b) ≠ 0` and `2(a − b) ≠ 0`, so that two tiles share one note at most. One colour that both
+steps change is enough (the sum of the two bits is one), and two tiles may share two notes. It also used *one-way
+streets*: on such a grid each edge can be given a direction, so that every settled closed row, read one way, follows
+them all, and then no tile can be turned alone. In Lean nothing is assumed on which tiles can be turned alone.
+
+**Proof.** The tile of a note `x` of colour 0 is the cycle `x`, `x + a`, `x + a + b`, `x + b`; *settled*, *turning* a
+tile, *free* and *alternate* mean the same as for two odd steps, above. Every row is linked to a settled closed row
+(`Tiles.exists_settled`), so take two of these, and go from the first to the second by turning the tiles in which they
+differ (`Tiles.linked_of_noGap`, `Paths/BackbiteTilePairRows.lean`).
+
+1. *A tile in which they differ is free:* turn it.
+2. *None of those is free.* Then two of them, `e` and `f`, alternate. Turn both, a **pair turn**. Each settled closed
+   row comes with a function `S t` for each tile `t`, with values 0 and 1, which tells on which side of `t` a note lies.
+   A pair turn gives `e` the function of `f` and `f` that of `e`, and adds to the others a correction by these two
+   (`pairS`, `Sides.pair`, `Paths/BackbiteTilePair.lean`). A tile that was not free is not free after it.
+3. *A pair turn is made of smaller turns* (`Sides.pairTurns`). The functions of `e` and `f` cut the notes into four
+   regions. If `e` and `f` share no note, some tile `x` has an edge inside a given region and alternates with `e` or
+   with `f`, say with `e`. If `x` is free, turn `x`, `e`, `f`, and `x` back: each is free when its turn comes
+   (`Sides.round`). If not, turn `e` and `x` together, then `x` and `f`. Both pairs have a smaller region, so an
+   induction on its number of notes ends.
+4. *Two tiles that share a note:* open the row at this note. After one backbite at most two edges of the row are not in
+   the new closed row, and `loopsLinked_two` links them (`IsRow.linked_pair`).
+
+Step 3 uses that *no two notes cut the board* (`NoGap`, `OddSteps.noGap`): a set of tiles, not empty and not all,
+has at least three notes in common with the others. The steps `a + b` and `a − b` lead from tile to tile, by notes of
+colour 0 and of colour 1. Each leaves the set as often as it enters it. If both do, that makes four notes. If only one
+does, the other step carries a note where it leaves to a second one, and there is one where it enters. If neither does,
+the set has no note in common with the others, and no closed row could pass from one to the other. ∎
+
+**Any board.** The proof uses the group and the colour only to find the tiles, so the theorem holds for every graph made
+of tiles (`Tiles.backbiteLinked_of_noGap`, `Paths/BackbiteBoards.lean`): *let the edges of a finite graph be those of a
+family of cycles of four notes, the tiles, such that every note is in exactly two tiles and two notes next to each other
+on a tile are together in no other tile; if no two notes cut the board, backbites link all rows.* Such a board comes
+from a graph `H` with four edges at each vertex, put in a cyclic order there: the notes are the edges of `H`, and two of
+them are neighbours when they follow each other round a vertex. For a graph drawn in the plane this is its *medial
+graph*. That no two notes cut the board says that `H` stays connected when two edges are taken out. Example, in Lean: the
+cuboctahedron, with its six squares as tiles, from the octahedron (`backbiteLinked_cuboctahedron`). The statement was
+not found in the sources we checked.
+
+*Open: is the condition on cuts needed?* On two boards that two notes do cut, backbites still link all rows (by search,
+`scripts/backbite_boards.py`): 12 notes, 3 584 rows, and 18 notes, 64 512 rows. There `H` is two or three triangles with two sides
+doubled, joined in a ring by single edges. The proof stops at step 3, where no tile `x` need exist: two tiles can be joined by a
+whole stretch of notes instead of one shared note, and the three backbites of a pair turn would need an edge at the
+wrong end of that stretch.
+
+*This is the whole open case for boards.* Four edges meet at each vertex of `H`, so every cut of `H` has an even number of
+edges. So "no two notes cut the board" is the same as "at least four edges are needed to cut `H`", and for a connected
+board the theorem leaves out only those that exactly two notes cut.
+
+*More boards to try:* grids closed up with a flip (a Klein bottle) with even sides. They are boards too, and with these
+tiles they are not graphs of two steps in a group.
+
+**Sources.** That pair turns join all tours when the edges have directions is in R. Arratia, B. Bollobás, G. B.
+Sorkin, "The interlace polynomial of a graph", J. Combin. Theory Ser. B 92 (2004), 199-233,
+[arXiv:math/0209045v2](https://arxiv.org/abs/math/0209045v2), Lemma 4, p. 3, who credit E. Ukkonen and P. Pevzner; what
+a turn of one free tile does to the tiles that alternate is in L. Traldi,
+[arXiv:1101.1246v4](https://arxiv.org/abs/1101.1246v4), Definition 10, p. 4. The chain of pair turns at a common note,
+and its use for backbites, are ours. The theorem was not found in the sources we checked.
+
+By computation (`scripts/backbite_pair_turn.py`): on grids of 16 to 36 notes with even sides, with and without a
+twist, every settled closed row follows the one-way streets and no tile can be turned alone; pair turns at a common
+note, each done by three backbites, join all the settled closed rows (64 to 24 642 of them).
+
+**Open.** One odd and one even step, or an odd number of notes: there is no such colour, so no tiles of this kind.
+The same holds for a grid closed up both ways with an odd side, with the steps `(1, 0)` and `(0, 1)`. Grids that are
+not closed up are another question, and nothing here touches it.
 
 ### A run of a closed row grows (paper proof, not in Lean)
 
@@ -2303,9 +2399,10 @@ repository's history (commit `eca7a25`).
    other pairs: "One end fixed" above, and the reduction to two statements in "Two steps: paper proofs towards all rows": every row is linked
    to a closed row, and every closed row above the least number of rungs is linked to a closed row with fewer (on
    paper, to an open row with two rungs fewer). For two odd steps on an even number of notes all rows are linked
-   (`BackbiteTwoOdd.lean`). For `n = 4k`, steps `2` and `b` odd, a tile-and-cycle decomposition links all `T`-settled
-   closed rows on paper ("Tiles and a cycle, for steps 2 and an odd step on `4k` notes"); reaching a `T`-settled closed
-   row from an arbitrary row remains open, as do the other non-bipartite pairs. No plan yet for the other triples of moves.
+   (`BackbiteTwoOdd.lean`), and more generally when both steps change a colour (`BackbiteOddSteps.lean`). For `n = 4k`,
+   steps `2` and `b` odd, a tile-and-cycle decomposition links all `T`-settled closed rows on paper ("Tiles and a cycle,
+   for steps 2 and an odd step on `4k` notes"); reaching a `T`-settled closed row from an arbitrary row remains open,
+   as do the other non-bipartite pairs. No plan yet for the other triples of moves.
 4. **For the site**: a corrected Lean statement of the conjecture, by GitHub issue, on the maintainer's go-ahead
    only.
 

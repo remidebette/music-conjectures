@@ -825,7 +825,8 @@ that rest on fast growth ("Lovász's question" below) have nothing to hold here,
 graph of ℤ/p with the jumps 1, t, 1/t is the Cayley graph of a commutative group and grows like
 a grid of dimension 3 at every scale.
 
-*Two families with no search: bricks (proved on paper, tested by script; not in Lean).* Let μ be
+*Two families with no search: bricks (proved on paper, tested by script; in Lean as an order by a
+formula, `Paths/RatioBricks.lean`).* Let μ be
 an odd integer, 3 ≤ μ < p/2. For a even, the **brick** at a is the 2μ residues a, …, a + 2μ − 1
 with the μ dominoes {x, x + μ}, a ≤ x < a + μ. For k = 0, …, μ − 1 put (w_2k, w_2k+1) =
 (a + k, a + k + μ) when k is even and (a + k + μ, a + k) when k is odd.
@@ -848,6 +849,14 @@ the hole, and a + 2μ − 1 = p, which is 0 again, where the order began. So
 
 > for μ odd dividing (p − 1)/2 or (p + 1)/2, 3 ≤ μ < p/2, ℤ/p has an alternating order with
 > the single jump μ, written by a formula: a turning order whenever t or 1/t is ±μ.
+
+In Lean the order is `RatioOrder.exists_order_of_bricks` (`Paths/RatioBricks.lean`), for μ odd and
+p = 2μm ± 1, in the form of the good ratios; for p ≡ −1 it reads the bricks backwards from p
+to 1, which is the same family. With the two levels of "Two levels whose steps are in a good
+ratio" it gives more than the pair {n, c}: every generating set of the group is fair when such
+a μ ≥ 3 is ± a power of r modulo p (`fair_order_pq_of_brick_power` in
+`Paths/FairOrderPQLine.lean`, where the two theorems on good ratios are now stated for any
+ratio whose order is given, `fair_order_pq_of_order` and `fair_order_pq_of_power_order`).
 
 `bricks` writes the 327 orders for the primes below 400 and tests them from the definition. In
 the walk on the places j above these are the moves +Ā and −(Ā − 1) taken in turn, which sweep
@@ -906,6 +915,35 @@ any two jumps: the longer line has the jumps ℓ and k as integers, which are no
 its length. An induction on n in that problem would need, in each line, a cut with a seam
 of the right kind; the lemma keeps a seam but does not make one for another length, and what
 property of the smaller cut would give it is not known.
+
+*Which lines a block reaches (exact search on short lines; only the last case is proved).* Read
+backwards, the growth says which lines come from a shorter one: those with a linked cut that
+contains a block as the growth inserts it, with the edges around it as at a seam. Taking the
+block out leaves a cut of the shorter line with a seam there; that it is linked is the argument
+of the lemma read backwards, which the script does not test.
+`reach N` looks for such a cut for the line of N cells and every two jumps A < B < N/2 with no
+factor common with N: every place and kind of block, every hole, every cut of the rest into
+dominoes, and squares made of two parallel dominoes wherever that joins two classes, with a limit
+on the work for each place (so "not found" is not "no", and a "no" is for squares placed that
+way).
+
+| N | A < N/4: yes, no, not found | N/4 < A < N/3: yes, no | N/3 < A: yes, no |
+|---|---|---|---|
+| 29 | 56, 1, 0 | 0, 11 | 0, 10 |
+| 31 | 59, 3, 1 | 0, 18 | 0, 10 |
+| 37 | 83, 13, 4 | 0, 21 | 0, 15 |
+| 41 | 113, 10, 3 | 0, 24 | 0, 21 |
+
+For N odd from 43 to 61 the first column stays near four in five (246 of 301 for N = 61). In the
+second, the only lines reached are those with A = (N + 1)/4 odd, with every B (N = 43, 51 and
+59: 10, 12 and 14 lines); the others give "no", three "not found" at N = 57 apart. The last
+column is empty for a reason that needs no search: when all four lengths lie between N/3 and
+2N/3, a block of length ℓ has more than 2N/3 cells (ℓ even would need 4ℓ ≤ N), no edge is long
+enough to pass over it, and the fewer than N/3 cells beside it hold no edge, so they are not
+covered. So the growth by one block, as it stands, leaves the lines where the smaller jump is
+above a quarter of N, apart from that one family; for the groups of order pq these are the
+residues t for which ±t and ±1/t all lie between p/4 and 3p/4. A step that reaches them would
+have to change both jumps, or be a direct construction with few rows; neither is known to us.
 
 *A weaker target for q ≥ 5 (the mixing is in Lean, `Paths/FairLineMix.lean`; no construction for
 every p yet).* A turning
@@ -2336,6 +2374,14 @@ one, so what is known there bounds what can be hoped for here.
   n odd, have an alternating order for jumps a, b whenever a, b and n have no common factor? A
   yes for n prime, a = t and b = 1/t would settle every group of order pq. We did not find it in
   the literature; it has not been asked anywhere outside this repository.
+- The lines that the growth by one block does not reach ("Which lines a block reaches"): both
+  jumps above a quarter of n. Not tried: a block that changes both jumps (for the lengths
+  n − 2a or b − a, as in the induction of interval exchanges), a direct construction with at
+  most three rows for each jump, and whether every short line has a linked cut with the seams
+  that the longer lines need (without which the growth is no induction).
+- Above p = 449 the orders are not known for every t: the search in `fair_pq_linked.py` found
+  none for (p, t) = (5021, 3703) and (5051, 1134), which decides nothing; a faster program is
+  needed there.
 - Lean: the joining rule for pieces that are single edges and 4-cycles, and "a linked cut gives a
   fair traversal of {n, c}" ("Linked pieces in place of one path"). A cut would then be a
   certificate that is checked by connectedness alone, shorter than a tour.

@@ -5,7 +5,7 @@ public import MusicConjectures.Metre.SpectralSinglePrime
 public import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# The mirror law for the levels of a spectral pair, and the case of 720 pulses
+# The mirror law for the levels of a spectral pair
 
 For a rhythm `A` of `M` pulses and a prime power `q ^ j` that divides `M`, `j ≥ 1`, call `j` a *level* of `A` at `q`
 when the mask of `A` vanishes at the roots of unity of order `q ^ j`, that is when `Φ_(q ^ j)` divides it. PaperLib's
@@ -20,8 +20,6 @@ spectrum of a nonempty rhythm `A`.
 * `EqualClasses.of_satisfiesT1`: for a prime `p` that does not divide `M`, the piece `EqualClasses p M` of
   `SpectralSinglePrime.lean` follows from (T1) for the spectral rhythms of `p M` pulses.
 * `EqualClasses.of_fugledeOnClock`: so this piece is true whenever Fuglede's conjecture holds on `p M` pulses.
-* `fugledeOnClock_sevenHundredTwenty_of`: on `720 = 5 * 144` pulses only `EqualClasses 5 144` and
-  `OrthogonalClasses 5 144` are missing.
 
 **Proof of the mirror law.** All the rhythms with one spectrum tile with one complement, and the prime powers that
 divide `M` are shared out between the two voices of a tiling: so they have the same levels. By the symmetry of
@@ -148,13 +146,5 @@ theorem EqualClasses.of_fugledeOnClock (hp : p.Prime) (hpM : p.Coprime M) (hF : 
     hB.satisfiesT1_left
 
 end SinglePrime
-
-/-! ### 720 pulses -/
-
-/-- **Fuglede's conjecture on 720 pulses, from two pieces**: `720 = 5 * 144`, and 144 has common complements. -/
-theorem fugledeOnClock_sevenHundredTwenty_of (h1 : EqualClasses 5 144) (h2 : OrthogonalClasses 5 144) :
-    FugledeOnClock 720 :=
-  fugledeOnClock_prime_mul (p := 5) (M := 144) Nat.prime_five (by decide) (by decide)
-    (hasCommonComplements_of_card_primeFactors_le_two (by decide +kernel)) h1 h2
 
 end TilingCanons

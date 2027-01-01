@@ -11,6 +11,11 @@
   python scripts/fair_pq_linked.py grow LO HI [K] the two growth steps of the note: K linked cuts (3 by default)
                                                   for each ratio and prime LO <= p < HI; wherever a cut has
                                                   a seam, the block is inserted and the longer line tested
+  python scripts/fair_pq_linked.py reach N [CAP]  the line of N cells (N odd) and every two jumps A < B < N / 2 with no
+                                                  common factor with N: is there a linked cut that contains a
+                                                  block as `grow` inserts it? Exact search with a limit of CAP
+                                                  steps for each place of the block (6000 by default); counted
+                                                  by the size of the smaller jump against N / 4 and N / 3
   python scripts/fair_pq_linked.py graph P Q      r of order Q modulo P: a tour of the ring, then the
                                                   Hamiltonian path of the Cayley graph of {n, c} that it
                                                   gives, checked on all P Q vertices (it has P - 1 steps n)
@@ -315,6 +320,100 @@ def insert_block(n, pieces, v, a, length, parity):
     return n + 2 * length, grown, shift(v)
 
 
+def reached(n, jump_a, jump_b, cap, rng):
+    """Whether the line of n cells with the jumps a, b has a linked cut containing an inserted block.
+
+    The block, its place a and the crossing conditions are those of `seams` after the insertion: the
+    edges of the other length of the block's jump and of one length of the other jump pass over the
+    block, the other edges lie beside it. Every cut into dominoes is tried, with squares made of two
+    parallel dominoes wherever that joins two classes. Returns "yes", "no" (every case tried) or
+    "not found" (the limit of cap steps was reached for some place of the block)."""
+    sys.setrecursionlimit(10000)
+    configs = []
+    for x, y in ((jump_a, jump_b), (jump_b, jump_a)):
+        odd = x if x % 2 else n - x
+        even = n - odd
+        for over in (y, n - y):
+            configs += [(odd, over, a, None) for a in range(2, n - 2 * odd, 2)]
+            configs += [(even, over, a, parity) for a in range(even + 1, n - 3 * even + 1, 2) for parity in (0, 1)]
+    rng.shuffle(configs)
+    complete = True
+    for length, over, a, parity in configs:
+        end = a + 2 * length
+        if parity is None:
+            block = [(a + k, a + k + length) for k in range(length)]
+        else:
+            block = [d for x in range(a - length, a) if x % 2 == parity
+                     for d in ((x, x + length), (x + 2 * length, x + 3 * length))]
+            block += [(y, y + length) for y in range(a, a + length) if y % 2 != parity]
+        taken = {c for d in block for c in d}
+        passes = {n - length: True, over: True, length: False, n - over: False}
+
+        def allowed(lo, hi):
+            return lo not in taken and hi not in taken and passes.get(hi - lo) == (lo < a and hi >= end)
+
+        def same_jump(d, e):
+            return (d in (jump_a, n - jump_a)) == (e in (jump_a, n - jump_a))
+
+        steps = 0
+        for v in range(1, n):
+            if v in taken or (parity is None and v in (a - 1, end)):
+                continue
+            pair, _ = unit_pairing(n, v)
+            free = [c for c in range(n) if c not in taken and c != v]
+            used, cut = set(), []
+
+            def linked():
+                parent = list(range(n))
+
+                def find(c):
+                    while parent[c] != c:
+                        parent[c] = parent[parent[c]]
+                        c = parent[c]
+                    return c
+                for c, d in block + cut + list(pair.items()):
+                    parent[find(c)] = find(d)
+                dominoes, in_square = set(cut), set()
+                for c, d in cut:
+                    for t in passes:
+                        other = (c + t, d + t)
+                        if (not same_jump(d - c, t) and other in dominoes and (c, d) not in in_square
+                                and other not in in_square and find(c) != find(c + t)
+                                and allowed(c, c + t) and allowed(d, d + t)):
+                            parent[find(c)] = find(c + t)
+                            in_square |= {(c, d), other}
+                return len({find(c) for c in range(n) if c != v}) == 1
+
+            def extend(i):
+                nonlocal steps
+                while i < len(free) and free[i] in used:
+                    i += 1
+                if i == len(free):
+                    return linked()
+                steps += 1
+                if steps > cap:
+                    return None
+                c = free[i]
+                for d in sorted(passes):
+                    if c + d < n and c + d not in used and c + d != v and allowed(c, c + d):
+                        used.add(c + d)
+                        cut.append((c, c + d))
+                        found = extend(i + 1)
+                        cut.pop()
+                        used.discard(c + d)
+                        if found is not False:
+                            return found
+                return False
+
+            found = extend(0)
+            if found:
+                return "yes"
+            if found is None:
+                complete = False
+                break
+    return "no" if complete else "not found"
+
+
 def is_tour(p, seq, steps):
     """Every note once, each step +-1 or one of +-steps, and the two kinds in turn."""
     if sorted(seq) != list(range(p)):
@@ -461,6 +560,22 @@ def main():
                                 rows += 1
         print("primes", lo, "to", hi, ":", cuts, "linked cuts;", bricks, "bricks and", rows,
               "pairs of rows inserted, every longer line linked and its order checked")
+    elif command == "reach":
+        n = int(sys.argv[2])
+        cap = int(sys.argv[3]) if len(sys.argv) > 3 else 6000
+        gcd = lambda x, y: x if y == 0 else gcd(y, x % y)
+        bands = {"A < N/4": {}, "N/4 < A < N/3": {}, "N/3 < A": {}}
+        for a in range(2, n // 2 + 1):
+            for b in range(a + 1, n // 2 + 1):
+                if gcd(gcd(a, b), n) == 1:
+                    band = "A < N/4" if 4 * a < n else "N/4 < A < N/3" if 3 * a < n else "N/3 < A"
+                    answer = reached(n, a, b, cap, rng)
+                    bands[band].setdefault(answer, []).append((a, b))
+        for band, answers in bands.items():
+            print(n, band, ":", ", ".join("%s %d" % (k, len(answers[k])) for k in sorted(answers)))
+            for k in ("no", "not found"):
+                if band == "A < N/4" and k in answers:
+                    print("   ", k, ":", answers[k])
     elif command == "graph":
         p, q = int(sys.argv[2]), int(sys.argv[3])
         assert isprime(p) and isprime(q) and q > 3 and (p - 1) % q == 0
