@@ -2,7 +2,6 @@ module
 
 public import Mathlib.Algebra.Group.Prod
 public import MusicConjectures.Paths.BackbiteTileGroup
-public import MusicConjectures.Paths.BackbiteTileNotes
 public import MusicConjectures.Paths.BackbiteTilePairRows
 
 /-!
@@ -14,7 +13,7 @@ and two steps `a`, `b` that both change the colour and give each note four diffe
 (`backbiteLinked_of_oddSteps`): this answers Kazazi's question (arXiv:2610.05068) for these graphs,
 with the answer yes. The steps need not reach all notes: if they do not, there is no row.
 
-* `TwoOddSteps.oddSteps`: two odd steps on an even number of notes (`BackbiteTwoOdd`) are a case.
+* `BackbiteTwoOdd`: two odd steps on an even number of notes are a case.
 * `backbiteLinked_grid`: a grid closed up both ways, with an even number of columns and an even
   number of lines, four or more of each.
 * The examples have groups that are not cyclic, one of them with an odd number of lines.
@@ -45,16 +44,6 @@ theorem backbiteLinked_of_oddSteps {A : Type*} [AddCommGroup A] [Finite A] {φ :
   obtain ⟨S, hS⟩ := h1.exists_sides (h.isBoard.act M)
   exact (h1'.trans (linked_of_noGap h.isBoard OddSteps.edges_le (h.noGap hS) h1 h2)).trans
     (h2'.symm hm)
-
-/-- Two odd steps on an even number of notes both change the colour, which is even or odd. -/
-theorem TwoOddSteps.oddSteps {n : ℕ} [NeZero n] {a b : ZMod n} (h : TwoOddSteps n a b) :
-    OddSteps (TwoOddSteps.colour h.even).toAddMonoidHom a b where
-  col_a := h.colour_odd h.odd_a
-  col_b := h.colour_odd h.odd_b
-  ne := h.ne
-  ne_neg := h.ne_neg
-  two_a := h.two_a
-  two_b := h.two_b
 
 /-- **Grids closed up both ways** with an even number of columns and an even number of lines, four
 or more of each: backbites link all rows. -/

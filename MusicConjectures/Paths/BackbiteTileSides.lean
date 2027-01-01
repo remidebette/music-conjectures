@@ -26,9 +26,9 @@ is **free**: turning it leaves one closed row.
 * `Sides.exists_alt`: if turning the tiles of `M` leaves one closed row, each tile of `M` alternates
   with one of `M`, or is free.
 * `Sides.round`: two tiles that alternate, neither of them free, can both be turned by turning free
-  tiles only, if a free tile is joined to them by a chain of tiles that alternate.
+  tiles only, if a free tile alternates with one of them.
 
-This is steps 3 and 4 of "All closed rows are linked, for two odd steps" in
+This is used in step 4 of "All closed rows are linked, for two odd steps" in
 `notes/problems/arxiv-2610.05068.md`. The effect of a turn on `alt` is the local complement of
 L. Traldi, "On the linear algebra of local complementation", arXiv:1101.1246, Definition 10, p. 4;
 with three ways through each tile, turns at one tile link all closed rows (Kotzig's theorem,
@@ -295,110 +295,42 @@ theorem Sides.alt_comm [Fintype T] (h : Sides C S) (hC : Paired C) (t u : T) :
 def Turn (C C' : T → Bool → Bool → V) : Prop :=
   ∃ S t, Sides C S ∧ alt C S t t = 1 ∧ C' = act (single t) C
 
-/-- The tiles met after `k` steps from `e` or `f`, each alternating with the one before. -/
-def Lev (A : T → T → ZMod 2) (e f : T) : ℕ → T → Prop
-  | 0, x => x = e ∨ x = f
-  | k + 1, y => ∃ x, Lev A e f k x ∧ A x y = 1
-
-/-- **The round.** The tiles `e` and `f` alternate and neither is free; a free tile is joined to one
-of them by a chain of `k` steps. Then both can be turned, by turning free tiles only: turn the free
-tile at the end of a shortest chain, use a shorter chain, and turn this tile back. -/
-theorem Sides.round [Fintype T] (k : ℕ) : ∀ {C : T → Bool → Bool → V} {S : T → V → ZMod 2},
-    Sides C S → Paired C → alt C S e e = 0 → alt C S f f = 0 → alt C S e f = 1 →
-    (∃ r, Lev (alt C S) e f k r ∧ alt C S r r = 1) →
+/-- **The round.** The tiles `e` and `f` alternate and neither is free; the tile `r` is free and
+alternates with `e`. Then `e` and `f` can both be turned, by turning free tiles only: `r`, `e`, `f`,
+and `r` back. -/
+theorem Sides.round [Fintype T] {r : T} (h : Sides C S) (hC : Paired C) (he : alt C S e e = 0)
+    (hf : alt C S f f = 0) (hef : alt C S e f = 1) (hr : alt C S r r = 1) (her : alt C S e r = 1) :
     Relation.ReflTransGen Turn C (act (fun u => decide (u = e) ^^ decide (u = f)) C) := by
-  induction k using Nat.strong_induction_on with
-  | _ k ih =>
-  intro C S h hC he hf hef ⟨r, hr, hrr⟩
   have hfe : alt C S f e = 1 := (h.alt_comm hC _ _).trans hef
-  by_cases hmin : ∃ j < k, ∃ r, Lev (alt C S) e f j r ∧ alt C S r r = 1
-  · obtain ⟨j, hj, hx⟩ := hmin
-    exact ih j hj h hC he hf hef hx
-  have hlow : ∀ j < k, ∀ x, Lev (alt C S) e f j x → alt C S x x = 0 := fun j hj x hx =>
-    (zero_or_one _).resolve_right fun h1 => hmin ⟨j, hj, x, hx, h1⟩
-  have hre : e ≠ r := by rintro rfl; simp [he] at hrr
-  have hrf : f ≠ r := by rintro rfl; simp [hf] at hrr
-  -- turning `r` first or last is the same
-  have comm : ∀ M : T → Bool, act (single r) (act M (act (single r) C)) = act M C := fun M => by
-    rw [act_act, act_act]
+  have hre : alt C S r e = 1 := (h.alt_comm hC _ _).trans her
+  have hfr : alt C S f r = alt C S r f := h.alt_comm hC _ _
+  have n1 : e ≠ r := by rintro rfl; simp [he] at hr
+  have n2 : f ≠ r := by rintro rfl; simp [hf] at hr
+  have n3 : f ≠ e := by rintro rfl; simp [he] at hef
+  have h1 := h.turn hr
+  have hA := h.alt_turn hr
+  have e1 : alt (act (single r) C) (fun u v => S u v + (if u = r then 0 else alt C S u r) *
+      S r v) e e = 1 := by rw [hA]; simp [turnTable, n1, he, her, hre]
+  obtain ⟨S₂, h2, e2⟩ : ∃ S₂, Sides (act (single e) (act (single r) C)) S₂ ∧
+      alt (act (single e) (act (single r) C)) S₂ f f = 1 := by
+    refine ⟨_, h1.turn e1, ?_⟩
+    rw [h1.alt_turn e1]
+    simp only [turnTable, hA, n3, n1, n2, or_self, ite_false, hf, hef, hfe, her, hre, hfr]
+    rcases zero_or_one (alt C S r f) with h0 | h0 <;> rw [h0] <;> decide
+  have h3 := h2.turn e2
+  have back : act (single r) (act (single f) (act (single e) (act (single r) C))) =
+      act (fun u => decide (u = e) ^^ decide (u = f)) C := by
+    simp only [act_act]
     congr 1
     funext u
-    cases M u <;> cases single r u <;> rfl
-  have h' := h.turn hrr
-  have hA := h.alt_turn hrr
-  -- it is enough to turn both after `r`
-  suffices key : Relation.ReflTransGen Turn (act (single r) C)
-      (act (fun u => decide (u = e) ^^ decide (u = f)) (act (single r) C)) ∧
-      ∃ S', Sides (act (fun u => decide (u = e) ^^ decide (u = f)) (act (single r) C)) S' by
-    obtain ⟨k1, S', k2⟩ := key
-    refine .head ⟨S, r, h, hrr, rfl⟩ (k1.tail ⟨S', r, k2, ?_, (comm _).symm⟩)
-    obtain ⟨u, hu, h1⟩ := k2.exists_alt (t := r) (M := single r)
-      (by rw [comm]; exact h.one_pair he hf hef hfe) (by simp)
-    obtain rfl : u = r := by simpa using hu
-    exact h1
-  have good : ∀ {C₁ C₂ : T → Bool → Bool → V}, Relation.ReflTransGen Turn C₁ C₂ →
-      (∃ S, Sides C₁ S) → ∃ S, Sides C₂ S := by
-    intro C₁ C₂ hr h1
-    induction hr with
-    | refl => exact h1
-    | tail _ hs _ => obtain ⟨S, t, hS, ht, rfl⟩ := hs; exact ⟨_, hS.turn ht⟩
-  suffices key : Relation.ReflTransGen Turn (act (single r) C)
-      (act (fun u => decide (u = e) ^^ decide (u = f)) (act (single r) C)) from
-    ⟨key, good key ⟨_, h'⟩⟩
-  match k, hr with
-  | 0, hr => rcases hr with rfl | rfl <;> contradiction
-  | 1, ⟨x, hx, hxr⟩ =>
-    -- `r` alternates with `e`, say: after `r`, turn `e`, then `f`
-    have go : ∀ {e f : T}, e ≠ r → f ≠ r → alt C S e e = 0 → alt C S f f = 0 → alt C S e f = 1 →
-        alt C S f e = 1 → alt C S e r = 1 → Relation.ReflTransGen Turn (act (single r) C)
-          (act (fun u => decide (u = e) ^^ decide (u = f)) (act (single r) C)) := by
-      intro e f hre hrf he hf hef hfe hxr
-      have hne : f ≠ e := by rintro rfl; simp [he] at hef
-      have her : alt C S r e = 1 := (h.alt_comm hC _ _).trans hxr
-      have hrr' : alt C S f r = alt C S r f := h.alt_comm hC _ _
-      have e1 : alt (act (single r) C) (fun u v => S u v + (if u = r then 0 else alt C S u r) *
-          S r v) e e = 1 := by rw [hA]; simp [turnTable, hre, he, hxr, her]
-      refine .head ⟨_, e, h', e1, rfl⟩ (.single ⟨_, f, h'.turn e1, ?_, ?_⟩)
-      · rw [h'.alt_turn e1]
-        simp only [turnTable, hA, hne, hre, hrf, or_self, ite_false, hf, hef, hfe, hxr, her, hrr']
-        rcases zero_or_one (alt C S r f) with h0 | h0 <;> rw [h0] <;> decide
-      · rw [act_act (single f)]
-        congr 1
-        funext u
-        exact Bool.xor_comm _ _
-    rcases hx with rfl | rfl
-    · exact go hre hrf he hf hef hfe hxr
-    · have := go hrf hre hf he hfe hef hxr
-      simpa only [Bool.xor_comm] using this
-  | k + 2, hr =>
-    obtain ⟨x, hx, hxr⟩ := hr
-    -- `r` does not alternate with a tile met earlier
-    have far : ∀ j ≤ k, ∀ y, Lev (alt C S) e f j y → alt C S y r = 0 := fun j hj y hy =>
-      (zero_or_one _).resolve_right fun h1 => by
-        have := hlow (j + 1) (by omega) r ⟨y, hy, h1⟩
-        simp [hrr] at this
-    have ne : ∀ j < k + 2, ∀ y, Lev (alt C S) e f j y → y ≠ r := by
-      rintro j hj y hy rfl
-      have := hlow j hj y hy
-      simp [hrr] at this
-    have e0 := far 0 (by omega) e (Or.inl rfl)
-    have f0 := far 0 (by omega) f (Or.inr rfl)
-    have lift : ∀ j ≤ k + 1, ∀ y, Lev (alt C S) e f j y →
-        Lev (alt (act (single r) C)
-          fun u v => S u v + (if u = r then 0 else alt C S u r) * S r v) e f j y := by
-      intro j
-      induction j with
-      | zero => exact fun _ y hy => hy
-      | succ j ihj =>
-        rintro hj y ⟨z, hz, hzy⟩
-        refine ⟨z, ihj (by omega) z hz, ?_⟩
-        rw [hA, turnTable, ite_eq_right (not_or.mpr ⟨ne j (by omega) z hz, ne (j + 1) (by omega) y
-          ⟨z, hz, hzy⟩⟩), far j (by omega) z hz, zero_mul, add_zero, hzy]
-    refine ih (k + 1) (by omega) h' (hC.act _) ?_ ?_ ?_ ⟨x, lift _ le_rfl x hx, ?_⟩
-    · rw [hA]; simp [turnTable, hre, he, e0]
-    · rw [hA]; simp [turnTable, hrf, hf, f0]
-    · rw [hA]; simp [turnTable, hre, hrf, hef, e0]
-    · have hrx := (h.alt_comm hC r x).trans hxr
-      rw [hA]; simp [turnTable, ne (k + 1) (by omega) x hx, hlow (k + 1) (by omega) x hx, hxr, hrx]
+    change (decide (u = r) ^^ (decide (u = f) ^^ (decide (u = e) ^^ decide (u = r)))) =
+      (decide (u = e) ^^ decide (u = f))
+    cases decide (u = r) <;> cases decide (u = e) <;> cases decide (u = f) <;> rfl
+  refine .head ⟨S, r, h, hr, rfl⟩ (.head ⟨_, e, h1, e1, rfl⟩ (.head ⟨S₂, f, h2, e2, rfl⟩
+    (.single ⟨_, r, h3, ?_, back.symm⟩)))
+  obtain ⟨u, hu, h4⟩ := h3.exists_alt (t := r) (M := single r)
+    (by rw [back]; exact h.one_pair he hf hef hfe) (by simp)
+  obtain rfl : u = r := by simpa using hu
+  exact h4
 
 end Backbite.Tiles
