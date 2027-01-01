@@ -808,16 +808,40 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     all change the colour. There `s` is a multiple of each of the three, as in the 12 other sample choices of this kind
     (computed). A cycle made of the tours of one step, joined by exchanges, passes two edges of one tour the same way; to use
     it, the six-neighbour proof must keep track of that cycle.
-- **Eight neighbours when some steps are their own opposite**: not started. Every statement above for eight neighbours asks
-  that no step is its own opposite. On a note clock this is no restriction: it has one such element at most, and eight is
-  even. In the other groups a set of eight neighbours may hold two, four, six or eight of them (five to eight steps).
+- **Eight neighbours when some steps are their own opposite**: partly settled. On a note clock this does not happen: it
+  has one such element at most, and eight is even. In the other groups a set of eight neighbours may hold two, four, six
+  or eight of them (five to eight steps).
   - *Size*, computed (exact numbers of sets, and the share that reaches every element estimated on 300 random sets for each
     group): among the sets of eight neighbours that reach every element, in the groups that are not cyclic, those with such
     steps are 84 % from 9 to 64 elements, 45 % from 65 to 200, 22 % from 201 to 500 and 11 % from 501 to 1 200.
+  - *What the theorems above already give.* Most of them choose one step `y` that is not its own opposite and ask nothing
+    of that kind of the six others: the theorems stated for a set `S` in `EightNeighbours.lean` (two parts, index of the
+    multiples of `y` at most 4, enough classes, order 3 or 4), and the theorems on layers stated for a set `L` of layer
+    steps, which only need three Hamilton cycles in the layer; `AlspachSix.isHamiltonDecomposableInto` gives these with
+    such steps too. The counts of this page left these sets out; they are counted here for the first time.
+  - *Two such steps traded for one of order 4* (`EightNeighboursOwnOpposites.lean`,
+    `EightSteps.isHamiltonDecomposableInto_of_two_own_opposites`): **52 elements or more; `a` and `b` are their own
+    opposites and neither is in the subgroup that the six other steps generate; `a + b` is not one of the six, nor the
+    difference of two of them.** The places `x`, `x + a`, `x + a + b`, `x + b` form a circle of four. In the group
+    `Paths.Root (a + b)`, made of the subgroup of the six others and `a + b` with one new element `e` whose double is
+    `a + b`, the step `e` goes once round each circle and gives the same graph (`Paths.Root.iso`). There `e` has order 4,
+    and the theorem on a step of order 4 applies. The circle of four is the idea of Fan, Lick and Liu (Discrete Math. 158
+    (1996), Case 2, p. 56), used for four neighbours in `FourNeighboursAll.lean`; the new group is written out here so
+    that the order of `e` is known. Example: the product of note clocks of 30 and 2 notes twice, with the steps (1, 0, 0),
+    (7, 0, 0), (11, 0, 0) and the two own-opposite steps (0, 1, 0), (0, 0, 1).
+  - *Reach*, computed, not proved, on random sets that reach every element, in groups that are not cyclic (2 000 sets
+    from 9 to 200 elements, 1 000 from 201 to 500, 600 from 501 to 1 200; a first count, with the theorems named in the
+    two items above only). With two own-opposite steps: the earlier theorems settle 605 of 1 330, 365 of 673 and 240 of
+    409; with the trade, 804, 481 and 319 (60 %, 71 % and 78 %). With four: 115 of 380, 87 of 192 and 50 of 117; with
+    the trade, 141, 100 and 67. With six: 27 of 290, then none of 135 and of 74.
+  - *What is left.* Two such steps when one is in the subgroup of the six others (then no step can be traded); one
+    ordinary step over a layer made of six such steps (8 or 16 places in the samples, too small for most of the theorems
+    on layers; six neighbours did the same thing with four such steps in `FourOwnOpposites.lean`); eight such steps, where the group has 16 to 256 elements and a finite check would do, as
+    `SixOwnOpposites.lean` did for six.
   - *What six neighbours did* (`SixNeighboursAll.lean`): two such steps `a`, `b` make squares `0`, `a`, `a + b`, `b`, as one
     step of order 4 does in another group (`OwnOpposites.lean`), or blocks of two layers of four places
     (`TwoOwnOpposites.lean`); four make layers of 8 or 16 places (`FourOwnOpposites.lean`); six are a finite check
-    (`SixOwnOpposites.lean`). For eight neighbours the same cases come back with one ordinary step more.
+    (`SixOwnOpposites.lean`).
 - **Eight neighbours, a step with two tours when the others generate everything** (`EightNeighboursTwoTours.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_two_tours`): the multiples of `y` are a subgroup `E` of index 2; `z` is outside `E`,
   has odd index `g` and order 6 or more; the two other steps are in `E` and generate it. On 30 notes: steps 2, 4, 5 and 6, with
