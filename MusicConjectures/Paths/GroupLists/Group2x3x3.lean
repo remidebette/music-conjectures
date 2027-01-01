@@ -1,0 +1,87 @@
+module
+
+public import MusicConjectures.Paths.GroupSquares
+
+/-!
+# Lists of squares for the group `ZMod 2 × ZMod 3 × ZMod 3`
+
+Written by `scripts/alspach_small_groups.js`; do not edit by hand. The kernel checks each list
+(`GroupSquares.lean`).
+-/
+
+public section
+
+namespace GroupSquares
+
+open LayerStages
+
+private abbrev add2_3_3 : ℕ → ℕ → ℕ :=
+  fun x y => (x / 9 + y / 9) % 2 * 9 + (addPair 3 3) (x % 9)
+    (y % 9)
+
+private def ng2_3_3 : ℕ :=
+  0x68e184088f142c4840a0c3880c04100
+
+private def auts2_3_3 : List ℕ := [0x8901e3868c16284880e182840608080,
+  0x88e164068a1e304880a083840218180, 0x80c163c70a223448706083050220200,
+  0x70a1e2c80c223448502181070620200, 0x80f223070d16284870c201850808080,
+  0x60a222c78d20384830220106081c280, 0x50c223c58d1c4048106203020814380,
+  0x60b202878e2234483041c0860a20200, 0x50d204458e183c481081c4020a0c300,
+  0x60d1c44790142c48308144060e04100, 0x511183458f2038481100c2020c1c280,
+  0x68e184088f142c4840a0c3880c04100, 0x690143888b183c4840e04288040c300,
+  0x70f143080b1a444850c041870410400, 0x80b182870f1a44487040c0850c10400,
+  0x70c1a3c811142c48506103071004100, 0x78b1a286111c4048604100831014380,
+  0x58f1a3051120384820c10181101c280, 0x78a1c2c6101a4448602141030e10400,
+  0x5911c345101e3048210142010e18180, 0x791203460e1628486101c2030a08080,
+  0x58d1e4450c1c4048208184010614380, 0x78d164460a20384860808403021c280,
+  0x68c1c3c890162848406143080e08080, 0x68a202c88e1e30484021c1080a18180,
+  0x68f163088a1c404840c081880214380, 0x610163878a1a444830e082860210400,
+  0x50e1e4058c1a444810a183820610400, 0x60e1a4079116284830a103861008080,
+  0x80a1a2c711183c4870210105100c300, 0x5101a385911e304810e102821018180,
+  0x50f1c3059022344810c141820e20200, 0x711163480a183c4851008207020c300,
+  0x8111e3470c142c48710182050604100, 0x70d184480f1628485080c4070c08080,
+  0x790223860d142c4860e202830804100, 0x88a182c68f1c40488020c1040c14380,
+  0x88c143c68b20384880604304041c280, 0x88b1c28690183c48804140840e0c300,
+  0x80d144470b1e3048708044050418180, 0x68b1e2888c20384840418088061c280,
+  0x58c203c50e1a44482061c3010a10400, 0x88f203068e142c4880c1c1840a04100,
+  0x590183850f22344820e0c2810c20200, 0x78e144060b22344860a043830420200,
+  0x58e224050d183c4820a20381080c300, 0x70b222880d1e3048504200870818180,
+  0x611143478b1c4048310042060414380]
+
+private def parts2_3_3 : List (List ℕ) := [[0, 1, 2, 3, 4, 5, 6, 7, 8], [0, 3, 6, 9, 12, 15], [0,
+  1, 2, 9, 10, 11], [0, 5, 7, 9, 14, 16], [0, 4, 8, 9, 13, 17]]
+
+private def l2_3_3_10_0 : List ℕ := [0x4b0020a8124068ec2081ac6910d13,
+  0x29c170671c81880c04120434c5b38415]
+
+private theorem c2_3_3_10 : Checked 18 add2_3_3 ng2_3_3 auts2_3_3 parts2_3_3 10 :=
+  ⟨l2_3_3_10_0, by decide +kernel⟩
+
+private def l2_3_3_12_0 : List ℕ := [0xe114c2c84203320e34c3b30691, 0xfb13a104608612220f05f26411,
+  0xe21422f44202113622c6a35011]
+
+private theorem c2_3_3_12 : Checked 18 add2_3_3 ng2_3_3 auts2_3_3 parts2_3_3 12 :=
+  ⟨l2_3_3_12_0, by decide +kernel⟩
+
+private def l2_3_3_13_0 : List ℕ := [0x183cc3308c02c330208458f, 0x1c62502188918c2cc563440f]
+
+private theorem c2_3_3_13 : Checked 18 add2_3_3 ng2_3_3 auts2_3_3 parts2_3_3 13 :=
+  ⟨l2_3_3_13_0, by decide +kernel⟩
+
+private def l2_3_3_14_0 : List ℕ := [0x2813a05c8c30609]
+
+private theorem c2_3_3_14 : Checked 18 add2_3_3 ng2_3_3 auts2_3_3 parts2_3_3 14 :=
+  ⟨l2_3_3_14_0, by decide +kernel⟩
+
+/-- **Eight neighbours in `ZMod 2 × ZMod 3 × ZMod 3`.** -/
+theorem settlesEight_2_3_3 : SettlesEight (ZMod 2 × ZMod 3 × ZMod 3) :=
+  settlesEight_of (ng := ng2_3_3) (G := [9, 3, 1])
+    (A := auts2_3_3) (B := parts2_3_3)
+    ⟨((coding_zmod 2).prod (coding_pair 3 3)), by simp [place], by decide, by decide +kernel⟩
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (checked_of (L := [10, 12, 13, 14]) (List.forall_mem_cons.2 ⟨c2_3_3_10, (List.forall_mem_cons.2
+      ⟨c2_3_3_12, (List.forall_mem_cons.2 ⟨c2_3_3_13, (List.forall_mem_cons.2 ⟨c2_3_3_14,
+      (List.forall_mem_nil _)⟩)⟩)⟩)⟩)
+      (by decide +kernel))
+
+end GroupSquares

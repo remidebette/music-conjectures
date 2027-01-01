@@ -763,6 +763,23 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   - *Reach*, in the same four random samples, computed by a program from the conditions of the theorems (not proved): 28 of 3 000
     are left from 9 to 200 elements, 4 of 3 000 from 201 to 500, 7 of 2 500 from 501 to 1 200, and none of 1 500 from 1 000 to
     4 000. That is 39, where 50 were left before.
+- **Eight neighbours in every commutative group of at most 64 elements** (`EightNeighboursSmallGroups.lean`,
+  `EightSteps.isHamiltonDecomposableInto_of_card_le`): eight steps, none its own opposite, that reach every element give four
+  Hamilton cycles. It is a finite check, as for the note clocks of at most 100 notes.
+  - *From a group to a product* (`GroupProducts.lean`): a finite commutative group is a product of note clocks whose sizes are
+    powers of primes, taken in the order of their sizes (the structure theorem, from Mathlib). With at most 64 elements there
+    are at most six factors. A product whose factors have coprime sizes is cyclic, and the check of the note clocks applies.
+    The 53 others each have their files in `GroupLists/`; `GroupLists/Cases.lean` goes through all products.
+  - *What the kernel checks* (`GroupSquares.lean`): the elements are numbered, and a choice of four steps is four numbers that
+    come before their opposites. A choice that a listed automorphism takes to a choice with a smaller weight (the sum of the
+    `2 ^ x` over its four numbers) needs nothing, by induction on the weight; nor does a choice inside a listed subgroup, which
+    does not reach every element. Each other choice has a list of exchanges on squares, as for the note clocks, after which the
+    kernel follows the four colours and finds four Hamilton cycles. An automorphism is checked on generators only.
+  - *Size*: 9 361 lists in all, about a tenth of a second of kernel each; the groups with many lists are cut into several
+    files. `scripts/alspach_small_groups.js` finds the lists by a random search and writes the files.
+  - *Reach*, in the same four random samples, computed by a program from the conditions of the theorems (not proved): 19 of
+    3 000 are left from 9 to 200 elements, 4 of 3 000 from 201 to 500, 7 of 2 500 from 501 to 1 200, and none of 1 500 from
+    1 000 to 4 000. That is 30, where 39 were left before.
 - **Eight neighbours, a step with two tours when the others generate everything** (`EightNeighboursTwoTours.lean`,
   `EightSteps.isHamiltonDecomposableInto_of_two_tours`): the multiples of `y` are a subgroup `E` of index 2; `z` is outside `E`,
   has odd index `g` and order 6 or more; the two other steps are in `E` and generate it. On 30 notes: steps 2, 4, 5 and 6, with
