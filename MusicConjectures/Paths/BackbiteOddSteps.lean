@@ -1,8 +1,8 @@
 module
 
 public import Mathlib.Algebra.Group.Prod
+public import MusicConjectures.Paths.BackbiteBoards
 public import MusicConjectures.Paths.BackbiteTileGroup
-public import MusicConjectures.Paths.BackbiteTilePairRows
 
 /-!
 # Backbites link all rows when both steps change a colour
@@ -18,11 +18,10 @@ with the answer yes. The steps need not reach all notes: if they do not, there i
   number of lines, four or more of each.
 * The examples have groups that are not cyclic, one of them with an odd number of lines.
 
-The proof: every row is linked to a settled closed row (`Tiles.exists_settled`), and any two settled
-closed rows are linked, as no two notes cut the board of tiles (`Tiles.linked_of_noGap`,
-`OddSteps.noGap`). Where no tile can be turned alone, two tiles are turned together
-(`BackbiteTilePair`, with the older work that this is close to). See "Steps that both change a
-colour" in `notes/problems/arxiv-2610.05068.md`.
+The proof: the cycles `t`, `t + a`, `t + a + b`, `t + b` are a board of tiles that no two notes cut,
+as soon as there is a row (`OddSteps.isBoard`, `OddSteps.noGap`), and backbites link all rows on such
+a board (`Tiles.backbiteLinked_of_noGap`, `BackbiteBoards`). See "Steps that both change a colour" in
+`notes/problems/arxiv-2610.05068.md`.
 -/
 
 @[expose] public section
@@ -37,13 +36,11 @@ theorem backbiteLinked_of_oddSteps {A : Type*} [AddCommGroup A] [Finite A] {φ :
     {a b : A} (h : OddSteps φ a b) : BackbiteLinked (circulantGraph {a, b}) := by
   classical
   have := Fintype.ofFinite A
-  have := Fintype.ofFinite (OddSteps.EvenNote φ)
   intro l m hl hm
-  obtain ⟨M, l', h1, h1'⟩ := exists_settled h.isBoard h.isGrid h.four_lt_card hl
-  obtain ⟨N, m', h2, h2'⟩ := exists_settled h.isBoard h.isGrid h.four_lt_card hm
+  have h4 := h.isBoard.four_lt_card ⟨0, map_zero φ⟩
+  obtain ⟨M, l', h1, -⟩ := exists_settled h.isBoard h.isGrid h4 hl
   obtain ⟨S, hS⟩ := h1.exists_sides (h.isBoard.act M)
-  exact (h1'.trans (linked_of_noGap h.isBoard OddSteps.edges_le (h.noGap hS) h1 h2)).trans
-    (h2'.symm hm)
+  exact backbiteLinked_of_noGap h.isBoard h.isGrid (h.noGap hS) l m hl hm
 
 /-- **Grids closed up both ways** with an even number of columns and an even number of lines, four
 or more of each: backbites link all rows. -/
