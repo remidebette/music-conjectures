@@ -1048,6 +1048,8 @@ public import MusicConjectures.Metre.SpectralMirror
 public import MusicConjectures.Metre.SpectralMoreLengths
 public import MusicConjectures.Metre.SpectralOneSizeLeft
 public import MusicConjectures.Metre.SpectralPairSteps
+public import MusicConjectures.Metre.SpectralClassLevels
+public import MusicConjectures.Metre.SpectralDropTwoPrimes
 public import MusicConjectures.Metre.PairSteps.TenEighty
 public import MusicConjectures.Metre.PairSteps.TenHundredEight
 public import MusicConjectures.Metre.PairSteps.TwelveSixty

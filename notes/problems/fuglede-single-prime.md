@@ -25,8 +25,22 @@ pair, the step from `M` to `p M` pulses is done (`SpectralSinglePrime.lean`). Se
    If all the `r_ij` are 0 on `p b` pulses, they are 0 on `p M` pulses for the pairs whose size `r` does not divide
    (`SpectralDropPrime.lean`). With 6: on `p r^e q^k` pulses, they are 0 when `r` does not divide the size.
 
-So in a smallest counterexample neither `A` nor `L` repeats after `p M / q` pulses, and every odd prime that divides `M`
-divides the size. For 1440 pulses (`p = 5`, `M = 288`) the sizes left, 60 and 120, are multiples of 2, 3 and 5: step 8
+9. **A side in one class**: let `q` be a prime that divides `M`. If `A` or `L` lies in one class modulo `q`, and all the `r_ij`
+   are 0 for the pairs on `p M / q` pulses, they are 0 for `(A, L)` (`SpectralRepeating.lean`,
+   `isSpectralPair_residueClass_of_mod_eq`; with 7: `classesShareSpectrum_mul_of_forall`).
+10. **Sizes**: one choice of `m` and of the `r_ij` gives `|A_i| = m + Σ_j r_ij` and `|L_j| = m + Σ_i r_ij`. If the row `i` of `r` is 0
+    and `A_i` is not empty, all the `L_j` have `c` elements. If the classes have equal sizes on both sides, `r_ij = r` for all
+    `i`, `j` and `c = m + p r` (`SpectralSinglePrimeBlocks.lean`, last section). The equations (1) alone fix `m` only modulo `p`.
+
+Two results on the masks, which do not need the prime `p` that occurs once:
+
+11. **Class sizes modulo a power of a prime**: the rule of the section on 60 onsets below, in its stronger form, and its
+    consequence for 60 on 1440 (`SpectralClassLevels.lean`, `card_class_modEq_pow`, `card_class_five_eq_twelve`).
+12. **Two primes, one dropped**: on `p^a q^b` pulses, a spectral pair whose size `p` does not divide stays a spectral pair of the
+    same size when it is read modulo `q^b`, for `p = 2` too (`SpectralDropTwoPrimes.lean`).
+
+So in a smallest counterexample neither `A` nor `L` repeats after `p M / q` pulses or lies in one class modulo `q`, and every
+odd prime that divides `M` divides the size. For 1440 pulses (`p = 5`, `M = 288`) the sizes left, 60 and 120, are multiples of 2, 3 and 5: step 8
 does not reach them.
 
 **What is left**: to exclude `r_ij ≥ 1`. The number `r_ij` counts the independent functions on `A_i` whose transform is
@@ -34,10 +48,6 @@ does not reach them.
 
 ## On paper only
 
-* Summing (1): `|A_i| = m + Σ_j r_ij` and `|L_j| = m + Σ_i r_ij`, so `m` is the same number when `A` and `L` are exchanged.
-* If the row `i` of `r` is 0, all the `L_j` have `c` elements. So if the `L_j` have different sizes, each `A_i` has some
-  `r_ij ≥ 1`.
-* If the classes have equal sizes on both sides, `r_ij = r` for all `i`, `j` and `c = m + p r`.
 * Let `S` be the sum of the `r_ij`. The matrix of the sums of `e((a - a') l / M)` over all of `L`, divided by `p c`, has the
   eigenvalues 1 (`S` times), `p` (`m` times) and 0 (`(p - 1) m` times).
 
@@ -106,12 +116,12 @@ of `k` signs or roots of unity of order `2^j` is 0 only if `k` is even. The step
   blocks, so `P_i + P_j = (P_i - P_j)²` is too, and for `r ≥ 3` so is each `P_i`. This is where 2 fails: all that is known is
   that `P_0 + P_1` is the identity, which holds for every projection `P_0`. That the size is odd gives only
   that the sums at the orders `d` are divisible by 2. All of this holds in the example above.
-* **Second attempt: one level at a time** (a proof on paper when `m = q^b`, `q` one prime; stuck for two). On `2^a q^b` pulses
+* **Second attempt: one level at a time** (a proof when `m = q^b`, `q` one prime, now in Lean, `SpectralDropTwoPrimes.lean`; stuck for two). On `2^a q^b` pulses
   spectral rhythms tile, so `k = q^s` and exactly `s` of the orders `q^i` have the sum 0 on `A`; call `S` these `i`. At a level
   `i` in `S`, each class of `A` modulo `q^(i-1)` splits into `q` equal parts modulo `q^i`. As there are `s` such levels and
   `q^s` onsets, a class never splits at a level outside `S`. Suppose that two frequencies differ by the order `2^j q^t`, `t` not
   in `S`. Then in each class modulo `q^(t-1)` the `q` parts have the same sum of roots of unity of order `2^j`. All parts but
-  one are empty, so the sum of the last one is 0, and its size is even. But its size is a power of `q`. With two primes in
+  one are empty, so the sum of the last one is 0, and its size is even. So the size of `A` is even. With two primes in
   `m`, a class modulo `q^(t-1)` can split at a level outside `S`, and the argument stops there.
 * **Complete check by a solver** (`A` and `L` both unknown, no rhythm left out). The step holds for every odd size up to `N/2` on
   12, 20, 24, 28, 36, 40, 44, 48 and 60 pulses. It also holds for the sizes 15 and 45 on 90,
@@ -126,8 +136,8 @@ On `p M` pulses, `p` an odd prime, a counterexample of smallest length has these
 
 1. Neither `A` nor `L` repeats after `p M / q` pulses, `q` a prime that divides `M` (step 7).
 2. Every odd prime that divides `M` divides the size (step 8).
-3. Neither `A` nor `L` lies in one class modulo a prime `q` that divides `M` (on paper only). Suppose that `L` does. Move it so
-   that `L = q L'`. Then `A`, read modulo `p M / q`, keeps its size and has the spectrum `L'`. The sums over `A_i` at two
+3. Neither `A` nor `L` lies in one class modulo a prime `q` that divides `M` (step 9). If `L` does, move it so that
+   `L = q L'`. Then `A`, read modulo `p M / q`, keeps its size and has the spectrum `L'`. The sums over `A_i` at two
    frequencies of `L_j` are those of the shorter pair, so they are 0. The same holds with `A` and `L` exchanged.
 4. The size can be larger than `M` as far as we know. Then the classes have equal sizes and, when `M` has at most two prime
    factors, `c > p` (steps 4 and 5).
@@ -220,7 +230,7 @@ measured. The 182 runs use 2,864 different contradictions, 4,557 steps and 73,63
 contradictions and 8,165 uses; 144 of them need fewer than 5 steps. For comparison, 1008 has 4,835 contradictions, 6,870 steps and 111,878
 uses, 1.9 MB of Lean and 71 s of kernel time. An extrapolation for all the closed runs, not a measure: two to four times 1008, so 4 to 8 MB
 and 2 to 5 minutes, in separate files. Not tested: whether each of these contradictions has exact multipliers small enough for the Lean checker.
-Needed first in Lean: the rule above, and the inequalities that use the class sizes.
+The rule above is in Lean. Still needed there: the inequalities that use the class sizes.
 
 ### 1440 pulses, 120 onsets: the patterns with an unequal side
 
@@ -231,13 +241,13 @@ exception.
 
 ### To resume
 
-The programs, the saved progress and a Lean draft of the stronger rule (`card_class_modEq_pow`, never compiled) are not in this branch. They are on
+The programs and the saved progress are not in the repository. They are on
 the maintainer's PC, in `out/` of the worktree `out/wt-720` and on the local branch `local/fuglede-1440-search`.
 
 * 60 onsets, both sides equal: `uv run --no-project --with highspy --with numpy --with ortools python -u out/pool60z.py 3600 4`
   (seconds, workers). It goes on from `out/pool60z.pkl` and `out/pool60z_state.json`.
 * 120 onsets, both sides equal, not started: the same with `out/pool120z.py`, from `out/pool120.pkl`.
-* Lean: `out/SpectralClassLevels.draft.lean`, to compile first; then the consequence for 60 on 1440.
+* Lean: the rule and the consequence for 60 on 1440 are done. Next, exact certificates for the runs.
 
 ## Checked by computer
 
@@ -247,3 +257,15 @@ All the pairs of these kinds, for `A` and `L` containing 0 (at most 60 spectra f
 On 21 kinds of spectral pairs (lengths 30 to 180, `p` = 3, 5, 7, about 52,000 random pairs made from tiles) the
 eigenvalues of the blocks are 0, `1/p` or 1 to 15 decimals, `m = c`, and no eigenvalue 1 occurs. These are lengths where
 Fuglede's conjecture is known: the check is on the equations, not on the open statement.
+
+## What is left open
+
+* **The general statement**: all the `r_ij` are 0. It is open for the pairs where neither side repeats or lies in one class
+  modulo a prime of `M`, and every odd prime of `M` divides the size. It would settle Fuglede's conjecture on `p q^a r^b` pulses.
+* **1440 pulses**, the only length up to 1500 that is left. For 60 and for 120 onsets, the pattern with equal classes modulo 5 on both
+  sides is not settled. The patterns with an unequal side are closed only by a search in floating point: there are no exact
+  certificates yet, so nothing is proved for them.
+* **Dropping the power of 2 when the length has two odd primes.** It is proved with one odd prime. With two, a class can split
+  at a level outside `S`, and no replacement was found. It would settle 45 onsets on 1620 pulses, 75 on 2160 and 63 on 2268.
+* **No person has read** the arguments of this note or the Lean statements. Lean checks the proofs, not that the
+  statements say what is meant.
