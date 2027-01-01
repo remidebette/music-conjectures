@@ -1342,6 +1342,17 @@ note, each done by three backbites, join all the settled closed rows (64 to 24 6
 The same holds for a grid closed up both ways with an odd side, with the steps `(1, 0)` and `(0, 1)`. Grids that are
 not closed up are another question, and nothing here touches it.
 
+*Stage 1 lemmas for vertex-disjoint 4-cycle covers (proved in Lean, `Paths/BackbiteStage1.lean`).* For any simple graph
+`G` with a spanning subgraph `H ≤ G` of vertex-disjoint 4-cycles (`TileCover G H`), remaining edges `F = E(G) \ E(H)`,
+and potential `phi H l = ∑ v, |1 - hDeg H l v|`:
+1. **`F`-end lemma** (`f_end_drop`): an endpoint with `hDeg = 0` drops `phi` by `2` in a single backbite.
+2. **`HH`-neighbour lemma** (`hh_neighbour_drop`): an endpoint with `hDeg = 1` having an `F`-neighbour `w ≠ last` with
+   `hDeg w = 2` drops `phi` by `2` in at most two backbites, never above `phi H l`.
+3. **`F`-closed lemma** (`f_closed_drop`): a path with `phi H l > 0` whose endpoints are joined by an `F`-edge drops
+   `phi` by `2` staying at `phi ≤ phi H l + 2`.
+4. **Cubic `M ⊔ (⨆ T_j)` theorem** (`cubic_to_settled`): when `F` is a perfect matching, every Hamiltonian path reaches
+   a `T`-settled closed row (`phi = 0`, endpoints joined by an `F`-edge) staying at `phi ≤ phi H l + 2`.
+
 ### A run of a closed row grows (paper proof, not in Lean)
 
 **Lemma.** Let a closed row contain a piece `S` of `k` rails of one line, `k ≤ N − 2`. Then it is linked, by opening
