@@ -76,6 +76,7 @@ public import MusicConjectures.Regions.SweepRegions
 public import MusicConjectures.Regions.SweepSquare
 public import MusicConjectures.Regions.WeightedCount
 public import MusicConjectures.Paths.Backbite
+public import MusicConjectures.Paths.BackbiteStage1
 public import MusicConjectures.Paths.BackbiteCrossing
 public import MusicConjectures.Paths.BackbiteNear
 public import MusicConjectures.Paths.BackbiteTileSides
