@@ -1451,6 +1451,26 @@ What remains open is proving that the `C1` / `C2a` `F`-walk (and the `Φ ≤ 2` 
 So the statement left to prove for Stage 2 is the one with `Φ ≤ 4`; the samples with `Φ ≤ 2`, above and below, do not
 meet this row.
 
+**What breaks both `Φ ≤ 2` traps: a depth-`2` `T_j`-flip.** The `32`-note `(2, 7)` row (`19` rows at `Φ ≤ 2`) escapes
+`min(Fe, Fo) = 3 → 2` at `Φ ≤ 4` in **`6` moves (`545` rows)**:
+
+- `L +0−30(Fe), −5−30(T₇)` (`Φ = 2`), `L +5−12(Fo), −19−12(T₃)` (`Φ = 4`), `L +19−21(T₃), −14−21(T₃)` (`Φ = 4`),
+  `L +14−12(T₃), −5−12(Fo)` (`Φ = 2`), `L +5−30(T₇), −0−30(Fe)` (`Φ = 0`): these five moves leave both endpoints `(0, 17)`
+  and every tile except `T₃` unchanged, flipping only `T₃`.
+- `R +17−19(Fe), −26−19(Fo)` (`Φ = 0`, `Fe = 13, Fo = 2`): flipping `T₃` turns this from a blocked `C2b` slide into a
+  `1`-move `C1` drop. From there, `Φ ≤ 2` finishes `(13, 2) → (14, 1)` (`1` move) and `(14, 1) → (15, 0)` (`4` moves).
+
+A random SA hunt found a second `Φ ≤ 2` trap on **`44` notes with `b = 9`**:
+`36 38 40 5 3 1 43 34 25 27 29 31 33 35 37 39 41 32 23 14 16 18 20 22 13 15 24 26 17 19 28 30 21 12 10 8 6 4 2 0 42 7 9 11`
+(`Fe = 14, Fo = 7`, `27` rows at `Φ ≤ 2`, none below `7`). It escapes by the same depth-`2` flip in **`6` moves
+(`461` rows)**: `L` takes `+36−1(T₉), −3−1(T₉)` (`Φ = 2`), flips only `T₃` via `12 / 23 / 12` (`Φ = 4`), undoes
+`3 / 1` (`Φ = 0`, endpoints `(36, 11)` unchanged), and `R +11−13(Fe), −22−13(Fo)` drops to `(15, 6)`; `Φ ≤ 2` then
+walks straight to `(21, 0)` (`5` `C1` moves and a `4`-move finish).
+
+Because a nested depth-`d` tile flip takes `Φ = 2d`, the bound `Φ ≤ 4` may likewise stop on larger note clocks (much as
+`R + 2`, `R + 3`, `R + 4` do in "Two shortcuts that fail" above), so Stage 2 without a fixed `Φ` bound — allowing
+arbitrary-depth tile flips — is the safer statement to aim to prove.
+
 **Stronger clue: both stages appear to be geometry-free.** (For Stage 2 these tests use the bound `Φ ≤ 2`, which stops
 on the 32-note row above; they were not run again with `Φ ≤ 4`.) Testing completely random 4-regular simple graphs
 `G = F ⊔ (⨆_{j=0}^{k−1} T_j)` (a `4k`-cycle `F` plus `k` arbitrary vertex-disjoint `4`-cycles covering `V(F)`, with no
