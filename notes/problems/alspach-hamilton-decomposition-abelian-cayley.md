@@ -88,6 +88,81 @@ of them give the third. An odd number of notes is Dean 2007; a step that goes al
 2006; otherwise the three steps reach parts of the note clock whose indices are at least 2 and have
 no common factor two by two, so one of them is at least 5 and Westlund 2014, Theorem 3.4, applies to it.
 
+## What stands and what is left open
+
+Each count below is computed by a program, not proved.
+
+**Proved in Lean, with no condition left:**
+
+- *Four neighbours, every finite commutative group*, steps equal to their own opposite included:
+  `FourSteps.isHamiltonDecomposableInto` (`KnownResultsPaperLib/Combinatorics/Graph/FourNeighboursAll.lean`). Known
+  (Bermond, Favaron and Maheo; Fan, Lick and Liu, cited above).
+- *Six neighbours, every finite commutative group*, steps equal to their own opposite included:
+  `AlspachSix.isHamiltonDecomposableInto` (`MusicConjectures/Paths/SixNeighboursAll.lean`). Peng and Wu's preprint on
+  six neighbours, not refereed, claims the same statement.
+- *Eight neighbours, every note clock* (every finite cyclic group):
+  `EightSteps.isHamiltonDecomposableInto_of_finite_cyclic` (`EightNeighboursCyclic.lean`). Peng and Wu's preprint on
+  eight neighbours, not refereed, claims every finite commutative group; our statement overlaps with it on the note
+  clocks.
+- *Eight neighbours, every commutative group of at most 64 elements, when no step is its own opposite*:
+  `EightSteps.isHamiltonDecomposableInto_of_card_le` (`EightNeighboursSmallGroups.lean`).
+- *Any even number of neighbours when the number of elements is prime*
+  (`KnownResultsPaperLib/Combinatorics/Graph/HamiltonUnion.lean`).
+
+**Proved in Lean at any size, under a condition** (eight neighbours, groups that need not be cyclic; the list with
+each condition is in "Proved in Lean here"): the theorems of `EightNeighbours.lean` (one step and the subgroup of the
+six others: its index, the order of the step, the number of classes), two layers (`TwoLayerSwitched.lean`,
+`TwoLayerParallel.lean`), the doubled cube (`DoubledCube.lean`), two steps with half of their subgroup each
+(`CrossedHalves.lean`), even numbers of tours (`EvenTours.lean`, `EvenToursPair.lean`, `NoCommonColouring.lean`),
+many short layers (`PlannedLayers.lean`), layers of 28 places or fewer (`OddLayersUpTo28.lean`).
+
+**First theorem with steps equal to their own opposite, eight neighbours**:
+`EightSteps.isHamiltonDecomposableInto_of_two_own_opposites` (`EightNeighboursOwnOpposites.lean`): two such steps
+`a`, `b`, with `a` outside the subgroup of the six others and of `a + b`. The two steps then act as one step of order 4
+in a group built beside the first one (`Paths.Root`), and the theorem for a step of order 4 applies.
+
+**Open:**
+
+- *Eight neighbours, no step its own opposite, groups that are not cyclic, 65 elements and more.* No theorem covers
+  every choice. On random choices of steps that generate the group, 30 of about 10 500 are left by the theorems. Among
+  them 11 have an even number of tours for every step that could serve; examples are a note clock of 84, 246 or
+  410 notes times two. The others are not sorted by kind, only by group. The 28 choices left in the three samples up
+  to 1 200 elements: six on the note clock of 14 notes times the one of 7 (98 elements); one each on 42 x 2 (84
+  elements, the smallest), 33 x 3, 36 x 3, 60 x 2, 42 x 3, 66 x 2, 78 x 2, 18 x 9, 84 x 2, 90 x 2, 63 x 3, 48 x 4,
+  50 x 5, 126 x 3, 78 x 6, 246 x 2, 130 x 2 x 2, 174 x 2 x 2, 150 x 5, 410 x 2, 116 x 4 x 2 and 282 x 2 x 2. The
+  groups of 65 to 100 elements were sampled only: an exhaustive list of what is left there, as was made up to 64, is
+  not done.
+- *Routes that are planned and not started in Lean*, with what each would cost, so that one can be chosen:
+  - *eight steps that are all their own opposites.* The group is then a product of 4 to 8 note clocks of two notes
+    (16 to 256 elements), so this is a finite check. Taking a basis among the steps leaves about 4 600 choices of
+    the other steps (330, 2 600, 1 600, 120 and 1 for 16, 32, 64, 128 and 256 elements; fewer up to the order of the
+    basis). Needed: a search program for the four cycles, data files checked by the kernel, and a Lean proof that
+    every choice is one of the list. No cycle was searched yet;
+  - *six such steps and one ordinary step*: the scheme of `FourOwnOpposites.lean` (a start and a block of two
+    layers for each kind of layer, each closing and each parity), with layers of 8 or 16 places and four cycles
+    instead of three. The kinds of layers are not listed yet;
+  - *the "two strands" route for an even number of tours when a colouring is in the way*: one lemma is written
+    (`Strands.One.cut_same`, on a local branch, used by nothing). The rest is about 500 lines of Lean and would
+    settle 3 of the 28 choices above (84 x 2, 246 x 2, 410 x 2). Set aside for its low return.
+- *Eight neighbours, some step its own opposite.* Only the theorem above. On random choices in groups that are not
+  cyclic (2, 4 or 6 such steps drawn with equal chance, which is not how often they occur), the rules tried settle
+  1 604 of 2 412 choices with two such steps, 308 of 689 with four, 27 of 499 with six. What is left, by kind:
+  - *two copies of a group joined by one such step* (that step is outside the subgroup of the seven others), the
+    largest kind. A typical example: the note clock of 46 notes times two, three ordinary steps that generate
+    the 46 notes, the half-turn 23, and the step that changes copy;
+  - *both such steps inside the subgroup of the others*;
+  - *six such steps and one ordinary step* (layers of 8 or 16 places);
+  - *eight such steps* (groups of 16 to 256 elements, a finite check not made);
+  - groups of fewer than 52 elements, not sorted.
+
+  *The obstacle (reflection).* Two such steps `a`, `b` draw circles of four elements (0, `a`, `a + b`, `b`), as a step
+  of order 4 does. The proof for a step of order 4 lifts three Hamilton cycles of the quotient to strands between the
+  circles; once round a lifted cycle, the strands come back turned by a rotation of the circle. With `a` and `b` they
+  can come back by a reflection instead, and no relabelling of the circles removes it unless `a` is outside the
+  subgroup of the others. The theorem above is exactly the case where every return is a rotation.
+- *Ten neighbours and more*: nothing here beyond the prime case. Wu and Peng's preprint on all even numbers of
+  neighbours, not refereed, claims it.
+
 ## Proved in Lean here
 
 - **Six neighbours, in every finite commutative group** (`MusicConjectures/Paths/SixNeighboursAll.lean`,
@@ -506,8 +581,8 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
     with two colours. If that happens for the three cycles, a second cycle has an edge between two tours of one colour of the first.
     It joins them there, and makes one more join elsewhere. The first cycle can go around that edge, but for one step, which is put
     in the other gap. Examples: the steps 14, 21, 6 and 12 on 504 notes; and 4, 6, 9 and 12 on 180 notes, where 12 is a multiple
-    of 4. `LeafTour.lean` has an earlier proof, for `11 n` notes and
-    no multiples.
+    of 4. An earlier proof, for `11 n` notes and no multiples (`LeafTour.lean`), is no longer in Lean:
+    this one covers it; it is in the git history.
   - *Five, seven or nine tours, an even number of layers* (`FewToursEvenLayers.lean`,
     `EightSteps.isHamiltonDecomposableInto_of_fewToursEvenLayers`): the last step has `n` classes, `n` odd and 5 or more, the three
     others generate `h` notes and leave an even number of layers, 4 or more, with `h > 40` and `h ≥ 6 n - 1`, and at most one of the
@@ -1493,7 +1568,7 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   `IndexTwoEven.lean` already puts two squares at a chosen difference. This settles the odd multiples that `EvenColumns.lean`
   does not reach, but for equal indices. The unconfirmed preprint claims these cases too. *Count* (`scripts/alspach_groups.py 72 3`):
   1 620 choices on products of three note clocks, settled by no other theorem here.
-- **Patterns on a finite quotient, 77 of them** (`QuotientPattern.lean`, `QuotientSheets1.lean` and `3`; 25 are no longer in Lean, see below). The method of
+- **Patterns on a finite quotient, 77 of them** (`QuotientPattern.lean`, `QuotientSheets1.lean`; the others are no longer in Lean, see below). The method of
   `LiftedPattern.lean`, with a check that passes once along each tour. A search exchanges the colours on the sides of a
   square until each colour is one tour (`scripts/alspach_lattices.py --search`). The three tours of a pattern come back
   equally high, by the same `v`. So it serves every group above the quotient whose kernel is generated by
@@ -1518,13 +1593,13 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   exact, over all groups that are not cyclic, with six different neighbours: 14 251 choices up to the order and the signs of the steps.
   The theorems settle all of them.
   - *From 161 to 200 elements*, 13 616 choices, and *from 201 to 240*, 19 635. The theorems settle all of them too.
-- **Walks that close at different heights** (`WalkSheet.lean`, `LiftedTours.Sheet.Each.isHamiltonDecomposableInto`). The patterns above are three closed
+- **Walks that close at different heights** (no longer in Lean, see below; it was `WalkSheet.lean`, `LiftedTours.Sheet.Each.isHamiltonDecomposableInto`). The patterns above are three closed
   walks on a finite quotient, and they ask that the three walks close with the same sum of steps. Nothing needs this: each sum must generate the
   kernel, and the three can differ. Smaller quotients then serve.
   - *A parity rule tells which quotients can serve.* Each step is taken once from each class, forwards or backwards. So the sum of the three heights
     has the parity of the number of classes in each step. When the kernel has even order, each height is an odd multiple of its generator, and so is
     their sum. This excludes most small quotients (`even` in `scripts/alspach_own_patterns.py`; used in the search, not proved in Lean).
-  - The 30 patterns (`WalkSheets1.lean` and `2`, and one no longer in Lean, see below; `scripts/alspach_walk_patterns.py`) serve the 35 choices that were left from 161 to 240 elements. 29 of
+  - The 30 patterns (they were in `WalkSheets1.lean` and `2`, no longer in Lean, see below; `scripts/alspach_walk_patterns.py`) serve the 35 choices that were left from 161 to 240 elements. 29 of
     them have 16 to 80 classes and serve infinitely many groups each. For `(1, 0, 7), (0, 8, 14), (0, 0, 28)`, with 224 elements, the pattern is on
     the group itself, and proves nothing above.
 - **Blocks of layers that can be inserted, for every length** (`StepBlocks.lean`, `StepBlockCheck.lean`,
@@ -1547,7 +1622,8 @@ no common factor two by two, so one of them is at least 5 and Westlund 2014, The
   each of their 25 sheets, their walk and their 12 stocks, Lean checked that `isHamiltonDecomposableInto_of_index_four_le` gives three Hamilton cycles on every group it serves: one
   step has index 4 or more, and twice each other step is not a multiple of it, in the quotient and so above it. The files are in the git history just before the commit "Remove the
   patterns that the theorem on index 4 or more covers", and the patterns stay in the `.json` files of `scripts/`.
-  - *Kept*: `QuotientSheets3.lean`, `WalkSheets1.lean` and `WalkSheets2.lean`, as this check fails for the sheet 55 and the walks 3, 4, 6, 8, 10, 21 and 23, where no step meets that
+  - *Removed later*: `QuotientSheets3.lean`, `WalkSheet.lean`, `WalkSheets1.lean` and `WalkSheets2.lean`. Nothing used them once
+    `AlspachSix.isHamiltonDecomposableInto` held for every group; they are in the git history, and the patterns stay in the `.json` files. They had been kept at first, as this check fails for the sheet 55 and the walks 3, 4, 6, 8, 10, 21 and 23, where no step meets that
     condition in the quotient. Other theorems serve every group above them with a kernel of 11 elements at most (computation, not proof). `QuotientSheets1.lean` and
     `StepBlockStocks1.lean` are used by `FourCubed.lean` and `BesideNoteClock.lean`.
 - **Insertions in two directions** (`GridBlocks.lean`, `GridCheck.lean`, `GridQuads.lean`). The layer grows too. The places are a row, a column
