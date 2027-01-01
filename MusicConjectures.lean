@@ -928,6 +928,7 @@ public import MusicConjectures.Chords.BCITrialityTwo
 public import MusicConjectures.Chords.CoverCategory
 public import MusicConjectures.Chords.ChordNotes
 public import MusicConjectures.Chords.CoverFibration
+public import MusicConjectures.Chords.CubeNerves
 public import MusicConjectures.Chords.NerveBetti
 public import MusicConjectures.Chords.TriadEquallySpaced
 public import MusicConjectures.Chords.TriadHalf

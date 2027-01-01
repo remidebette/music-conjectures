@@ -22,6 +22,7 @@ triads. Its **nerve** records which chords share a degree.
 | The second kind is the Fano plane | S p. 11 | `cluster_eq_translate_paley` (with PaperLib's `paleySevenDiffSet`) | proved |
 | Affinely equivalent chords have isomorphic nerves | S Cor. 4.1; P Thm 4.1, p. 32 | `AffineEquiv.nerveIso` | proved, every `n` |
 | Isomorphic nerves force affinely equivalent chords | same | `nerveIso_iff_affineEquiv_triad` (every `n`; on 7 degrees also `affineEquiv_of_faceCount_two_seven`); `nerveIso_eight`, `not_affineEquiv_eight` | proved for triads on every `n`; false on 8 degrees for four notes |
+| The same fails for two chords of `m + 2` notes on `m³` degrees, for every odd `m ≥ 3` (5 notes on 27) | H. C. Jung, preprint, not refereed, doi:10.5281/zenodo.24981754, Thm 2 p. 5 | `exists_nerveIso_not_affineEquiv_cube` (`CubeNerves.lean`) | proved, with his construction |
 | Mode morphisms `j ↦ (m / gcd n m) j` form a category | P Def. 2.2, p. 10 | `ModeMorphism.modeHom_comp_ne` | false: 2 → 4 → 2 |
 | The pairs a region may expand to | P formula (42), p. 85 | `FunctionalExpansion.rule4_notMem_printed`, `rohrmeier_mem_repaired` | formula repaired |
 

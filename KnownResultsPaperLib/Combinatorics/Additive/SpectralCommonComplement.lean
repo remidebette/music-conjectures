@@ -10,6 +10,9 @@ of `ℤ/n`. There is a set `D` with `|D| r p ^ j = n` such that no set `X` of si
 spectrum `Y₀` has a nonzero difference in common with `D` (`TilingCanons.complement_pow_mul`): so
 `D` completes all of them to a tiling. It is used in `SpectralSharedComplement.lean`.
 
+For any size of `Y₀` the same set packs with every set of spectrum `Y₀`, without filling the cycle
+(`TilingCanons.exists_packing`, used in `SpectralHighDensity.lean`).
+
 **The proof.** The size of `Y₀` is `r p ^ j`, so at most `j` of the `a` levels of `p` are there, and
 at least `a - j` are missing. `D` is the standard set of PaperLib (`spectrumStandardSet`) on
 `a - j` missing levels: each of its nonzero differences has the order `p ^ i` of one of them, and
@@ -38,36 +41,32 @@ theorem isTiling_of_card_of_inj {M : ℕ} [NeZero M] {A T : Finset (ZMod M)}
   obtain rfl := hinj a ha a' ha' t ht t' ht' heq
   exact Prod.ext rfl (Subtype.ext (add_left_cancel heq))
 
-/-- **A common complement.** On `n = p ^ a * r` pulses, `p` a prime that does not divide `r`, all
-the sets of size `r * p ^ j` with spectrum `Y₀` have a common complement `D`. -/
-theorem complement_pow_mul {n p a r j : ℕ} [NeZero n] (hn : n = p ^ a * r) (hp : p.Prime)
-    (hr : ¬ p ∣ r) (hj : j ≤ a) (Y₀ : Finset (ZMod n)) :
-    ∃ D : Finset (ZMod n), D.card * (r * p ^ j) = n ∧
-      ∀ X : Finset (ZMod n), ZMod.IsSpectralPair X Y₀ → X.card = r * p ^ j →
+/-- **A set that packs with every set of spectrum `Y₀`.** On `n = p ^ a * r` pulses, `p` a prime
+that does not divide `r`, let `p ^ (j + 1)` not divide the size of `Y₀`, `j ≤ a`. There is a set `D`
+of `p ^ (a - j)` elements that has no nonzero difference in common with a set of spectrum `Y₀`. -/
+theorem exists_packing {n p a r j : ℕ} [NeZero n] (hn : n = p ^ a * r) (hp : p.Prime)
+    (hr : ¬ p ∣ r) (hj : j ≤ a) {Y₀ : Finset (ZMod n)} (hY : ¬ p ^ (j + 1) ∣ Y₀.card) :
+    ∃ D : Finset (ZMod n), D.card = p ^ (a - j) ∧
+      ∀ X : Finset (ZMod n), ZMod.IsSpectralPair X Y₀ →
         ∀ x₁ ∈ X, ∀ x₂ ∈ X, ∀ d₁ ∈ D, ∀ d₂ ∈ D, x₁ - x₂ = d₁ - d₂ → x₁ = x₂ := by
   classical
   have hr0 : r ≠ 0 := fun h => hr (h ▸ dvd_zero p)
   subst hn
-  -- `a - j` levels, missing in `Y₀` as soon as it is the spectrum of a set of size `r * p ^ j`
-  obtain ⟨T, hTI, hTc, hT⟩ : ∃ T ⊆ Finset.Icc 1 a, T.card = a - j ∧ (Y₀.card = r * p ^ j →
-      ∀ i ∈ T, ¬ cyclotomic (p ^ i) ℤ ∣ setMaskPoly Y₀) := by
+  -- `a - j` levels, missing in `Y₀`
+  obtain ⟨T, hTI, hTc, hT⟩ : ∃ T ⊆ Finset.Icc 1 a, T.card = a - j ∧
+      ∀ i ∈ T, ¬ cyclotomic (p ^ i) ℤ ∣ setMaskPoly Y₀ := by
     have hc := Finset.card_sdiff_add_card_eq_card (s := levels p a Y₀) (t := Finset.Icc 1 a)
       (Finset.filter_subset _ _)
     rw [Nat.card_Icc, Nat.add_sub_cancel] at hc
-    by_cases hY : Y₀.card = r * p ^ j
-    · have hle : (levels p a Y₀).card ≤ j := by
-        have h1 := pow_card_levels_dvd hp (dvd_mul_right _ _ : p ^ a ∣ p ^ a * r) Y₀
-        rw [hY] at h1
-        exact (Nat.pow_dvd_pow_iff_le_right hp.one_lt).1
-          (((Nat.Prime.coprime_iff_not_dvd hp).2 hr).pow_left _ |>.dvd_of_dvd_mul_left h1)
-      obtain ⟨T, hT, hTc⟩ := Finset.exists_subset_card_eq
-        (show a - j ≤ (Finset.Icc 1 a \ levels p a Y₀).card by lia)
-      exact ⟨T, hT.trans Finset.sdiff_subset, hTc, fun _ i hi h =>
-        (Finset.mem_sdiff.1 (hT hi)).2 (mem_levels.2
-          ⟨Finset.mem_Icc.1 (Finset.mem_sdiff.1 (hT hi)).1, h⟩)⟩
-    · obtain ⟨T, hT, hTc⟩ := Finset.exists_subset_card_eq
-        (show a - j ≤ (Finset.Icc 1 a).card by simp)
-      exact ⟨T, hT, hTc, fun h => absurd h hY⟩
+    have hle : (levels p a Y₀).card ≤ j := by
+      by_contra hlt
+      exact hY ((pow_dvd_pow p (by lia)).trans
+        (pow_card_levels_dvd hp (dvd_mul_right _ _ : p ^ a ∣ p ^ a * r) Y₀))
+    obtain ⟨T, hT, hTc⟩ := Finset.exists_subset_card_eq
+      (show a - j ≤ (Finset.Icc 1 a \ levels p a Y₀).card by lia)
+    exact ⟨T, hT.trans Finset.sdiff_subset, hTc, fun i hi h =>
+      (Finset.mem_sdiff.1 (hT hi)).2 (mem_levels.2
+        ⟨Finset.mem_Icc.1 (Finset.mem_sdiff.1 (hT hi)).1, h⟩)⟩
   have hinj : Set.InjOn (fun i => p ^ (a + 1 - i)) (T : Set ℕ) := fun i hi k hk h => by
     have h1 := Finset.mem_Icc.1 (hTI hi)
     have h2 := Finset.mem_Icc.1 (hTI hk)
@@ -80,10 +79,9 @@ theorem complement_pow_mul {n p a r j : ℕ} [NeZero n] (hn : n = p ^ a * r) (hp
       ⟨(pow_dvd_pow p (by lia)).trans (dvd_mul_right _ _), NeZero.ne _⟩,
       hp.isPrimePow.pow (by lia)⟩
   refine ⟨spectrumStandardSet _ (T.image fun i => p ^ (a + 1 - i)), ?_,
-    fun X hX hXc x₁ hx₁ x₂ hx₂ d₁ hd₁ d₂ hd₂ hxd => ?_⟩
+    fun X hX x₁ hx₁ x₂ hx₂ d₁ hd₁ d₂ hd₂ hxd => ?_⟩
   · rw [card_spectrumStandardSet hS, Finset.prod_image hinj, Finset.prod_congr rfl fun i hi =>
-      hp.pow_minFac (by have := Finset.mem_Icc.1 (hTI hi); lia), Finset.prod_const, hTc,
-      mul_left_comm, ← pow_add, Nat.sub_add_cancel hj, mul_comm]
+      hp.pow_minFac (by have := Finset.mem_Icc.1 (hTI hi); lia), Finset.prod_const, hTc]
   · by_contra hne
     have hdvd := cyclotomic_dvd_of_isSpectralPair hX.symm hx₁ hx₂ hne
     obtain ⟨-, hall⟩ := mem_of_mem_divSet_standard
@@ -112,6 +110,26 @@ theorem complement_pow_mul {n p a r j : ℕ} [NeZero n] (hn : n = p ^ a * r) (hp
     have h1 := Finset.mem_Icc.1 (hTI hi)
     have h2 := Nat.pow_right_injective hp.two_le he
     rw [hq, show a - v = i by lia] at hdvd
-    exact hT (by rw [← hX.card_eq, hXc]) i hi hdvd
+    exact hT i hi hdvd
+
+/-- **A common complement.** On `n = p ^ a * r` pulses, `p` a prime that does not divide `r`, all
+the sets of size `r * p ^ j` with spectrum `Y₀` have a common complement `D`. -/
+theorem complement_pow_mul {n p a r j : ℕ} [NeZero n] (hn : n = p ^ a * r) (hp : p.Prime)
+    (hr : ¬ p ∣ r) (hj : j ≤ a) (Y₀ : Finset (ZMod n)) :
+    ∃ D : Finset (ZMod n), D.card * (r * p ^ j) = n ∧
+      ∀ X : Finset (ZMod n), ZMod.IsSpectralPair X Y₀ → X.card = r * p ^ j →
+        ∀ x₁ ∈ X, ∀ x₂ ∈ X, ∀ d₁ ∈ D, ∀ d₂ ∈ D, x₁ - x₂ = d₁ - d₂ → x₁ = x₂ := by
+  have hcard : p ^ (a - j) * (r * p ^ j) = n := by
+    rw [hn, mul_left_comm, ← pow_add, Nat.sub_add_cancel hj, mul_comm]
+  by_cases hY : Y₀.card = r * p ^ j
+  · obtain ⟨D, hD, h⟩ := exists_packing (Y₀ := Y₀) hn hp hr hj (by
+      rw [hY, pow_succ', Nat.mul_dvd_mul_iff_right (pow_pos hp.pos j)]
+      exact hr)
+    exact ⟨D, by rw [hD, hcard], fun X hX _ => h X hX⟩
+  · obtain ⟨D, -, hD⟩ := Finset.exists_subset_card_eq
+      (show p ^ (a - j) ≤ (Finset.univ : Finset (ZMod n)).card by
+        rw [Finset.card_univ, ZMod.card]
+        exact Nat.le_of_dvd (NeZero.pos n) ⟨_, hcard.symm⟩)
+    exact ⟨D, by rw [hD, hcard], fun X hX hXc => absurd (hX.card_eq.symm.trans hXc) hY⟩
 
 end TilingCanons
