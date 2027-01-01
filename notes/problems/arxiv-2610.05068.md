@@ -1324,8 +1324,11 @@ wrong end of that stretch.
 edges. So "no two notes cut the board" is the same as "at least four edges are needed to cut `H`", and for a connected
 board the theorem leaves out only those that exactly two notes cut.
 
-*More boards to try:* grids closed up with a flip (a Klein bottle) with even sides. They are boards too, and with these
-tiles they are not graphs of two steps in a group.
+*More boards (proved in Lean, `Paths/BackbiteKlein.lean`).* Grids closed up with a flip (Klein bottle grids) of even
+width `2m` (`m ≥ 2`) and height `h` (`h ≥ 3`), where `(x, h − 1)` joins to `(s − x, 0)` with `s = (h + 1) % 2`, are
+boards with no two-note cut (`klein_isBoard`, `klein_noGap`). So `Tiles.backbiteLinked_of_noGap` links all their rows
+(`backbiteLinked_klein`). These graphs are non-bipartite and are not Cayley graphs of two steps in a commutative group,
+so this extends `BackbiteOddSteps` to a new infinite family.
 
 **Sources.** That pair turns join all tours when the edges have directions is in R. Arratia, B. Bollobás, G. B.
 Sorkin, "The interlace polynomial of a graph", J. Combin. Theory Ser. B 92 (2004), 199-233,
