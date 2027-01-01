@@ -19,6 +19,7 @@ public import KnownResultsPaperLib.Combinatorics.Words.RotationSturmian
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCanons
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCofactorClasses
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCommonComplement
+public import KnownResultsPaperLib.Combinatorics.Additive.SpectralHighDensity
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralLargePrime
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralLevelMatching
 public import KnownResultsPaperLib.Combinatorics.Additive.SpectralCoprimeFactor
