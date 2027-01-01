@@ -42,7 +42,10 @@ gives the counting bound, `#S (#S - 1) ≤ |G| - 1 + t` with `t` the number of e
 a class `x` to the class `σ x`, it bounds `∑ x, m (σ x) * m x`
 (`Finset.IsBabaiSosSidon.sum_card_mul_card_le`); in `(ℤ / 8) ^ k`, for the classes modulo `2 G`
 and a shift by a pattern of parities that is not all even, the bound is `4 ^ k`
-(`Finset.IsBabaiSosSidon.sum_card_mul_card_parity_le`).
+(`Finset.IsBabaiSosSidon.sum_card_mul_card_parity_le`). For the classes of any homomorphism
+`φ` of a finite commutative group (the cosets of its kernel), the pairs between the classes `x`
+and `x + γ` are counted by `Finset.IsBabaiSosSidon.sum_card_mul_card_fiber_le`, and the pairs
+inside the classes by `Finset.IsBabaiSosSidon.sum_card_mul_card_sub_card_fiber_le`.
 
 ## Sources
 
@@ -404,5 +407,66 @@ theorem IsBabaiSosSidon.sum_card_mul_card_parity_le {k : ℕ} {S : Finset (Fin k
     _ = #(D.filter fun d => ¬ (d + d = 0)) := by rw [h0, Nat.mul_zero, Nat.add_zero]
     _ ≤ #D := Finset.card_filter_le _ _
     _ = 4 ^ k := hDcard
+
+/-- **Pairs between the classes of any homomorphism.** Let `φ` be a homomorphism from a finite
+commutative group `G` to a finite group `A`, and `γ ≠ 0` in `A`. With `m x` the number of
+elements of a Sidon set `S` in the sense of Babai and Sós that `φ` sends to `x`,
+`∑ x, m (x + γ) * m x` is at most the number of elements of `G` that `φ` sends to `γ`, those of
+order 2 counted twice. For `φ` the quotient by a subgroup `H`, the classes are the cosets of
+`H` and the bound is `|H|` plus the number of elements of order 2 in the coset `γ`. -/
+theorem IsBabaiSosSidon.sum_card_mul_card_fiber_le [Fintype G] [DecidableEq G] {A : Type*}
+    [AddCommGroup A] [Fintype A] [DecidableEq A] (hS : S.IsBabaiSosSidon) (φ : G →+ A) {γ : A}
+    (hγ : γ ≠ 0) :
+    ∑ x : A, #(S.filter fun a => φ a = x + γ) * #(S.filter fun a => φ a = x) ≤
+      #((Finset.univ.filter fun d : G => φ d = γ).filter fun d => ¬ (d + d = 0)) +
+        2 * #((Finset.univ.filter fun d : G => φ d = γ).filter fun d => d + d = 0) := by
+  have h := hS.sum_card_mul_card_le (fun a => φ a) (fun x => x + γ)
+    (fun x e => hγ (add_left_cancel (e.trans (add_zero x).symm)))
+    (D := Finset.univ.filter fun d : G => φ d = γ)
+    (fun a _ b _ hc => Finset.mem_filter.2 ⟨Finset.mem_univ _, by
+      have hc' : φ a = φ b + γ := hc
+      rw [map_sub, hc']
+      abel⟩)
+  exact h
+
+/-- **Pairs inside the classes of any homomorphism.** Let `φ` be a homomorphism from a finite
+commutative group `G` to a finite group `A`. With `m x` the number of elements of a Sidon set
+`S` in the sense of Babai and Sós that `φ` sends to `x`, `∑ x, m x * (m x - 1)` is at most the
+number of non-zero elements of the kernel of `φ`, those of order 2 counted twice. -/
+theorem IsBabaiSosSidon.sum_card_mul_card_sub_card_fiber_le [Fintype G] [DecidableEq G]
+    {A : Type*} [AddCommGroup A] [Fintype A] [DecidableEq A] (hS : S.IsBabaiSosSidon)
+    (φ : G →+ A) :
+    ∑ x : A, (#(S.filter fun a => φ a = x) * #(S.filter fun a => φ a = x) -
+        #(S.filter fun a => φ a = x)) ≤
+      #(((Finset.univ.filter fun d : G => φ d = 0).erase 0).filter fun d => ¬ (d + d = 0)) +
+        2 * #(((Finset.univ.filter fun d : G => φ d = 0).erase 0).filter
+          fun d => d + d = 0) := by
+  obtain ⟨P, hPdef⟩ : ∃ P : Finset (G × G),
+      P = S.offDiag.filter fun p : G × G => φ p.1 = φ p.2 := ⟨_, rfl⟩
+  have hPmem : ∀ p : G × G,
+      p ∈ P ↔ (p.1 ∈ S ∧ p.2 ∈ S ∧ p.1 ≠ p.2) ∧ φ p.1 = φ p.2 := by
+    intro p
+    rw [hPdef, Finset.mem_filter, Finset.mem_offDiag]
+  have hP := hS.card_pairs_le (D := (Finset.univ.filter fun d : G => φ d = 0).erase 0)
+    (P := P) (fun p hp => by
+      obtain ⟨⟨h1, h2, h3⟩, h4⟩ := (hPmem p).1 hp
+      exact ⟨h1, h2, h3, Finset.mem_erase.2 ⟨sub_ne_zero.2 h3,
+        Finset.mem_filter.2 ⟨Finset.mem_univ _, by rw [map_sub, h4, sub_self]⟩⟩⟩)
+  have hcard : #P = ∑ x : A, (#(S.filter fun a => φ a = x) * #(S.filter fun a => φ a = x) -
+      #(S.filter fun a => φ a = x)) := by
+    rw [Finset.card_eq_sum_card_fiberwise (f := fun p : G × G => φ p.2) (s := P)
+      (t := Finset.univ) (by intro p _; exact Finset.mem_coe.2 (Finset.mem_univ _))]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [← Finset.offDiag_card]
+    congr 1
+    ext p
+    rw [Finset.mem_filter, hPmem, Finset.mem_offDiag, Finset.mem_filter, Finset.mem_filter]
+    constructor
+    · rintro ⟨⟨⟨h1, h2, h3⟩, h4⟩, h5⟩
+      exact ⟨⟨h1, h4.trans h5⟩, ⟨h2, h5⟩, h3⟩
+    · rintro ⟨⟨h1, h4⟩, ⟨h2, h5⟩, h3⟩
+      exact ⟨⟨⟨h1, h2, h3⟩, h4.trans h5.symm⟩, h5⟩
+  rw [← hcard]
+  exact hP
 
 end Finset
