@@ -907,6 +907,35 @@ its length. An induction on n in that problem would need, in each line, a cut wi
 of the right kind; the lemma keeps a seam but does not make one for another length, and what
 property of the smaller cut would give it is not known.
 
+*Which lines a block reaches (exact search on short lines; only the last case is proved).* Read
+backwards, the growth says which lines come from a shorter one: those with a linked cut that
+contains a block as the growth inserts it, with the edges around it as at a seam. Taking the
+block out leaves a cut of the shorter line with a seam there; that it is linked is the argument
+of the lemma read backwards, which the script does not test.
+`reach N` looks for such a cut for the line of N cells and every two jumps A < B < N/2 with no
+factor common with N: every place and kind of block, every hole, every cut of the rest into
+dominoes, and squares made of two parallel dominoes wherever that joins two classes, with a limit
+on the work for each place (so "not found" is not "no", and a "no" is for squares placed that
+way).
+
+| N | A < N/4: yes, no, not found | N/4 < A < N/3: yes, no | N/3 < A: yes, no |
+|---|---|---|---|
+| 29 | 56, 1, 0 | 0, 11 | 0, 10 |
+| 31 | 59, 3, 1 | 0, 18 | 0, 10 |
+| 37 | 83, 13, 4 | 0, 21 | 0, 15 |
+| 41 | 113, 10, 3 | 0, 24 | 0, 21 |
+
+For N odd from 43 to 61 the first column stays near four in five (246 of 301 for N = 61). In the
+second, the only lines reached are those with A = (N + 1)/4 odd, with every B (N = 43, 51 and
+59: 10, 12 and 14 lines); the others give "no", three "not found" at N = 57 apart. The last
+column is empty for a reason that needs no search: when all four lengths lie between N/3 and
+2N/3, a block of length ℓ has more than 2N/3 cells (ℓ even would need 4ℓ ≤ N), no edge is long
+enough to pass over it, and the fewer than N/3 cells beside it hold no edge, so they are not
+covered. So the growth by one block, as it stands, leaves the lines where the smaller jump is
+above a quarter of N, apart from that one family; for the groups of order pq these are the
+residues t for which ±t and ±1/t all lie between p/4 and 3p/4. A step that reaches them would
+have to change both jumps, or be a direct construction with few rows; neither is known to us.
+
 *A weaker target for q ≥ 5 (the mixing is in Lean, `Paths/FairLineMix.lean`; no construction for
 every p yet).* A turning
 order asks for far more than the mixture needs. With a classes of generators in N and m classes
@@ -2336,6 +2365,14 @@ one, so what is known there bounds what can be hoped for here.
   n odd, have an alternating order for jumps a, b whenever a, b and n have no common factor? A
   yes for n prime, a = t and b = 1/t would settle every group of order pq. We did not find it in
   the literature; it has not been asked anywhere outside this repository.
+- The lines that the growth by one block does not reach ("Which lines a block reaches"): both
+  jumps above a quarter of n. Not tried: a block that changes both jumps (for the lengths
+  n − 2a or b − a, as in the induction of interval exchanges), a direct construction with at
+  most three rows for each jump, and whether every short line has a linked cut with the seams
+  that the longer lines need (without which the growth is no induction).
+- Above p = 449 the orders are not known for every t: the search in `fair_pq_linked.py` found
+  none for (p, t) = (5021, 3703) and (5051, 1134), which decides nothing; a faster program is
+  needed there.
 - Lean: the joining rule for pieces that are single edges and 4-cycles, and "a linked cut gives a
   fair traversal of {n, c}" ("Linked pieces in place of one path"). A cut would then be a
   certificate that is checked by connectedness alone, shorter than a tour.
