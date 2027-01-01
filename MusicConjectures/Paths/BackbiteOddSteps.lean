@@ -22,8 +22,8 @@ with the answer yes. The steps need not reach all notes: if they do not, there i
 The proof: every row is linked to a settled closed row (`Tiles.exists_settled`), and any two settled
 closed rows are linked, as no two notes cut the board of tiles (`Tiles.linked_of_noGap`,
 `OddSteps.noGap`). Where no tile can be turned alone, two tiles are turned together
-(`BackbiteTilePair`, with the older work that this is close to). See "Grids with one-way streets:
-two tiles turned together" in `notes/problems/arxiv-2610.05068.md`.
+(`BackbiteTilePair`, with the older work that this is close to). See "Steps that both change a
+colour" in `notes/problems/arxiv-2610.05068.md`.
 -/
 
 @[expose] public section
