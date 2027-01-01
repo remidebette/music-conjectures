@@ -1389,6 +1389,292 @@ path of two to four edges does this (by computation; no script is kept).
   there are four lines of five notes, and the row 1 17 13 9 5 14 10 6 2 18 7 3 19 8 12 16 0 4 15 11 has three full
   ones. Backbites that keep three full lines reach four rows, none of them closed.
 
+### Tiles and a cycle, for steps 2 and an odd step on `4k` notes (paper proof, not in Lean)
+
+After `BackbiteTwoOdd.lean` (even `n`, two odd steps), the remaining cases are `n` odd, and `n` even with one even step
+and one odd step. The smallest open family of the second kind is `n = 4k` (`k ≥ 2`) with steps `a = 2` and `b` odd,
+`1 ≤ b < 2k` (the two-line graphs that also contain the rows stopping bounded-extra shift elimination on `44`, `48`,
+and `240` notes).
+
+Call edges of step `±2` **rails**, edges `+b` from an even note to an odd note **`M₀` rungs**, and edges `-b` from an
+even note to an odd note **`M₁` rungs**.
+
+**Decomposition.** The `2n` edges partition into `k` vertex-disjoint (hence edge-disjoint) 4-cycles **tiles** covering
+all `4k` notes, and one spanning cycle `F` of length `4k`:
+
+- For `j = 0, …, k − 1`, the tile `T_j` is the cycle `4j`, `4j + 2`, `4j + 2 + b`, `4j + b` (two rails and two `M₀`
+  rungs). The four residues modulo `4` are distinct since `b` is odd, so the `k` tiles are vertex-disjoint and cover
+  all `4k` notes and `4k` edges.
+- The remaining `4k` edges form a single cycle `F`: starting at `4j + 2`, the four steps
+  `4j + 2 →(+2) 4j + 4 →(−b) 4j + 4 − b →(+2) 4j + 6 − b →(+b) 4(j + 1) + 2`
+  advance `j` by `1` modulo `k` and visit four distinct residues modulo `4` (since `4 − b ≡ 2 + b (mod 4)` for odd
+  `b`). Thus `F` alternates between the `2k` remaining rails (`F_even`) and all `2k` `M₁` rungs (`F_odd`).
+
+Call a closed row `C` **`T`-settled** if it uses two opposite edges of every tile `T_j` (either both rails or both `M₀`
+rungs). Every note lies in exactly one `T_j` and has two edges in `F`, so `C ∩ F` is a perfect matching of the single
+cycle `F` — hence either `F_even` or `F_odd`.
+
+**Theorem (second half: all `T`-settled closed rows are linked).** For every `k ≥ 2` and every odd `b` with
+`1 ≤ b < 2k`, all `T`-settled closed rows of steps `2` and `b` on `4k` notes are linked by backbites.
+
+*Proof.*
+
+1. **`C ∩ F = F_even`.** Then `C` uses no `M₁` rungs, so it is a closed row of the pure prism `C_{2k} □ K_2` (rails and
+   `M₀` rungs). All `T`-settled rows here have exactly one tile using its `M₀` rungs and `k − 1` using their rails
+   (`0` gives the two cycles of even and odd notes; `m ≥ 2` gives `m` cycles). By `BackbiteLadder.lean`, all of them
+   are linked to the closed row `C₀` with two `M₀` rungs (`0, 2, …, 4k − 2, 4k − 2 + b, …, b`).
+2. **`C ∩ F = F_odd`.** Contract the `2k` edges of `F_odd`: the tiles `T_0, …, T_{k−1}` become the vertices of the
+   4-regular circulant `Q = C_k(p, q)` with `p = (b − 1)/2` and `q = (b + 1)/2` (`q = p + 1`, `0 ≤ p < q ≤ k`).
+   Checking the four corners of `T_j` modulo `4k`:
+   - `4j − b = 4(j − q) + 2 + b` (joins `4j` in `T_j` to `4(j − q) + 2 + b` in `T_{j−q}`),
+   - `4j + 2 − b = 4(j − p) + b` (joins `4j + 2` in `T_j` to `4(j − p) + b` in `T_{j−p}`),
+   - `4j + 2b = 4(j + p) + 2` (joins `4j + b` in `T_j` to `4(j + p) + 2` in `T_{j+p}`),
+   - `4j + 2 + 2b = 4(j + q)` (joins `4j + 2 + b` in `T_j` to `4(j + q)` in `T_{j+q}`).
+
+   A `T`-settled closed row with `C ∩ F = F_odd` is an Euler tour of `Q` passing each `T_j` by its two rails
+   (`{4j, 4j + 2}` and `{4j + b, 4j + 2 + b}`) or its two `M₀` rungs (`{4j, 4j + b}` and `{4j + 2, 4j + 2 + b}`).
+   Write the four half-edges at `T_j` as `−q` (`4j`), `−p` (`4j + 2`), `+p` (`4j + b`), and `+q` (`4j + 2 + b`).
+   - *All-rails cycle.* Choosing both rails in every `T_j` gives the cycle advancing
+     `4j →(+2) 4j + 2 →(−b) 4j + 2 − b →(+2) 4j + 4 − b →(+b) 4(j + 1)`, which visits all `4k` notes (since
+     `2 − b ≡ b (mod 4)`) and uses no `M₀` rungs. It is a closed row of the pure prism `C_{2k} □_{-b} K_2` (rails and
+     `M₁` rungs), hence linked by `BackbiteLadder.lean` to the closed row `C₁` with two `M₁` rungs
+     (`0, 2, …, 4k − 2, 4k − 2 − b, …, −b`). Opened at a rung, both `C₀` and `C₁` have one rung — the fewest possible —
+     so `BackbiteFewestRungs.lean` links `C₀` and `C₁`.
+   - *If `b = 1` (`p = 0`) or `b = 2k − 1` (`q = k ≡ 0 mod k`).* Then one step is a self-loop on every `T_j`, so
+     turning any `T_j` only reverses the traversal of that self-loop edge relative to the rest of the tour and never
+     disconnects it. Every tile is free, and turning the `M₀`-rung tiles one by one reaches the all-rails cycle.
+   - *Otherwise `p, q ≢ 0 (mod k)`: some tile is free.* As in Step 2 of `BackbiteTwoOdd.lean`, suppose no `T_j` is
+     free. Then in each `T_j` its two used edges are read in opposite directions: whether `T_j` uses its two rails or
+     its two `M₀` rungs, it either enters on both of `±q` and leaves on both of `±p` (`way(T_j) = +1`), or enters on
+     both of `±p` and leaves on both of `±q` (`way(T_j) = −1`). Every `+p` edge goes from `+p` to `−p` and every `+q`
+     edge goes from `+q` to `−q`, so both steps `p` and `q` flip `way`. Going from `T₀` to `T_{pq}` by `q` steps of
+     `p` flips `way` `q` times, while `p` steps of `q` flips it `p` times — impossible since `q = p + 1`.
+   - *Otherwise `p, q ≢ 0 (mod k)`: the alternating graph is connected.* As in Step 3 of `BackbiteTwoOdd.lean`, if it
+     were disconnected, a minimal-arc component would give a nonempty proper subset `R ⊊ V(Q)` with at most `2`
+     boundary edges in `Q`.
+     - If `2p ≢ 0`, `2q ≢ 0`, and `p ≢ −q (mod k)`, the `p`- and `q`-cycles are disjoint, each has length at least
+       `3`, and each crosses the cut an even number of times. One step (say `q`) crosses `0` times, so `R` is a union
+       of `q`-cycles; any `p`-edge leaving `R` then shifts along its whole `q`-cycle to give at least `3` leaving
+       edges, hence at least `4` boundary edges (as the cut size is even).
+     - If `p ≡ −q (mod k)` (i.e. `b = k`), `Q` is `C_k(p)` with doubled edges (`gcd(p, k) = 1` as `2p + 1 = k`), so
+       every cut has size at least `4`.
+     - If `2p ≡ 0 (mod k)` (`k = 2p`, `q = p + 1`, `p ≥ 2` since `q ≢ 0 mod k`), the `p`-edges are doubled matchings
+       `j ↔ j + p`. If `R` cuts a `p`-pair (at least `2` edges), it must be a union of `q`-cycles: impossible if `p` is
+       even (`gcd(p + 1, 2p) = 1`), and if `p ≥ 3` is odd the two `q`-cycles are even and odd indices, so every
+       `p`-pair crosses between them (`2p ≥ 6` edges). If `R` cuts no `p`-pair, it is a nonempty proper union of
+       `p`-pairs, and the quotient by `p`-pairs is a cycle with doubled edges, so the cut has size at least `4`. The
+       case `2q ≡ 0 (mod k)` is symmetric.
+   - *Linking to all-rails.* Step 4 of `BackbiteTwoOdd.lean` (turning one free tile, or two alternating tiles via a
+     shortest path to a free tile and back) uses only the two previous bullets and reduces the number of tiles where `C`
+     differs from the all-rails cycle until they agree. ∎
+
+This bypasses the bounded-extra `m₁ + 1` traps on `44`, `48`, and `240` notes because landing in `F_odd` (`m₁ = 2k`) is
+just as good as landing in `F_even` (`m₁ = 0`).
+
+**Verified by script (not in Lean):** all assertions above — disjointness and coverage of `T_j`, `F` being one
+alternating `4k`-cycle, the `Q = C_k(p, q)` half-edges, the `k` Hamiltonian cycles in `F_even`, the all-rails cycle and
+every tile free in it, single-tile-flip connectivity of all `F_odd` `T`-settled cycles, and absence of `2`-edge cuts
+in `Q` — were checked exhaustively for all `54` pairs `(k, b)` with `2 ≤ k ≤ 10` and `b` odd, `1 ≤ b < 2k`.
+
+**First half: OPEN.** To complete `n = 4k`, `a = 2`, `b` odd, it remains to prove that every row of `C_{4k}(2, b)` is
+linked to a `T`-settled closed row (equivalently, closed with `Φ(r) = ∑_v |1 − deg_T(v)| = 0`). Strictly monotone
+`Φ`-descent can stall (for instance on `12` notes with step `3` at `Φ = 2`, and on the `44`- and `48`-note rows above
+at `Φ = 6`), and a simple random walk along `F` hits closed rows with `deg_T(v) ∈ {0, 1}` everywhere (no `deg_T = 2`
+corner to open at).
+
+A two-stage `Φ`-bounded approach works on every row of the samples below (computed, **not** proved on paper). Run over
+every row of the small note clocks, Stage 2 needs the bound `Φ ≤ 4` in place of `Φ ≤ 2`: see "Every row, 8 to 32
+notes" below.
+
+- *Stage 1 (`Φ > 0 → Φ = 0`).* Allowing `Φ ≤ Φ(r) + 2`, every one of `250` random rows (`25` each across `n = 12` with
+  `b = 3, 5`; `n = 16` with `b = 3, 5`; `n = 20` with `b = 5, 7`; `n = 24` with `b = 5, 7`; `n = 44` with `b = 7`; and
+  `n = 48` with `b = 5`) reached a strictly lower `Φ`, exploring at most `154` rows. Both the `44`-note `(2, 7)` and
+  `48`-note `(2, 5)` rows that stop bounded-extra shift elimination dropped from `Φ = 14` straight to `Φ = 0` in `7`
+  drops each.
+- *Stage 2 (`Φ = 0` open → `T`-settled closed).* Write `Fe` and `Fo` for the numbers of edges of `F_even` and `F_odd`
+  in `r`. At `Φ = 0`, if `min(Fe, Fo) = 0` then `r` uses `2k` `T`-edges and `2k − 1` edges of one `2k`-edge matching of
+  `F`, so its two ends are automatically joined by the single missing edge of that matching — `r` is already a
+  `T`-settled closed row. Dropping `min(Fe, Fo)` at `Φ ≤ 2` uses three local `F`-slides (and their `Fe ↔ Fo` mirrors):
+  - *`C1` (1 move, `Φ = 0 → 0`):* if the front `f` has `Fe`-neighbour `v₁` and the used `Fo`-edge `v₁ v₂` has `v₂`
+    before `v₁` in `r`, add `f v₁` and remove `v₁ v₂`. Then `f` moves to `v₂` and `Fo` drops by `1`.
+  - *`C2a` (3 moves, `Φ = 0 → 2 → 2 → 0`):* if `w` (in `T(v₁) = (v₁, w, u, z)`) comes before `v₁` and `z` comes before
+    `u` seen from `w`, do `(+f v₁, −v₁ w)`, `(+w u, −u z)`, `(+z v₁, −v₁ v₂)`. This flips `T(v₁)` and replaces
+    `v₁ v₂ ∈ Fo` with `f v₁ ∈ Fe`.
+  - *`C2b` (4 moves, `Φ = 0 → 2 → 2 → 0 → 0`):* in the cases checked (`n = 12, 16`), a 3-move flip of the tile
+    `T(Fo_nbr[f])` reverses the middle stretch and turns `C2b` into `C1`.
+  Among `60` random `Φ = 0` open rows for each of `9` pairs (`n = 12` with `b = 3, 5`; `n = 16` with `b = 3, 5`;
+  `n = 20` with `b = 5, 7`; `n = 24` with `b = 5`; `n = 44` with `b = 7`; `n = 48` with `b = 5`), all `420` rows on
+  `n = 12..24` dropped `min(Fe, Fo)` in at most `5` moves at `Φ ≤ 2` (`4` moves except `5` rows on `n = 20, b = 5`).
+  The `3` rows on `n = 44, 48` that needed more than `6` moves all still dropped `min(Fe, Fo)` at `Φ ≤ 2`:
+  - `n = 44, b = 7` (`Fe = 20, Fo = 1`): `26 24 22 29 31 33 35 37 39 41 43 36 34 32 30 28 21 19 17 15 13 11 9 7 5 3 1 38 40 42 0 2 4 6 8 10 12 14 16 18 20 27 25 23` reaches closed `T`-settled `(21, 0)` in `10` moves (`1 805` rows) by a 3-move periodic `F`-slide (`+26-19(Fo), -21-19(T3); +23-21(Fe), -21-28(Fo); +21-19(T3), -17-19(Fe)`, repeated on `17-24 / 28-26 / 26-24`, then finishing at `T5`).
+  - `n = 48, b = 5` (`Fe = 18, Fo = 5`): drops to `(19, 4)` in `8` moves (`382` rows) and reaches closed `T`-settled `(23, 0)` in `17` moves (`22 967` rows).
+  - `n = 48, b = 5` (`Fe = 16, Fo = 7`): drops to `(17, 6)` in `7` moves (`166` rows).
+
+Further stress tests (all with **0 failures, 0 cuts**):
+
+- *`n = 240, b = 53` row from `scripts/backbite_shift_elim.py` (which traps `m₁ + 1` in `107 520` rows).*
+  Stage 1 (`Φ ≤ Φ(r) + 2`) drops `Φ = 70 → 0` in `35` drops (`max_states = 5 888`, `max_depth = 18`). Stage 2
+  (`min(Fe, Fo)` at `Φ ≤ 2`) then walks from `(Fe = 39, Fo = 80)` straight to the closed `T`-settled row
+  `(Fe = 0, Fo = 119)` in `F_odd` in `39` drops, every drop taking at most `7` moves and fewer than `500` rows.
+- *SA hunts and full chains.* Stage 1 (`Φ ≤ Φ(r) + 2`) had `0` failures across SA hunts on `n = 12..80` (`15` restarts
+  × `100` steps) and `n = 16, 24, 48, 120, 160, 240` (`12` restarts × `80` steps; `max_depth = 6`,
+  `max_states = 517`). Full Stage 1 + Stage 2 chains passed `202 / 202` random rows across `n = 12..80`, and a Stage 2
+  SA check (`40` rows × `9` pairs `n = 12..48`) had `0` failures (`max_depth = 25`, `max_states = 582` on `n = 48, b = 5`).
+- *What the hardest corridors look like.* On `n = 240, b = 53`, the longest Stage 1 drops are sequences of `C1` steps
+  (`+F, −F`) and `C2a` 3-move flips (`+F, −T; +T, −T; +T, −F`) along `F`, ending at a `deg_T = 2` defect. In Stage 2,
+  even when all four slides (`{L, R} × {Fe, Fo}`) are `C2b`, a `2`-end `C1` corridor at `Φ = 2` closes it — for example
+  on `n = 60, b = 7` (`Fe = 10, Fo = 19`),
+  `10 8 6 4 2 9 16 18 11 13 20 22 15 17 24 26 19 12 5 3 1 59 57 55 53 46 39 32 25 23 30 37 44 51 49 47 45 38 31 33 40 42 35 28 21 14 7 0 58 56 54 52 50 48 41 34 27 29 36 43`
+  drops to `Fe = 9` in `25` moves exploring only `79` rows: `L` enters `T₁₄` (`+10-3, -5-3`), walks `11` straight `C1`
+  steps (`+Fe, −Fo`) along `F_pos = 10 → 12 → … → 32`, `R` walks `10` straight `C1` steps (`+Fo, −Fe`) along
+  `F_pos = 47 → 49 → … → 5 → 7` back to `3`, then settles `T₁₄` and takes one `C1` step.
+
+What remains open is proving that the `C1` / `C2a` `F`-walk (and the `Φ ≤ 2` `2`-end `C1` corridor when both ends hit
+`C2b`) cannot cycle without hitting a `deg_T ≠ 1` defect (Stage 1) or returning to `T(v₁)` with smaller `min(Fe, Fo)`
+(Stage 2).
+
+**Every row, 8 to 32 notes: Stage 2 needs `Φ ≤ 4`.** A run over every row of the note clocks of this family with 8 to
+32 notes, in place of samples, gives:
+
+- Stage 1 (`Φ ≤ Φ(r) + 2`) holds for every row.
+- Stage 2 with `Φ ≤ 2` stops on 32 notes with `b = 7`, on the open row
+  `0 2 4 11 9 7 5 30 23 25 27 29 31 1 3 28 21 14 16 18 20 22 24 26 19 12 10 8 6 13 15 17` (`Φ = 0`, `Fe = 12`,
+  `Fo = 3`): through rows with `Φ ≤ 2`, backbites at either end reach only 19 rows (a row and its reverse counted
+  once), and none of them with `Φ = 0` has `min(Fe, Fo)` below 3. With `Φ ≤ 4` a `T`-settled closed row is reached,
+  among about 2.1 million rows. Two programs written apart agree on this row.
+- Stage 2 with `Φ ≤ 4` holds for every row tested.
+
+So the statement left to prove for Stage 2 is the one with `Φ ≤ 4`; the samples with `Φ ≤ 2`, above and below, do not
+meet this row.
+
+**What breaks both `Φ ≤ 2` traps: a depth-`2` `T_j`-flip.** The `32`-note `(2, 7)` row (`19` rows at `Φ ≤ 2`) escapes
+`min(Fe, Fo) = 3 → 2` at `Φ ≤ 4` in **`6` moves (`545` rows)**:
+
+- `L +0−30(Fe), −5−30(T₇)` (`Φ = 2`), `L +5−12(Fo), −19−12(T₃)` (`Φ = 4`), `L +19−21(T₃), −14−21(T₃)` (`Φ = 4`),
+  `L +14−12(T₃), −5−12(Fo)` (`Φ = 2`), `L +5−30(T₇), −0−30(Fe)` (`Φ = 0`): these five moves leave both endpoints `(0, 17)`
+  and every tile except `T₃` unchanged, flipping only `T₃`.
+- `R +17−19(Fe), −26−19(Fo)` (`Φ = 0`, `Fe = 13, Fo = 2`): flipping `T₃` turns this from a blocked `C2b` slide into a
+  `1`-move `C1` drop. From there, `Φ ≤ 2` finishes `(13, 2) → (14, 1)` (`1` move) and `(14, 1) → (15, 0)` (`4` moves).
+
+A random SA hunt found a second `Φ ≤ 2` trap on **`44` notes with `b = 9`**:
+`36 38 40 5 3 1 43 34 25 27 29 31 33 35 37 39 41 32 23 14 16 18 20 22 13 15 24 26 17 19 28 30 21 12 10 8 6 4 2 0 42 7 9 11`
+(`Fe = 14, Fo = 7`, `27` rows at `Φ ≤ 2`, none below `7`). It escapes by the same depth-`2` flip in **`6` moves
+(`461` rows)**: `L` takes `+36−1(T₉), −3−1(T₉)` (`Φ = 2`), flips only `T₃` via `12 / 23 / 12` (`Φ = 4`), undoes
+`3 / 1` (`Φ = 0`, endpoints `(36, 11)` unchanged), and `R +11−13(Fe), −22−13(Fo)` drops to `(15, 6)`; `Φ ≤ 2` then
+walks straight to `(21, 0)` (`5` `C1` moves and a `4`-move finish).
+
+Because a nested depth-`d` tile flip takes `Φ = 2d`, the bound `Φ ≤ 4` may likewise stop on larger note clocks (much as
+`R + 2`, `R + 3`, `R + 4` do in "Two shortcuts that fail" above), so Stage 2 without a fixed `Φ` bound — allowing
+arbitrary-depth tile flips — is the safer statement to aim to prove.
+
+**Inductive depth-`d` `Order-2` tile-flip lemma (proved on paper).** For a row `r = v₀ … v_{n−1}` with a settled tile
+`T_j = (w, a, x, y)` in order `v₀, …, x, y, …, a, w, …` (`a w, x y ∈ r`), the `3` backbites `v₀ → w`, `a → x`, `y → w`
+flip only `T_j` to `{a x, y w}`, keep both endpoints `(v₀, v_{n−1})`, `r ∩ F`, and every other tile fixed, and peak at
+`Φ(r) + 2`. Inductively, if `v₀ → w'` cuts `a' w' ∈ T_i` (`i ≠ j`) and the prefix `[a', …, v₀]` admits a depth-`(d − 1)`
+`Order-2` flip of `T_j` that never touches `w'` or `v₀ w'`, then applying `v₀ → w'`, that flip, and `a' → w'` flips
+only `T_j` while fixing `(v₀, v_{n−1})`, `r ∩ F`, and all other tiles, peaking at `Φ(r) + 2d`.
+
+- Both `Φ ≤ 2` traps above (`C_32(2, 7)` and `C_44(2, 9)`) are broken by `C1` plus pure depth-`2` `Order-2` flips
+  (`max_d = 1` exhausts at `1` row; `max_d = 2` drops `(12, 3) → (13, 2)` and `(14, 7) → (15, 6)`).
+- A third `Φ ≤ 2` trap turned up on `52` notes with `b = 11` (`Fe = 20, Fo = 5`, `23` rows at `Φ ≤ 2`), also broken at
+  `Φ ≤ 4` in `6` moves (`615` rows). Targeted SA hunts across `n = 32..64` found no `Φ ≤ 4` trap.
+- Pure nested `Order-2` flips alone are not enough for all of Stage 2: on the `60`-note `(2, 7)` all-four-`C2b` row,
+  they exhaust at `1` row for `max_d = 1, 2, 3`, whereas allowing `C1` steps inside the `Φ = 2` corridor closes it in
+  `25` moves (`79` rows).
+
+**Stronger clue: both stages appear to be geometry-free.** (For Stage 2 these tests use the bound `Φ ≤ 2`, which stops
+on the 32-note row above; they were not run again with `Φ ≤ 4`.) Testing completely random 4-regular simple graphs
+`G = F ⊔ (⨆_{j=0}^{k−1} T_j)` (a `4k`-cycle `F` plus `k` arbitrary vertex-disjoint `4`-cycles covering `V(F)`, with no
+edge shared with `F`):
+
+- *Stage 1 on random `F ⊔ (⨆ T_j)`:* `1 000 / 1 000` random graphs (`250` each at `n = 12, 16, 20, 24`) dropped all the
+  way from a scrambled row to `Φ = 0` staying at `Φ ≤ Φ(r) + 2` (**`0` failures**, `max_depth = 4, 5, 5, 6`,
+  `max_states = 103, 246, 306, 436`), without even requiring a `T`-settled closed row to exist. The same holds for
+  other even `2`-factors `H` (single `n`-cycle, disjoint `C₆`s, mixed even cycles, and even when `F` is disconnected
+  or has odd cycles such as `C₃ + C₃ + C₆` or `C₅ + C₇`; `0` failures, `1` cap cut at `n = 24` for a single cycle `H`),
+  and in SA hunts on `H = ⨆ C₄` at `n = 16, 24, 32, 40` (`15 × 50` steps each, `0` failures, `0` cuts, `max_depth = 6`),
+  whereas odd cycles in `H` (`C₃` components) fail immediately because `Φ = 0` is impossible.
+- *Stage 2 on `C_{4k}(2, b)` vs random `F ⊔ (⨆ T_j)`:* on `C_{4k}(2, b)`, `599 / 599` random `Φ = 0` open rows
+  (`n = 12, 16, 20, 24, 44, 48, 60`) dropped `min(Fe, Fo)` at `Φ ≤ 2` using only `F`-edges and **one** tile `T_j`
+  (entered by `(+F, −T)`, `(+T, −F)`, or `(+T, −T)`), leaving all `k − 1` other tiles frozen (**`0` failures**,
+  `max_depth = 30`); a further `1 559 / 1 559` steps across `n = 20, 24, 28, 32` also passed (`0` failures, `0` cuts,
+  `max_depth = 21`). On random `F ⊔ (⨆ T_j)` graphs with at least one `T`-settled closed row, the `1`-tile lemma passed
+  at `n = 12, 16` (`400 / 400`, `max_depth = 7, 10`; and `1 621 / 1 621` in a second run), **but fails at `n = 20`**:
+  with `T = [[1, 4, 11, 14], [15, 8, 0, 9], [5, 2, 13, 18], [3, 16, 7, 10], [17, 12, 19, 6]]` and
+  `r = 9 15 14 1 0 8 7 10 11 4 5 18 19 12 13 2 3 16 17 6` (`Fe = 8, Fo = 1`; `6` `T`-settled closed rows in `F_even`
+  and `9` in `F_odd`), every single-tile `Φ ≤ 2` search exhausts with no drop (`1, 109, 256, 123, 21` states), while
+  unrestricted `Φ ≤ 2` reaches closed `T`-settled `(Fe = 9, Fo = 0)` in `7` moves (`262` states) by flipping `T₁` in
+  `4` moves (keeping `Fe = 8, Fo = 1`) and then `T₀` in `3` moves. Unrestricted `Φ ≤ 2` full-chain Stage 2 passed
+  `998 / 1 000` random graphs (`200` each at `n = 12, 16, 20, 24, 28`, **`0` failures**, `2` cap cuts at `n = 28`,
+  `max_depth = 14`).
+- *Necessity of a `T`-settled closed row for Stage 2:* on `n = 12` with `T = [[2, 11, 5, 8], [10, 4, 9, 3], [6, 1, 7, 0]]`,
+  the row `7 0 1 6 5 8 9 3 2 11 10 4` (`Fe = 4, Fo = 1`) has `0` `T`-settled closed rows and no `Φ ≤ 6` path to one.
+
+**`F`-end lemma (proved on paper, zero exceptions).** For any simple graph `G` partitioned into `k ≥ 2` vertex-disjoint
+`4`-cycles `T₀, …, T_{k−1}` (`H = ⨆ T_j`) and remaining edges `F = E(G) \ E(H)`, if a row `r = v₀ … v_{n−1}` has an
+endpoint `u = v₀` with `deg_H(u) = 0`, then a **single backbite** from `u` lowers `Φ` by `2` (`Φ(r') = Φ(r) − 2`).
+
+*Proof.* Let `T_j = (u, w₁, x, w₂)` be the `4`-cycle containing `u`. Since `deg_H(u) = 0`, neither `u w₁` nor `u w₂`
+is in `r`, so `v₁` is joined to `u` by an edge of `F`, and the only possible edges of `r` in `T_j` are `w₁ x` and
+`w₂ x`.
+
+- If at least one of `w₁, w₂` (say `w = v_j`) is not joined to `x` in `r`, then `deg_H(w) = 0`. Because `G` is simple
+  and `u v₁ ∈ F`, we have `2 ≤ j ≤ n − 1` (note `j = n − 1` is allowed in a backbite). Biting `u` to `v_j` removes
+  `v_{j−1} v_j ∈ F` (leaving `deg_H(v_{j−1})` unchanged) and adds `u v_j ∈ T_j`, changing `deg_H(u)` and `deg_H(v_j)`
+  from `0` to `1`, so `Φ` drops by `2`.
+- Otherwise both `w₁ x` and `w₂ x` are in `r`, so `w₁, x, w₂` are consecutive along `r` as `v_{j−2}, v_{j−1}, v_j`
+  (in either order) with `v_{j−1} = x`, `deg_H(x) = 2`, `deg_H(v_j) = 1`, and `4 ≤ j ≤ n − 1`. Biting `u` to `v_j`
+  removes `x v_j ∈ T_j` and adds `u v_j ∈ T_j`, changing `deg_H(u)` from `0` to `1`, `deg_H(x)` from `2` to `1`, and
+  leaving `deg_H(v_j) = 1`, so `Φ` again drops by `2`. ∎
+
+Consequently, Stage 1 is fully reduced to showing that every row `r` with `Φ(r) > 0` and **both** endpoints having
+`deg_H = 1` admits a `Φ ≤ Φ(r) + 2` backbite sequence reaching either smaller `Φ` or an endpoint with `deg_H = 0` at
+`Φ = Φ(r)`. (The `F`-end lemma was also sanity-checked on `5 714 / 5 714` random `F`-end rows across `n = 8, 12, 16, 20`
+with `0` failures.)
+
+**Two further exact consequences (`HH`-neighbour and `F`-closed lemmas, proved on paper).** Keep the same setup:
+`G` is any simple graph whose vertex set is partitioned into `k ≥ 2` vertex-disjoint `4`-cycles `T₀, …, T_{k−1}`
+(`H = ⨆ T_j`), with `F = E(G) \ E(H)` and `Φ(r) = ∑_v |1 − deg_H(v)|`.
+
+- *`HH`-neighbour lemma (at most `2` moves, never above `Φ(r)`):* let `r = v₀ … v_{n−1}` have `deg_H(v₀) = 1` and
+  `Φ(r) = Φ₀ > 0`. If `v₀` has an `F`-neighbour `w = v_j ≠ v_{n−1}` with `deg_H(w) = 2`, then `2 ≤ j ≤ n − 2` (as
+  `v₀ v₁ ∈ H` and `G` is simple) and `v_{j−1} w ∈ H`. Biting `v₀` to `w` adds `v₀ w ∈ F` and removes `v_{j−1} w ∈ H`,
+  keeping `deg_H(v₀) = 1` and lowering `deg_H(w)` from `2` to `1`. If `deg_H(v_{j−1}) = 2` then `Φ` drops to `Φ₀ − 2`
+  in one move; otherwise `deg_H(v_{j−1}) = 1` drops to `0`, so `Φ = Φ₀` with `F`-end `v_{j−1}`, and the `F`-end lemma
+  drops `Φ` to `Φ₀ − 2` in one more move.
+- *`F`-closed lemma (`Φ ≤ Φ(r) + 2`):* if `r = v₀ … v_{n−1}` has `Φ(r) = Φ₀ > 0` and `v₀ v_{n−1} ∈ F`, then backbites
+  staying at `Φ ≤ Φ₀ + 2` lower `Φ` to `Φ₀ − 2`. *Proof.* If either end has `deg_H = 0`, apply the `F`-end lemma.
+  Otherwise `deg_H(v₀) = deg_H(v_{n−1}) = 1`. Since `Φ₀ > 0`, let `i` (`1 ≤ i ≤ n − 2`) be the smallest index with
+  `deg_H(v_i) ≠ 1`. Along the cycle `C = r ∪ {v₀ v_{n−1}}`, the edges before `v_i` strictly alternate `F` and `H`:
+  `v_{n−1} v₀ ∈ F, v₀ v₁ ∈ H, v₁ v₂ ∈ F, …`. For each `t` with `2t + 1 < i`, starting from
+  `r^{(t)} = v_{2t} v_{2t+1} … v_{2t−1}` (with `v_{−1} = v_{n−1}`, `Φ = Φ₀`), two `j = n − 1` backbites rotate the
+  opening forward by two vertices: first `v_{2t−1}` bites `v_{2t}` (adding `v_{2t−1} v_{2t} ∈ F`, removing
+  `v_{2t} v_{2t+1} ∈ H`, raising `Φ` to `Φ₀ + 2`), then `v_{2t}` bites `v_{2t+1}` (adding `v_{2t} v_{2t+1} ∈ H`,
+  removing `v_{2t+1} v_{2t+2} ∈ F`, restoring `Φ = Φ₀`) to reach `r^{(t+1)} = v_{2t+2} … v_{2t+1}`. When `i = 2m` is
+  even, `v_{i−1} v_i ∈ F` forces `deg_H(v_i) = 0`, so `r^{(m)}` has `F`-end `v_i` at `Φ = Φ₀` and the `F`-end lemma
+  drops `Φ` to `Φ₀ − 2`. When `i = 2m + 1` is odd, `v_{2m} v_i ∈ H` forces `deg_H(v_i) = 2`; biting `v_{2m}` from
+  `v_{2m−1}` (`j = n − 1`, removing `v_{2m} v_i ∈ H`) leaves `Φ = Φ₀` with `F`-end `v_{2m}`, and the `F`-end lemma
+  drops `Φ` to `Φ₀ − 2`. ∎
+
+- *Complete corollary for cubic `M ⊔ (⨆ T_j)`:* if `F = M` is a **perfect matching** (so `G` is any simple cubic graph
+  partitioned into a matching `M` and `k ≥ 2` vertex-disjoint `4`-cycles; diagonals of `T_j` are allowed in `M`), then
+  **every** row `r` is linked by backbites staying at `Φ ≤ Φ(r) + 2` to a `T`-settled closed row in `M` (`Φ = 0`).
+  Indeed, if both ends have `deg_H = 1` and `v₀ v_{n−1} ∉ M`, then `v₀`'s unique `M`-neighbour `w ≠ v_{n−1}` has no
+  `M`-edge in `r`, so `deg_H(w) = 2` and the `HH`-neighbour lemma drops `Φ` by `2` never above `Φ₀`; if
+  `v₀ v_{n−1} ∈ M`, the `F`-closed lemma drops `Φ` by `2` at `Φ ≤ Φ₀ + 2`. At `Φ = 0`, all `4k` vertices have `deg_H = 1`,
+  so `r` uses `2k − 1` of the `2k` edges of `M`, and the remaining edge joins its endpoints. (Contrast with `H = ⨆ C₆`
+  or `H = C_n`, where the `F`-end lemma fails and `Φ ≤ Φ₀ + 2` fails in random tests: `2 / 120` on `C₆ + C₆`, `18 / 120`
+  on `C₁₂`, `34 / 150` on `C₂₀`.) Both the cubic theorem (`1 000 / 1 000` rows across `n = 8..24`, `max_total_moves = 21`)
+  and the `F`-closed lemma on random `4`-regular `F ⊔ (⨆ T_j)` (`827 / 827` rows across `n = 8..24`,
+  `max_moves_per_drop = 18`) were sanity-checked constructively with `0` failures.
+
+For `4`-regular `F ⊔ (⨆ T_j)` (including `C_{4k}(2, b)`), Stage 1 is now reduced to rows with `Φ(r) > 0`, both ends
+having `deg_H = 1`, `v₀ v_{n−1} ∉ F`, and no `F`-neighbour of either end having `deg_H = 2`. In a quick coverage check
+(`1 185` random rows across `C₁₆(2, 3)`, `C₂₀(2, 3)`, `C₂₄(2, 5)`, and random `F ⊔ (⨆ T_j)` on `16` notes), `C1` slides
+alone already reach one of the three proved lemmas (`F`-end, `HH`-neighbour, or `F`-closed) on `1 179 / 1 185` rows
+(`99.5%`, including `293 / 293` on random `16`-note graphs); every single miss (`3, 1, 2, 0`) has a `C1`-component of
+size `1` (all four `F`-moves hit tile edges).
+
 ### Open rows: what is known, and where proofs break
 
 **The state of (A).** By computation (`scripts/backbite_levels.cpp open`), on 7.7 million random rows of 13 layouts
@@ -2113,8 +2399,10 @@ repository's history (commit `eca7a25`).
    other pairs: "One end fixed" above, and the reduction to two statements in "Two steps: paper proofs towards all rows": every row is linked
    to a closed row, and every closed row above the least number of rungs is linked to a closed row with fewer (on
    paper, to an open row with two rungs fewer). For two odd steps on an even number of notes all rows are linked
-   (`BackbiteTwoOdd.lean`), and more generally when both steps change a colour (`BackbiteOddSteps.lean`); the two
-   statements are open for the other steps. No plan yet for the other triples of moves.
+   (`BackbiteTwoOdd.lean`), and more generally when both steps change a colour (`BackbiteOddSteps.lean`). For `n = 4k`,
+   steps `2` and `b` odd, a tile-and-cycle decomposition links all `T`-settled closed rows on paper ("Tiles and a cycle,
+   for steps 2 and an odd step on `4k` notes"); reaching a `T`-settled closed row from an arbitrary row remains open,
+   as do the other non-bipartite pairs. No plan yet for the other triples of moves.
 4. **For the site**: a corrected Lean statement of the conjecture, by GitHub issue, on the maintainer's go-ahead
    only.
 
