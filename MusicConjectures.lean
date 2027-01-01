@@ -84,6 +84,7 @@ public import MusicConjectures.Paths.BackbiteTileWalk
 public import MusicConjectures.Paths.BackbiteTilePair
 public import MusicConjectures.Paths.BackbiteTilePairRows
 public import MusicConjectures.Paths.BackbiteBoards
+public import MusicConjectures.Paths.BackbiteBoardCut
 public import MusicConjectures.Paths.BackbiteTileGroup
 public import MusicConjectures.Paths.BackbiteOddSteps
 public import MusicConjectures.Paths.BackbiteTwoOdd
