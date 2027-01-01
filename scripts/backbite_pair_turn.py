@@ -1,8 +1,9 @@
 # /// script
 # requires-python = ">=3.11"
 # ///
-"""Grids with one-way streets: follows "Grids with one-way streets: two tiles turned together" in
-`notes/problems/arxiv-2610.05068.md`. Computation, not a Lean proof.
+"""Grids with one-way streets, closed up both ways: turning two tiles together by three backbites. See "Steps that both
+change a colour" in `notes/problems/arxiv-2610.05068.md`; the theorem is in Lean (`Paths/BackbiteOddSteps.lean`), this
+is a computation on small grids.
 
     python scripts/backbite_pair_turn.py 4,4,0 6,4,2 6,6,0   # grids: columns, lines, twist
 
