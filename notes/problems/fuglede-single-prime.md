@@ -180,9 +180,31 @@ true pairs from 60 to 1440 pulses, 10,860 sides for `s = p` and 35,061 cases for
   orders. For each, a choice of orders is found that the conditions do not refute, with the rule for all `s` included.
 * The pattern with the two sides equal is not refuted either.
 
-So three patterns of the 127 need a condition that is not in the list. The other 124 are closed, in floating point.
+So these conditions close 124 patterns of the 127. The three others need finer classes.
 
-**What an exact proof would cost.** Each closed run was turned into a list of contradictions and of steps that combine them, by
+**A stronger form of the rule, for finer classes.** Let `q` be a prime, `M` a divisor of `N` that `q` does not divide, `m` a divisor of `M`,
+`k ≥ 0`, and `T` a set of exponents larger than `k`. Suppose that the order `d q^i` occurs on one side for each divisor `d` of `M` that
+does not divide `m`, and each `i` in `T`. Then, on the other side, two classes modulo `M q^k` that agree modulo `m q^k` have sizes that are
+equal modulo `q^t`, `t` the number of elements of `T`. The rule above is `m = 1`, `k = 0`. Proof: write `F_u` for the polynomial of the points of
+the class `u` modulo `S = M q^k`, and take `ζ` of order `q^i`. If `ω^S = 1` and `ω^(m q^k) ≠ 1`, the order of `ω ζ` is `d q^i` with `d` dividing `M` and
+not `m`, so the sum of the `F_u(ζ) ω^u` is 0. So `F_u(ζ)` depends on `u` modulo `m q^k` only, and the end is the same. Tested on random true
+pairs from 72 to 1440 pulses: 66,107 cases, no exception.
+
+**A consequence for 60 on 1440.** Suppose that 80, 160 and two of the orders 2, 4, 8 occur on one side. Then the classes modulo 5 of the other
+side have 12 points each. Proof: take `q = 2`, `M = 5`, `m = 1`, `k = 3`, `T = {4, 5}`. For each `j` modulo 8, the five classes modulo 40 that are `j`
+modulo 8 have sizes with the same remainder `r_j` modulo 4, and their sum `N_j` is `5 r_j = r_j` modulo 4. So each class modulo 5 has at
+least the sum of the `r_j` as its size. Two of the orders 2, 4, 8 on the first side leave only sizes `N_j` for which this sum is at least 12 (checked
+on all the remainders). Five sizes of at least 12 with sum 60 are all 12. This refutes the four choices above that have an unequal side.
+
+**With finer classes, the patterns with an unequal side are all closed.** For a choice of orders, look for whole numbers: the sizes of the classes
+modulo 60, 90, 120 or 180 of one side. The orders that occur on the other side give linear equations between them, and two classes cannot
+both have points if all the orders between them are absent. A solver says whether such sizes exist. All the choices that were left are refuted in this
+way, the one with both sides equal included. With this test added to the search, (24, 24, 4, 4, 4) and (28, 8, 8, 8, 8) with
+(12, 12, 12, 12, 12) are closed in the two orders. The test never refuted a true pair (169 random pairs on 90 to 1440 pulses, each side at two to
+five moduli), and what the search learned was checked on 120 random true pairs of 60 on 1440. What is left is the pattern with both sides equal:
+its one choice found before is refuted, but the search for others is not finished.
+
+**What an exact proof would cost.** Each run closed without the finer classes was turned into a list of contradictions and of steps that combine them, by
 `scripts/fuglede_pair_proof.js`, as for 1008. This was done for 182 of the 247 closed runs; about 16 of the longer runs are among the 65 not
 measured. The 182 runs use 2,864 different contradictions, 4,557 steps and 73,631 uses of an earlier step. The longest has 762
 contradictions and 8,165 uses; 144 of them need fewer than 5 steps. For comparison, 1008 has 4,835 contradictions, 6,870 steps and 111,878
@@ -190,11 +212,12 @@ uses, 1.9 MB of Lean and 71 s of kernel time. An extrapolation for all the close
 and 2 to 5 minutes, in separate files. Not tested: whether each of these contradictions has exact multipliers small enough for the Lean checker.
 Needed first in Lean: the rule above, and the inequalities that use the class sizes.
 
-### 1440 pulses, 120 onsets: a first sample
+### 1440 pulses, 120 onsets: the patterns with an unequal side
 
-The same program with the rule for all `s` closed the 40 patterns drawn at random, 20 with one equal side and 20 with none, in the two
-orders: 80 runs in 39 seconds on three processes, in floating point. It starts from the 9,406 contradictions found earlier without class
-sizes. The contradictions that do not use that `A` does not tile were tested on 100 random tiling pairs for each size, 60 and 120, with no exception.
+The same program with the rule for all `s`, without the finer classes, closes the 1,350 patterns that have an unequal side, in the two orders
+(2,699 runs), in floating point. It starts from the 9,406 contradictions found earlier without class sizes. The pattern with the two sides equal is
+not done. The contradictions that do not use that `A` does not tile were tested on 100 random tiling pairs for each size, 60 and 120, with no
+exception.
 
 ## Checked by computer
 
