@@ -1315,8 +1315,17 @@ cuboctahedron, with its six squares as tiles, from the octahedron (`backbiteLink
 not found in the sources we checked.
 
 *Open: is the condition on cuts needed?* On two boards that two notes do cut, backbites still link all rows (by search,
-no script is kept): 12 notes, 3 584 rows, and 18 notes, 64 512 rows. There `H` is two or three triangles with two sides
-doubled, joined in a ring by single edges. The proof stops at step 3, where no tile `x` need exist.
+`scripts/backbite_boards.py`): 12 notes, 3 584 rows, and 18 notes, 64 512 rows. There `H` is two or three triangles with two sides
+doubled, joined in a ring by single edges. The proof stops at step 3, where no tile `x` need exist: two tiles can be joined by a
+whole stretch of notes instead of one shared note, and the three backbites of a pair turn would need an edge at the
+wrong end of that stretch.
+
+*This is the whole open case for boards.* Four edges meet at each vertex of `H`, so every cut of `H` has an even number of
+edges. So "no two notes cut the board" is the same as "at least four edges are needed to cut `H`", and for a connected
+board the theorem leaves out only those that exactly two notes cut.
+
+*More boards to try:* grids closed up with a flip (a Klein bottle) with even sides. They are boards too, and with these
+tiles they are not graphs of two steps in a group.
 
 **Sources.** That pair turns join all tours when the edges have directions is in R. Arratia, B. Bollobás, G. B.
 Sorkin, "The interlace polynomial of a graph", J. Combin. Theory Ser. B 92 (2004), 199-233,
