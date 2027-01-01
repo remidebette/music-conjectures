@@ -1463,6 +1463,35 @@ of order up to 256), `scripts/sidon_invariant_orbit_search.cpp` (the sets kept b
 `scripts/sidon_three_orbits_twist.py` (the twists `γ` of the second family) and
 `scripts/sidon_three_orbits_zero.py` (the pairs `(α, b)` of the family with 0).
 
+## Where this stands
+
+For `(ℤ / 8) ^ k`, the case that resists, with `q = 2 ^ k` and `n = 8 ^ k`.
+
+- **Proved in Lean.** The count class by class and its consequence, at most `3 q - 2` elements
+  for a set with a full class modulo `2 G` (`MusicConjectures/Chords/SidonClassCount.lean`); at
+  most 22 elements in `(ℤ / 8) ^ 3` (`MusicConjectures/Chords/SidonClassProfile.lean`).
+- **Computed.** The largest Sidon set of `(ℤ / 8) ^ 3` has 21 elements (two programs written
+  apart) and is the only one up to affine maps (one program). The largest Sidon sets of the
+  abelian 2-groups of order 64 and 128, and of 14 of the 22 of order 256 (two programs for 37
+  of these groups). In `(ℤ / 8) ^ 4`, no set of more than 46 elements among those kept by a map
+  of order 5, 7 or 15.
+- **Open, from the cheapest.**
+  1. The eight groups of order 256 that are not settled, and a second program for `32·2³`,
+     `16·4·2·2`, `16·2⁴` and for the uniqueness of the set of 21.
+  2. In `(ℤ / 8) ^ 4`, the sets kept by a map of order 3: with a fixed plane the search is about
+     `2 · 10 ^ 10` nodes, once the program holds its list of cases in less memory; without
+     fixed point it is about `10 ^ 15` nodes and needs another method.
+  3. A proof that 22 elements are impossible in `(ℤ / 8) ^ 3`: the search is `10 ^ 11` nodes and
+     gives no argument.
+  4. Whether `(ℤ / 8) ^ 4` has a Sidon set of 47 to 64 elements. No exact method used here
+     reaches these sizes. By the count class by class a set of 64 elements has
+     `∑ m_x ^ 2 ≤ 334`, against 256 for 4 elements in every class, so it is spread over the
+     classes, unlike every set of 46 built so far.
+  5. The question itself, `c √n` elements for every `k`. The largest sets known follow
+     `(n log n) ^ (1/3)`; the small cases give no sign of an upper bound below `c √n`; and
+     neither direction has an idea left here that was not tried (the sections above and
+     `green31-exotic-directions.md` say which, and why each stopped).
+
 ## Sources
 
 - L. Babai, V. T. Sós, *Sidon sets in groups and induced subgraphs of Cayley graphs*, European J.
