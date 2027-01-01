@@ -31,6 +31,11 @@ they are the same for all `j`, and their diagonal blocks add up to the identity.
   `OrthogonalClasses` together, say that for every spectral pair with `p` dividing the size, every `A_i` and every `L_j`
   are a spectral pair.
 
+* `card_residueClass_eq_add_sum`, `exists_card_residueClass_eq_add_sum`: `|A_i|` is `m` plus the row `i` of `r`, and `|L_j|`
+  is `m` plus the column `j`, for one choice of `m` and `r`.
+* `card_residueClass_eq_of_row_eq_zero`: a row of `r` that is `0`, for a class that is not empty, makes all the classes of
+  `L` equal in size. `eq_add_mul_of_card_residueClass_eq`: equal classes on both sides make `r` constant.
+
 It is known in two cases: `M` a power of a prime, and some pairs that come from a shorter pulse cycle
 (`SpectralRepeating.lean`, `SpectralDropPrime.lean`).
 
@@ -622,5 +627,57 @@ theorem classesShareSpectrum_iff_forall (hp : p.Prime) (hpM : p.Coprime M) :
     exact h3.1 h2
 
 end Pair
+
+/-! ### The sizes from the numbers `m` and `r i j` -/
+
+section Sizes
+
+variable {p M c m : ℕ} [NeZero (p * M)] {A L : Finset (ZMod (p * M))} {r : ZMod p → ZMod p → ℕ}
+
+/-- **The size of a class** is `m` plus a row of `r`: `|A_i| = m + ∑ j, r i j`. -/
+theorem card_residueClass_eq_add_sum (hp : p.Prime) (hpM : p.Coprime M) (hc : c ≠ 0) (hL : L.card = p * c)
+    [NeZero p] (h : ∀ i j, (residueClass p M i A).card * (residueClass p M j L).card = c * m + p * c * r i j)
+    (i : ZMod p) : (residueClass p M i A).card = m + ∑ j, r i j := by
+  have h1 := Finset.sum_congr (rfl : (Finset.univ : Finset (ZMod p)) = _) fun j _ => h i j
+  rw [← Finset.mul_sum, sum_card_residueClass hpM, hL, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+    ZMod.card, smul_eq_mul] at h1
+  refine Nat.eq_of_mul_eq_mul_left (Nat.mul_pos hp.pos (Nat.pos_of_ne_zero hc)) ?_
+  rw [mul_add, Finset.mul_sum]
+  linear_combination h1
+
+/-- If the row `i` of `r` is `0` and `A_i` is not empty, every class of `L` has `c` elements. -/
+theorem card_residueClass_eq_of_row_eq_zero (hp : p.Prime) (hpM : p.Coprime M) (hc : c ≠ 0) (hL : L.card = p * c)
+    (h : ∀ i j, (residueClass p M i A).card * (residueClass p M j L).card = c * m + p * c * r i j) {i : ZMod p}
+    (hi : (residueClass p M i A).Nonempty) (hr : ∀ j, r i j = 0) (j : ZMod p) : (residueClass p M j L).card = c := by
+  have : NeZero p := ⟨hp.ne_zero⟩
+  have h1 := card_residueClass_eq_add_sum hp hpM hc hL h i
+  rw [Finset.sum_eq_zero fun j _ => hr j, add_zero] at h1
+  refine Nat.eq_of_mul_eq_mul_left (Finset.card_pos.2 hi) ?_
+  rw [h, hr, ← h1]
+  ring
+
+omit [NeZero (p * M)] in
+/-- **Equal classes on both sides** make `r` constant: `c = m + p r i j` for all `i` and `j`. -/
+theorem eq_add_mul_of_card_residueClass_eq (hc : c ≠ 0)
+    (h : ∀ i j, (residueClass p M i A).card * (residueClass p M j L).card = c * m + p * c * r i j) {i j : ZMod p}
+    (hA : (residueClass p M i A).card = c) (hL : (residueClass p M j L).card = c) : c = m + p * r i j := by
+  have h1 := h i j
+  rw [hA, hL] at h1
+  refine Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hc) ?_
+  linear_combination h1
+
+/-- **One choice of `m` and `r` for both orders of the sides**: `|A_i|` is `m` plus a row of `r`, `|L_j|` is `m` plus a
+column. -/
+theorem exists_card_residueClass_eq_add_sum [NeZero M] [NeZero p] (hp : p.Prime) (hp2 : p ≠ 2) (hpM : p.Coprime M)
+    (h : IsSpectralPair A L) (hA : A.card = p * c) (hc : c ≠ 0) :
+    ∃ m : ℕ, ∃ r : ZMod p → ZMod p → ℕ,
+      (∀ i j, (residueClass p M i A).card * (residueClass p M j L).card = c * m + p * c * r i j) ∧
+      (∀ i, (residueClass p M i A).card = m + ∑ j, r i j) ∧ (∀ j, (residueClass p M j L).card = m + ∑ i, r i j) ∧
+      ((∀ i j, r i j = 0) ↔ ∀ i j, IsSpectralPair (residueClass p M i A) (residueClass p M j L)) := by
+  obtain ⟨m, r, h1, h2, -⟩ := exists_card_residueClass_mul hp hp2 hpM h hA hc
+  exact ⟨m, r, h1, card_residueClass_eq_add_sum hp hpM hc (h.card_eq ▸ hA) h1,
+    card_residueClass_eq_add_sum (r := fun j i => r i j) hp hpM hc hA fun j i => by rw [mul_comm, h1], h2⟩
+
+end Sizes
 
 end TilingCanons
