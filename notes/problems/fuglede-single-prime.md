@@ -175,10 +175,26 @@ true pairs from 60 to 1440 pulses, 10,860 sides for `s = p` and 35,061 cases for
 **With the rule for `s = 5`:**
 
 * The 27 patterns with no equal side are all closed, in the two orders (53 runs).
-* Of the 198 runs for the 99 patterns with one equal side, 192 are closed. The six left are the patterns (24, 24, 4, 4, 4), (28, 8, 8, 8, 8)
-  and (36, 6, 6, 6, 6) with (12, 12, 12, 12, 12). For the first, in the two orders, and for the second with `A` unequal, a choice of orders is not
-  refuted; the others are not finished. The rule for all `s` is being tried on them.
-* The pattern with the two sides equal is not done. The rule for `s = 5` says little there.
+* Of the 198 runs for the 99 patterns with one equal side, 192 are closed. The rule for all `s` closes two more, (36, 6, 6, 6, 6) with
+  (12, 12, 12, 12, 12) in the two orders. Four are left: (24, 24, 4, 4, 4) and (28, 8, 8, 8, 8) with (12, 12, 12, 12, 12), each in the two
+  orders. For each, a choice of orders is found that the conditions do not refute, with the rule for all `s` included.
+* The pattern with the two sides equal is not refuted either.
+
+So three patterns of the 127 need a condition that is not in the list. The other 124 are closed, in floating point.
+
+**What an exact proof would cost.** Each closed run was turned into a list of contradictions and of steps that combine them, by
+`scripts/fuglede_pair_proof.js`, as for 1008. This was done for 182 of the 247 closed runs; about 16 of the longer runs are among the 65 not
+measured. The 182 runs use 2,864 different contradictions, 4,557 steps and 73,631 uses of an earlier step. The longest has 762
+contradictions and 8,165 uses; 144 of them need fewer than 5 steps. For comparison, 1008 has 4,835 contradictions, 6,870 steps and 111,878
+uses, 1.9 MB of Lean and 71 s of kernel time. An extrapolation for all the closed runs, not a measure: two to four times 1008, so 4 to 8 MB
+and 2 to 5 minutes, in separate files. Not tested: whether each of these contradictions has exact multipliers small enough for the Lean checker.
+Needed first in Lean: the rule above, and the inequalities that use the class sizes.
+
+### 1440 pulses, 120 onsets: a first sample
+
+The same program with the rule for all `s` closed the 40 patterns drawn at random, 20 with one equal side and 20 with none, in the two
+orders: 80 runs in 39 seconds on three processes, in floating point. It starts from the 9,406 contradictions found earlier without class
+sizes. The contradictions that do not use that `A` does not tile were tested on 100 random tiling pairs for each size, 60 and 120, with no exception.
 
 ## Checked by computer
 
