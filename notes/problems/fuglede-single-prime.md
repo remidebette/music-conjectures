@@ -200,7 +200,7 @@ on all the remainders). Five sizes of at least 12 with sum 60 are all 12. This r
 modulo 60, 90, 120 or 180 of one side. The orders that occur on the other side give linear equations between them, and two classes cannot
 both have points if all the orders between them are absent. A solver says whether such sizes exist. All the choices that were left are refuted in this
 way, the one with both sides equal included. With this test added to the search, (24, 24, 4, 4, 4) and (28, 8, 8, 8, 8) with
-(12, 12, 12, 12, 12) are closed in the two orders. The test never refuted a true pair (169 random pairs on 90 to 1440 pulses, each side at two to
+(12, 12, 12, 12, 12) are closed in the two orders. The test never refuted a true pair (159 random pairs on 90 to 1440 pulses, each side at three to
 five moduli), and what the search learned was checked on 120 random true pairs of 60 on 1440. What is left is the pattern with both sides equal:
 its one choice found before is refuted, but the search for others is not finished.
 
