@@ -982,13 +982,14 @@ Each time only edges of one tile change, no corner of it gets worse, and the cor
 count falls by 2 (in Lean, that it falls is enough: `Tiles.count_lt`). So the walk stops, and it can only stop at a
 settled closed row. ∎
 
-**Second half: any two settled closed rows are linked** (`TwoOddSteps.linked_of_isRow`, `Paths/BackbiteTileNotes.lean`):
-steps 2 to 4 of "All closed rows are linked, for two odd steps" below. In Lean a settled closed row is a choice of the
-rails or the rungs in each tile, and "alternate" and "free" are read from functions with values 0 and 1 that change
-along the two edges of one tile only (`Tiles.Sides`, `Paths/BackbiteTileSides.lean`; `Paths/BackbiteTileRows.lean`).
-Step 3 has a shorter count there: a set of tiles cut off from the others would have two notes at most in common with
-them (`Tiles.IsRow.exists_gap`, `Paths/BackbiteTileGaps.lean`), and the steps `a + b` and `a − b` from tile to tile
-give three.
+**Second half: any two settled closed rows are linked.** In Lean this is a case of a more general theorem, for steps
+that both change a colour (`Tiles.linked_of_noGap`; "Steps that both change a colour" below), which does not use that
+some tile is free. For two odd steps alone, steps 2 to 4 of "All closed rows are linked, for two odd steps" below are a
+proof by turns of one tile at a time. In Lean a settled closed row is a choice of the rails or the rungs in each tile,
+and "alternate" and "free" are read from functions with values 0 and 1 that change along the two edges of one tile only
+(`Tiles.Sides`, `Paths/BackbiteTileSides.lean`; `Paths/BackbiteTileRows.lean`). Step 3 is not used as it stands, only
+the count of notes in it: a set of tiles, not empty and not all, has at least three notes in common with the others
+(`OddSteps.noGap`, `Paths/BackbiteTileGroup.lean`).
 
 ### Every row closes, for two odd steps (paper proof, not in Lean)
 
@@ -1086,10 +1087,11 @@ three branches in (4) and the end of (5) cannot be met on examples: they rest on
 **Where it uses the two colours.** With one odd and one even step, or `n` odd, a note is a cell and a point at once.
 Whether every row closes is then OPEN.
 
-### All closed rows are linked, for two odd steps (steps 2 to 4 in Lean)
+### All closed rows are linked, for two odd steps (by turns of one tile at a time)
 
-*Steps 2 to 4 are in Lean. In place of step 1 the Lean proof has the walk of "All rows are linked, for two odd steps",
-which starts from any row.*
+*In place of step 1 the Lean proof has the walk of "All rows are linked, for two odd steps", which starts from any row.
+In step 4 it turns `e` and `f` in a shorter way, which needs neither a free tile (step 2) nor the chain of step 3:
+"Steps that both change a colour" below.*
 
 **Theorem.** Let `n` be even, `a` and `b` odd with no common divisor of `a`, `b` and `n`, and let every note have four
 different neighbours. Then any two closed rows are linked.
@@ -1275,8 +1277,7 @@ Then backbites link all rows. If the steps do not reach every note there is no r
 step only, and for `2(a + b) ≠ 0` and `2(a − b) ≠ 0`, so that two tiles share one note at most. One colour that both
 steps change is enough (the sum of the two bits is one), and two tiles may share two notes. It also used *one-way
 streets*: on such a grid each edge can be given a direction, so that every settled closed row, read one way, follows
-them all, and then no tile can be turned alone. In Lean nothing is assumed on which tiles can be turned alone; both
-cases are treated.
+them all, and then no tile can be turned alone. In Lean nothing is assumed on which tiles can be turned alone.
 
 **Proof.** The tile of a note `x` of colour 0 is the cycle `x`, `x + a`, `x + a + b`, `x + b`; *settled*, *turning* a
 tile, *free* and *alternate* mean the same as for two odd steps, above. Every row is linked to a settled closed row
@@ -1284,21 +1285,19 @@ tile, *free* and *alternate* mean the same as for two odd steps, above. Every ro
 differ (`Tiles.linked_of_noGap`, `Paths/BackbiteTilePairRows.lean`).
 
 1. *A tile in which they differ is free:* turn it.
-2. *None of those is free.* Then two of them, `e` and `f`, alternate, and both are to be turned. If some other tile of
-   the board is free, go out to it along a chain of tiles that alternate and come back, as in step 4 above
-   (`Sides.round`).
-3. *No tile at all is free.* Turn `e` and `f` together, a **pair turn**. Each settled closed row comes with a function
-   `S t` for each tile `t`, with values 0 and 1, which tells on which side of `t` a note lies. A pair turn gives `e`
-   the function of `f` and `f` that of `e`, and adds to the others a correction by these two (`pairS`, `Sides.pair`,
-   `Paths/BackbiteTilePair.lean`). After it there is still no free tile.
-4. *A pair turn is made of pair turns of tiles that share a note* (`Sides.pairTurns`). The functions of `e` and `f` cut
-   the notes into four regions. If `e` and `f` share no note, some tile `x` has an edge inside a given region and
-   alternates with `e` or with `f`. If with `e`, turn `e` and `x`, then `x` and `f`; if with `f`, the same with `e` and
-   `f` exchanged. Both pairs have a smaller region, so an induction on its number of notes ends.
-5. *Two tiles that share a note:* open the row at this note. After one backbite at most two edges of the row are not in
+2. *None of those is free.* Then two of them, `e` and `f`, alternate. Turn both, a **pair turn**. Each settled closed
+   row comes with a function `S t` for each tile `t`, with values 0 and 1, which tells on which side of `t` a note lies.
+   A pair turn gives `e` the function of `f` and `f` that of `e`, and adds to the others a correction by these two
+   (`pairS`, `Sides.pair`, `Paths/BackbiteTilePair.lean`). A tile that was not free is not free after it.
+3. *A pair turn is made of smaller turns* (`Sides.pairTurns`). The functions of `e` and `f` cut the notes into four
+   regions. If `e` and `f` share no note, some tile `x` has an edge inside a given region and alternates with `e` or
+   with `f`, say with `e`. If `x` is free, turn `x`, `e`, `f`, and `x` back: each is free when its turn comes
+   (`Sides.round`). If not, turn `e` and `x` together, then `x` and `f`. Both pairs have a smaller region, so an
+   induction on its number of notes ends.
+4. *Two tiles that share a note:* open the row at this note. After one backbite at most two edges of the row are not in
    the new closed row, and `loopsLinked_two` links them (`IsRow.linked_pair`).
 
-Steps 2 and 4 use that *no two notes cut the board* (`NoGap`, `OddSteps.noGap`): a set of tiles, not empty and not all,
+Step 3 uses that *no two notes cut the board* (`NoGap`, `OddSteps.noGap`): a set of tiles, not empty and not all,
 has at least three notes in common with the others. The steps `a + b` and `a − b` lead from tile to tile, by notes of
 colour 0 and of colour 1. Each leaves the set as often as it enters it. If both do, that makes four notes. If only one
 does, the other step carries a note where it leaves to a second one, and there is one where it enters. If neither does,

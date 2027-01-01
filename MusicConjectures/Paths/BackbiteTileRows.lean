@@ -16,10 +16,8 @@ opposite sides: it is **settled**.
   left. So a settled closed row has the functions `S` of `Sides` (`IsRow.exists_sides`).
 * `IsRow.linked_turn`: **a turn of a free tile is a link**: one backbite, between two openings of the
   closed rows.
-* `linked_of_isRow`: if on every settled closed row some tile is free, and the tiles hang together by
-  alternation, then any two settled closed rows are linked.
 
-This is step 4 of "All closed rows are linked, for two odd steps" in
+This is used in step 4 of "All closed rows are linked, for two odd steps" in
 `notes/problems/arxiv-2610.05068.md`, where the older work is cited.
 -/
 
@@ -403,84 +401,5 @@ theorem IsRow.linked_turn [DecidableEq T] (hB : IsBoard C) {S : T → V → ZMod
 theorem IsRow.linked (hB : IsBoard C) (hG : edges C ≤ G) {l m : List V} (hl : IsRow C l)
     (hm : IsRow C m) : Linked G l m :=
   (hl.isLoop hB).linked_of_isHamPath hG hl.1 hm.1
-
-/-- Turns at free tiles, one after the other, are links. -/
-theorem IsRow.linked_turns [DecidableEq T] {C' : T → Bool → Bool → V} (hB : IsBoard C)
-    (hG : ∀ M, edges (act M C) ≤ G) (h : Relation.ReflTransGen Turn C C') {l : List V}
-    (hl : IsRow C l) : (∃ M, C' = act M C) ∧ ∃ l', IsRow C' l' ∧ Linked G l l' := by
-  induction h with
-  | refl => exact ⟨⟨_, (act_none C).symm⟩, l, hl, .refl⟩
-  | tail _ hs ih =>
-    obtain ⟨⟨M, rfl⟩, l₁, h1, h2⟩ := ih
-    obtain ⟨S, t, hS, ht, rfl⟩ := hs
-    obtain ⟨l₂, h3, h4⟩ := h1.linked_turn (hB.act M) hS ht (hG M) (by rw [act_act]; exact hG _)
-    exact ⟨⟨_, act_act _ _ _⟩, l₂, h3, h2.trans h4⟩
-
-theorem exists_lev {A : T → T → ZMod 2} {e f r : T}
-    (h : Relation.ReflTransGen (fun x y => A x y = 1) e r) : ∃ k, Lev A e f k r := by
-  induction h with
-  | refl => exact ⟨0, Or.inl rfl⟩
-  | tail _ h ih => exact ⟨ih.choose + 1, _, ih.choose_spec, h⟩
-
-/-- **Any two settled closed rows are linked**, if on every settled closed row some tile is free and
-the tiles hang together by alternation. Turn a free tile in which the rows differ; if there is none,
-two such tiles alternate, and the round turns both. -/
-theorem linked_of_isRow [Fintype T] [Fintype V] [DecidableEq T] (hB : IsBoard C)
-    (hG : ∀ M, edges (act M C) ≤ G)
-    (free : ∀ M l S, IsRow (act M C) l → Sides (act M C) S → ∃ r, alt (act M C) S r r = 1)
-    (hang : ∀ M l S, IsRow (act M C) l → Sides (act M C) S → ∀ t u,
-      Relation.ReflTransGen (fun x y => alt (act M C) S x y = 1) t u)
-    {M N : T → Bool} {l m : List V} (hl : IsRow (act M C) l) (hm : IsRow (act N C) m) :
-    Linked G l m := by
-  induction hd : (Finset.univ.filter fun t => M t ≠ N t).card using Nat.strong_induction_on
-    generalizing M l with
-  | _ d ih =>
-  by_cases h0 : M = N
-  · subst h0; exact hl.linked (hB.act M) (hG M) hm
-  obtain ⟨S, hS⟩ := hl.exists_sides (hB.act M)
-  obtain ⟨S', hS'⟩ := hm.exists_sides (hB.act N)
-  have back : act (fun t => N t ^^ M t) (act M C) = act N C := by
-    rw [act_act]; congr 1; funext t; cases M t <;> cases N t <;> rfl
-  -- a set of tiles, turned by turns at free tiles, in which the rows differ
-  suffices key : ∃ K : T → Bool, Relation.ReflTransGen Turn (act M C) (act K (act M C)) ∧
-      (∀ t, K t = true → M t ≠ N t) ∧ ∃ t, K t = true by
-    obtain ⟨K, h1, h2, t, ht⟩ := key
-    obtain ⟨-, l', h3, h4⟩ := hl.linked_turns (hB.act M) (G := G)
-      (fun K => by rw [act_act]; exact hG _) h1
-    rw [act_act] at h3
-    refine h4.trans (ih _ ?_ h3 rfl)
-    rw [← hd]
-    refine Finset.card_lt_card (Finset.ssubset_iff_of_subset (fun u hu => ?_) |>.mpr ⟨t, ?_, ?_⟩)
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu ⊢
-      cases hK : K u
-      · simpa [hK] using hu
-      · exact h2 u hK
-    · simpa using h2 t ht
-    · have := h2 t ht
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, ht, not_not]
-      cases h5 : M t <;> cases h6 : N t <;> simp_all
-  have diff : ∀ {t}, (N t ^^ M t) = true ↔ M t ≠ N t := fun {t} => by
-    cases M t <;> cases N t <;> simp
-  by_cases hf : ∃ t, M t ≠ N t ∧ alt (act M C) S t t = 1
-  · obtain ⟨t, h1, h2⟩ := hf
-    refine ⟨single t, .single ⟨S, t, hS, h2, rfl⟩, fun u hu => ?_, t, by simp⟩
-    obtain rfl : u = t := by simpa using hu
-    exact h1
-  have hf0 : ∀ t, M t ≠ N t → alt (act M C) S t t = 0 := fun t h =>
-    (zero_or_one _).resolve_right fun h' => hf ⟨t, h, h'⟩
-  obtain ⟨e, he⟩ := Function.ne_iff.mp h0
-  obtain ⟨f, hf1, hef⟩ := hS.exists_alt (M := fun t => N t ^^ M t) (by rw [back]; exact hS'.one)
-    (diff.mpr he)
-  obtain ⟨r, hr⟩ := free M l S hl hS
-  obtain ⟨k, hk⟩ := exists_lev (f := f) (hang M l S hl hS e r)
-  refine ⟨_, hS.round k (hB.act M).paired (hf0 e he) (hf0 f (diff.mp hf1)) hef ⟨r, hk, hr⟩, ?_, ?_⟩
-  · intro t ht
-    by_cases h1 : t = e
-    · exact h1 ▸ he
-    · have h2 : t = f := by simpa [h1] using ht
-      exact h2 ▸ diff.mp hf1
-  · refine ⟨e, ?_⟩
-    have : e ≠ f := by rintro rfl; rw [hf0 e he] at hef; exact zero_ne_one hef
-    simp [this]
 
 end Backbite.Tiles

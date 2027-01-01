@@ -20,8 +20,8 @@ neighbours (`OddSteps`). The **tile** of a note `t` of colour `0` has the corner
   row. A set of tiles, not empty and not all, has at least three notes in common with the others:
   the steps `a + b` and `a - b` from tile to tile leave and enter it.
 
-`TwoOddSteps` (`BackbiteTileNotes`) is the case of an even number of notes and two odd steps, and
-the proofs here follow it.
+Two odd steps on an even number of notes are a case (`BackbiteTwoOdd`). This is part of step 3 of
+"All closed rows are linked, for two odd steps" in `notes/problems/arxiv-2610.05068.md`.
 -/
 
 @[expose] public section

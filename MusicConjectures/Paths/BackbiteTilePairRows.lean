@@ -1,7 +1,6 @@
 module
 
 public import MusicConjectures.Paths.BackbiteLadder
-public import MusicConjectures.Paths.BackbiteTileGaps
 public import MusicConjectures.Paths.BackbiteTilePair
 public import MusicConjectures.Paths.BackbiteTileWalk
 
@@ -13,15 +12,10 @@ settled. If no two notes cut the board (`NoGap`), **any two settled closed rows 
 backbites** (`linked_of_noGap`). To go from one to the other, take a tile in which they differ:
 
 * if it is free, turn it (`IsRow.linked_turn`);
-* if not, it alternates with another one in which they differ. If some tile of the board is free,
-  turn both by turns of free tiles (`Sides.round`); the chain of tiles that this needs exists
-  because no two notes cut the board (`IsRow.chain_of_noGap`);
-* if no tile is free, turn both together. This is a chain of such pair turns for tiles that share a
-  note (`Sides.pairTurns`), and each of these is a link (`IsRow.linked_pair`): after one backbite at
-  the common note, the row has at most two edges that are not in the new closed row, and
-  `loopsLinked_two` ends.
-
-`linked_of_isRow` is the case where some tile is free on every settled closed row.
+* if not, it alternates with another one in which they differ. Turn both together. This is a chain
+  of turns of free tiles and of such pair turns for tiles that share a note (`Sides.pairTurns`), and
+  each of these is a link (`IsRow.linked_pair`): after one backbite at the common note, the row has
+  at most two edges that are not in the new closed row, and `loopsLinked_two` ends.
 -/
 
 @[expose] public section
@@ -249,7 +243,7 @@ theorem IsRow.linked_pair [Fintype T] [Fintype V] [DecidableEq T] (hB : IsBoard 
     · exact (hn hvs.symm).elim
   · exact main W (Or.inr rfl) x y h hn
 
-/-- Pair turns of tiles that share a note, one after the other, are links. -/
+/-- Turns of free tiles and pair turns of tiles that share a note, one after the other, are links. -/
 theorem IsRow.linked_pairTurns [Fintype T] [Fintype V] [DecidableEq T] {C' : T → Bool → Bool → V}
     (hB : IsBoard C) (hG : ∀ M, edges (act M C) ≤ G) (h : Relation.ReflTransGen PairTurn C C')
     {l : List V} (hl : IsRow C l) :
@@ -258,21 +252,14 @@ theorem IsRow.linked_pairTurns [Fintype T] [Fintype V] [DecidableEq T] {C' : T �
   | refl => exact ⟨⟨_, (act_none C).symm⟩, l, hl, .refl⟩
   | tail _ hs ih =>
     obtain ⟨⟨M, rfl⟩, l₁, h1, h2⟩ := ih
-    obtain ⟨S, e, f, hS, h0, hef, ⟨m, k, m', k', hv⟩, rfl⟩ := hs
-    obtain ⟨l₂, h3, h4⟩ := h1.linked_pair (hB.act M) hS (h0 e) (h0 f) hef hv
-      (fun N => by rw [act_act]; exact hG _)
-    exact ⟨⟨_, act_act _ _ _⟩, l₂, h3, h2.trans h4⟩
+    have hG' : ∀ N, edges (act N (act M C)) ≤ G := fun N => by rw [act_act]; exact hG _
+    rcases hs with ⟨S, t, hS, ht, rfl⟩ | ⟨S, e, f, hS, he, hf, hef, ⟨m, k, m', k', hv⟩, rfl⟩
+    · obtain ⟨l₂, h3, h4⟩ := h1.linked_turn (hB.act M) hS ht (hG M) (hG' _)
+      exact ⟨⟨_, act_act _ _ _⟩, l₂, h3, h2.trans h4⟩
+    · obtain ⟨l₂, h3, h4⟩ := h1.linked_pair (hB.act M) hS he hf hef hv hG'
+      exact ⟨⟨_, act_act _ _ _⟩, l₂, h3, h2.trans h4⟩
 
 /-! ### Any two settled closed rows -/
-
-/-- If no two notes cut the board, any two tiles are joined by a chain of tiles that alternate. -/
-theorem IsRow.chain_of_noGap [Fintype T] [Fintype V] [DecidableEq T] (hB : IsBoard C)
-    (hgap : NoGap C) {l : List V} (hl : IsRow C l) {S : T → V → ZMod 2} (hS : Sides C S) (r s : T) :
-    Relation.ReflTransGen (fun x y => alt C S x y = 1) r s := by
-  by_contra hrs
-  obtain ⟨Q, h1, h2, g, g', h3⟩ := hl.exists_gap hB hS hrs
-  obtain ⟨t, t', m, k, m', k', e, hQ, hQ', hg, hg'⟩ := hgap Q h1 h2 g g'
-  exact (h3 t t' m k m' k' e hQ hQ').elim hg hg'
 
 /-- **Any two settled closed rows are linked**, on a board that no two notes cut. -/
 theorem linked_of_noGap [Fintype T] [Fintype V] [DecidableEq T] (hB : IsBoard C)
@@ -319,13 +306,8 @@ theorem linked_of_noGap [Fintype T] [Fintype V] [DecidableEq T] (hB : IsBoard C)
     (diff.mpr he)
   have hne : e ≠ f := by rintro rfl; rw [hf0 e he] at hef; exact zero_ne_one hef
   refine ⟨both e f, ?_, fun t ht => ?_, e, by simp [both, hne]⟩
-  · by_cases hr : ∃ r, alt (act M C) S r r = 1
-    · obtain ⟨r, hr⟩ := hr
-      obtain ⟨k, hk⟩ := exists_lev (f := f) (hl.chain_of_noGap hBM (hgap.act M) hS e r)
-      exact (hl.linked_turns hBM hGM (hS.round k hBM.paired (hf0 e he) (hf0 f (diff.mp hf1)) hef
-        ⟨r, hk, hr⟩)).2
-    · exact (hl.linked_pairTurns hBM hGM (hS.pairTurns hBM (hgap.act M)
-        (fun u => (zero_or_one _).resolve_right fun h => hr ⟨u, h⟩) hef)).2
+  · exact (hl.linked_pairTurns hBM hGM
+      (hS.pairTurns hBM (hgap.act M) (hf0 e he) (hf0 f (diff.mp hf1)) hef)).2
   · by_cases h1 : t = e
     · exact h1 ▸ he
     · have h2 : t = f := by simpa [both, h1] using ht
