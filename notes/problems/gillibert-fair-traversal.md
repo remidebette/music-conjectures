@@ -825,7 +825,8 @@ that rest on fast growth ("Lovász's question" below) have nothing to hold here,
 graph of ℤ/p with the jumps 1, t, 1/t is the Cayley graph of a commutative group and grows like
 a grid of dimension 3 at every scale.
 
-*Two families with no search: bricks (proved on paper, tested by script; not in Lean).* Let μ be
+*Two families with no search: bricks (proved on paper, tested by script; in Lean as an order by a
+formula, `Paths/RatioBricks.lean`).* Let μ be
 an odd integer, 3 ≤ μ < p/2. For a even, the **brick** at a is the 2μ residues a, …, a + 2μ − 1
 with the μ dominoes {x, x + μ}, a ≤ x < a + μ. For k = 0, …, μ − 1 put (w_2k, w_2k+1) =
 (a + k, a + k + μ) when k is even and (a + k + μ, a + k) when k is odd.
@@ -848,6 +849,14 @@ the hole, and a + 2μ − 1 = p, which is 0 again, where the order began. So
 
 > for μ odd dividing (p − 1)/2 or (p + 1)/2, 3 ≤ μ < p/2, ℤ/p has an alternating order with
 > the single jump μ, written by a formula: a turning order whenever t or 1/t is ±μ.
+
+In Lean the order is `RatioOrder.exists_order_of_bricks` (`Paths/RatioBricks.lean`), for μ odd and
+p = 2μm ± 1, in the form of the good ratios; for p ≡ −1 it reads the bricks backwards from p
+to 1, which is the same family. With the two levels of "Two levels whose steps are in a good
+ratio" it gives more than the pair {n, c}: every generating set of the group is fair when such
+a μ ≥ 3 is ± a power of r modulo p (`fair_order_pq_of_brick_power` in
+`Paths/FairOrderPQLine.lean`, where the two theorems on good ratios are now stated for any
+ratio whose order is given, `fair_order_pq_of_order` and `fair_order_pq_of_power_order`).
 
 `bricks` writes the 327 orders for the primes below 400 and tests them from the definition. In
 the walk on the places j above these are the moves +Ā and −(Ā − 1) taken in turn, which sweep

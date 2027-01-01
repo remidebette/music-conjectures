@@ -722,6 +722,7 @@ public import MusicConjectures.Paths.FairOrderPQArc
 public import MusicConjectures.Paths.FairOrderPQLine
 public import MusicConjectures.Paths.IntervalDetours
 public import MusicConjectures.Paths.RatioOrder
+public import MusicConjectures.Paths.RatioBricks
 public import MusicConjectures.Paths.BoardSwitching
 public import MusicConjectures.Paths.LoopSwitch
 public import MusicConjectures.Paths.BoardLoop
