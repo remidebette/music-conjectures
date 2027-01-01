@@ -1342,10 +1342,12 @@ note, each done by three backbites, join all the settled closed rows (64 to 24 6
 The same holds for a grid closed up both ways with an odd side, with the steps `(1, 0)` and `(0, 1)`. Grids that are
 not closed up are another question, and nothing here touches it.
 
-### A run of a closed row grows (paper proof, not in Lean)
+### A run of a closed row grows (proved in Lean, `Paths/BackbiteRunGrows.lean`)
 
 **Lemma.** Let a closed row contain a piece `S` of `k` rails of one line, `k ≤ N − 2`. Then it is linked, by opening
 it once and by one backbite, to a row that contains `S` and one more rail at an end of `S` chosen in advance.
+Proved in Lean in general for any graph (`Backbite.exists_linked_extend_run`) and specialized to `Rails` at either
+end (`Backbite.Rails.exists_linked_extend_run`, `Backbite.Rails.exists_linked_extend_run_right`).
 
 Proof. Let `u` be this end of `S`, and `t` the next note of the line beyond `u`; it is not on `S`, as `S` has
 `k + 1 ≤ N − 1` notes. If the rail `u t` is in the closed row, open it at an edge that is neither this rail nor in
