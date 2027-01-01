@@ -227,6 +227,7 @@ public import MusicConjectures.Paths.BackbiteLayersThree
 public import MusicConjectures.Paths.BackbiteThirdOfOctave
 public import MusicConjectures.Paths.BackbiteNest
 public import MusicConjectures.Paths.BackbiteFewestRungs
+public import MusicConjectures.Paths.BackbiteRunGrows
 public import MusicConjectures.Paths.BackbiteTight
 public import MusicConjectures.Paths.BackbiteLowWinding
 public import MusicConjectures.Paths.BackbiteStuck
