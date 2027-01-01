@@ -202,7 +202,17 @@ both have points if all the orders between them are absent. A solver says whethe
 way, the one with both sides equal included. With this test added to the search, (24, 24, 4, 4, 4) and (28, 8, 8, 8, 8) with
 (12, 12, 12, 12, 12) are closed in the two orders. The test never refuted a true pair (159 random pairs on 90 to 1440 pulses, each side at three to
 five moduli), and what the search learned was checked on 120 random true pairs of 60 on 1440. What is left is the pattern with both sides equal:
-its one choice found before is refuted, but the search for others is not finished.
+its one choice found before is refuted, but the search for others was stopped after 120 rounds, with no new choice that resists.
+
+The choices of orders that the conditions without finer classes did not refute:
+
+| `A` | `B` | orders on `A` | orders on `B` |
+|---|---|---|---|
+| (24, 24, 4, 4, 4) | (12, 12, 12, 12, 12) | 4, 6, 8, 9, 12, 18, 36, 48, 80, 160, 288, 360, 480, 720, 1440 | 2, 3, 4, 6, 12, 80, 160, 240, 360, 480, 720 |
+| (28, 8, 8, 8, 8) | (12, 12, 12, 12, 12) | 4, 6, 8, 9, 12, 18, 36, 45, 72, 80, 90, 96, 160, 180, 240, 288, 480, 720, 1440 | 2, 3, 4, 6, 12, 80, 160, 240, 360, 480, 720 |
+| (12, 12, 12, 12, 12) | (24, 24, 4, 4, 4) | 4, 6, 8, 9, 12, 18, 36, 48, 72, 80, 160, 240, 360, 480, 720, 1440 | 2, 3, 4, 6, 12, 80, 144, 160, 240, 360, 480, 720 |
+| (12, 12, 12, 12, 12) | (28, 8, 8, 8, 8) | 4, 6, 8, 9, 12, 18, 36, 48, 80, 160, 360, 480, 720, 1440 | 2, 3, 4, 6, 12, 72, 80, 160, 240, 360, 480, 720 |
+| (12, 12, 12, 12, 12) | (12, 12, 12, 12, 12) | 2, 3, 5, 10, 12, 15, 32, 60, 72, 96, 160, 360, 480 | 5, 6, 8, 9, 10, 16, 18, 20, 40, 48, 60, 80, 120, 180, 240, 288, 360, 1440 |
 
 **What an exact proof would cost.** Each run closed without the finer classes was turned into a list of contradictions and of steps that combine them, by
 `scripts/fuglede_pair_proof.js`, as for 1008. This was done for 182 of the 247 closed runs; about 16 of the longer runs are among the 65 not
@@ -218,6 +228,16 @@ The same program with the rule for all `s`, without the finer classes, closes th
 (2,699 runs), in floating point. It starts from the 9,406 contradictions found earlier without class sizes. The pattern with the two sides equal is
 not done. The contradictions that do not use that `A` does not tile were tested on 100 random tiling pairs for each size, 60 and 120, with no
 exception.
+
+### To resume
+
+The programs, the saved progress and a Lean draft of the stronger rule (`card_class_modEq_pow`, never compiled) are not in this branch. They are on
+the maintainer's PC, in `out/` of the worktree `out/wt-720` and on the local branch `local/fuglede-1440-search`.
+
+* 60 onsets, both sides equal: `uv run --no-project --with highspy --with numpy --with ortools python -u out/pool60z.py 3600 4`
+  (seconds, workers). It goes on from `out/pool60z.pkl` and `out/pool60z_state.json`.
+* 120 onsets, both sides equal, not started: the same with `out/pool120z.py`, from `out/pool120.pkl`.
+* Lean: `out/SpectralClassLevels.draft.lean`, to compile first; then the consequence for 60 on 1440.
 
 ## Checked by computer
 
