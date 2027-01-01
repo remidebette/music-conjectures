@@ -20,7 +20,8 @@ multiple of three those of any step with a third of the octave (proved), and
 on at most 33 notes those of any two steps (proved). On any even number of notes they link all rows of two odd steps
 (four different neighbours at each note; proved, `BackbiteTwoOdd.lean`), and more generally on a finite commutative
 group when both steps change a colour, as on a grid closed up both ways with even sides (proved,
-`BackbiteOddSteps.lean`).
+`BackbiteOddSteps.lean`), and on any graph made of tiles of four notes that no two notes cut
+(`BackbiteBoards.lean`).
 
 ## The question
 
@@ -1302,6 +1303,20 @@ has at least three notes in common with the others. The steps `a + b` and `a −
 colour 0 and of colour 1. Each leaves the set as often as it enters it. If both do, that makes four notes. If only one
 does, the other step carries a note where it leaves to a second one, and there is one where it enters. If neither does,
 the set has no note in common with the others, and no closed row could pass from one to the other. ∎
+
+**Any board.** The proof uses the group and the colour only to find the tiles, so the theorem holds for every graph made
+of tiles (`Tiles.backbiteLinked_of_noGap`, `Paths/BackbiteBoards.lean`): *let the edges of a finite graph be those of a
+family of cycles of four notes, the tiles, such that every note is in exactly two tiles and two notes next to each other
+on a tile are together in no other tile; if no two notes cut the board, backbites link all rows.* Such a board comes
+from a graph `H` with four edges at each vertex, put in a cyclic order there: the notes are the edges of `H`, and two of
+them are neighbours when they follow each other round a vertex. For a graph drawn in the plane this is its *medial
+graph*. That no two notes cut the board says that `H` stays connected when two edges are taken out. Example, in Lean: the
+cuboctahedron, with its six squares as tiles, from the octahedron (`backbiteLinked_cuboctahedron`). The statement was
+not found in the sources we checked.
+
+*Open: is the condition on cuts needed?* On two boards that two notes do cut, backbites still link all rows (by search,
+no script is kept): 12 notes, 3 584 rows, and 18 notes, 64 512 rows. There `H` is two or three triangles with two sides
+doubled, joined in a ring by single edges. The proof stops at step 3, where no tile `x` need exist.
 
 **Sources.** That pair turns join all tours when the edges have directions is in R. Arratia, B. Bollobás, G. B.
 Sorkin, "The interlace polynomial of a graph", J. Combin. Theory Ser. B 92 (2004), 199-233,
