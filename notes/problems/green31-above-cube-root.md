@@ -1468,7 +1468,9 @@ of order up to 256), `scripts/sidon_invariant_orbit_search.cpp` (the sets kept b
 For `(ℤ / 8) ^ k`, the case that resists, with `q = 2 ^ k` and `n = 8 ^ k`.
 
 - **Proved in Lean.** The count class by class and its consequence, at most `3 q - 2` elements
-  for a set with a full class modulo `2 G` (`MusicConjectures/Chords/SidonClassCount.lean`); at
+  for a set with a full class modulo `2 G`; the count of the pairs between classes,
+  `∑_x m_x m_(x+c) ≤ 4 ^ k` for `c ≠ 0`, and the counting bound `N (N - 1) ≤ |G| - 1 + t` for
+  every finite commutative group (`MusicConjectures/Chords/SidonClassCount.lean`); at
   most 22 elements in `(ℤ / 8) ^ 3` (`MusicConjectures/Chords/SidonClassProfile.lean`).
 - **Computed.** The largest Sidon set of `(ℤ / 8) ^ 3` has 21 elements (two programs written
   apart) and is the only one up to affine maps (one program). The largest Sidon sets of the
