@@ -1033,6 +1033,7 @@ public import MusicConjectures.Harmony.LoopHome
 public import MusicConjectures.Harmony.ClockByOrder
 public import MusicConjectures.Harmony.LerdahlMore
 public import MusicConjectures.Grammar.Ambiguity
+public import MusicConjectures.Grammar.OneReading
 public import MusicConjectures.Harmony.JazzClock
 public import MusicConjectures.Harmony.GollinClock
 public import MusicConjectures.Harmony.JazzRules
