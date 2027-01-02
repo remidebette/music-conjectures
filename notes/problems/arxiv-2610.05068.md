@@ -1517,8 +1517,10 @@ row is given here, so this one cannot be replayed). **Two extra edges fail for a
 with one end kept fixed, allowing `m + 2` edges of `E` is no longer enough, even when `N` is even (`n ≡ 0 mod 4`) and
 the exact parity invariant `χ(end) + |r ∩ E| ≡ const (mod 2)` holds on every reachable row (disproved by the 498-note
 row verified by `scripts/backbite_shift_elim_extra2.py` and the 496-note row verified by
-`scripts/backbite_shift_elim_extra2_even.py`, detailed below). Fixed `b = 5` (steps 2 and 5), two-ended traps at `m + 2`,
-and whether there is a uniform bound `m + k` (`k ≥ 3`) all remain **OPEN**.
+`scripts/backbite_shift_elim_extra2_even.py`, detailed below). **A symmetric even-`N` two-ended trap at `m + 2`
+(`n = 1116`, `N = 558`, `b = 31`, `m = 116`) also fails**, verified by `scripts/backbite_shift_elim_extra2_twoend.py`:
+moving both ends simultaneously with at most `m + 2` edges of `E` never finds a better row or closes the row
+(detailed below). Fixed `b = 5` (steps 2 and 5) and whether there is a uniform bound `m + k` (`k ≥ 3`) remain **OPEN**.
 
 **Parity invariant, a `(2, 3)` single-end trap, and `m + 2` on the 240-note row.**
 Write each note on the two shifted lines as `(r, c)` with `r ∈ {0, 1}` and `c ∈ ℤ/N`, setting `(0, c) = 2c` and
@@ -1572,8 +1574,29 @@ join `(0, c)` to `(1, c)`, and shifted rungs `E` join `(1, c)` to `(0, c + s)`.
     moves (`501` rows, `m = 76`, `0` parity violations) without.
 
   This row is also a **single-end trap** (moving the right end `248` lowers `m` to `76` in one move), and settles that
-  even-`N` parity (`n ≡ 0 mod 4`) and the parity invariant do not prevent a single-end trap at `m + 2`. A two-ended
-  trap at `m + 2`, fixed `b = 5` (steps 2 and 5, since this construction widens the bands to `b = 31`), and any uniform
+  even-`N` parity (`n ≡ 0 mod 4`) and the parity invariant do not prevent a single-end trap at `m + 2`.
+- *Even-`N` **two-ended** trap at `m + 2` (`n = 1116`, `N = 558`, `b = 31`, `m = 116`, `223` plain rungs;
+  `scripts/backbite_shift_elim_extra2_twoend.py`).* Here `N = 558` is even (`n ≡ 0 mod 4`), `b = 31` is odd, and
+  `gcd(2, 31, 1116) = 1`, so the exact parity invariant `χ(end) + |r ∩ E| ≡ const (mod 2)` holds on every same-end
+  backbite sequence. The row is exactly palindromic under the `E`/`P`-preserving involution `v ↦ (927 − v) mod 1116`
+  (`ROW[1115 − i] = (927 − ROW[i]) mod 1116`), with ends `233` and `694`. Both ends are simultaneously trapped at
+  `m + 2 = 118` edges of `E` (`0` closed rows, `0` parity violations, both with and without plain-rung tie-breaking):
+  - `m + 0`: **STUCK** on each end (`16` rows per end, `6` distinct ends, max depth `8`, `0` closed rows, `0` parity
+    violations). Direct simultaneous two-ended BFS visits all `16 × 16 = 256` states with `0` wins and `0` closed rows.
+  - `m + 1`: **STUCK** on each end (`616` rows per end: `128` at `m = 116`, `488` at `m = 117`; `21` distinct ends,
+    max depth `22`, `0` closed rows, `0` parity violations).
+  - `m + 2`: **STUCK** on each end (`68 736` rows per end: `2 048` at `m = 116`, `7 808` at `m = 117`, `58 880` at
+    `m = 118`; `61` distinct ends, max depth `77`, `0` closed rows, `0` parity violations).
+  - *Exact two-ended separation proof at `m + 2`:* the touched vertex sets `T_L` and `T_R` of the left-end and
+    right-end `m + 2` searches each contain `126` vertices and are disjoint (`T_L ∩ T_R = ∅`), and the reachable end
+    sets `E_L` and `E_R` (`61` vertices each) have zero edges between them. Hence left-end and right-end moves commute
+    throughout any interleaved two-ended backbite sequence maintaining `|r ∩ E| ≤ m + 2`, forcing `ΔE_L ≥ 0` and
+    `ΔE_R ≥ 0` (so `0 ≤ ΔE_L, ΔE_R ≤ 2`) at every step, no closed row, and `ΔP = ΔP_L + ΔP_R ≥ 0` whenever `ΔE = 0`.
+  - `m + 3`: either end escapes in `12` moves (left end: `ΔE = −1` in `1 857` rows with or without plain-rung
+    tie-breaking; right end: `ΔP = −3` with `ΔE = 0` in `1 925` rows with plain-rung tie-breaking, or `ΔE = −1` in
+    `2 448` rows without; `0` parity violations throughout).
+
+  Fixed `b = 5` (steps 2 and 5, since this construction widens the bands to `b = 31`) and any uniform
   bound `m + k` for `k ≥ 3` remain **OPEN**. In particular, stacking isolated same-parity band caps on bands `±3` does not by itself
   give a trap at `m + 3`: although an isolated band cap is leak-free on widths `6, 8, 10`, back-jumps from band `+2`
   to band `+1` (specifically `(2, 0, -6) → (1, 1, -6)` on the wider gadget) flip the active end's parity on band `+1`
