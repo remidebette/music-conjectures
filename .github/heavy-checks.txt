@@ -95,3 +95,4 @@ MusicConjectures.Paths.ThreeLayersPair5x5
 MusicConjectures.Paths.ThreeLayersPair3x3x3
 MusicConjectures.Paths.OddLayersPair2x12
 MusicConjectures.Paths.OddLayersPair2x14
+MusicConjectures.Paths.ChordLoops

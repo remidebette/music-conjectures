@@ -733,6 +733,8 @@ public import MusicConjectures.Paths.FairWeb
 public import MusicConjectures.Paths.FairPolygons
 public import MusicConjectures.Paths.FairPolygonsExistence
 public import MusicConjectures.Paths.ChangeDrills
+public import MusicConjectures.Paths.ChordLoops
+public import MusicConjectures.Paths.TriadLoops
 public import MusicConjectures.VoiceLeading.VoiceTours
 public import MusicConjectures.VoiceLeading.Data.VoiceToursData
 public import MusicConjectures.VoiceLeading.VoiceToursTwelve
