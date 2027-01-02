@@ -1513,8 +1513,10 @@ rings of 28 notes, on 40 to 760 rows. In the 240-note row the two ends form sepa
 616 rows (128 with `m = 28`, 488 with `m = 29`) touching 119 of the 240 notes, and the other reaches 596 rows (64 with
 `m = 28`, 532 with `m = 29`) touching 107 notes. One-end traps are also reported on 3 lines
 of 12 notes with shift 5, without extra edges: a single end trapped in 53 rows touching 29 of the 36 notes (no starting
-row is given here, so this one cannot be replayed). **OPEN:** is there a number `b` such that `m + b` is always enough?
-For `b = 2` we found no exception, not even with one end kept fixed.
+row is given here, so this one cannot be replayed). **Two extra edges fail for a single end (`n = 498`, `b = 31`):**
+with one end kept fixed, allowing `m + 2` edges of `E` is no longer enough (disproved by the 498-note row verified by
+`scripts/backbite_shift_elim_extra2.py`, detailed below). Fixed `b = 5` (steps 2 and 5), two-ended traps at `m + 2`,
+and whether there is a uniform bound `m + k` (`k ≥ 3`) all remain **OPEN**.
 
 **Parity invariant, a `(2, 3)` single-end trap, and `m + 2` on the 240-note row.**
 Write each note on the two shifted lines as `(r, c)` with `r ∈ {0, 1}` and `c ∈ ℤ/N`, setting `(0, c) = 2c` and
@@ -1537,7 +1539,26 @@ join `(0, c)` to `(1, c)`, and shifted rungs `E` join `(1, c)` to `(0, c + s)`.
 - *`m + 2` on the 240-note row (`b = 53`).* From the left end alone, the `m` trap has 16 states (6 distinct ends) and
   the `m + 1` trap has 616 states (21 distinct ends), both with or without plain-rung tie-breaking. Allowing `m + 2`
   edges of `E`, the left end alone reaches a better row in 9 moves (371 states, 53 distinct ends) with plain-rung
-  tie-breaking, or 11 moves (782 states, 65 distinct ends) without. Whether `m + 2` always suffices remains **OPEN**.
+  tie-breaking, or 11 moves (782 states, 65 distinct ends) without.
+- *Single-end trap at `m + 2` (`n = 498`, `b = 31`, `m = 94`, `99` plain rungs; `scripts/backbite_shift_elim_extra2.py`).*
+  With the right end (`248`) kept fixed, moving the left end (`233`) reaches no better row even when `m + 2 = 96` edges
+  of `E` are allowed (neither lowering `m`, nor keeping `m` with fewer plain rungs, nor closing with at most `m` edges
+  of `E`):
+  - `m + 0`: **STUCK**, `20` rows reached (both with and without plain-rung tie-breaking).
+  - `m + 1`: **STUCK**, `1 472` rows reached (both with and without plain-rung tie-breaking).
+  - `m + 2`: **STUCK**, `728 704` rows reached (`25 600` with `m = 94`, `93 312` with `m = 95`, `609 792` with `m = 96`;
+    `69` distinct left ends; max depth `84`; `3 200` closed rows seen, `2 688` with `95` edges of `E` and `512` with
+    `97`, none with `94` or fewer), both with and without plain-rung tie-breaking.
+  - `m + 3`: wins in `7` moves (`274` rows, `190` rungs) with plain-rung tie-breaking, or `8` moves (`480` rows, `m = 93`)
+    without.
+
+  This row is a **single-end trap** (moving the right end `248` lowers `m` to `93` in one move via `250`), and here
+  `N = 249` is odd (so the `n ≡ 0 mod 4` parity invariant does not apply to this full row). A two-ended trap at `m + 2`,
+  fixed `b = 5` (steps 2 and 5, since this construction widens the bands to `b = 31`), and any uniform bound `m + k`
+  for `k ≥ 3` remain **OPEN**. In particular, stacking isolated same-parity band caps on bands `±3` does not by itself
+  give a trap at `m + 3`: although an isolated band cap is leak-free on widths `6, 8, 10`, back-jumps from band `+2`
+  to band `+1` (specifically `(2, 0, -6) → (1, 1, -6)` on the wider gadget) flip the active end's parity on band `+1`
+  and allow a win at `m + 3`.
 
 **Counting the plain rungs too.** Let `m₁` be the number of edges of `E` in a row and `m₀` its number of other rungs.
 Call a row **better** if it has fewer edges of `E`, or as many and fewer other rungs; also a closed row with at most

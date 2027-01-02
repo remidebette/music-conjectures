@@ -1,6 +1,9 @@
 module
 
-public import Mathlib
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.GroupTheory.Perm.Cycle.Basic
+public import Mathlib.Logic.Relation
 
 /-!
 # Euler inequality for finite combinatorial maps
