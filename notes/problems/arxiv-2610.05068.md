@@ -1513,9 +1513,11 @@ rings of 28 notes, on 40 to 760 rows. In the 240-note row the two ends form sepa
 616 rows (128 with `m = 28`, 488 with `m = 29`) touching 119 of the 240 notes, and the other reaches 596 rows (64 with
 `m = 28`, 532 with `m = 29`) touching 107 notes. One-end traps are also reported on 3 lines
 of 12 notes with shift 5, without extra edges: a single end trapped in 53 rows touching 29 of the 36 notes (no starting
-row is given here, so this one cannot be replayed). **Two extra edges fail for a single end (`n = 498`, `b = 31`):**
-with one end kept fixed, allowing `m + 2` edges of `E` is no longer enough (disproved by the 498-note row verified by
-`scripts/backbite_shift_elim_extra2.py`, detailed below). Fixed `b = 5` (steps 2 and 5), two-ended traps at `m + 2`,
+row is given here, so this one cannot be replayed). **Two extra edges fail for a single end (`n = 498`, `b = 31`, and even-`N` `n = 496`, `b = 31`):**
+with one end kept fixed, allowing `m + 2` edges of `E` is no longer enough, even when `N` is even (`n ≡ 0 mod 4`) and
+the exact parity invariant `χ(end) + |r ∩ E| ≡ const (mod 2)` holds on every reachable row (disproved by the 498-note
+row verified by `scripts/backbite_shift_elim_extra2.py` and the 496-note row verified by
+`scripts/backbite_shift_elim_extra2_even.py`, detailed below). Fixed `b = 5` (steps 2 and 5), two-ended traps at `m + 2`,
 and whether there is a uniform bound `m + k` (`k ≥ 3`) all remain **OPEN**.
 
 **Parity invariant, a `(2, 3)` single-end trap, and `m + 2` on the 240-note row.**
@@ -1553,9 +1555,26 @@ join `(0, c)` to `(1, c)`, and shifted rungs `E` join `(1, c)` to `(0, c + s)`.
     without.
 
   This row is a **single-end trap** (moving the right end `248` lowers `m` to `93` in one move via `250`), and here
-  `N = 249` is odd (so the `n ≡ 0 mod 4` parity invariant does not apply to this full row). A two-ended trap at `m + 2`,
-  fixed `b = 5` (steps 2 and 5, since this construction widens the bands to `b = 31`), and any uniform bound `m + k`
-  for `k ≥ 3` remain **OPEN**. In particular, stacking isolated same-parity band caps on bands `±3` does not by itself
+  `N = 249` is odd (so the `n ≡ 0 mod 4` parity invariant does not apply to this full row).
+- *Even-`N` single-end trap at `m + 2` (`n = 496`, `N = 248`, `b = 31`, `m = 77`, `90` plain rungs;
+  `scripts/backbite_shift_elim_extra2_even.py`).* Here `N = 248` is even (`n ≡ 0 mod 4`), `b = 31` is odd, and
+  `gcd(2, 31, 496) = 1`, so the exact parity invariant `χ(end) + |r ∩ E| ≡ const (mod 2)` holds on every same-end
+  backbite sequence. Keeping the right end (`248`) fixed and moving the left end (`233`) hits the same `728 704`-row
+  trap core, with `0` parity-invariant violations on every checked state:
+  - `m + 0`: **STUCK**, `20` rows reached (`7` distinct left ends, max depth `10`, `0` parity violations), both with
+    and without plain-rung tie-breaking.
+  - `m + 1`: **STUCK**, `1 472` rows reached (`320` with `m = 77`, `1 152` with `m = 78`; `26` distinct left ends, max
+    depth `31`, `0` parity violations), both with and without plain-rung tie-breaking.
+  - `m + 2`: **STUCK**, `728 704` rows reached (`25 600` with `m = 77`, `93 312` with `m = 78`, `609 792` with `m = 79`;
+    `69` distinct left ends; max depth `84`; `3 200` closed rows seen, `2 688` with `78` edges of `E` and `512` with
+    `80`, none with `77` or fewer; `0` parity violations), both with and without plain-rung tie-breaking.
+  - `m + 3`: wins in `7` moves (`283` rows, `164` rungs, `0` parity violations) with plain-rung tie-breaking, or `8`
+    moves (`501` rows, `m = 76`, `0` parity violations) without.
+
+  This row is also a **single-end trap** (moving the right end `248` lowers `m` to `76` in one move), and settles that
+  even-`N` parity (`n ≡ 0 mod 4`) and the parity invariant do not prevent a single-end trap at `m + 2`. A two-ended
+  trap at `m + 2`, fixed `b = 5` (steps 2 and 5, since this construction widens the bands to `b = 31`), and any uniform
+  bound `m + k` for `k ≥ 3` remain **OPEN**. In particular, stacking isolated same-parity band caps on bands `±3` does not by itself
   give a trap at `m + 3`: although an isolated band cap is leak-free on widths `6, 8, 10`, back-jumps from band `+2`
   to band `+1` (specifically `(2, 0, -6) → (1, 1, -6)` on the wider gadget) flip the active end's parity on band `+1`
   and allow a win at `m + 3`.
