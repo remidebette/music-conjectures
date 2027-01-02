@@ -733,6 +733,8 @@ public import MusicConjectures.Paths.FairWeb
 public import MusicConjectures.Paths.FairPolygons
 public import MusicConjectures.Paths.FairPolygonsExistence
 public import MusicConjectures.Paths.ChangeDrills
+public import MusicConjectures.Paths.ChordLoops
+public import MusicConjectures.Paths.TriadLoops
 public import MusicConjectures.VoiceLeading.VoiceTours
 public import MusicConjectures.VoiceLeading.Data.VoiceToursData
 public import MusicConjectures.VoiceLeading.VoiceToursTwelve
@@ -1031,6 +1033,7 @@ public import MusicConjectures.Harmony.LoopHome
 public import MusicConjectures.Harmony.ClockByOrder
 public import MusicConjectures.Harmony.LerdahlMore
 public import MusicConjectures.Grammar.Ambiguity
+public import MusicConjectures.Grammar.OneReading
 public import MusicConjectures.Harmony.JazzClock
 public import MusicConjectures.Harmony.GollinClock
 public import MusicConjectures.Harmony.JazzRules
