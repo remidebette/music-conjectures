@@ -794,7 +794,16 @@ computation, for `m ≤ 15`, no shorter way at level at most `L` leads to a clos
 no bound on the number of backbites that holds for all closed rows. `scripts/backbite_boxes.py zigzags` follows the
 lemma on these and on random closed rows.
 
-### Every closed row comes down (paper proof; staples and uniform `+a, +b` case for `d ≥ 2` in Lean)
+### Every closed row comes down (Theorem 1 and `d ≥ 2` in Lean; `d = 1` local lemmas in Lean)
+
+**Status of the Lean proof.** `BackbiteTorusMap.lean` (`euler_ineq`), `BackbiteTheorem1.lean` (`GoodCycle.bad_run_grows`,
+`GoodCycle.one_direction_of_no_bad`), and `BackbiteStep2.lean` (`opposite_lines_crossing`,
+`all_east_south_to_UniformRow`, `theorem1_no_bad_lowers`) prove Theorem 1 and the `d ≥ 2, L > d` assembly of
+Theorem 2 (combining `BackbiteTight.lean` and `BackbiteDescent.lean`). For `d = 1`, `BackbiteStep2.lean` proves the
+local descent lemmas (`parallel_gap_lowers_d_one`, `crossing_rung_lowers_d_one`, `staple_lowers_d_one`,
+`slide_step_d_one`, `box_end_q_d_one`, `box_end_q'_d_one`), while the `d = 1` uniform `+a, +b` case and
+`box_lowers_d_one` are not yet connected to `theorem1_no_bad_lowers`. All theorems compile with only the standard
+axioms `propext`, `Classical.choice`, and `Quot.sound` under the default heartbeat limit.
 
 Here `d = 1` is allowed: one line that holds all the notes, its rungs joining notes of that line. `N ≥ 3`, every
 note has four different neighbours, and there is no other condition. The torus of the picture is the plane of the
@@ -1506,6 +1515,29 @@ rings of 28 notes, on 40 to 760 rows. In the 240-note row the two ends form sepa
 of 12 notes with shift 5, without extra edges: a single end trapped in 53 rows touching 29 of the 36 notes (no starting
 row is given here, so this one cannot be replayed). **OPEN:** is there a number `b` such that `m + b` is always enough?
 For `b = 2` we found no exception, not even with one end kept fixed.
+
+**Parity invariant, a `(2, 3)` single-end trap, and `m + 2` on the 240-note row.**
+Write each note on the two shifted lines as `(r, c)` with `r ∈ {0, 1}` and `c ∈ ℤ/N`, setting `(0, c) = 2c` and
+`(1, c) = 2c + b (mod 2N)` with `s = b mod N`. Then rails `R` change `c` by `±1` at fixed `r`, plain rungs `P`
+join `(0, c)` to `(1, c)`, and shifted rungs `E` join `(1, c)` to `(0, c + s)`.
+
+- *Exact parity invariant (paper proof, checked on all four saved rows).* When `N` is even and `s` is odd
+  (`n ≡ 0 mod 4`), `χ(r, c) = (r + c) mod 2` flips along every `R` and `P` edge and is preserved along every `E` edge.
+  Checking the four combinations of added edge `x w` and removed edge `w⁻ w` shows `χ(w⁻) − χ(x) ≡ Δ|r ∩ E| (mod 2)`,
+  so `χ(end) + |r ∩ E| ≡ const (mod 2)` along every same-end sequence of backbites (with no bound on `|r ∩ E|`).
+  In particular, when `|r ∩ E|` stays in `{m, m + 1}` on a single-end sequence, `χ(end)` determines whether the row
+  has `m` or `m + 1` edges of `E`. Verified with 0 violations over 2 000+ reachable states on each of the 44-, 48-,
+  120-, and 240-note rows (`EX0`, `EX1`, `SLOW`, `LONG`).
+- *Single-end trap for steps `2` and `3` (`n = 60`, `m = 14`).* With no extra edge of `E` allowed, the left end of
+  the row below reaches 11 states and never lowers `|r ∩ E|` or `(m₁, m₀)` (whether or not plain-rung tie-breaking is
+  used; the right end wins in 2 moves, 3 or 4 states). With one extra edge of `E` allowed, the left end wins in 4
+  moves (26 states). Here `N = 30` is odd, so the parity invariant does not apply.
+
+  `58 1 4 2 0 3 5 7 10 12 9 6 8 11 13 15 17 14 16 18 20 22 19 21 24 26 23 25 28 30 27 29 32 35 37 34 31 33 36 39 42 44 47 50 52 54 56 59 57 55 53 51 49 46 48 45 43 41 38 40`
+- *`m + 2` on the 240-note row (`b = 53`).* From the left end alone, the `m` trap has 16 states (6 distinct ends) and
+  the `m + 1` trap has 616 states (21 distinct ends), both with or without plain-rung tie-breaking. Allowing `m + 2`
+  edges of `E`, the left end alone reaches a better row in 9 moves (371 states, 53 distinct ends) with plain-rung
+  tie-breaking, or 11 moves (782 states, 65 distinct ends) without. Whether `m + 2` always suffices remains **OPEN**.
 
 **Counting the plain rungs too.** Let `m₁` be the number of edges of `E` in a row and `m₀` its number of other rungs.
 Call a row **better** if it has fewer edges of `E`, or as many and fewer other rungs; also a closed row with at most
