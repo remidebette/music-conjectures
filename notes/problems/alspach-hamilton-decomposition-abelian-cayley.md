@@ -44,7 +44,7 @@ hexagonal pads have 6 neighbours, the first case that the journals do not settle
   circulant with 6 neighbours on an **odd** number of vertices; extended to every abelian group
   of odd order by E. E. Westlund, J. Liu and D. L. Kreher, Discrete Math. 309 (2009) 5106-5110.
   Not our 12.
-- **Three preprints of December 2026 claim more; they are not refereed, and we know of no confirmation.**
+- **Five preprints of December 2026 claim more; they are not refereed, and we know of no confirmation.**
   - Q. Peng and P. Wu, "Hamilton decompositions of six-regular abelian Cayley graphs" (14 December
     2026), Theorem 1: every connected case with 6 neighbours. Their Lean package (repository
     `zxcipo753/alspach-six-regular-abelian-cayley`) proves this statement from five published
@@ -58,6 +58,16 @@ hexagonal pads have 6 neighbours, the first case that the journals do not settle
     (zenodo.25152780), Theorem A p. 1: every connected case with 8 neighbours, with a proof that uses a
     computer. Its Lean package derives that statement from hypotheses that hold the finite lists and the
     constructions (p. 55).
+  - P. Wu and Q. Peng, "Hamilton decompositions of all ten-regular abelian Cayley graphs"
+    (doi:10.5281/zenodo.25169287, 14 December 2026), Theorem A p. 2: every case with 10 neighbours, with a
+    proof that uses a computer.
+  - P. Wu and Q. Peng, "Hamilton decompositions on cyclic groups of prime-power order and on odd prisms"
+    (doi:10.5281/zenodo.25511163, 22 December 2026), Theorem A p. 1: every even number of neighbours on a
+    note clock whose number of notes is a power of a prime.
+- **Products of graphs.** L. Rutz, "Bermond's conjecture (1978) on Hamilton decompositions of Cartesian products"
+  (doi:10.5281/zenodo.25690318, 27 December 2026), a preprint, not refereed, claims in Theorem 1.1 p. 1: if one graph
+  splits into `r` Hamilton cycles and another into `s`, their product splits into `r + s`, with no other condition.
+  R. Stong (1991, cited below) has conditions.
 
   Below, "not covered" means: by no published theorem in this list. If the first preprint is right,
   nothing with 6 neighbours is left open. Lean here proves that same statement, with no theorem taken as a
@@ -160,8 +170,9 @@ in a group built beside the first one (`Paths.Root`), and the theorem for a step
   circles; once round a lifted cycle, the strands come back turned by a rotation of the circle. With `a` and `b` they
   can come back by a reflection instead, and no relabelling of the circles removes it unless `a` is outside the
   subgroup of the others. The theorem above is exactly the case where every return is a rotation.
-- *Ten neighbours and more*: nothing here beyond the prime case. Wu and Peng's preprint on all even numbers of
-  neighbours, not refereed, claims it.
+- *Ten neighbours and more*: nothing here beyond the prime case. Three preprints of Wu and Peng, not refereed
+  (listed above), claim parts of it: every case with ten neighbours; every even number of neighbours on note clocks of
+  prime-power size; and every even number in any group when at most one step can be left out.
 
 ## Proved in Lean here
 

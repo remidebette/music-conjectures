@@ -2,8 +2,9 @@
 
 Part of [fuglede-dim-1.md](fuglede-dim-1.md). **Settled, in Lean**: `TilingCanons.fugledeOnClock_sevenTwenty`
 (`MusicConjectures/Metre/SevenTwenty/SpectralSevenTwentyEqualThirds.lean`), with the three standard axioms and no
-hypothesis. The other files named below are in the same folder. No source with this length was found among those we checked
-([fuglede-literature.md](fuglede-literature.md)), so it is not in the known-result libraries. The question was: does every
+hypothesis. The other files named below are in the same folder. Two preprints of late December 2026, not refereed, claim families
+of lengths that include this one (J. Liang, doi:10.5281/zenodo.25594049; S. Gengorō, doi:10.5281/zenodo.25688499; see
+[fuglede-literature.md](fuglede-literature.md)). The proof here does not use them. The question was: does every
 spectral rhythm of 60 onsets on 720 = 2⁴·3²·5 pulses tile? It is the only size that our general theorems leave on 720 pulses.
 The proof rests on case trees that the kernel checks; no proof without cases is known to us.
 

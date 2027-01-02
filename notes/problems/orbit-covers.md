@@ -486,6 +486,12 @@ covers.
 Computed, not proved (brute force in Python, not committed): no counterexample among chords with
 `gcd n k = 1` for `n ≤ 11`; the only counterexample for `n ≤ 11` is the one on 8 degrees.
 
+**Infinite families, in a preprint.** H. C. Jung, *Affinely inequivalent primitive orbit covers with isomorphic
+nerves*, doi:10.5281/zenodo.24981754 (v1.0.1, 9 December 2026), not refereed, claims two families of pairs of chords
+with isomorphic nerves and no affine map between them: `4t - 1` notes on `8t` degrees for every `t ≥ 2` (Theorem 1,
+p. 3), and `m + 2` notes on `m³` degrees for every odd `m ≥ 3`, so 5 notes on 27 (Theorem 2, p. 5). They are further
+counterexamples to the "only if" of Flieder's Corollary 4.1, which already fails on 8 degrees here.
+
 ## Open here
 
 - The converse repaired: it holds on every number of degrees when the isomorphism respects
